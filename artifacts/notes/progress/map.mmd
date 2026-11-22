@@ -1,8 +1,9 @@
 %%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
 flowchart LR
-    R1["1. Read goals and disk"] --> R2["2. Agree the outcomes"] --> R3["3. Choose planning weight"] --> R4["4. Define each loop"] --> R5["5. Schedule on calendar"] --> R6["6. Check and write route"] --> GOAL(["Route file, board and calendar blocks agreed"])
+    R1["1. Read goals and disk"] --> R2["2. Agree the outcomes"] --> R3["3. Choose planning weight"] --> R4["4. Define each loop"] --> R5["5. Schedule on calendar"] --> R6["6. Check and write route"] --> GOAL(["Route file, board and calendar blocks agreed"]) --> SAVE["7. Commit the plan locally"] --> NEXT["Next: build shared board, 20:30 tonight"]
 
     classDef done fill:#b2f2bb,stroke:#2b8a3e
     classDef doing fill:#ffd8a8,stroke:#e8590c
     classDef todo fill:#e9ecef,stroke:#868e96
-    class R1,R2,R3,R4,R5,R6,GOAL done
+    class R1,R2,R3,R4,R5,R6,GOAL,SAVE done
+    class NEXT todo

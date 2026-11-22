@@ -280,7 +280,7 @@ Read /home/molef/Work/attica/artifacts/notes/progress/prompts/shared-rules.md on
 Background
 Attica's organizer path has known bugs, and its browser tests run logged out. This loop owns board
 rows F-2 to F-6, under owner code "bug". It works in the git worktree
-/home/molef/Work/attica-loop-bugs on branch loop/bugs, created from commit 0fc6dad.
+/home/molef/Work/attica-loop-bugs on branch loop/bugs, created from commit 17fb238.
 
 Objectives
 1. Fix F-2 so the browser tests really log in, then re-classify the autosave and unsaved-changes
@@ -433,7 +433,7 @@ end. Read /home/molef/Work/attica/artifacts/notes/progress/prompts/shared-rules.
 Background
 The organizer's screens need to feel efficient and considered. This loop owns board rows D-1 and
 D-2, under owner code "design". It works in the git worktree /home/molef/Work/attica-loop-design
-on branch loop/design, created from commit 0fc6dad.
+on branch loop/design, created from commit 17fb238.
 
 Objectives
 1. Walk the design system plans 01 to 05, limited to what the first-event screens use.
