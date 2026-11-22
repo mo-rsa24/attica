@@ -181,7 +181,10 @@ export default function ListingReview() {
     }, [eventId, loadEvent]);
 
     const safeDetails = useMemo(() => {
-        if (reviewDetails && typeof reviewDetails === 'object' && !Array.isArray(reviewDetails)) return reviewDetails;
+        const hasBasics = reviewDetails && typeof reviewDetails === 'object' && !Array.isArray(reviewDetails)
+            && ['title', 'name', 'eventName', 'date', 'start_date', 'startDate', 'category', 'selectedEventType', 'capacity', 'guest_count']
+                .some((key) => reviewDetails[key]);
+        if (hasBasics) return reviewDetails;
         const fallback = data?.steps?.step1;
         return fallback && typeof fallback === 'object' ? fallback : {};
     }, [data?.steps, reviewDetails]);
@@ -237,9 +240,9 @@ export default function ListingReview() {
     const handlePublish = async () => {
         setIsPublishing(true);
         setError(null);
-        const ok = await publish(eventId);
-        if (ok) {
-            setShowReadinessModal(false);
+        const result = await publish(eventId);
+        setShowReadinessModal(false);
+        if (result.ok) {
             const refreshed = await loadEvent(eventId);
             if (refreshed) {
                 setEventStatus({
@@ -250,7 +253,7 @@ export default function ListingReview() {
                 });
             }
         } else {
-            setError('Unable to publish right now.');
+            setError(result.message || 'Unable to publish right now.');
         }
         setIsPublishing(false);
     };

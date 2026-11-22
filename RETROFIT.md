@@ -240,10 +240,13 @@ seeded provider present), and the artist profile with its Booking Overview panel
 `materialize_availability_slots --days 90` reported `rules=16 created=1456`, leaving 2506 bookable
 slots. That recipe previously had no expected-output block at all.
 
+### Resolved
+
+- The `/api/events/my/` path mismatch. Both frontend callers use `/api/events/my-events/` since commit
+  `70720ce` on `loop/bugs`, 2026-11-22.
+
 ### Outstanding
 
-- The `/api/events/my/` path mismatch. Two lines in two frontend files. This sweep does not change
-  behaviour, so it is reported, not fixed.
 - Plan state folders (`in-progress/`, `staging/`, `completed/`) do not exist under
   `onboarding-docs/plans/`. All seven plans have open tasks, so all seven would go to
   `in-progress/`, which is churn with no informational gain until some of them close. Left undone

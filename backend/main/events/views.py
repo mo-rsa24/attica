@@ -1,3 +1,5 @@
+from decimal import Decimal, InvalidOperation
+
 from rest_framework import viewsets, permissions, generics, status
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAuthenticatedOrReadOnly
@@ -21,6 +23,31 @@ def _enforce_published_guard(instance, validated_data):
         validated_data['status'] = 'published'
         validated_data['published_at'] = instance.published_at
     return validated_data
+
+
+PAST_START_MESSAGE = "This event's start is in the past. Choose a future date and time before publishing."
+NEGATIVE_PRICE_MESSAGE = "The ticket price cannot be negative."
+
+
+def _aware(value):
+    return timezone.make_aware(value) if value and timezone.is_naive(value) else value
+
+
+def _start_is_past(start_at, day):
+    """A start time is past once that moment has gone. A date alone is past from the next day."""
+    start_at = _aware(start_at)
+    if start_at:
+        return start_at < timezone.now()
+    return bool(day) and day < timezone.localdate()
+
+
+def _reject_negative_price(value):
+    try:
+        price = Decimal(str(value))
+    except InvalidOperation:
+        return
+    if price < 0:
+        raise ValidationError({"base_price": [NEGATIVE_PRICE_MESSAGE]})
 
 
 class EventViewSet(viewsets.ModelViewSet):
@@ -58,6 +85,9 @@ class EventViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'], url_path='publish', permission_classes=[IsAuthenticated])
     def publish(self, request, pk=None):
         event = self.get_object()
+        if event.status != 'published' and _start_is_past(event.start_date, event.date):
+            raise ValidationError({"start_date": [PAST_START_MESSAGE]})
+        _reject_negative_price(event.base_price)
         event.status = 'published'
         event.is_draft = False
         event.published_at = timezone.now()
@@ -238,6 +268,7 @@ class EventDraftViewSet(viewsets.ModelViewSet):
         return EventDraft._meta.get_field("assets").related_model
 
     def get_queryset(self):
+        # Another organizer's draft answers 404 on every path, so the API never confirms it exists.
         return self.queryset.filter(organizer=self.request.user).prefetch_related("assets")
 
     def perform_create(self, serializer):
@@ -412,6 +443,17 @@ class EventDraftViewSet(viewsets.ModelViewSet):
         }
         return event_payload, seating_chart_name
 
+    def _reject_unpublishable(self, draft, event, request):
+        payload, _ = self._build_event_payload(draft, request=request)
+        start_at = _aware(payload["start_date"])
+        # Republishing an event whose unchanged start has since passed must keep working.
+        start_unchanged = event is not None and (
+            event.start_date == start_at if start_at else event.date == payload["date"]
+        )
+        if not start_unchanged and _start_is_past(start_at, payload["date"]):
+            raise ValidationError({"start_date": [PAST_START_MESSAGE]})
+        _reject_negative_price(payload["base_price"])
+
     def _upsert_event_from_draft(self, draft, request=None, event=None):
         event_payload, seating_chart_name = self._build_event_payload(draft, request=request)
 
@@ -481,7 +523,8 @@ class EventDraftViewSet(viewsets.ModelViewSet):
             update_fields.append("current_step")
         draft.save(update_fields=update_fields)
 
-        serializer = self.get_serializer(draft)
+        # get_object prefetched the assets before this upload, so read the draft again.
+        serializer = self.get_serializer(self.get_object())
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=["delete"], url_path=r"assets/(?P<asset_id>[^/.]+)")
@@ -500,13 +543,15 @@ class EventDraftViewSet(viewsets.ModelViewSet):
             return Response({"detail": "You do not have permission to publish this event."}, status=status.HTTP_403_FORBIDDEN)
 
         with transaction.atomic():
-            instance.status = EventDraft.Status.PUBLISHED
-            if instance.published_at is None:
-                instance.published_at = timezone.now()
-
             draft_payload = instance.data if isinstance(instance.data, dict) else {}
             published_event_id = draft_payload.get("published_event_id")
             event_id = request.data.get("event_id") or published_event_id
+            existing_event = Event.objects.filter(id=event_id, organizer=request.user).first() if event_id else None
+            self._reject_unpublishable(instance, existing_event, request)
+
+            instance.status = EventDraft.Status.PUBLISHED
+            if instance.published_at is None:
+                instance.published_at = timezone.now()
 
             if event_id:
                 try:

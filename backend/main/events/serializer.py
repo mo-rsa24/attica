@@ -91,6 +91,11 @@ class EventSerializer(serializers.ModelSerializer):
         validated_data['user'] = self.context['request'].user
         return super().create(validated_data)
 
+    def validate_base_price(self, value):
+        if value < 0:
+            raise serializers.ValidationError("The ticket price cannot be negative.")
+        return value
+
     def validate_tiered_prices(self, value):
         """
         Optional: Add validation for the structure of the tiered_prices JSON.

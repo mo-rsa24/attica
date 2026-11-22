@@ -244,11 +244,22 @@ class EventDraftAPITests(APITestCase):
         draft = EventDraft.objects.create(organizer=self.organizer, current_step="details")
         self.client.force_authenticate(user=self.other_user)
 
+        # 404 matches a draft that does not exist, so the API never confirms another organizer's draft.
+        response = self.client.get(f"/api/events/event-drafts/{draft.id}/")
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
         response = self.client.patch(f"/api/events/event-drafts/{draft.id}/", {"current_step": "tickets"})
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
         response = self.client.post(f"/api/events/event-drafts/{draft.id}/publish/")
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+        response = self.client.delete(f"/api/events/event-drafts/{draft.id}/")
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+        draft.refresh_from_db()
+        self.assertEqual(draft.current_step, "details")
+        self.assertEqual(draft.status, EventDraft.Status.DRAFT)
 
 class MyEventsAPITests(APITestCase):
     def setUp(self):

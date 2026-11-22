@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import InteractiveMap from './components/InteractiveMap';
@@ -25,13 +25,19 @@ const geoApi = {
 export default function ListingStep4() {
     const navigate = useNavigate();
     const { eventId } = useParams();
-    const { eventDetails, setEventDetails, saveAndExit, saveStep, getNextStep, setCurrentStep, setStepData, event } = useEventCreation();
+    const { eventDetails, setEventDetails, saveAndExit, saveStep, getNextStep, setCurrentStep, setStepData, getStepData, event } = useEventCreation();
     const listingBase = eventId ? `/listing/${eventId}` : '/createEvent';
-    const [searchQuery, setSearchQuery] = useState('');
+    const [savedLocation] = useState(() => {
+        const saved = getStepData('step4', {}).location;
+        return saved && saved.lat != null && saved.lon != null ? saved : null;
+    });
+    const [searchQuery, setSearchQuery] = useState(savedLocation?.address || '');
     const [suggestions, setSuggestions] = useState([]);
-    const [selectedLocation, setSelectedLocation] = useState(null);
-    const [mapCenter, setMapCenter] = useState([-28.4793, 24.6727]);
-    const [mapZoom, setMapZoom] = useState(5);
+    const [selectedLocation, setSelectedLocation] = useState(savedLocation);
+    const [mapCenter, setMapCenter] = useState(savedLocation ? [savedLocation.lat, savedLocation.lon] : [-28.4793, 24.6727]);
+    const [mapZoom, setMapZoom] = useState(savedLocation ? 15 : 5);
+    // Once the organizer has a location, the browser's auto-detected one must not replace it.
+    const hasChosenLocation = useRef(Boolean(savedLocation));
 
     useEffect(() => {
         setCurrentStep('step4');
@@ -39,15 +45,16 @@ export default function ListingStep4() {
 
     // Auto-detect user's location on mount
     useEffect(() => {
-        if (!navigator.geolocation) return;
+        if (!navigator.geolocation || hasChosenLocation.current) return;
         navigator.geolocation.getCurrentPosition(
             async (position) => {
+                if (hasChosenLocation.current) return;
                 const { latitude, longitude } = position.coords;
                 setMapCenter([latitude, longitude]);
                 setMapZoom(14);
                 try {
                     const data = await geoApi.reverse(latitude, longitude);
-                    if (data) {
+                    if (data && !hasChosenLocation.current) {
                         setSelectedLocation({ lat: latitude, lon: longitude, address: data.display_name });
                         setSearchQuery(data.display_name);
                     }
@@ -64,14 +71,14 @@ export default function ListingStep4() {
     // Debounce search input to avoid excessive API calls
     useEffect(() => {
         const handler = setTimeout(() => {
-            if (searchQuery.length > 2) {
+            if (searchQuery.length > 2 && searchQuery !== selectedLocation?.address) {
                 geoApi.search(searchQuery).then(setSuggestions);
             } else {
                 setSuggestions([]);
             }
         }, 500); // 500ms delay
         return () => clearTimeout(handler);
-    }, [searchQuery]);
+    }, [searchQuery, selectedLocation?.address]);
 
     useEffect(() => {
         if (!selectedLocation) return;
@@ -79,6 +86,7 @@ export default function ListingStep4() {
     }, [selectedLocation, setStepData]);
 
     const handleSelectSuggestion = (suggestion) => {
+        hasChosenLocation.current = true;
         const location = {
             lat: parseFloat(suggestion.lat),
             lon: parseFloat(suggestion.lon),
@@ -92,6 +100,7 @@ export default function ListingStep4() {
     };
 
     const handleMapInteraction = useCallback(async (latlng) => {
+        hasChosenLocation.current = true;
         const { lat, lng } = latlng;
         const data = await geoApi.reverse(lat, lng);
         if (data) {

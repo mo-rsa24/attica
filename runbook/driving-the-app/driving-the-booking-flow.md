@@ -90,54 +90,33 @@ not a fault in this recipe: see [Stack § 4](../running-the-web-app/bringing-the
 
 Navigation: ⬅️ [2. Answer a request as a provider](#2-answer-a-request-as-a-provider) | 📋 [Contents](#contents) | [Next](#4-walk-the-whole-happy-path) ➡️
 
-`ran 2026-08-23` ⚠️ **This recipe cannot be completed today. The page it opens is broken.**
+`ran 2026-11-22 on a database copy, branch loop/bugs`
 
-Log in as `test_organizer` and click **My Bookings** in the navbar, which goes to
-`/dashboard/organizer`.
+Log in as `test_organizer`, click **My Bookings** in the navbar, which goes to
+`/dashboard/organizer`, then click the **Marketplace Requests** tab.
 
-❌ **What actually happens:** the page renders "Failed to fetch data" with a Try Again button, and
-the console shows two 404s.
+✅ All seven requests are present with these statuses:
 
-![The organizer dashboard failing to load](../images/booking/01-organizer-dashboard-broken.png)
-
-```
-Failed to load resource: the server responded with a status of 404 (Not Found)
-  @ http://localhost:5173/api/events/my/
-```
-
-**The cause is a one-word path mismatch.** The backend registers `my-events/`
-(`events/api_urls.py:14`), so the working endpoint is `/api/events/my-events/`, which returns 401
-for an unauthenticated call, meaning the route exists. The frontend asks for `/api/events/my/`,
-which does not exist. Two files call the wrong path:
-
-```
-frontend/src/EventOrganizerDashboard.jsx:252      fetch('/api/events/my/', { headers })
-frontend/src/components/booking/EventSelector.jsx:21   fetch('/api/events/my/', {
-```
-
-This is not a setup problem and re-seeding will not fix it. Until those two paths are corrected,
-the organizer dashboard and the event selector cannot load.
-
-✅ Once fixed, all seven rows should be present with these statuses:
-
-| Label | Event | Provider | Expected status |
+| Label | Event | Provider | Status on screen |
 |---|---|---|---|
-| A | Afrobeats Night | Zola & The Band | `Pending` |
-| B | Jazz Under the Stars | Nandi Dlamini | `Counter Proposed` |
-| C | House Music Festival | DJ Karabo | confirmed booking |
-| D | New Year's Eve Gala | The Brass Co. | completed, with a ★★★★★ review |
+| A | Afrobeats Night | Zola & The Band | `Awaiting response` |
+| B | Jazz Under the Stars | Nandi Dlamini | `Counter proposed` |
+| C | House Music Festival | DJ Karabo | `Approved`, with a `Confirmed` booking |
+| D | New Year's Eve Gala | The Brass Co. | `Approved`, with a `Completed` booking and a ★★★★★ review |
 | E | Corporate Gala Dinner | Feast Cape Town | `Declined` |
 | F | Tech Conference Afterparty | Luminary Productions | `Withdrawn` |
-| G | Demo Event, Live Test | Test Artist | `Pending` |
+| G | Demo Event, Live Test | Test Artist | `Awaiting response` |
+
+![The Marketplace Requests tab listing seven requests and two confirmed bookings](../images/booking/03-seven-scenarios.png)
+*The tab's badge says 9 because it counts the 7 requests and the 2 bookings below them. The summary
+cards above still read 0 because they count older chat bookings. Board row F-26 tracks that.*
 
 Click into each row. The detail page should render with the right status badge and only the actions
 that status allows.
 
-The seven scenarios do exist: `seed_booking_workflow` reported all seven present on 2026-08-23. The
-data is fine; only the page that displays it is broken.
-
-> 📷 **Screenshot wanted**, once the path is fixed: the Marketplace Requests tab showing all seven
-> rows with their status badges. Save as `images/booking/03-seven-scenarios.png`.
+❌ **The page says "Failed to fetch data".** The dashboard and the event selector used to request
+`/api/events/my/`, which has no route. Both call `/api/events/my-events/` since 2026-11-22. If this
+returns, read the failing path in the Network tab.
 
 ❌ Fewer than seven rows, or wrong statuses, means the seed is stale. Re-run with `--clear`; see
 [Seeding § 2](../preparing-the-data/seeding-and-resetting-data.md#2-seed-the-booking-scenarios).
