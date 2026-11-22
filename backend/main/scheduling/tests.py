@@ -1694,3 +1694,42 @@ class InstantModeHoldCapacityTests(TestCase):
             f"capacity_reserved is {slot.capacity_reserved}, and the other organizer's active "
             "checkout must still hold one",
         )
+
+
+class ResourceOwnerFilterTests(TestCase):
+    def setUp(self):
+        from users.models import CustomUser
+
+        self.owner = CustomUser.objects.create_user(username="filter_owner", password="pw12345!")
+        self.other = CustomUser.objects.create_user(username="filter_other", password="pw12345!")
+        self.resource = MarketplaceResource.objects.create(
+            owner=self.owner,
+            resource_type=MarketplaceResource.ResourceType.VENDOR,
+            display_name="Owner Listing",
+            timezone="UTC",
+            city="Johannesburg",
+            is_active=True,
+        )
+        MarketplaceResource.objects.create(
+            owner=self.other,
+            resource_type=MarketplaceResource.ResourceType.VENDOR,
+            display_name="Other Listing",
+            timezone="UTC",
+            city="Cape Town",
+            is_active=True,
+        )
+        self.client = APIClient()
+        self.client.force_authenticate(self.owner)
+
+    def test_non_numeric_owner_id_returns_400(self):
+        response = self.client.get("/api/scheduling/resources/", {"owner_id": "undefined"})
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("owner_id", response.data)
+
+    def test_numeric_owner_id_returns_only_that_owners_listings(self):
+        response = self.client.get("/api/scheduling/resources/", {"owner_id": self.owner.id})
+
+        self.assertEqual(response.status_code, 200)
+        rows = response.data["results"] if isinstance(response.data, dict) else response.data
+        self.assertEqual([row["id"] for row in rows], [self.resource.id])

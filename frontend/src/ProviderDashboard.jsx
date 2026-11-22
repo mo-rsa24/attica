@@ -284,7 +284,7 @@ export default function ProviderDashboard() {
   const label = roleLabel(userType);
 
   const load = useCallback(async () => {
-    if (!tokens?.access) return;
+    if (!tokens?.access || !user?.id) return;
     setLoading(true);
     try {
       // Fetch user's own resource
@@ -315,7 +315,7 @@ export default function ProviderDashboard() {
     } finally {
       setLoading(false);
     }
-  }, [tokens]);
+  }, [tokens, user?.id]);
 
   useEffect(() => { load(); }, [load]);
 

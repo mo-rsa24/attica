@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -116,6 +116,10 @@ class MarketplaceResourceViewSet(viewsets.ModelViewSet):
 
         owner_id = self.request.query_params.get("owner_id")
         if owner_id:
+            try:
+                owner_id = int(owner_id)
+            except ValueError:
+                raise ValidationError({"owner_id": "owner_id must be a whole number."})
             qs = qs.filter(owner_id=owner_id)
 
         resource_type = self.request.query_params.get("resource_type")
