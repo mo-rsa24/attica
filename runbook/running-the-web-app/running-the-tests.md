@@ -122,7 +122,7 @@ ignore rules, `python manage.py test` is the only suite.
 
 Navigation: ⬅️ [2. Run the Django and pytest suites](#2-run-the-django-and-pytest-suites) | 📋 [Contents](#contents)
 
-`unverified`
+`ran 2026-11-22 on branch loop/bugs`
 
 Some Playwright tests are marked `test.fail(...)`. They document **known broken invariants**:
 past-date validation, autosave, [idempotent](../../../../Obsidian/Information%20Technology/System%20Design/Reliability/Idempotency.md#where-to-learn-this)<sub>[1](../../../../Obsidian/Mathematics/references/textbooks/system-design/system-design-interview.pdf#page=160 "System design interview, chapter 10, Design a notification system, Reliability, Works the duplicate-notification case: delivery cannot be exactly once, so ea..."), [2](../../../../Obsidian/Mathematics/references/textbooks/system-design/system-design-big-archive.pdf#page=380 "System design big archive, How to Design Good APIs, Which HTTP methods are idempotent (GET, HEAD, PUT, DELETE) and which are not (POST, PATCH), then idempote..."), [3](../../../../Obsidian/Mathematics/references/textbooks/system-design/system-design-big-archive.pdf#page=143 "System design big archive, A Cheatsheet on REST API Design Best Practices, Idempotent endpoints for safe retries, especially for POST, and idempotency keys t..."), [▶1](https://www.youtube.com/watch?v=m6DtqSb1BDM&t=673s "Arpit Bhayani, Build a robust Payments service using Idempotency Keys, Flow, 11:13 to 16:36, The flow of a payment request carrying an idempotency key, after..."), [▶2](https://www.youtube.com/watch?v=4OuaONkZw1I&t=68s "Hussein Nasser, Why Idempotency is very critical in Backend Applications, What is Idempotency, 1:08 to 7:12, What idempotency means for a backend request. Ch..."), [◆](../../../../goal-setting/learning/system-design/foundations/textbook/02-the-api-contract-on-paper.md#23-the-idempotency-key-header "The API contract on paper, system-design/foundations, chapter 2, section 2.3. Works the three cases of 'POST /payments' with an 'Idempotency-Key': a new key ...")</sub> publish, and others.
@@ -135,6 +135,35 @@ executable claim.
 ❌ A `test.fail` test reporting **fail** means the invariant now holds and somebody fixed it. That is
 good news that looks like bad news. Flip the marker from `test.fail` to `test` in the same change
 that fixed it, or the next person will read the red as a regression.
+
+**How to read each line of the output**
+
+Playwright prints `✘` for every test that failed, including the ones expected to fail, so the mark
+alone proves nothing. Read the mark together with the `failed` list at the bottom of the run.
+
+| What the run shows | What happened | What to do |
+|---|---|---|
+| `✓` on a plain `test` | the behaviour works | nothing |
+| `✘` on a `test.fail`, absent from the `failed` list | the defect is still there | nothing |
+| in the `failed` list with `Expected to fail, but passed` | the behaviour now works | change `test.fail` to `test` |
+| in the `failed` list with `Test timeout` | the test never reached its check, so it says nothing about the defect | fix the test first |
+
+**The suite's real results, with the login helper storing `tokens`**
+
+Run on 2026-11-22 from branch `loop/bugs`, against a copy of the database. The totals were 7 passed,
+1 failed and 1 skipped.
+
+| Test | Result | What it means |
+|---|---|---|
+| login helper reaches the organizer dashboard | passed | the browser tests are logged in as `e2e-organizer` |
+| creates a draft and lands on step1 | passed | the wizard opens for a logged-in organizer |
+| rejects events with a past start date | failed as expected | still marked broken, and row F-3 re-checks the reason |
+| autosaves within 2 seconds of typing | failed as expected | no autosave exists: the draft's saved data is still `{}` 2.5 seconds after typing |
+| prompts before discarding changes on step3 | failed as expected | no file in `frontend/src` registers a leave-page guard |
+| rejects a negative base price | failed as expected | still marked broken, and row F-3 re-checks the reason |
+| rejects an oversized upload | passed | a 60 MB upload gets a 4xx error |
+| publishing the same draft twice | **failed: `Expected to fail, but passed`** | a second publish no longer creates a second event, and row F-3 retires this stale marker |
+| create-event friction measurement | skipped | runs only when launched by `run-measurement.py` |
 
 <details>
 <summary><b>Why write a test that is expected to fail</b></summary>

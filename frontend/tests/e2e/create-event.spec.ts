@@ -24,9 +24,22 @@ async function loginInBrowser(page: Page) {
   expect(res.ok()).toBeTruthy();
   const data = await res.json();
   await page.addInitScript((tokens) => {
-    if (tokens?.access) localStorage.setItem('authTokens', JSON.stringify(tokens));
+    if (tokens?.access) localStorage.setItem('tokens', JSON.stringify(tokens));
   }, data);
 }
+
+test.describe('browser login helper', () => {
+  test('reaches the organizer dashboard as the seeded organizer', async ({ page }) => {
+    await loginInBrowser(page);
+    const me = page.waitForResponse(
+      (res) => res.url().endsWith('/api/accounts/me/') && res.ok(),
+      { timeout: 10_000 },
+    );
+    await page.goto('/dashboard/organizer');
+    expect((await (await me).json()).username).toBe(E2E_ORGANIZER.username);
+    await expect(page).toHaveURL(/\/dashboard\/organizer$/);
+  });
+});
 
 test.describe('create-event happy path (should pass today)', () => {
   test('creates a draft and lands on step1', async ({ page, request }) => {
@@ -69,17 +82,18 @@ test.describe('create-event invariants (known broken — recorded with test.fail
     const { id } = await draft.json();
 
     await page.goto(`/listing/${id}/step1`);
-    const nameInput = page.getByLabel(/event name|name/i).first();
+    // The wizard's labels have no htmlFor, so the field is found by its name attribute.
+    const nameInput = page.locator('input[name="eventName"]');
     await nameInput.fill('Autosave Test Event');
     await page.waitForTimeout(2_500);
 
     const reread = await request.get(`${BACKEND}/api/events/event-drafts/${id}/`, { headers });
     const draftAfter = await reread.json();
-    const stepData = draftAfter?.data?.steps?.step1 ?? draftAfter?.data?.step1 ?? {};
-    expect(stepData.name).toBe('Autosave Test Event');
+    const step1 = draftAfter?.data?.steps?.step1 ?? {};
+    expect([step1.name, step1.eventName]).toContain('Autosave Test Event');
   });
 
-  // Defect: ListingStep1.jsx:410 is the only step with a beforeunload guard.
+  // Defect: no file in frontend/src registers a beforeunload or router guard.
   test.fail('prompts before discarding unsaved changes on step3', async ({ page, request }) => {
     await loginInBrowser(page);
     const headers = await authedHeaders(request);
