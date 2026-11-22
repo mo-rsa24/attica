@@ -1,0 +1,53 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart TB
+    KEY["green done · light green approved, not committed · yellow needs your yes<br/>orange running · blue ready · grey waiting · red dashed = proposed requirement"]
+    DONE["F-1, F-7, F-10<br/>Board, baseline, run-out holds"]
+    F2["F-2<br/>Browser tests log in"]
+    F4["F-4<br/>5 parties log in"]
+    F5["F-5<br/>Provider refresh"]
+    F6["F-6<br/>Bookable dates"]
+    F9["F-9<br/>Buyers cannot fake payment"]
+    F8["F-8<br/>Publish keeps accepted requests"]
+    F3["F-3<br/>Known bugs"]
+    F11["F-11<br/>Delete keeps bookings, tickets"]
+    F12["F-12<br/>Complete only after start"]
+    LATER["F-13 to F-16<br/>Newest bugs, nothing waits on them"]
+    A1["A-1<br/>Swimlane being drawn"]
+    DESIGN["D-1, D-2<br/>Design and calendar flow"]
+    ORG["O-1 to O-3<br/>Sign up, home, create event"]
+    BOOK["P-1 to P-3<br/>Book venue, artist, service"]
+    TICKET["P-4<br/>Reserve ticket"]
+    END["E-1, R-1<br/>Prove it, then friction loop"]
+    F2 --> F3
+    F2 --> ORG
+    F4 --> DESIGN
+    F4 --> ORG
+    A1 --> DESIGN
+    DESIGN --> ORG
+    F3 --> ORG
+    F5 --> BOOK
+    F6 --> BOOK
+    A1 --> BOOK
+    ORG --> BOOK
+    BOOK --> TICKET
+    TICKET --> END
+    F8 -. "would block" .-> BOOK
+    F9 -. "would block" .-> TICKET
+    F11 -. "would block" .-> END
+    F12 -. "would block" .-> END
+    linkStyle 13 stroke:#c92a2a,stroke-width:3px
+    linkStyle 14 stroke:#c92a2a,stroke-width:3px
+    linkStyle 15 stroke:#c92a2a,stroke-width:3px
+    linkStyle 16 stroke:#c92a2a,stroke-width:3px
+    classDef done fill:#b2f2bb,stroke:#2b8a3e,stroke-width:2px,color:#111111
+    classDef approved fill:#e6fcf5,stroke:#2b8a3e,stroke-width:3px,color:#111111
+    classDef you fill:#fff3bf,stroke:#f08c00,stroke-width:3px,color:#111111
+    classDef doing fill:#ffd8a8,stroke:#e8590c,stroke-width:3px,color:#111111
+    classDef ready fill:#d0ebff,stroke:#1971c2,stroke-width:3px,color:#111111
+    classDef todo fill:#e9ecef,stroke:#868e96,color:#111111
+    classDef key fill:#ffffff,stroke:#ffffff,color:#111111
+    class KEY key
+    class DONE done
+    class F2,F4,F5,F6,F9,F8,A1 approved
+    class F11,F12 ready
+    class F3,LATER,DESIGN,ORG,BOOK,TICKET,END todo

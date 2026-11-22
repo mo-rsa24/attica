@@ -1,0 +1,3 @@
+record,row,recipient,stored sender,notification_type,message,created_at
+1,4,demo_organizer (1),demo_provider (3),booking_cancelled,The checkout hold expired before publish.,16:28:22.295892
+1,5,demo_provider (3),demo_organizer (1),booking_cancelled,The checkout hold expired and your availability is open again.,16:28:22.296037

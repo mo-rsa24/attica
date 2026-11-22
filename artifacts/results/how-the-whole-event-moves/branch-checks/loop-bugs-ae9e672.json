@@ -1,0 +1,502 @@
+[
+ {
+  "machine": "event",
+  "change": "wizard draft → published",
+  "who": "organizer",
+  "at": "events/views.py:503",
+  "mark": "working",
+  "seen": "HTTP 200, draft published, event 49 published.",
+  "screens": [
+   "context/reactContext.jsx"
+  ]
+ },
+ {
+  "machine": "event",
+  "change": "published → published (publish again)",
+  "who": "organizer",
+  "at": "events/views.py:514",
+  "mark": "working",
+  "seen": "Second publish reused event: True, new events: 0.",
+  "screens": [
+   "context/reactContext.jsx"
+  ]
+ },
+ {
+  "machine": "event",
+  "change": "draft event → published (direct)",
+  "who": "organizer",
+  "at": "events/views.py:61",
+  "mark": "missing",
+  "seen": "HTTP 200, event published. No screen calls it.",
+  "screens": []
+ },
+ {
+  "machine": "event",
+  "change": "published → draft (ignored)",
+  "who": "organizer",
+  "at": "events/serializer.py:87",
+  "mark": "working",
+  "seen": "HTTP 200, status stays published.",
+  "screens": []
+ },
+ {
+  "machine": "event",
+  "change": "published → published with is_draft true",
+  "who": "organizer",
+  "at": "events/serializer.py:69",
+  "mark": "broken",
+  "seen": "HTTP 200, status published with is_draft True.",
+  "screens": []
+ },
+ {
+  "machine": "event",
+  "change": "published → deleted",
+  "who": "organizer",
+  "at": "tickets/models.py:6",
+  "mark": "broken",
+  "seen": "HTTP 204, event deleted with 1 confirmed booking and 1 paid ticket row, 0 rows left.",
+  "screens": []
+ },
+ {
+  "machine": "event",
+  "change": "published → cancelled",
+  "who": "organizer",
+  "at": "events/models.py:47",
+  "mark": "missing",
+  "seen": "The status field has two values, so an event cannot be cancelled.",
+  "screens": []
+ },
+ {
+  "machine": "request",
+  "change": "none → pending",
+  "who": "organizer",
+  "at": "scheduling/services.py:522",
+  "mark": "working",
+  "seen": "Request pending, expires in 48 hours.",
+  "screens": [
+   "BookArtistPage.jsx",
+   "components/booking/ProviderCard.jsx",
+   "pages/SchedulingPlannerPage.jsx"
+  ]
+ },
+ {
+  "machine": "request",
+  "change": "pending → approved (draft path)",
+  "who": "provider",
+  "at": "scheduling/services.py:777",
+  "mark": "working",
+  "seen": "HTTP 200, approved, booking made: False.",
+  "screens": [
+   "pages/SchedulingPlannerPage.jsx"
+  ]
+ },
+ {
+  "machine": "request",
+  "change": "pending → approved + booking (event path)",
+  "who": "provider",
+  "at": "scheduling/services.py:921",
+  "mark": "working",
+  "seen": "HTTP 200, approved, booking confirmed, slot 1 of 1.",
+  "screens": [
+   "pages/SchedulingPlannerPage.jsx"
+  ]
+ },
+ {
+  "machine": "request",
+  "change": "pending → approved, 200 guests",
+  "who": "provider",
+  "at": "scheduling/services.py:361",
+  "mark": "broken",
+  "seen": "HTTP 409, stays pending: 200 guests compared with a slot capacity of 1.",
+  "screens": [
+   "pages/SchedulingPlannerPage.jsx"
+  ]
+ },
+ {
+  "machine": "request",
+  "change": "pending → declined",
+  "who": "provider",
+  "at": "scheduling/services.py:989",
+  "mark": "working",
+  "seen": "HTTP 200, declined.",
+  "screens": [
+   "pages/SchedulingPlannerPage.jsx"
+  ]
+ },
+ {
+  "machine": "request",
+  "change": "pending → counter_proposed",
+  "who": "provider",
+  "at": "scheduling/services.py:1068",
+  "mark": "working",
+  "seen": "HTTP 200, counter_proposed.",
+  "screens": [
+   "components/booking/ProviderCounterModal.jsx"
+  ]
+ },
+ {
+  "machine": "request",
+  "change": "counter_proposed → approved",
+  "who": "organizer",
+  "at": "scheduling/services.py:1155",
+  "mark": "working",
+  "seen": "HTTP 200, approved.",
+  "screens": [
+   "components/booking/CounterProposalModal.jsx"
+  ]
+ },
+ {
+  "machine": "request",
+  "change": "counter_proposed → declined",
+  "who": "organizer",
+  "at": "scheduling/services.py:1262",
+  "mark": "working",
+  "seen": "HTTP 200, declined.",
+  "screens": [
+   "components/booking/CounterProposalModal.jsx"
+  ]
+ },
+ {
+  "machine": "request",
+  "change": "pending → withdrawn",
+  "who": "organizer",
+  "at": "scheduling/services.py:2347",
+  "mark": "missing",
+  "seen": "HTTP 200, withdrawn. No screen calls it.",
+  "screens": []
+ },
+ {
+  "machine": "request",
+  "change": "counter_proposed → withdrawn",
+  "who": "organizer",
+  "at": "scheduling/services.py:2347",
+  "mark": "missing",
+  "seen": "HTTP 200, withdrawn. No screen calls it.",
+  "screens": []
+ },
+ {
+  "machine": "request",
+  "change": "pending → expired",
+  "who": "nobody",
+  "at": "scheduling/services.py:2699",
+  "mark": "missing",
+  "seen": "Command run by hand, request expired. Nothing runs this command on a schedule.",
+  "screens": []
+ },
+ {
+  "machine": "request",
+  "change": "counter_proposed → expired",
+  "who": "nobody",
+  "at": "scheduling/services.py:2690",
+  "mark": "missing",
+  "seen": "Past its expiry and the command ran: stays counter_proposed.",
+  "screens": []
+ },
+ {
+  "machine": "request",
+  "change": "approved, no booking → withdrawn",
+  "who": "organizer",
+  "at": "scheduling/services.py:2342",
+  "mark": "missing",
+  "seen": "HTTP 400, stays approved: the organizer has no way to back out before publish.",
+  "screens": []
+ },
+ {
+  "machine": "request",
+  "change": "approved, hold refused → published with no booking",
+  "who": "organizer",
+  "at": "scheduling/services.py:1951",
+  "mark": "broken",
+  "seen": "Hold HTTP 409, publish HTTP 200, skipped True, request approved with no booking, retry HTTP 409, screens reading the summary: 0.",
+  "screens": []
+ },
+ {
+  "machine": "request",
+  "change": "none → draft",
+  "who": "nobody",
+  "at": "scheduling/models.py:302",
+  "mark": "missing",
+  "seen": "No code writes BookingRequest.Status.DRAFT.",
+  "screens": []
+ },
+ {
+  "machine": "hold",
+  "change": "approved → active",
+  "who": "organizer",
+  "at": "scheduling/services.py:1294",
+  "mark": "working",
+  "seen": "HTTP 201, session active, slot 1 of 1.",
+  "screens": [
+   "components/booking/MockCheckoutSheet.jsx"
+  ]
+ },
+ {
+  "machine": "hold",
+  "change": "pending → active (instant mode)",
+  "who": "provider",
+  "at": "scheduling/services.py:774",
+  "mark": "working",
+  "seen": "HTTP 200, session active, slot 1 of 1.",
+  "screens": [
+   "pages/SchedulingPlannerPage.jsx"
+  ]
+ },
+ {
+  "machine": "hold",
+  "change": "active → finalized",
+  "who": "organizer",
+  "at": "scheduling/services.py:1964",
+  "mark": "working",
+  "seen": "Session finalized, booking confirmed, slot 1 of 1.",
+  "screens": [
+   "context/reactContext.jsx"
+  ]
+ },
+ {
+  "machine": "hold",
+  "change": "active → released",
+  "who": "organizer",
+  "at": "scheduling/services.py:1715",
+  "mark": "working",
+  "seen": "HTTP 200, session released, slot 0 of 1.",
+  "screens": [
+   "components/booking/MockCheckoutSheet.jsx"
+  ]
+ },
+ {
+  "machine": "hold",
+  "change": "active → expired",
+  "who": "nobody",
+  "at": "scheduling/services.py:1797",
+  "mark": "missing",
+  "seen": "Command run by hand, session expired, slot 0 of 1. Nothing runs this command on a schedule.",
+  "screens": []
+ },
+ {
+  "machine": "hold",
+  "change": "active past its time → still active, slot still taken",
+  "who": "nobody",
+  "at": "scheduling/services.py:1929",
+  "mark": "working",
+  "seen": "Hold ran out, publish ran: session expired, booking made: False, slot 0 of 1 until the expiry command is run by hand, then 0 of 1.",
+  "screens": []
+ },
+ {
+  "machine": "request",
+  "change": "approved, no hold → published with no booking",
+  "who": "organizer",
+  "at": "scheduling/services.py:1951",
+  "mark": "working",
+  "seen": "Publish HTTP 200 skipped it, a later hold returned HTTP 201, and publishing again made 1 booking.",
+  "screens": []
+ },
+ {
+  "machine": "request",
+  "change": "pending at publish → approved + booking",
+  "who": "provider",
+  "at": "scheduling/services.py:1953",
+  "mark": "working",
+  "seen": "Request moved to the event: True. Accept HTTP 200, booking confirmed, slot 1 of 1.",
+  "screens": [
+   "pages/SchedulingPlannerPage.jsx"
+  ]
+ },
+ {
+  "machine": "booking",
+  "change": "none → confirmed (at publish)",
+  "who": "organizer",
+  "at": "scheduling/services.py:695",
+  "mark": "working",
+  "seen": "Booking confirmed at publish, slot 1 of 1.",
+  "screens": [
+   "context/reactContext.jsx"
+  ]
+ },
+ {
+  "machine": "booking",
+  "change": "none → confirmed (direct)",
+  "who": "organizer",
+  "at": "scheduling/views.py:446",
+  "mark": "working",
+  "seen": "HTTP 201, booking confirmed.",
+  "screens": [
+   "pages/SchedulingPlannerPage.jsx"
+  ]
+ },
+ {
+  "machine": "booking",
+  "change": "confirmed → cancelled",
+  "who": "organizer or provider",
+  "at": "scheduling/services.py:2138",
+  "mark": "working",
+  "seen": "HTTP 200, cancelled, slot 0 of 1.",
+  "screens": [
+   "BookingDetailPage.jsx",
+   "pages/SchedulingPlannerPage.jsx"
+  ]
+ },
+ {
+  "machine": "booking",
+  "change": "confirmed → cancelled, inside 24 hours (refused)",
+  "who": "organizer",
+  "at": "scheduling/views.py:724",
+  "mark": "working",
+  "seen": "HTTP 400, stays confirmed inside the 24-hour window.",
+  "screens": [
+   "BookingDetailPage.jsx",
+   "pages/SchedulingPlannerPage.jsx"
+  ]
+ },
+ {
+  "machine": "booking",
+  "change": "confirmed → confirmed (rescheduled)",
+  "who": "organizer or provider",
+  "at": "scheduling/services.py:2241",
+  "mark": "working",
+  "seen": "HTTP 200, confirmed, old slot 0 of 1, new slot 1 of 1.",
+  "screens": [
+   "BookingDetailPage.jsx",
+   "pages/SchedulingPlannerPage.jsx"
+  ]
+ },
+ {
+  "machine": "booking",
+  "change": "confirmed → completed, before it happens",
+  "who": "provider",
+  "at": "scheduling/services.py:2305",
+  "mark": "broken",
+  "seen": "HTTP 200, completed while the booking starts in 29 days.",
+  "screens": [
+   "BookingDetailPage.jsx"
+  ]
+ },
+ {
+  "machine": "booking",
+  "change": "completed → cancelled (refused)",
+  "who": "organizer",
+  "at": "scheduling/services.py:2134",
+  "mark": "working",
+  "seen": "HTTP 400, stays completed.",
+  "screens": [
+   "BookingDetailPage.jsx",
+   "pages/SchedulingPlannerPage.jsx"
+  ]
+ },
+ {
+  "machine": "booking",
+  "change": "none → hold",
+  "who": "nobody",
+  "at": "scheduling/models.py:398",
+  "mark": "missing",
+  "seen": "No code writes Booking.Status.HOLD.",
+  "screens": []
+ },
+ {
+  "machine": "booking",
+  "change": "confirmed → in_progress",
+  "who": "nobody",
+  "at": "scheduling/models.py:400",
+  "mark": "missing",
+  "seen": "No code writes Booking.Status.IN_PROGRESS.",
+  "screens": []
+ },
+ {
+  "machine": "booking",
+  "change": "confirmed → reschedule_pending",
+  "who": "nobody",
+  "at": "scheduling/models.py:403",
+  "mark": "missing",
+  "seen": "No code writes Booking.Status.RESCHEDULE_PENDING.",
+  "screens": []
+ },
+ {
+  "machine": "booking",
+  "change": "confirmed → disputed",
+  "who": "nobody",
+  "at": "scheduling/models.py:404",
+  "mark": "missing",
+  "seen": "No code writes Booking.Status.DISPUTED.",
+  "screens": []
+ },
+ {
+  "machine": "booking",
+  "change": "confirmed → expired",
+  "who": "nobody",
+  "at": "scheduling/models.py:405",
+  "mark": "missing",
+  "seen": "No code writes Booking.Status.EXPIRED.",
+  "screens": []
+ },
+ {
+  "machine": "ticket",
+  "change": "none → reserved",
+  "who": "ticket buyer",
+  "at": "tickets/views.py:16",
+  "mark": "missing",
+  "seen": "HTTP 201, ticket reserved. No screen calls it.",
+  "screens": []
+ },
+ {
+  "machine": "ticket",
+  "change": "none → reserved, buyer id left out",
+  "who": "ticket buyer",
+  "at": "tickets/serializers.py:12",
+  "mark": "working",
+  "seen": "HTTP 201 when the body leaves out the buyer id the server then overwrites.",
+  "screens": []
+ },
+ {
+  "machine": "ticket",
+  "change": "reserved → paid, no payment",
+  "who": "ticket buyer",
+  "at": "tickets/serializers.py:12",
+  "mark": "working",
+  "seen": "HTTP 200: the buyer's change was ignored and the ticket stays reserved.",
+  "screens": []
+ },
+ {
+  "machine": "ticket",
+  "change": "none → paid, no payment",
+  "who": "ticket buyer",
+  "at": "tickets/serializers.py:12",
+  "mark": "working",
+  "seen": "HTTP 201, ticket created as reserved.",
+  "screens": []
+ },
+ {
+  "machine": "ticket",
+  "change": "none → reserved on a draft event",
+  "who": "ticket buyer",
+  "at": "tickets/views.py:15",
+  "mark": "working",
+  "seen": "HTTP 400 for an event that is still a draft.",
+  "screens": []
+ },
+ {
+  "machine": "ticket",
+  "change": "none → reserved over the buyer limit",
+  "who": "ticket buyer",
+  "at": "tickets/views.py:15",
+  "mark": "working",
+  "seen": "HTTP 400 for 11 tickets with a limit of 10.",
+  "screens": []
+ },
+ {
+  "machine": "ticket",
+  "change": "reserved → moved to another account",
+  "who": "ticket buyer",
+  "at": "tickets/serializers.py:12",
+  "mark": "working",
+  "seen": "HTTP 200: the ticket's buyer changed to another account: False.",
+  "screens": []
+ },
+ {
+  "machine": "ticket",
+  "change": "none → list, not logged in",
+  "who": "visitor",
+  "at": "tickets/views.py:7",
+  "mark": "working",
+  "seen": "HTTP 401 for a visitor who is not logged in.",
+  "screens": []
+ }
+]

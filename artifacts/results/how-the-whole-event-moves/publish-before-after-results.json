@@ -1,0 +1,78 @@
+{
+ "main_at_e86185c": {
+  "request_39_case_200_guests_hold_refused": {
+   "guests": 200,
+   "accept_http": 200,
+   "first_hold_http": 409,
+   "first_publish_http": 200,
+   "skipped_at_first_publish": true,
+   "after_first_publish": {
+    "status": "approved",
+    "still_on_draft": false,
+    "bookings": 0
+   },
+   "retry_hold_http": 400,
+   "second_publish_http": 200,
+   "final_status": "approved",
+   "final_bookings": 0,
+   "slot_reserved": 0,
+   "slot_total": 1
+  },
+  "one_guest_hold_skipped": {
+   "guests": 1,
+   "accept_http": 200,
+   "first_hold_http": null,
+   "first_publish_http": 200,
+   "skipped_at_first_publish": true,
+   "after_first_publish": {
+    "status": "approved",
+    "still_on_draft": false,
+    "bookings": 0
+   },
+   "retry_hold_http": 400,
+   "second_publish_http": 200,
+   "final_status": "approved",
+   "final_bookings": 0,
+   "slot_reserved": 0,
+   "slot_total": 1
+  }
+ },
+ "loop_bugs_at_ae9e672": {
+  "request_39_case_200_guests_hold_refused": {
+   "guests": 200,
+   "accept_http": 200,
+   "first_hold_http": 409,
+   "first_publish_http": 200,
+   "skipped_at_first_publish": true,
+   "after_first_publish": {
+    "status": "approved",
+    "still_on_draft": true,
+    "bookings": 0
+   },
+   "retry_hold_http": 409,
+   "second_publish_http": 200,
+   "final_status": "approved",
+   "final_bookings": 0,
+   "slot_reserved": 0,
+   "slot_total": 1
+  },
+  "one_guest_hold_skipped": {
+   "guests": 1,
+   "accept_http": 200,
+   "first_hold_http": null,
+   "first_publish_http": 200,
+   "skipped_at_first_publish": true,
+   "after_first_publish": {
+    "status": "approved",
+    "still_on_draft": true,
+    "bookings": 0
+   },
+   "retry_hold_http": 201,
+   "second_publish_http": 200,
+   "final_status": "approved",
+   "final_bookings": 1,
+   "slot_reserved": 1,
+   "slot_total": 1
+  }
+ }
+}

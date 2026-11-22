@@ -1,0 +1,4 @@
+record,field,before,after
+1,checkout_released_at,null,16:28:22.293726
+1,draft_hold_expires_at,16:27:22.289165,16:28:22.293726
+1,updated_at,16:28:22.285811,16:28:22.295162

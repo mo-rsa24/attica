@@ -1,0 +1,103 @@
+{
+  "title": "One run-out checkout hold: the next search frees its slot and notifies both people",
+  "root": ".",
+  "max_chars": 70,
+  "per_row": 2,
+  "files": [
+    {
+      "id": "order",
+      "path": "lapsed-hold-write-order.csv",
+      "title": "One GET availability search by another organizer: 7 writes, in order",
+      "key": "record",
+      "neighbours": 0,
+      "red": ["order"],
+      "columns": ["order", "statement", "table", "row", "what it does"],
+      "notes": [
+        {"text": "Test rows from one scripted run on a throwaway database at commit c65dbda. Not production data.", "style": "badge"}
+      ]
+    },
+    {
+      "id": "clock",
+      "path": "lapsed-hold-clock.csv",
+      "title": "The release waits for a read (2026-11-22, UTC)",
+      "key": "record",
+      "neighbours": 0,
+      "red": ["after the hold ran out"],
+      "columns": ["moment", "time (UTC)", "after the hold ran out"],
+      "notes": [
+        {"text": "The test set this 1 minute gap. In real use it lasts until the next search, slot list or booking step,", "style": "warn"},
+        {"text": "so both notifications can arrive long after the hold ran out.", "style": "warn"}
+      ]
+    },
+    {
+      "id": "slot",
+      "path": "lapsed-hold-slot.csv",
+      "title": "Write 1: scheduling_availabilityslot, row 1",
+      "key": "record",
+      "neighbours": 3,
+      "red": ["after"],
+      "columns": ["field", "before", "after"],
+      "notes": [{"text": "The slot can be booked again. Its version and updated_at stay as they were.", "style": "plain"}]
+    },
+    {
+      "id": "request",
+      "path": "lapsed-hold-request.csv",
+      "title": "Write 2: scheduling_bookingrequest, row 1",
+      "key": "record",
+      "neighbours": 0,
+      "red": ["after"],
+      "columns": ["field", "before", "after"],
+      "notes": [{"text": "The request stays approved. Only its hold fields move.", "style": "plain"}]
+    },
+    {
+      "id": "session",
+      "path": "lapsed-hold-session.csv",
+      "title": "Write 3: scheduling_checkoutsession, row 1",
+      "key": "record",
+      "neighbours": 0,
+      "red": ["after"],
+      "columns": ["field", "before", "after"],
+      "notes": [{"text": "hold_expires_at is overwritten with the release time, as it is on the request.", "style": "warn"}]
+    },
+    {
+      "id": "audit",
+      "path": "lapsed-hold-audit.csv",
+      "title": "Write 4: scheduling_auditlog, new row 4",
+      "key": "record",
+      "neighbours": 3,
+      "red": ["after"],
+      "columns": ["field", "before", "after"],
+      "notes": [{"text": "The actor is the organizer who held the slot. The search was by demo_rival (2).", "style": "warn"}]
+    },
+    {
+      "id": "outbox",
+      "path": "lapsed-hold-outbox.csv",
+      "title": "Write 5: scheduling_outboxevent, new row 4",
+      "key": "record",
+      "neighbours": 3,
+      "red": ["after"],
+      "columns": ["field", "before", "after"],
+      "notes": [{"text": "Waiting in the outbox as pending when the capture ended.", "style": "plain"}]
+    },
+    {
+      "id": "notifications",
+      "path": "lapsed-hold-notifications.csv",
+      "title": "Writes 6 and 7: notifications_notification, new rows 4 and 5",
+      "key": "record",
+      "neighbours": 0,
+      "red": ["recipient", "created_at"],
+      "columns": ["row", "recipient", "stored sender", "notification_type", "message", "created_at"],
+      "notes": [{"text": "Sent at the search, about 60 seconds after this test's hold ran out. Each names the other person as sender.", "style": "warn"}]
+    }
+  ],
+  "joins": [
+    {"from": "slot.field", "to": "request.field", "label": "then write 2"},
+    {"from": "request.field", "to": "session.field", "label": "then write 3"},
+    {"from": "session.field", "to": "audit.field", "label": "then write 4"},
+    {"from": "audit.field", "to": "outbox.field", "label": "then write 5"},
+    {"from": "outbox.field", "to": "notifications.row", "label": "then writes 6, 7"}
+  ],
+  "notes": [
+    {"text": "Read from lapsed-hold-record.json. People are fixture users. Red boxes mark the value to read in each row.", "style": "muted"}
+  ]
+}

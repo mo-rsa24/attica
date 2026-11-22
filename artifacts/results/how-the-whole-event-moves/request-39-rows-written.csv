@@ -1,0 +1,14 @@
+record,step,when (UTC),after,table,row,what the row says,written by
+39,1,2026-11-22 16:38:30.690405,first row,events_eventdraft,46,draft created,failed-hold-data.py:32
+39,2,2026-11-22 16:38:30.702728,+12.3 ms,scheduling_bookingrequest,39,pending,services.py:505
+39,3,2026-11-22 16:38:30.703302,+12.9 ms,scheduling_auditlog,33,request.created,services.py:520
+39,4,2026-11-22 16:38:30.703600,+13.2 ms,scheduling_outboxevent,33,request.created,services.py:531
+39,5,2026-11-22 16:38:30.704169,+13.8 ms,notifications_notification,56,"booking_request, to owner 64",services.py:548
+39,6,2026-11-22 16:38:30.715836,+25.4 ms,scheduling_bookingrequest,39,approved by owner 64,services.py:767
+39,7,2026-11-22 16:38:30.716408,+26.0 ms,scheduling_auditlog,34,request.accepted_pending_checkout,services.py:806
+39,8,2026-11-22 16:38:30.716663,+26.3 ms,scheduling_outboxevent,34,request.accepted_pending_checkout,services.py:813
+39,9,2026-11-22 16:38:30.716865,+26.5 ms,notifications_notification,57,"booking_confirmed, to organizer 72",services.py:887
+39,10,2026-11-22 16:38:34.080262,+3.390 s,events_eventdraft,46,published,events/views.py:505
+39,11,2026-11-22 16:38:34.081641,+3.391 s,events_event,49,published,events/views.py:421
+39,12,2026-11-22 16:38:34.082048,+3.392 s,events_eventdraft,46,published_event_id 49,events/views.py:522
+39,13,2026-11-22 16:38:34.083692,+3.393 s,scheduling_bookingrequest,39,"still approved, event 49, draft cleared",services.py:1914

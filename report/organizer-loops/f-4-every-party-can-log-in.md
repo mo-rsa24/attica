@@ -4,6 +4,6 @@ Back to the [organizer loops board](board.md).
 
 ## Outcomes
 
-- [ ] ✏️ markdown updated: your decision on which role system survives, in the organizer context page
-- [ ] 💻 code ran: a seed creates one working login for each of the five roles
-- [ ] 🖱️ UI screenshots: five logins, each landing on that role's own dashboard
+- [x] ✏️ markdown updated: the organizer context page records `roles` as the system that survives · commit `70720ce` `verified`
+- [x] 💻 code ran: `seed_e2e` creates one login per role, and all five reached their dashboard in 3 of 3 browser runs, as Loop 1 printed it · commit `70720ce` `stated`
+- [x] 🖱️ UI screenshots: five role screenshots under `runbook/images/roles/` on `loop/bugs` · commit `70720ce` `stated`

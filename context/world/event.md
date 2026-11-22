@@ -83,6 +83,8 @@ Navigation: ⬅️ [Why the project cares](#why-the-project-cares) | 📋 [TOC](
 | `features` | amenities chosen in the wizard | `["Bar Available", "VIP Area"]` (example) | [Dictionary § features](../data/02-dictionary.md#features) |
 | `guest_count` | how many people the organizer expects | `200` (example) | [Dictionary § guest_count](../data/02-dictionary.md#guest_count) |
 
+📊 Every status change is drawn in [the event's states](../../artifacts/results/how-the-whole-event-moves/event-states.png), and the event's path through all five parties in [the five-party swimlane](../../artifacts/results/how-the-whole-event-moves/whole-event-swimlane.png).
+
 ## What people get wrong
 
 Navigation: ⬅️ [How it shows up in the data](#how-it-shows-up-in-the-data) | 📋 [TOC](#table-of-contents) | [Next](#where-this-came-from) ➡️

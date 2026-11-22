@@ -1,0 +1,8 @@
+record,order,statement,table,row,what it does
+1,1,UPDATE,scheduling_availabilityslot,1,frees the slot
+1,2,UPDATE,scheduling_bookingrequest,1,marks the request released
+1,3,UPDATE,scheduling_checkoutsession,1,ends the checkout hold
+1,4,INSERT,scheduling_auditlog,4,records the expiry
+1,5,INSERT,scheduling_outboxevent,4,queues the event
+1,6,INSERT,notifications_notification,4,tells the organizer
+1,7,INSERT,notifications_notification,5,tells the provider

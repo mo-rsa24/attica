@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[3]
 BOARD = ROOT / "report/organizer-loops/board.md"
 ROUTE = ROOT / "plans/route-organizer-loops.md"
 DATABASE = ROOT / "backend/main/db.sqlite3"
-DATABASE_SHA256 = "a7ff87b5cf2bc8841b2eac6870b7edb034da1e532b6a7306242894bfb1e2100e"
+DATABASE_SHA256 = "9da4d71fa049be095cd2a4ef70509a2ac99650937febe09ddcf0d4f60e96a61a"
 SECTIONS = (
     "Background",
     "Objectives",

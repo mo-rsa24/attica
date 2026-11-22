@@ -1,0 +1,22 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart LR
+  classDef plain fill:#ffffff,stroke:#222222,stroke-width:2px,color:#111111
+  classDef open fill:#fff8e6,stroke:#b7791f,stroke-width:2px,stroke-dasharray:5 4,color:#111111
+  subgraph NOW["Today, in the code"]
+    direction TB
+    N1["Five booking tables, rows:<br/>scheduling 2, vendors 5, artists 3,<br/>locations 2, chat 0<br/>components/booking/BookingModal.jsx:98 still writes chat<br/>no screen reaches vendors booking"]:::plain
+    N2["Capacity compared with guests<br/>200 guests against capacity 1: refused<br/>services.py:358<br/>wizard sends 1 guest, components/booking/ProviderCard.jsx:122"]:::plain
+    N3["Two role systems<br/>checks accept user_type or roles<br/>permissions.py:28, permissions.py:35<br/>53 of 82 users hold no role"]:::plain
+  end
+  subgraph NEXT["Your decisions"]
+    direction TB
+    G1["scheduling is the one booking path<br/>new work adds nothing to<br/>chat, artists or locations"]:::plain
+    G4["vendors booking is retired too<br/>new work adds nothing to it<br/>5 rows and API at vendors/api_urls.py:21 stay for now"]:::plain
+    G2["A slot counts bookings at once<br/>200 guests use 1 unit<br/>wizard sends the real guest count"]:::plain
+    G3["roles is the one role system<br/>the 53 users get a role"]:::plain
+  end
+  N1 --> G1
+  N1 --> G4
+  N2 --> G2
+  N3 --> G3
+  style NEXT fill:#eaf1ff,stroke:#a8c7fa,stroke-width:3px

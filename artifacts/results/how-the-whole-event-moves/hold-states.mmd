@@ -1,0 +1,24 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart LR
+  classDef plain fill:#ffffff,stroke:#222222,stroke-width:2px,color:#111111
+  classDef bad fill:#fff0f0,stroke:#cf222e,stroke-width:3px,color:#111111
+  classDef absent fill:#f4f4f4,stroke:#8c8c8c,stroke-width:2px,stroke-dasharray:5 4,color:#555555
+  AP["request approved"]:::plain
+  PE["request pending<br/>instant-mode listing"]:::plain
+  A["active<br/>slot reserved, 30 minutes"]:::plain
+  F["finalized<br/>booking confirmed"]:::plain
+  R["released<br/>slot free"]:::plain
+  E["expired<br/>slot free"]:::plain
+  L["ran out, still active<br/>slot still taken"]:::bad
+  AP -->|"works: organizer starts checkout<br/>services.py:1284"| A
+  PE -->|"works: provider accepts<br/>services.py:764"| A
+  A -->|"works: organizer publishes<br/>services.py:1937"| F
+  A -->|"works: organizer lets go<br/>services.py:1705"| R
+  A -.->|"missing: command, nothing runs it<br/>services.py:1769"| E
+  A -->|"BROKEN: 30 minutes pass, nobody expires it<br/>services.py:1901"| L
+  linkStyle 0 stroke:#1a7f37,stroke-width:2px
+  linkStyle 1 stroke:#1a7f37,stroke-width:2px
+  linkStyle 2 stroke:#1a7f37,stroke-width:2px
+  linkStyle 3 stroke:#1a7f37,stroke-width:2px
+  linkStyle 4 stroke:#8c8c8c,stroke-width:2px
+  linkStyle 5 stroke:#cf222e,stroke-width:2px

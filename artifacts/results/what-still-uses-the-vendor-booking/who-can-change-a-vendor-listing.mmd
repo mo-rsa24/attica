@@ -1,0 +1,29 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart TB
+    subgraph NOW["Now: tested on a database copy"]
+        direction TB
+        A1(["No login"]) -->|"200, all 5 rows"| B1[("Vendor bookings")]
+        C1(["Any login<br/>ticket buyer 42"]) -->|"204, deleted"| B1
+        C1 -->|"204, deleted"| S1["Someone else's service"]
+        C1 -->|"204, deleted"| V1["Someone else's vendor"]
+        S1 -. "takes its bookings with it" .-> B1
+        V1 -. "takes its services with it" .-> S1
+    end
+
+    subgraph NEXT["After F-19: what its tests must prove"]
+        direction TB
+        A2(["No login"]) -->|"401"| B2[("Vendor bookings")]
+        C2(["Any other login"]) -->|"403, nothing changes"| V2["Vendor, service, post,<br/>booking or request"]
+        O2(["The owner"]) -->|"can still change it"| V2
+    end
+
+    NOW ~~~ NEXT
+
+    classDef plain fill:#ffffff,stroke:#222222,stroke-width:2px,color:#111111
+    classDef bad fill:#ffe3e3,stroke:#c92a2a,stroke-width:3px,color:#111111
+    classDef good fill:#d3f9d8,stroke:#2b8a3e,stroke-width:2px,color:#111111
+    class A1,C1,A2,C2,O2 plain
+    class B1,S1,V1 bad
+    class B2,V2 good
+    style NOW fill:#fff5f5,stroke:#ffc9c9,stroke-width:2px
+    style NEXT fill:#eaf1ff,stroke:#a8c7fa,stroke-width:3px

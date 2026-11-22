@@ -1,0 +1,38 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart LR
+  classDef plain fill:#ffffff,stroke:#222222,stroke-width:2px,color:#111111
+  classDef bad fill:#fff0f0,stroke:#cf222e,stroke-width:3px,color:#111111
+  classDef absent fill:#f4f4f4,stroke:#8c8c8c,stroke-width:2px,stroke-dasharray:5 4,color:#555555
+  N["no booking"]:::plain
+  C["confirmed<br/>slot reserved"]:::plain
+  CA["cancelled<br/>slot free"]:::plain
+  DO["completed"]:::plain
+  H["hold<br/>nothing writes it"]:::absent
+  IP["in_progress<br/>nothing writes it"]:::absent
+  RP["reschedule_pending<br/>nothing writes it"]:::absent
+  DI["disputed<br/>nothing writes it"]:::absent
+  EX["expired<br/>nothing writes it"]:::absent
+  N -->|"works: publish with a live hold<br/>services.py:685"| C
+  N -->|"works: instant-mode listing<br/>scheduling/views.py:437"| C
+  C -->|"works: organizer or provider<br/>services.py:2111"| CA
+  C -->|"works: cancel inside 24 hours refused<br/>scheduling/views.py:715"| C
+  C -->|"works: reschedule moves the slot<br/>services.py:2213"| C
+  C -->|"BROKEN: allowed 29 days early<br/>services.py:2277"| DO
+  DO -->|"works: cancel refused<br/>services.py:2107"| DO
+  N -.->|"missing: no writer<br/>models.py:398"| H
+  C -.->|"missing: no writer<br/>models.py:400"| IP
+  C -.->|"missing: no writer<br/>models.py:403"| RP
+  C -.->|"missing: no writer<br/>models.py:404"| DI
+  C -.->|"missing: no writer<br/>models.py:405"| EX
+  linkStyle 0 stroke:#1a7f37,stroke-width:2px
+  linkStyle 1 stroke:#1a7f37,stroke-width:2px
+  linkStyle 2 stroke:#1a7f37,stroke-width:2px
+  linkStyle 3 stroke:#1a7f37,stroke-width:2px
+  linkStyle 4 stroke:#1a7f37,stroke-width:2px
+  linkStyle 5 stroke:#cf222e,stroke-width:2px
+  linkStyle 6 stroke:#1a7f37,stroke-width:2px
+  linkStyle 7 stroke:#8c8c8c,stroke-width:2px
+  linkStyle 8 stroke:#8c8c8c,stroke-width:2px
+  linkStyle 9 stroke:#8c8c8c,stroke-width:2px
+  linkStyle 10 stroke:#8c8c8c,stroke-width:2px
+  linkStyle 11 stroke:#8c8c8c,stroke-width:2px

@@ -1,0 +1,5 @@
+record,field,before,after
+0,target,(no row),CheckoutSession 1
+0,after_data,(no row),"{""status"": ""expired""}"
+1,action,(no row),checkout.expired
+1,actor_id,(no row),demo_organizer (1)

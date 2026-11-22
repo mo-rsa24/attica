@@ -1,0 +1,31 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart LR
+    subgraph REVIEW["You review these"]
+        direction TB
+        WED["Wed 25 Nov<br/>F-3 known bugs"]
+        THU["Thu 26 Nov, new evening<br/>F-11, F-12, F-15, F-19"]
+    end
+    subgraph MUST["What each one must land before"]
+        direction TB
+        CREATE(["Mon 30 Nov<br/>Create event"])
+        BOOK(["Tue 1 Dec<br/>Book venue and artist"])
+        FINAL(["Thu 3 Dec<br/>One test proves it all"])
+    end
+    subgraph LATER["Open, no deadline: nothing waits on them"]
+        direction TB
+        REST["F-20 Service request form saves<br/>F-13 Chat and pages read roles<br/>F-14 Maintenance worker writes slots<br/>F-16 Paid tickets stay on record<br/>F-17 Review screen shows real booking state<br/>F-18 Run-out holds keep a true record"]
+    end
+    WED -->|"F-3"| CREATE
+    THU -->|"F-15, F-19"| BOOK
+    THU -->|"F-11, F-12"| FINAL
+    CREATE --> BOOK --> FINAL
+    MUST ~~~ LATER
+    classDef plain fill:#ffffff,stroke:#222222,stroke-width:2px,color:#111111
+    classDef new fill:#ffd8a8,stroke:#e8590c,stroke-width:3px,color:#111111
+    classDef later fill:#e9ecef,stroke:#868e96,color:#111111
+    class WED,CREATE,BOOK,FINAL plain
+    class THU new
+    class REST later
+    style REVIEW fill:#f8f9fa,stroke:#adb5bd
+    style MUST fill:#eaf1ff,stroke:#a8c7fa,stroke-width:3px
+    style LATER fill:#f8f9fa,stroke:#adb5bd

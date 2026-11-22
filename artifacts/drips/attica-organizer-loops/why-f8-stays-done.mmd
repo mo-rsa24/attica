@@ -1,0 +1,25 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart TB
+    subgraph NOPE["If F-8 went back to in progress: neither row can ever finish"]
+        direction LR
+        A1["F-8, in progress<br/>last check: 200 guests can hold"] -->|"P-1 waits for F-8"| B1["P-1 Book a venue<br/>cannot start"]
+        B1 -->|"the capacity fix lives inside P-1"| A1
+    end
+
+    subgraph YES["Your choice: F-8 stays done, with its gap named"]
+        direction LR
+        A2["F-8 done<br/>requests survive publish"] -->|"releases"| B2["P-1 Book a venue<br/>builds the capacity fix"]
+        B2 -->|"proves 200 guests can hold"| C2["F-8's open check<br/>gets ticked"]
+    end
+
+    NOPE ~~~ YES
+
+    classDef plain fill:#ffffff,stroke:#222222,stroke-width:2px,color:#111111
+    classDef bad fill:#ffe3e3,stroke:#c92a2a,stroke-width:3px,color:#111111
+    classDef good fill:#d3f9d8,stroke:#2b8a3e,stroke-width:2px,color:#111111
+    class A1,B1 bad
+    class A2 good
+    class B2,C2 plain
+    style NOPE fill:#fff5f5,stroke:#ffc9c9,stroke-width:2px
+    style YES fill:#eaf1ff,stroke:#a8c7fa,stroke-width:3px
+    linkStyle 1 stroke:#c92a2a,stroke-width:3px

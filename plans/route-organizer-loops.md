@@ -4,7 +4,7 @@
 > [!NOTE]
 > **You will hold:** one whole event proved by one browser test across all five parties, built by
 > named loops on one board · **Time:** about 10 h of your review and 29 h of AI work (estimates) ·
-> **Stop point:** the E-1 test passes by 2 December, and the friction loop ends by 7 December · **Outcome board:**
+> **Stop point:** the E-1 test passes by 3 December, and the friction loop ends by 8 December · **Outcome board:**
 > [the organizer loops board](../report/organizer-loops/board.md) · **Background:**
 > [the references file](route-organizer-loops-references.md)
 
@@ -62,17 +62,30 @@ Navigation: ⬅️ [Previous](#quick-context-where-you-are) | 📋 [TOC](#table-
 | The dev database's 2 bookings came from `seed_booking_workflow`, with no accept behind them | found | [one booking request followed through its tables](../artifacts/results/how-one-booking-request-moves/README.md), 2026-11-22 | row A-1 |
 | A real accept works for 1 attendee. 200 attendees is refused at accept, or dropped at publish with no error. All 2,602 slots hold capacity 1 | found | [the real accept test on a database copy](../artifacts/results/can-a-provider-accept-a-booking/README.md), 2026-11-22 | rows A-1 and P-1 to P-3 |
 | The wizard always sends 1 attendee, so providers are never told the real crowd size | found | `frontend/src/components/booking/ProviderCard.jsx:122`, `:145` | rows O-3 and P-1 to P-3 |
-| Bookable dates end on 2026-11-26, and nothing extends them on a schedule | found | dev database query, 2026-11-22 | row F-6 |
-| The 17 evening blocks are on Google Calendar, 22 November to 8 December | taken | [the calendar blocks](../artifacts/drips/attica-organizer-loops/calendar-blocks.md), 2026-11-22 | step 1 and the schedule |
+| At commit `e86185c`, the event, booking request, hold, booking and ticket can make 50 state changes: 21 work, 14 do the wrong thing and 15 have no code, screen or scheduled process behind them | found | [how the whole event moves](../artifacts/results/how-the-whole-event-moves/README.md), run through the API on a database copy, 2026-11-22 | rows A-1, F-8 to F-12, and P-1 to P-4 |
+| At commit `e86185c`, the review popup labels an accepted request Confirmed after its hold was refused. Publish returns 200, the page shows Published with no warning, and the request has 0 bookings | found | [the failed hold on screen](../artifacts/results/how-the-whole-event-moves/README.md#the-failed-hold-on-screen), browser run on a database copy, 2026-11-22 | rows F-8 and P-1 |
+| The high-level design does not yet show the five-party workflow. That update is owed until `artifacts/results/how-attica-actually-works/`, which holds another session's 12 uncommitted files, is committed | taken | your answer to board question 11, 2026-11-22 | row A-1's open outcome |
+| Bookable dates reach 2027-02-20 for 16 of 18 listings after the owner approved the write. Blxckie and R1 have no availability rule, and nothing extends slots on a schedule yet | found | main database query, 2026-11-22 | rows F-6 and F-14 |
+| The 18 evening blocks are on Google Calendar, 22 November to 9 December | taken | [the calendar blocks](../artifacts/drips/attica-organizer-loops/calendar-blocks.md), 2026-11-22 | step 1 and the schedule |
 | The old wizard takes 9 screens, 29 clicks, 15 questions and 5.45 seconds of scripted time to publish. Only 6 questions are enforced, and that path takes 19 clicks and 4.44 seconds. Event details alone takes 12 clicks and 10 questions | found | [the old wizard's baseline](../artifacts/results/how-much-friction-event-creation-has/README.md), median of 5 runs at commit `0fc6dad`, 2026-11-22 | rows O-3 and R-1 |
 | Playwright's default run clears `frontend/test-results`, which holds 8 tracked files | found | `git ls-files frontend/test-results`, 2026-11-22 | every loop that runs browser tests |
 | The old wizard is measured before O-3 replaces it, and a friction loop follows E-1 | taken | round 6 answer, 2026-11-22 | rows F-7, O-3 and R-1 |
 | Scheduling is the one booking version, slot capacity counts bookings at once with guests separate, and `roles` is the one role system | taken | [the three decisions](../artifacts/drips/attica-organizer-loops/YOUR_DECISIONS.md), 2026-11-22 | steps 2, 3 and 5 |
+| The bug loop does F-4 straight after F-2, because F-4 releases the design loop and the organizer screens | taken | your answer, 2026-11-22 | step 2 and the schedule |
+| F-8 and F-15 hold P-1, F-9 holds P-4, and F-11 and F-12 hold E-1, so the final test cannot pass with them broken | taken | your answer, 2026-11-22 | steps 2 and 5 |
+| `vendors.Booking` is retired with the chat, artist and location versions. New work adds nothing to it, and its 5 rows and live API stay for now | taken | your answer, 2026-11-22 | steps 3 and 5 |
+| Any login can delete another account's vendor, service or vendor booking, and vendor bookings are readable with no login. F-19 fixes this and holds P-1 | found | reproduced on a database copy, [the vendor booking card](../artifacts/results/what-still-uses-the-vendor-booking/README.md), 2026-11-22 | steps 2 and 5 |
+| F-6, F-8, F-9 and F-10 stay done on the live board with their gaps named, and the outcome board keeps showing each open check. P-1 must prove the 200-guest hold that closes F-8 | taken | your answer, 2026-11-22 | steps 2 and 5 |
 | No new plan tree. Rows reuse their existing plans, and rows with none write 4 to 6 pieces when their loop starts | taken | round 3 answer, 2026-11-22 | every step's prompt |
 | Three standing loops run beside one organizer loop | taken | round 1 answer, 2026-11-22 | the board's owners and the schedule |
 | Your desk time is late evenings, 20:30 to 22:00 | taken | round 1 answer, 2026-11-22 | the schedule |
 | Claude Code loops ship the product while you build the harness alongside | taken | round 1 answer, 2026-11-22 | row L-4 |
 | Event creation follows Google Calendar's pattern: slot, quick popover, More options, full editor | taken | your screenshots and round 1 answer | rows D-2 and O-3 |
+| The board holds its steps and 18 desk blocks. Finishing F-1 releases F-2, F-4, F-5 and F-6 to the bug loop and A-1 to the architecture loop, and nothing to the other three | found | `progress_board.py ready` on a board copy, 2026-11-22 | steps 2 to 6 |
+| The 17 calendar events end in `attica-block`, and `calendar-cadence` edits only events ending in `progress-board`, so the calendar agent stays off | found | Google Calendar read and `~/.claude/agents/calendar-cadence.md`, 2026-11-22 | the schedule |
+| The board tool marks any desk block that passes unfinished for a move to between 06:00 and 21:00, including Friction Round 1 while R-1 is still running | found | `block_action` on a board copy, 2026-11-22 | the schedule |
+| Playwright reuses a server already on port 5173, so every loop checks that the port is free while holding the app lock | found | `frontend/playwright.config.ts`, 2026-11-22 | every loop that runs browser tests |
+| Background sessions in this repo may edit the main checkout, through `worktree.bgIsolation: none` in `.claude/settings.json` | taken | your `lift it`, 2026-11-22 | every loop |
 
 ## What you will achieve
 
@@ -132,34 +145,36 @@ between them. All durations are estimates.
 | Block | Run | Checkpoint at the end of the block |
 |---|---|---|
 | Sun 22 Nov | step 1, then start steps 2 and 3 | board shows F-2, F-4, F-5, F-6 and A-1 ready, and two loops running |
-| Mon 23 Nov | review F-2 and F-6 | browser tests log in, and dates extend past 26 November |
-| Tue 24 Nov | review F-5 and F-3 | all five dashboards load, and Django passes every test |
-| Wed 25 Nov | review F-4 and A-1, then start step 4 | five real logins, and state machines approved |
-| Thu 26 Nov | review the design foundation, and draw the flow on paper | tokens and components approved |
-| Fri 27 Nov | try the clickable flow, merge bugs and design, start step 5 | D-2 has your written yes |
-| Sat 28 Nov | review O-1 and O-2 | a new organizer reaches create event in at most 2 clicks |
-| Sun 29 Nov | review O-3 | an event is created from the calendar |
-| Mon 30 Nov | review P-1 and P-2 | venue and artist accepted from their own logins |
-| Tue 1 Dec | review P-3 and P-4 | service provider accepted, and a ticket reserved |
-| Wed 2 Dec | review E-1, then start step 6 | the whole-event test passes, and the ranked friction list exists |
-| Thu 3 Dec | friction round 1 | one simpler version picked, built and measured |
-| Fri 4 Dec | friction round 2 | the second round kept or set aside |
-| Sat 5 Dec | friction round 3 | the third round kept or set aside |
-| Sun 6 Dec | friction round 4 | the fourth round kept or set aside |
-| Mon 7 Dec | friction round 5, or stop early | the stop rule is met |
-| Tue 8 Dec | step 7 | you explain the event, and the next route is written |
+| Mon 23 Nov | review F-2 and F-4 | browser tests log in, and all five parties reach their own dashboard |
+| Tue 24 Nov | review F-5 and F-6 | provider dashboards survive a refresh, and dates extend past 26 November |
+| Wed 25 Nov | review F-3 and A-1 | Django passes every test, and the state machines are approved |
+| Thu 26 Nov | review F-11, F-12, F-15 and F-19 | the rows required before booking a venue and before the final test are approved |
+| Fri 27 Nov | review the design foundation, and draw the flow on paper | tokens and components approved |
+| Sat 28 Nov | try the clickable flow, merge bugs and design, start step 5 | D-2 has your written yes |
+| Sun 29 Nov | review O-1 and O-2 | a new organizer reaches create event in at most 2 clicks |
+| Mon 30 Nov | review O-3 | an event is created from the calendar |
+| Tue 1 Dec | review P-1 and P-2 | venue and artist accepted from their own logins |
+| Wed 2 Dec | review P-3 and P-4 | service provider accepted, and a ticket reserved |
+| Thu 3 Dec | review E-1, then start step 6 | the whole-event test passes, and the ranked friction list exists |
+| Fri 4 Dec | friction round 1 | one simpler version picked, built and measured |
+| Sat 5 Dec | friction round 2 | the second round kept or set aside |
+| Sun 6 Dec | friction round 3 | the third round kept or set aside |
+| Mon 7 Dec | friction round 4 | the fourth round kept or set aside |
+| Tue 8 Dec | friction round 5, or stop early | the stop rule is met |
+| Wed 9 Dec | step 7 | you explain the event, and the next route is written |
 
-**Totals (estimates):** your time is about 10 hours of review inside 25.5 hours of booked evenings,
-which leaves room for your learning lane. AI time is about 29 hours, nearly all of it between your
-blocks. The first stop point is row E-1 passing by 2 December, and the second is the friction loop's
-stop rule by 7 December. If a block misses its checkpoint, the
+**Totals (estimates):** your time is about 11 hours of review inside 27 hours of booked evenings,
+which leaves room for your learning lane. AI time is about 33 hours, nearly all of it between your
+blocks. The first stop point is row E-1 passing by 3 December, and the second is the friction loop's
+stop rule by 8 December. If a block misses its checkpoint, the
 next block finishes it first and the later blocks move one evening.
 
 ## Tasks
 
-*For the AI to run. Paste step 1 whole. For steps 2 to 6, open a new Claude Code session at
-`/home/molef/Work/attica` and paste only the `/loop` lines at the top of the prompt, because step 1
-copies the rest into that loop's session file.*
+*For the AI to run. Steps 1 to 6 each have a named background session, listed by `claude agents`
+and in Claude Code's session list. Loops 1 and 2 start by themselves once row F-1 is done. Loops 3,
+4 and 5 stay parked until you open them and say `go`. Step 1 copies each loop's prompt into its
+session file.*
 
 Navigation: ⬅️ [Previous](#schedule) | 📋 [TOC](#table-of-contents) | [Next](#instructions) ➡️
 
@@ -198,7 +213,7 @@ Objectives
 4. Copy the prompts of route steps 2 to 6 from plans/route-organizer-loops.md into
    session-bugs.md, session-architecture.md, session-design.md, session-organizer.md and
    session-friction.md.
-5. Add the 17 desk blocks from artifacts/drips/attica-organizer-loops/calendar-blocks.md to
+5. Add the 18 desk blocks from artifacts/drips/attica-organizer-loops/calendar-blocks.md to
    board.json with their event ids, so the calendar agent updates them and creates no duplicates.
 6. Mark F-1 done only when every check under "What to hand back" passes.
 
@@ -218,7 +233,7 @@ What is already known
 - The board tool has no command to add a calendar block. Write blocks into board.json once,
   while holding artifacts/notes/progress/.board.lock.
 - The init command refuses to run if board.json already exists.
-- The 17 desk blocks are already on Google Calendar, one event per block.
+- The 18 desk blocks are already on Google Calendar, one event per block.
 - F-7 is done. Its proof is artifacts/results/how-much-friction-event-creation-has/README.md.
 - The route, board and walk files are untracked, so a git worktree cannot see them.
 
@@ -261,7 +276,7 @@ The user judges this from the five printed ready lists and the shared rules.
 ```
 
 - `added:` worktree, app lock and commit rules (from the five-party check and the untracked route files)
-- [ ] **Gate:** read the shared rules and say yes before the loop prompts are written.
+- [x] **Gate:** read the shared rules and say yes before the loop prompts are written. ✓ confirmed by hand 2026-11-22: "yes"
 - **Leaves:** `artifacts/notes/progress/board.json` and `artifacts/notes/progress/prompts/`
 
 ### 2. 🐛 Run the bug loop until the app tells the truth
@@ -285,10 +300,11 @@ rows F-2 to F-6, under owner code "bug". It works in the git worktree
 Objectives
 1. Fix F-2 so the browser tests really log in, then re-classify the autosave and unsaved-changes
    tests.
-2. Fix F-5 so a provider dashboard survives a refresh, and a bad owner id returns 400.
-3. Fix F-6 with one documented command that extends bookable dates at least 60 days.
-4. Fix the rest of F-3 by walking the three plans in fixing-create-event.
-5. Finish F-4 by walking the plans in getting-in, with the many-to-many roles as the one system.
+2. Finish F-4 by walking the plans in getting-in, with the many-to-many roles as the one system.
+   Do this straight after F-2, because F-4 releases the design loop and the organizer screens.
+3. Fix F-5 so a provider dashboard survives a refresh, and a bad owner id returns 400.
+4. Fix F-6 with one documented command that extends bookable dates at least 60 days.
+5. Fix the rest of F-3 by walking the three plans in fixing-create-event.
 
 What to read
 - plans/create-event-end-to-end/plans/fixing-create-event/MASTER_PLAN.md and its three plans.

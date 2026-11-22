@@ -1,0 +1,100 @@
+{
+ "drawn": "2026-11-22",
+ "database": "/home/molef/Work/attica/backend/main/db.sqlite3",
+ "sha256_before": "9da4d71fa049be095cd2a4ef70509a2ac99650937febe09ddcf0d4f60e96a61a",
+ "sha256_after": "9da4d71fa049be095cd2a4ef70509a2ac99650937febe09ddcf0d4f60e96a61a",
+ "citations_checked": [
+  "backend/main/vendors/api_urls.py:21",
+  "backend/main/vendors/views.py:542",
+  "backend/main/vendors/views.py:544",
+  "backend/main/vendors/views.py:547",
+  "backend/main/vendors/serializers.py:53",
+  "backend/main/vendors/admin.py:57",
+  "backend/main/events/admin.py:5",
+  "backend/main/events/admin.py:30",
+  "backend/main/events/admin.py:52",
+  "backend/main/vendors/management/commands/load_bookings.py:19",
+  "backend/main/data.json:3625",
+  "backend/main/data.json:3689",
+  "backend/main/vendors/models.py:227",
+  "backend/main/vendors/models.py:233",
+  "backend/main/vendors/models.py:234",
+  "backend/main/vendors/models.py:235",
+  "backend/main/vendors/views.py:338",
+  "backend/main/vendors/views.py:373",
+  "backend/main/vendors/views.py:488",
+  "frontend/src/RequestToBook.jsx:19",
+  "frontend/src/RequestToBook2.jsx:7",
+  "frontend/src/ReservationWidget.jsx:49",
+  "frontend/src/App.jsx:93",
+  "frontend/src/App.jsx:139"
+ ],
+ "values": {
+  "row_choice": {
+   "1": {
+    "rows_linked_to_its_user_service_and_vendor": 24,
+    "rows_linked_to_its_provider_account": 23
+   },
+   "2": {
+    "rows_linked_to_its_user_service_and_vendor": 24,
+    "rows_linked_to_its_provider_account": 122
+   },
+   "3": {
+    "rows_linked_to_its_user_service_and_vendor": 17,
+    "rows_linked_to_its_provider_account": 0
+   },
+   "4": {
+    "rows_linked_to_its_user_service_and_vendor": 21,
+    "rows_linked_to_its_provider_account": 0
+   },
+   "5": {
+    "rows_linked_to_its_user_service_and_vendor": 19,
+    "rows_linked_to_its_provider_account": 23
+   }
+  },
+  "booking": {
+   "id": 2,
+   "user_id": 7,
+   "service_id": 2,
+   "event_id": null,
+   "start_date": "2025-09-05",
+   "end_date": "2025-09-05",
+   "timeslot": "18:00-20:00",
+   "status": "pending",
+   "created_at": "2025-07-02 21:33:12.109368"
+  },
+  "booker": {
+   "id": 7,
+   "role": "organizer"
+  },
+  "service": {
+   "id": 2,
+   "vendor_id": 1,
+   "category_id": 1,
+   "price": 5000,
+   "max_capacity": 100
+  },
+  "vendor": {
+   "id": 1,
+   "user_id": 21,
+   "account_role": "vendor"
+  },
+  "table_rows": 5,
+  "points_back": {
+   "foreign keys to vendors_booking, every table": 0,
+   "notifications linking to booking 2": 0,
+   "admin log entries on this table": 0
+  },
+  "scheduling": {
+   "scheduling requests by organizer 7": 0,
+   "scheduling bookings by organizer 7": 0,
+   "requests or bookings touching 2025-09-05": 0
+  },
+  "expected_missing": {
+   "events_event row for event_id": 0,
+   "marketplace resource for vendor 1": 0,
+   "vendors_reservation, whole table": 0,
+   "chat_booking, whole table": 0
+  }
+ }
+}

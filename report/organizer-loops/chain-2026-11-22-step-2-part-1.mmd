@@ -1,0 +1,38 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart LR
+  S1["1 🔧 Build the board and<br/>rules every loop...<br/>you 15 min  AI 20 min<br/>1 board row: done"]:::plain
+  S2["2 🐛 Run the bug loop<br/>until the app tells...<br/>you 60 min  AI 3.5 h<br/>18 board rows: in progress"]:::current
+  S3["3 🏛️ Run the<br/>architecture loop, the<br/>map...<br/>you 45 min  AI 2 h<br/>1 board row: done"]:::plain
+  S4["4 🎨 Run the design loop:<br/>one foundation,...<br/>you 90 min  AI 3 h<br/>2 board rows: todo"]:::plain
+  S5["5 🎟️ Run the organizer<br/>loop, one row at a...<br/>you 3 h  AI 10 h<br/>8 board rows: todo"]:::plain
+  S6["6 ✨ Run the friction<br/>loop until creating<br/>an...<br/>you 2.5 h  AI 10 h<br/>1 board row: todo"]:::plain
+  S7["7 🧭 Explain what was<br/>built, then route the...<br/>you 60 min  AI 15 min<br/>5 board rows: todo"]:::plain
+  S8(["8 ✍️ Take your three<br/>decisions<br/>reader's step<br/>done"]):::plain
+  S9(["9 🖱️ Try each finished<br/>row in the browser<br/>reader's step<br/>todo"]):::plain
+  S10(["10 ✍️ Draw the calendar<br/>flow on paper first<br/>reader's step<br/>todo"]):::plain
+  S1 -->|"board.json"| S2
+  S1 --> S6
+  S2 -->|"bugs"| S4
+  S2 --> S5
+  S3 -->|"how-the-whole-event-moves"| S4
+  S3 --> S5
+  S4 -->|"design"| S5
+  S5 -->|"organizer"| S6
+  S6 -->|"rounds.md"| S7
+  S7 -->|"explain the whole event..."| S8
+  S8 --> S9
+  S9 --> S10
+  N0["continues at step 11"]:::stub
+  style S1 stroke:#3a8f4a,stroke-width:4px
+  style S2 stroke:#e0a020,stroke-width:4px
+  style S3 stroke:#3a8f4a,stroke-width:4px
+  style S4 stroke:#7aa6d8,stroke-width:4px
+  style S5 stroke:#7aa6d8,stroke-width:4px
+  style S6 stroke:#7aa6d8,stroke-width:4px
+  style S7 stroke:#7aa6d8,stroke-width:4px
+  style S8 stroke:#3a8f4a,stroke-width:4px
+  style S9 stroke:#7aa6d8,stroke-width:4px
+  style S10 stroke:#7aa6d8,stroke-width:4px
+  classDef plain fill:#ffffff,color:#111111
+  classDef current fill:#eaf1ff,color:#111111
+  classDef stub fill:#ffffff,stroke:#999999,stroke-dasharray:4 3,color:#555555

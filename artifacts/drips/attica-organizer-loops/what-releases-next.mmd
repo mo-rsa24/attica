@@ -1,0 +1,46 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart TB
+    KEY["green done · orange running · blue ready · grey waiting"]
+    FIRST["F-1, F-7<br/>Board built, old wizard measured"]
+    F2["F-2<br/>Browser tests log in"]
+    F4["F-4<br/>5 parties log in"]
+    F5["F-5<br/>Provider pages survive refresh"]
+    F6["F-6<br/>Bookable dates keep coming"]
+    A1["A-1<br/>Whole event drawn"]
+    F3["F-3<br/>8 known bugs fixed"]
+    D1["D-1<br/>Design foundation"]
+    D2["D-2<br/>Calendar flow approved"]
+    O12["O-1, O-2<br/>Sign up, home, navigation"]
+    O3["O-3<br/>Create event from calendar"]
+    P["P-1 to P-4, E-1<br/>Book 3 parties, reserve ticket, prove it"]
+    R1["R-1<br/>Friction loop"]
+    FIRST --> F2
+    FIRST --> F4
+    FIRST --> F5
+    FIRST --> F6
+    FIRST --> A1
+    F2 --> F3
+    F4 --> D1
+    D1 --> D2
+    A1 --> D2
+    F2 --> O12
+    F4 --> O12
+    D1 --> O12
+    O12 --> O3
+    F3 --> O3
+    D2 --> O3
+    O3 --> P
+    A1 --> P
+    F5 --> P
+    F6 --> P
+    P --> R1
+    classDef done fill:#b2f2bb,stroke:#2b8a3e,stroke-width:2px,color:#111111
+    classDef doing fill:#ffd8a8,stroke:#e8590c,stroke-width:3px,color:#111111
+    classDef ready fill:#d0ebff,stroke:#1971c2,stroke-width:3px,color:#111111
+    classDef todo fill:#e9ecef,stroke:#868e96,color:#111111
+    classDef key fill:#ffffff,stroke:#ffffff,color:#111111
+    class KEY key
+    class FIRST done
+    class F2 doing
+    class F4,F5,F6,A1 ready
+    class F3,D1,D2,O12,O3,P,R1 todo

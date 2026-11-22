@@ -1,0 +1,11 @@
+record,table,rows for this record,why
+39,scheduling_bookingconflictincident,0,written at services.py:392; the error undoes that transaction (services.py:1311)
+39,scheduling_calendarevent,0,the whole table holds 0 rows
+39,scheduling_idempotencyrecord,0,the script sent no idempotency key
+39,scheduling_review,0,a review needs a booking
+39,tickets_ticket,0,event 49 has sold none
+39,cart_cartitem,0,nothing in a cart for event 49
+39,events_promocode,0,no promo code for event 49
+39,"chat_chatroom, chat_chatbid",0,no chat or bid on event 49
+39,events_eventdraftasset,0,draft 46 has no uploads
+39,the four retired booking tables,0,"chat, artists, locations, vendors"

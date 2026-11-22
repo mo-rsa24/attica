@@ -1,0 +1,233 @@
+{
+  "scenario": "One accepted request held on a one-booking slot, hold moved one minute into the past, then one GET /api/scheduling/availability/search/ by a different organizer. Code at commit c65dbda, throwaway in-memory test database, fixture users demo_organizer, demo_rival and demo_provider.",
+  "ids": {
+    "session": 1,
+    "request": 1,
+    "slot": 1,
+    "organizer": 1,
+    "rival": 2,
+    "provider": 3
+  },
+  "http_status": 200,
+  "total_queries": 18,
+  "write_order": [
+    "UPDATE scheduling_availabilityslot",
+    "UPDATE scheduling_bookingrequest",
+    "UPDATE scheduling_checkoutsession",
+    "INSERT scheduling_auditlog",
+    "INSERT scheduling_outboxevent",
+    "INSERT notifications_notification",
+    "INSERT notifications_notification"
+  ],
+  "rows_before_search": {
+    "scheduling_checkoutsession": {
+      "id": 1,
+      "created_at": "2026-11-22 16:28:22.284146+00:00",
+      "updated_at": "2026-11-22 16:28:22.284155+00:00",
+      "organizer_id": 1,
+      "event_draft_id": 1,
+      "status": "active",
+      "hold_minutes": 30,
+      "hold_expires_at": "2026-11-22 16:27:22.289165+00:00",
+      "paid_at": null,
+      "finalized_at": null,
+      "released_at": null,
+      "card_brand": "",
+      "card_last4": "",
+      "card_expiry_month": null,
+      "card_expiry_year": null,
+      "mock_payment_reference": ""
+    },
+    "scheduling_bookingrequest": {
+      "id": 1,
+      "created_at": "2026-11-22 16:28:22.267321+00:00",
+      "updated_at": "2026-11-22 16:28:22.285811+00:00",
+      "event_id": null,
+      "event_draft_id": 1,
+      "organizer_id": 1,
+      "resource_id": 1,
+      "requested_start_at": "2026-12-06 16:28:22+00:00",
+      "requested_end_at": "2026-12-06 20:28:22+00:00",
+      "attendee_count": 1,
+      "message": "Please confirm",
+      "status": "approved",
+      "provider_message": "Accepted",
+      "expires_at": "2026-11-24 16:28:22.267190+00:00",
+      "checkout_session_id": 1,
+      "checkout_started_at": "2026-11-22 16:28:22.277798+00:00",
+      "checkout_released_at": null,
+      "deposit_required_at_checkout": false,
+      "publish_requires_mock_deposit": false,
+      "deposit_type_snapshot": "fixed_amount",
+      "deposit_value_snapshot": "0.00",
+      "estimated_total_amount": "0.00",
+      "deposit_due_amount": "0.00",
+      "remaining_balance_estimate": "0.00",
+      "draft_hold_expires_at": "2026-11-22 16:27:22.289165+00:00",
+      "reviewed_at": "2026-11-22 16:28:22.274043+00:00",
+      "reviewed_by_id": 3,
+      "idempotency_key": null,
+      "counter_start_at": null,
+      "counter_end_at": null,
+      "counter_rate": null,
+      "counter_message": ""
+    },
+    "scheduling_availabilityslot": {
+      "id": 1,
+      "created_at": "2026-11-22 16:28:22.262266+00:00",
+      "updated_at": "2026-11-22 16:28:22.262272+00:00",
+      "resource_id": 1,
+      "source_rule_id": null,
+      "start_at": "2026-12-06 16:28:22+00:00",
+      "end_at": "2026-12-06 20:28:22+00:00",
+      "capacity_total": 1,
+      "capacity_reserved": 1,
+      "is_bookable": true,
+      "version": 1
+    }
+  },
+  "changes_made_by_search": {
+    "scheduling_checkoutsession": {
+      "inserted": [],
+      "updated": [
+        {
+          "id": 1,
+          "changed": {
+            "updated_at": {
+              "from": "2026-11-22 16:28:22.284155+00:00",
+              "to": "2026-11-22 16:28:22.295326+00:00"
+            },
+            "status": {
+              "from": "active",
+              "to": "expired"
+            },
+            "hold_expires_at": {
+              "from": "2026-11-22 16:27:22.289165+00:00",
+              "to": "2026-11-22 16:28:22.293726+00:00"
+            },
+            "released_at": {
+              "from": null,
+              "to": "2026-11-22 16:28:22.293726+00:00"
+            }
+          }
+        }
+      ]
+    },
+    "scheduling_bookingrequest": {
+      "inserted": [],
+      "updated": [
+        {
+          "id": 1,
+          "changed": {
+            "updated_at": {
+              "from": "2026-11-22 16:28:22.285811+00:00",
+              "to": "2026-11-22 16:28:22.295162+00:00"
+            },
+            "checkout_released_at": {
+              "from": null,
+              "to": "2026-11-22 16:28:22.293726+00:00"
+            },
+            "draft_hold_expires_at": {
+              "from": "2026-11-22 16:27:22.289165+00:00",
+              "to": "2026-11-22 16:28:22.293726+00:00"
+            }
+          }
+        }
+      ]
+    },
+    "scheduling_availabilityslot": {
+      "inserted": [],
+      "updated": [
+        {
+          "id": 1,
+          "changed": {
+            "capacity_reserved": {
+              "from": 1,
+              "to": 0
+            }
+          }
+        }
+      ]
+    },
+    "scheduling_auditlog": {
+      "inserted": [
+        {
+          "id": 4,
+          "created_at": "2026-11-22 16:28:22.295517+00:00",
+          "updated_at": "2026-11-22 16:28:22.295524+00:00",
+          "actor_id": 1,
+          "action": "checkout.expired",
+          "target_type": "CheckoutSession",
+          "target_id": "1",
+          "before_data": {},
+          "after_data": {
+            "status": "expired"
+          },
+          "reason": "",
+          "is_admin_override": false
+        }
+      ],
+      "updated": []
+    },
+    "scheduling_outboxevent": {
+      "inserted": [
+        {
+          "id": 4,
+          "created_at": "2026-11-22 16:28:22.295678+00:00",
+          "updated_at": "2026-11-22 16:28:22.295683+00:00",
+          "event_type": "checkout.expired",
+          "aggregate_type": "checkout_session",
+          "aggregate_id": "1",
+          "payload": {
+            "checkout_session_id": 1,
+            "status": "expired"
+          },
+          "status": "pending",
+          "attempts": 0,
+          "next_attempt_at": "2026-11-22 16:28:22.295650+00:00",
+          "last_error": ""
+        }
+      ],
+      "updated": []
+    },
+    "notifications_notification": {
+      "inserted": [
+        {
+          "id": 4,
+          "recipient_id": 1,
+          "sender_id": 3,
+          "notification_type": "booking_cancelled",
+          "title": "Checkout hold released \u2014 Demo Vendor",
+          "message": "The checkout hold expired before publish.",
+          "link_type": "booking_request",
+          "link_id": 1,
+          "data": {
+            "request_id": 1,
+            "checkout_session_id": 1
+          },
+          "is_read": false,
+          "read_at": null,
+          "created_at": "2026-11-22 16:28:22.295892+00:00"
+        },
+        {
+          "id": 5,
+          "recipient_id": 3,
+          "sender_id": 1,
+          "notification_type": "booking_cancelled",
+          "title": "Hold released \u2014 Demo Vendor",
+          "message": "The checkout hold expired and your availability is open again.",
+          "link_type": "booking_request",
+          "link_id": 1,
+          "data": {
+            "request_id": 1,
+            "checkout_session_id": 1
+          },
+          "is_read": false,
+          "read_at": null,
+          "created_at": "2026-11-22 16:28:22.296037+00:00"
+        }
+      ],
+      "updated": []
+    }
+  }
+}

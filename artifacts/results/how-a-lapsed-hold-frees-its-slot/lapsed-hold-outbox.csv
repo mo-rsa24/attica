@@ -1,0 +1,5 @@
+record,field,before,after
+1,event_type,(no row),checkout.expired
+1,status,(no row),pending
+other,aggregate,(no row),checkout_session 1
+other,attempts,(no row),0

@@ -1,9 +1,44 @@
-%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
-flowchart LR
-    R1["1. Read goals and disk"] --> R2["2. Agree the outcomes"] --> R3["3. Choose planning weight"] --> R4["4. Define each loop"] --> R5["5. Schedule on calendar"] --> R6["6. Check and write route"] --> GOAL(["Route file, board and calendar blocks agreed"]) --> SAVE["7. Commit the plan locally"] --> NEXT["Next: build shared board, 20:30 tonight"]
-
-    classDef done fill:#b2f2bb,stroke:#2b8a3e
-    classDef doing fill:#ffd8a8,stroke:#e8590c
-    classDef todo fill:#e9ecef,stroke:#868e96
-    class R1,R2,R3,R4,R5,R6,GOAL,SAVE done
-    class NEXT todo
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}, 'flowchart': {'nodeSpacing': 18, 'rankSpacing': 28}}}%%
+flowchart TB
+  classDef done fill:#b2f2bb,stroke:#2b8a3e,color:#111111
+  classDef doing fill:#ffd8a8,stroke:#e8590c,stroke-width:3px,color:#111111
+  classDef todo fill:#e9ecef,stroke:#868e96,color:#111111
+  classDef detour fill:#ffffff,stroke:#868e96,stroke-dasharray:5 5,color:#111111
+  classDef goal fill:#ffffff,stroke:#222222,stroke-width:3px,color:#111111
+  subgraph SETUP["Shared board"]
+    direction LR
+    F-1["F-1 Loops run from one board"]:::done
+  end
+  subgraph STANDING["Standing loops"]
+    direction LR
+    subgraph BUGS["Bugs, in working order"]
+      direction TB
+      F-7["F-7 Old wizard measured"]:::done --> F-2["F-2 Browser tests really log in"]:::done --> F-5["F-5 Provider dashboards survive refresh"]:::done --> F-6["F-6 Bookable dates keep coming"]:::done --> F-3["F-3 Eight known bugs fixed"]:::todo --> F-4["F-4 All five parties log in"]:::done --> F-8["F-8 Publish keeps accepted requests"]:::done --> F-9["F-9 Buyers cannot edit ticket truth"]:::done --> F-10["F-10 Run-out holds free their slot"]:::done --> F-11["F-11 Deleting keeps bookings and tickets<br/>YOU ARE HERE"]:::doing --> F-12["F-12 Bookings complete only once started"]:::todo --> F-20["F-20 Service request form saves"]:::todo --> F-21["F-21 Request links open the request"]:::todo --> F-23["F-23 Published events stay published"]:::todo
+    end
+    subgraph ARCH["Architecture"]
+      direction TB
+      A-1["A-1 Whole event drawn from code"]:::done
+    end
+    subgraph DESIGN["Design"]
+      direction TB
+      D-1["D-1 One design foundation"]:::done --> D-2["D-2 Calendar flow approved<br/>YOU ARE HERE"]:::doing
+    end
+  end
+  subgraph ORGANIZER["Organizer, one row at a time"]
+    direction LR
+    O-1["O-1 Organizer signs up, signs in<br/>YOU ARE HERE"]:::doing --> O-2["O-2 Home reaches create event"]:::todo --> O-3["O-3 Event created from calendar"]:::todo --> P-1["P-1 Venue booked and accepted"]:::todo --> P-2["P-2 Artist booked and accepted"]:::todo --> P-3["P-3 Service provider booked, accepted"]:::todo --> P-4["P-4 Ticket buyer reserves ticket"]:::todo --> E-1["E-1 One test proves whole event"]:::todo
+  end
+  subgraph FRICTION["Friction loop"]
+    direction LR
+    R-1["R-1 Friction loop until it stops"]:::todo --> F-13["F-13 Chat and pages read roles"]:::todo --> F-14["F-14 Maintenance worker writes slots"]:::todo --> F-15["F-15 Publish tells organizer what it skipped"]:::todo --> F-16["F-16 Paid tickets stay on record"]:::todo --> F-17["F-17 Review screen shows real booking state"]:::todo --> F-18["F-18 Run-out holds keep a true record"]:::todo --> F-19["F-19 Only owners change listings"]:::todo --> F-22["F-22 Sentry token out of template"]:::todo --> F-24["F-24 Zooming keeps the chosen address"]:::todo --> F-25["F-25 Published event keeps its address"]:::todo --> F-26["F-26 Dashboard totals count real bookings"]:::todo --> F-27["F-27 Deleting a published draft keeps requests"]:::todo --> F-28["F-28 Sign-up cannot grant admin"]:::todo
+  end
+  GOAL["FINISH: One organizer runs a whole event with all five parties"]:::goal
+  BUGS ~~~ ARCH ~~~ DESIGN
+  SETUP --> STANDING --> ORGANIZER --> FRICTION --> GOAL
+  style SETUP fill:#fafafa,stroke:#adb5bd
+  style STANDING fill:#fafafa,stroke:#adb5bd
+  style BUGS fill:#ffffff,stroke:#a8c7fa
+  style ARCH fill:#ffffff,stroke:#a8c7fa
+  style DESIGN fill:#ffffff,stroke:#a8c7fa
+  style ORGANIZER fill:#fafafa,stroke:#adb5bd
+  style FRICTION fill:#fafafa,stroke:#adb5bd

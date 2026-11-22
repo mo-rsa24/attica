@@ -87,10 +87,13 @@ payment resolves, not about buying tickets.
 `CartItem` points at a `VendorPost` and an `Event`. The cart is for assembling vendor services onto
 an event, not for buying admission.
 
-**Assuming a ticket limits itself.** 🔍
+**Assuming a ticket limits itself.** ✅
 
-`Event.max_tickets_per_buyer` defaults to 10. Nothing in the `Ticket` model enforces it; whether
-anything else does was not checked.
+`Event.max_tickets_per_buyer` defaults to 10, and the main checkout at commit `e86185c` does not
+enforce it: the ticket API accepted 11 tickets on an event with a limit of 10. Row F-9's fix on the
+`loop/bugs` branch adds the check.
+
+📊 Every ticket change is drawn in [the ticket's states](../../artifacts/results/how-the-whole-event-moves/ticket-states.png), and its place in the event in [the five-party swimlane](../../artifacts/results/how-the-whole-event-moves/whole-event-swimlane.png).
 
 ## Where this came from
 
@@ -102,4 +105,4 @@ Navigation: ⬅️ [What people get wrong](#what-people-get-wrong) | 📋 [TOC](
 | `checkout/models.py` holds no models | Read the file, 3 lines; listed the app directory | 2026-08-22 |
 | `CartItem` points at a `VendorPost`, not a ticket | Read `backend/main/cart/models.py:9-20` | 2026-08-22 |
 | No payment integration exists | Searched the tree; `.env.example` carries an empty `STRIPE_TEST_KEY` | 2026-08-22 |
-| Whether `max_tickets_per_buyer` is enforced anywhere | Not checked | 2026-08-22 |
+| `max_tickets_per_buyer` is not enforced at commit `e86185c` | Ran the ticket API on a database copy, in [every state change with its result](../../artifacts/results/how-the-whole-event-moves/transitions.md) | 2026-11-22 |

@@ -1,0 +1,25 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart LR
+  classDef plain fill:#ffffff,stroke:#222222,stroke-width:2px,color:#111111
+  classDef bad fill:#fff0f0,stroke:#cf222e,stroke-width:3px,color:#111111
+  classDef absent fill:#f4f4f4,stroke:#8c8c8c,stroke-width:2px,stroke-dasharray:5 4,color:#555555
+  W["wizard draft<br/>EventDraft row"]:::plain
+  D["draft event<br/>Event row"]:::plain
+  P["published"]:::plain
+  B["published, is_draft true<br/>two fields disagree"]:::bad
+  X["deleted<br/>row gone"]:::bad
+  C["cancelled<br/>no such state"]:::absent
+  W -->|"works: organizer publishes<br/>events/views.py:503"| P
+  P -->|"works: publish again, same event<br/>events/views.py:514"| P
+  D -.->|"missing: direct publish, no screen<br/>events/views.py:61"| P
+  P -->|"works: asks for draft, ignored<br/>events/serializer.py:87"| P
+  P -->|"BROKEN: PATCH is_draft<br/>events/serializer.py:69"| B
+  P -->|"BROKEN: delete takes its booking and paid ticket<br/>tickets/models.py:6"| X
+  P -.->|"missing: no way to cancel<br/>events/models.py:47"| C
+  linkStyle 0 stroke:#1a7f37,stroke-width:2px
+  linkStyle 1 stroke:#1a7f37,stroke-width:2px
+  linkStyle 2 stroke:#8c8c8c,stroke-width:2px
+  linkStyle 3 stroke:#1a7f37,stroke-width:2px
+  linkStyle 4 stroke:#cf222e,stroke-width:2px
+  linkStyle 5 stroke:#cf222e,stroke-width:2px
+  linkStyle 6 stroke:#8c8c8c,stroke-width:2px

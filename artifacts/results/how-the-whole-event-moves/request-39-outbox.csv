@@ -1,0 +1,3 @@
+record,id,event_type,status,attempts,created_at
+39,33,request.created,pending,0,2026-11-22 16:38:30.703600
+39,34,request.accepted_pending_checkout,pending,0,2026-11-22 16:38:30.716663

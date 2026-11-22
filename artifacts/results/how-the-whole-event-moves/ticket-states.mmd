@@ -1,0 +1,25 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart LR
+  classDef plain fill:#ffffff,stroke:#222222,stroke-width:2px,color:#111111
+  classDef bad fill:#fff0f0,stroke:#cf222e,stroke-width:3px,color:#111111
+  classDef absent fill:#f4f4f4,stroke:#8c8c8c,stroke-width:2px,stroke-dasharray:5 4,color:#555555
+  N["no ticket"]:::plain
+  R["reserved"]:::plain
+  P["paid<br/>no money moved"]:::bad
+  M["on another account"]:::bad
+  N -.->|"missing: API only, no screen<br/>tickets/views.py:15"| R
+  N -->|"BROKEN: 400 unless the body names the buyer<br/>tickets/serializers.py:7"| N
+  R -->|"BROKEN: buyer marks it paid<br/>tickets/serializers.py:7"| P
+  N -->|"BROKEN: buyer creates it as paid<br/>tickets/serializers.py:7"| P
+  N -->|"BROKEN: allowed on a draft event<br/>tickets/views.py:14"| R
+  N -->|"BROKEN: 11 allowed, limit is 10<br/>tickets/views.py:14"| R
+  R -->|"BROKEN: buyer reassigns it<br/>tickets/serializers.py:7"| M
+  N -->|"BROKEN: logged-out list crashes, 500<br/>tickets/views.py:6"| N
+  linkStyle 0 stroke:#8c8c8c,stroke-width:2px
+  linkStyle 1 stroke:#cf222e,stroke-width:2px
+  linkStyle 2 stroke:#cf222e,stroke-width:2px
+  linkStyle 3 stroke:#cf222e,stroke-width:2px
+  linkStyle 4 stroke:#cf222e,stroke-width:2px
+  linkStyle 5 stroke:#cf222e,stroke-width:2px
+  linkStyle 6 stroke:#cf222e,stroke-width:2px
+  linkStyle 7 stroke:#cf222e,stroke-width:2px

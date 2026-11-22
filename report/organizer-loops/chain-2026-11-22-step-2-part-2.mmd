@@ -1,0 +1,12 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart LR
+  P0["continues from step 10"]:::stub
+  S11(["11 🖱️ Merge the bug and<br/>design branches for...<br/>reader's step<br/>todo"]):::plain
+  S12(["12 🖱️ Judge each<br/>friction round by using<br/>it<br/>reader's step<br/>todo"]):::plain
+  P0 --> S11
+  S11 --> S12
+  style S11 stroke:#7aa6d8,stroke-width:4px
+  style S12 stroke:#7aa6d8,stroke-width:4px
+  classDef plain fill:#ffffff,color:#111111
+  classDef current fill:#eaf1ff,color:#111111
+  classDef stub fill:#ffffff,stroke:#999999,stroke-dasharray:4 3,color:#555555

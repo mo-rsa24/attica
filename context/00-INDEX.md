@@ -46,8 +46,8 @@ The things nobody could say yet. Each carries who or what would settle it.
 - [ ] Which of the two role systems is meant to survive. Both are enforced today, in different
       apps. Would settle it: a decision from the product owner. See
       [Organizer § What people get wrong](world/organizer.md#what-people-get-wrong).
-- [ ] Whether the four vestigial booking tables are kept deliberately or are dead weight nobody
-      removed. Would settle it: the product owner. See
+- [x] The four booking tables other than `scheduling.Booking` are retired by the owner's decision.
+      New work adds nothing to them, and their rows and APIs stay for now. See
       [Booking § What people get wrong](world/booking.md#what-people-get-wrong).
 - [ ] What a successful event means to an organizer, in their own words, well enough to measure.
       "Facilitates a successful event" is the mission; the measurable version does not exist yet.

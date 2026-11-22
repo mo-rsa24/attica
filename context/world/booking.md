@@ -44,11 +44,11 @@ the two, holding the window while payment resolves.
 
 **Bookings against a draft become real only at publish.** ✅
 
-`finalize_draft_bookings` at `backend/main/scheduling/services.py:1814` takes a draft, the event it
+`finalize_draft_bookings` at `backend/main/scheduling/services.py:1839` takes a draft, the event it
 was published into, and the organizer, and settles the draft's bookings against the real event.
 Before publish, what the organizer has accumulated is provisional.
 
-📊 Drawn in [Two doors in, one line through](artifacts/scenes/scheduling-process-flows/figure-explainer.md#figure-3-two-doors-in-one-line-through).
+📊 Drawn in [Two doors in, one line through](artifacts/scenes/scheduling-process-flows/figure-explainer.md#figure-3-two-doors-in-one-line-through), with every status in [the booking's states](../../artifacts/results/how-the-whole-event-moves/booking-states.png) and its place in [the five-party swimlane](../../artifacts/results/how-the-whole-event-moves/whole-event-swimlane.png).
 
 ## Why the project cares
 
@@ -80,33 +80,33 @@ believed to have failed).
 
 Navigation: ⬅️ [How it shows up in the data](#how-it-shows-up-in-the-data) | 📋 [TOC](#table-of-contents) | [Next](#where-this-came-from) ➡️
 
-**Five tables are called Booking. Only `scheduling.Booking` is live.** ✅
+**Five tables are called Booking, and `scheduling.Booking` is the one that survives.** ✅
 
 | Model | State | Evidence |
 |---|---|---|
-| `scheduling.Booking` | **live** | Used across 9 files in `scheduling/`: services, views, serializers, admin, tests, and four seed commands |
-| `vendors.Booking` | vestigial | Referenced only by `vendors/management/commands/load_bookings.py` and `events/admin.py` |
-| `artists.ArtistBooking` | vestigial | Referenced only by `events/admin.py` |
-| `locations.VenueBooking` | vestigial | Referenced only by `events/admin.py`, where the comment calls it "the new VenueBooking model" |
-| `chat.Booking` | vestigial | One lazy import inside a function at `events/views.py:133` |
+| `scheduling.Booking` | **survives** | Used across 9 files in `scheduling/`: services, views, serializers, admin, tests, and four seed commands |
+| `vendors.Booking` | retired, API still live | 5 rows. Its REST API at `vendors/api_urls.py:21`, the Django admin, `vendors/management/commands/load_bookings.py` and one fixture use it. No frontend code calls it. See [what still uses the vendor booking](../../artifacts/results/what-still-uses-the-vendor-booking/README.md) |
+| `artists.ArtistBooking` | retired | Referenced only by `events/admin.py` |
+| `locations.VenueBooking` | retired | Referenced only by `events/admin.py`, where the comment calls it "the new VenueBooking model" |
+| `chat.Booking` | retired, screens still use it | 0 rows. `frontend/src/components/booking/BookingModal.jsx:98` posts to it, `frontend/src/EventOrganizerDashboard.jsx:253` and `frontend/src/MyEventsPage.jsx:409` read it, and `events/views.py:133` reads it for the event manifest |
 
 **The admin makes all five look equally real, which is how the day gets lost.** ✅
 
-`events/admin.py` imports and registers the four vestigial ones alongside the live one. Someone
-orienting themselves through the Django admin sees five booking tables and no indication that four
-of them are dead. There is also a `vendors.BookingRequest`, unrelated to the live
+`events/admin.py` imports and registers the four retired ones alongside the one that survives.
+Someone orienting themselves through the Django admin sees five booking tables and no indication
+that only one has a future. There is also a `vendors.BookingRequest`, unrelated to the live
 `scheduling.BookingRequest`.
 
-**Whether the four are kept deliberately is not established.** 🔍
+**The four other tables are retired by the owner's decision.** ✅
 
-They may be an earlier design nobody removed, or they may be intended for something. Nothing in the
-repository says. This is on the [index's Still open list](../00-INDEX.md#still-open).
+New work adds nothing to them, and their rows and APIs stay in place for now. The decision is in
+[the decisions for the organizer loops](../../artifacts/drips/attica-organizer-loops/YOUR_DECISIONS.md).
 
 **Expecting a booking to appear the moment a provider says yes in chat.** 🔍
 
 Agreement in a [chat thread](chat-room.md#what-a-bid-is) is not a booking. A bid being accepted and
 a booking row existing are different events, and the chat models carry their own `Booking` (the
-vestigial one above), which makes this easy to get backwards.
+retired one above), which makes this easy to get backwards.
 
 ## Where this came from
 
@@ -115,7 +115,10 @@ Navigation: ⬅️ [What people get wrong](#what-people-get-wrong) | 📋 [TOC](
 | What | How it was established | When |
 |---|---|---|
 | Five models are named some variant of Booking | Listed every `class` in every `models.py` under `backend/main/` | 2026-08-22 |
-| `scheduling.Booking` is the live one | Grepped for importers of each; counted 9 files in `scheduling/` against 1 or 2 elsewhere | 2026-08-22 |
-| All four vestigial ones are registered in the admin | Read `backend/main/events/admin.py:4-6` | 2026-08-22 |
-| `finalize_draft_bookings` settles draft bookings at publish | Read `backend/main/scheduling/services.py:1814` | 2026-08-22 |
+| `scheduling.Booking` survives and the other four are retired | The owner's decision in [the decisions for the organizer loops](../../artifacts/drips/attica-organizer-loops/YOUR_DECISIONS.md) | 2026-11-22 |
+| `scheduling.Booking` has the most importers in the backend | Grepped for importers of each; counted 9 files in `scheduling/` against 1 or 2 elsewhere | 2026-08-22 |
+| `chat.Booking` is still reached from screens | Read the cited frontend files; on a database copy, `GET /api/chat/bookings/?role=organizer` returned 200 and `POST /api/chat/bookings/` reached validation with 400 | 2026-11-22 |
+| `vendors.Booking` has a live API and no frontend caller | [What still uses the vendor booking](../../artifacts/results/what-still-uses-the-vendor-booking/README.md) | 2026-11-22 |
+| All four retired ones are registered in the admin | Read `backend/main/events/admin.py:4-6` | 2026-08-22 |
+| `finalize_draft_bookings` settles draft bookings at publish | Read `backend/main/scheduling/services.py:1839` | 2026-11-22 |
 | The ordering request, then acceptance, then booking | Inferred from the model set and the service names. Not driven live | 2026-08-22 |

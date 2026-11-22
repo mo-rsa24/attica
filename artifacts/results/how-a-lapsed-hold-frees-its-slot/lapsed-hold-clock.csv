@@ -1,0 +1,5 @@
+record,moment,time (UTC),after the hold ran out
+1,hold ran out,16:27:22.289165,0
+1,search by demo_rival releases it,16:28:22.293726,+60.005 s
+1,demo_organizer notified,16:28:22.295892,+60.007 s
+1,demo_provider notified,16:28:22.296037,+60.007 s

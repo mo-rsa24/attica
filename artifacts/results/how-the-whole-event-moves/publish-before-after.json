@@ -1,0 +1,153 @@
+{
+ "title": "The stranded publish: main against the bug loop's branch, same database and same steps",
+ "before": {
+  "label": "Main, commit e86185c",
+  "boxes": [
+   {
+    "id": "a",
+    "title": "1 guest",
+    "sub": "publish: no hold, HTTP 200, skipped, draft link lost",
+    "col": 0,
+    "row": 0
+   },
+   {
+    "id": "b",
+    "title": "Hold again",
+    "sub": "HTTP 400, refused",
+    "col": 1,
+    "row": 0
+   },
+   {
+    "id": "c",
+    "title": "Publish again",
+    "sub": "0 bookings, slot 0 of 1",
+    "col": 2,
+    "row": 0
+   },
+   {
+    "id": "d",
+    "title": "200 guests",
+    "sub": "publish: hold refused, HTTP 200, draft link lost",
+    "col": 0,
+    "row": 1
+   },
+   {
+    "id": "e",
+    "title": "Hold again",
+    "sub": "HTTP 400, refused",
+    "col": 1,
+    "row": 1
+   },
+   {
+    "id": "f",
+    "title": "Publish again",
+    "sub": "0 bookings, slot 0 of 1",
+    "col": 2,
+    "row": 1
+   }
+  ],
+  "arrows": [
+   [
+    "a",
+    "b"
+   ],
+   [
+    "b",
+    "c"
+   ],
+   [
+    "d",
+    "e"
+   ],
+   [
+    "e",
+    "f"
+   ]
+  ],
+  "problems": [
+   {
+    "box": "c",
+    "note": "stuck for good"
+   },
+   {
+    "box": "f",
+    "note": "stuck for good"
+   }
+  ]
+ },
+ "after": {
+  "label": "loop/bugs, commit ae9e672",
+  "boxes": [
+   {
+    "id": "a",
+    "title": "1 guest",
+    "sub": "publish: no hold, HTTP 200, skipped, draft link kept",
+    "col": 0,
+    "row": 0,
+    "status": "changed"
+   },
+   {
+    "id": "b",
+    "title": "Hold again",
+    "sub": "HTTP 201, slot held",
+    "col": 1,
+    "row": 0,
+    "status": "changed"
+   },
+   {
+    "id": "c",
+    "title": "Publish again",
+    "sub": "1 booking, slot 1 of 1",
+    "col": 2,
+    "row": 0,
+    "status": "changed"
+   },
+   {
+    "id": "d",
+    "title": "200 guests",
+    "sub": "publish: hold refused, HTTP 200, draft link kept",
+    "col": 0,
+    "row": 1,
+    "status": "changed"
+   },
+   {
+    "id": "e",
+    "title": "Hold again",
+    "sub": "HTTP 409, capacity still counts guests",
+    "col": 1,
+    "row": 1
+   },
+   {
+    "id": "f",
+    "title": "Publish again",
+    "sub": "0 bookings, waits on P-1",
+    "col": 2,
+    "row": 1
+   }
+  ],
+  "arrows": [
+   [
+    "a",
+    "b"
+   ],
+   [
+    "b",
+    "c"
+   ],
+   [
+    "d",
+    "e"
+   ],
+   [
+    "e",
+    "f"
+   ]
+  ],
+  "gains": [
+   {
+    "box": "c",
+    "note": "recovered: 1 booking"
+   }
+  ]
+ }
+}

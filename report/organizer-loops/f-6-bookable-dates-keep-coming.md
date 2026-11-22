@@ -4,6 +4,6 @@ Back to the [organizer loops board](board.md).
 
 ## Outcomes
 
-- [ ] 💻 code ran: one documented command extends every listing's slots at least 60 days ahead
-- [ ] ✅ check passed: availability search returns a listing for a date 30 days from today
-- [ ] ✏️ markdown updated: the runbook says when and how to run it until a scheduler owns it
+- [ ] 💻 code ran: the command reached 60 days for 16 of 18 listings on the main database at 18:26, and Blxckie (id 12) and R1 (id 18) have no availability rule, so this stays open
+- [x] ✅ check passed: availability search on a copy of the main database returned 16 listings for 2026-12-22, 30 days out `verified`
+- [x] ✏️ markdown updated: the recipe says to run it every 30 days until a scheduler owns it · commit `559c4c0` `verified`

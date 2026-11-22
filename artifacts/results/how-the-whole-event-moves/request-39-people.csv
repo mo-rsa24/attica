@@ -1,0 +1,3 @@
+record,role in this request,user id,user_type,is_active
+39,organizer who asked,72,organizer,1
+39,listing owner who accepted,64,artist,1

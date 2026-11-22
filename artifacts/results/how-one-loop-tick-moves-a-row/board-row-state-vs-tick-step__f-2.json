@@ -1,0 +1,84 @@
+{
+  "read_at": "2026-11-22T18:31:03+02:00",
+  "row": {
+    "id": "F-2",
+    "label": "F-2 Browser tests really log in",
+    "owner": "bug",
+    "state": "done",
+    "started": "2026-11-22T18:16:15+02:00",
+    "updated": "2026-11-22T18:16:15+02:00",
+    "finished": "2026-11-22T18:16:15+02:00",
+    "needs": [
+      "F-1"
+    ],
+    "proof": "code ran: the end-to-end helper stores the login under the key the app reads; check passed: a Playwright run reaches the organizer's page, with each test's real result recorded; markdown updated: the runbook says how to read the suite's results",
+    "note": "owner said yes with the tightened autosave check; suite on F-2 alone: 7 passed, 1 stale marker, 1 skipped"
+  },
+  "needs": [
+    {
+      "id": "F-1",
+      "state": "done",
+      "finished": "2026-11-22T15:00:39+02:00"
+    }
+  ],
+  "questions": [
+    {
+      "id": 1,
+      "question": "F-2: yes to this diff and proof? Login helper fixed, suite 7 passed, 1 stale marker for F-3, 1 skipped. Changes are uncommitted on loop/bugs.",
+      "holds": "F-2",
+      "default": "wait for the owner",
+      "by": "bug",
+      "state": "answered",
+      "asked": "2026-11-22T15:07:50+02:00",
+      "answer": "Yes to F-2's diff and proof, with one change first. Given by the owner at 18:14. In the autosave test in frontend/tests/e2e/create-event.spec.ts, replace the JSON.stringify toContain check with: const step1 = draftAfter?.data?.steps?.step1 ?? {}; expect([step1.name, step1.eventName]).toContain('Autosave Test Event'); These are the two real fields the wizard saves. Rerun the suite. If the result is still 7 passed, 1 stale marker and 1 skipped, the yes stands, so commit F-2. If the result differs, stop and ask again. This yes covers F-2 only.",
+      "answered": "2026-11-22T18:15:06+02:00"
+    }
+  ],
+  "session": {
+    "id": "e0506187",
+    "name": "Loop 1: Bugs"
+  },
+  "branch": "loop/bugs",
+  "head": "ae9e672",
+  "commits_since_base": 7,
+  "row_commit": "201ec9a",
+  "status": [],
+  "diff": [
+    {
+      "file": "frontend/tests/e2e/create-event.spec.ts",
+      "added": "19",
+      "removed": "5"
+    },
+    {
+      "file": "runbook/running-the-web-app/running-the-tests.md",
+      "added": "30",
+      "removed": "1"
+    }
+  ],
+  "new_tests": [
+    "reaches the organizer dashboard as the seeded organizer"
+  ],
+  "spec_write_at_base": {
+    "line": 27,
+    "text": "if (tokens?.access) localStorage.setItem('authTokens', JSON.stringify(tokens));"
+  },
+  "spec_write_now": {
+    "line": 27,
+    "text": "if (tokens?.access) localStorage.setItem('tokens', JSON.stringify(tokens));"
+  },
+  "auth_line_7": "const stored = localStorage.getItem('tokens');",
+  "outcomes_ticked": 0,
+  "outcomes_total": 3,
+  "stages_reached": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": true,
+    "7": true,
+    "8": true,
+    "9": false,
+    "10": true
+  }
+}

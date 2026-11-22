@@ -1,0 +1,51 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart LR
+  classDef plain fill:#ffffff,stroke:#222222,stroke-width:2px,color:#111111
+  classDef bad fill:#fff0f0,stroke:#cf222e,stroke-width:3px,color:#111111
+  classDef absent fill:#f4f4f4,stroke:#8c8c8c,stroke-width:2px,stroke-dasharray:5 4,color:#555555
+  N["no request"]:::plain
+  DR["draft<br/>nothing writes it"]:::absent
+  PE["pending<br/>48-hour expiry"]:::plain
+  AP["approved<br/>no booking yet"]:::plain
+  BK["approved<br/>with a booking"]:::plain
+  ST["approved, no booking, no draft<br/>STUCK for good"]:::bad
+  CO["counter_proposed"]:::plain
+  DE["declined"]:::plain
+  WI["withdrawn"]:::plain
+  EX["expired"]:::plain
+  N -->|"works: organizer asks<br/>services.py:514"| PE
+  PE -->|"works: provider accepts, draft<br/>services.py:767"| AP
+  PE -->|"works: provider accepts, event<br/>services.py:911"| BK
+  PE -->|"BROKEN: 200 guests refused, 409<br/>services.py:358"| PE
+  PE -->|"works: provider declines<br/>services.py:979"| DE
+  PE -->|"works: provider counters<br/>services.py:1058"| CO
+  CO -->|"works: organizer accepts<br/>services.py:1145"| AP
+  CO -->|"works: organizer rejects<br/>services.py:1252"| DE
+  PE -.->|"missing: API only, no screen<br/>services.py:2319"| WI
+  CO -.->|"missing: API only, no screen<br/>services.py:2319"| WI
+  PE -.->|"missing: command, nothing runs it<br/>services.py:2670"| EX
+  CO -.->|"missing: never expires<br/>services.py:2661"| EX
+  AP -.->|"missing: no way to back out<br/>services.py:2314"| WI
+  AP -->|"BROKEN: publish after a refused hold<br/>services.py:1924"| ST
+  N -.->|"missing: no writer<br/>models.py:302"| DR
+  AP -->|"BROKEN: publish with no hold<br/>services.py:1924"| ST
+  PE -->|"works: accepts after publish<br/>services.py:1926"| BK
+  AP -->|"works: hold, then publish<br/>see the hold picture"| BK
+  linkStyle 0 stroke:#1a7f37,stroke-width:2px
+  linkStyle 1 stroke:#1a7f37,stroke-width:2px
+  linkStyle 2 stroke:#1a7f37,stroke-width:2px
+  linkStyle 3 stroke:#cf222e,stroke-width:2px
+  linkStyle 4 stroke:#1a7f37,stroke-width:2px
+  linkStyle 5 stroke:#1a7f37,stroke-width:2px
+  linkStyle 6 stroke:#1a7f37,stroke-width:2px
+  linkStyle 7 stroke:#1a7f37,stroke-width:2px
+  linkStyle 8 stroke:#8c8c8c,stroke-width:2px
+  linkStyle 9 stroke:#8c8c8c,stroke-width:2px
+  linkStyle 10 stroke:#8c8c8c,stroke-width:2px
+  linkStyle 11 stroke:#8c8c8c,stroke-width:2px
+  linkStyle 12 stroke:#8c8c8c,stroke-width:2px
+  linkStyle 13 stroke:#cf222e,stroke-width:2px
+  linkStyle 14 stroke:#8c8c8c,stroke-width:2px
+  linkStyle 15 stroke:#cf222e,stroke-width:2px
+  linkStyle 16 stroke:#1a7f37,stroke-width:2px
+  linkStyle 17 stroke:#1a7f37,stroke-width:2px

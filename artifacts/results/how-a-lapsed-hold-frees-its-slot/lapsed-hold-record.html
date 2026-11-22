@@ -1,0 +1,43 @@
+<title>Lapsed Hold Record</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+/* One full-width database record, with its sources in a closed disclosure. */
+:root { --bg:#f5f6f8; --fg:#1f2430; --muted:#5b6472; --line:#c9ced6; --sheet:#ffffff; --accent:#1e6fd9;
+  --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#14171c; --fg:#e7eaef; --muted:#a3acb9; --line:#39404b; --sheet:#ffffff; --accent:#7db3f5; color-scheme:dark } }
+:root[data-theme="dark"] { --bg:#14171c; --fg:#e7eaef; --muted:#a3acb9; --line:#39404b; --sheet:#ffffff; --accent:#7db3f5; color-scheme:dark }
+body { background:var(--bg); color:var(--fg); font-family:var(--body); font-size:16px; line-height:1.55 }
+main { display:grid; gap:18px; padding-block:24px 40px; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px)) }
+h1 { margin:0; font-size:clamp(1.35rem,2.4vw,1.9rem); line-height:1.2; font-weight:600; text-wrap:balance }
+.lede { margin:6px 0 0; max-width:68ch; color:var(--muted) }
+.frame { overflow-x:auto; background:var(--sheet); border:1px solid var(--line); border-radius:6px }
+.frame img { display:block; width:100%; min-width:980px; max-width:none; height:auto }
+details { max-width:76ch; border-top:1px solid var(--line); padding-top:12px }
+summary { cursor:pointer; font-weight:600 }
+summary:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+h2 { margin:18px 0 2px; font-size:1rem }
+details p { margin:0 0 8px }
+code { font-family:var(--mono); font-size:.88em; overflow-wrap:anywhere }
+</style>
+<main>
+  <header>
+    <h1>One run-out hold, followed through six tables</h1>
+    <p class="lede">Another organizer's availability search frees the slot and sends both notifications. These are test rows from one scripted run, not production data.</p>
+  </header>
+  <div class="frame">
+    <img src="lapsed-hold-through-six-tables.png" width="3272" height="3324" alt="Eight cards. The first lists seven database writes in order. The second shows the hold running out at 16:27:22 and the search releasing it about 60 seconds later. The other six show the before and after values in the slot, booking request, checkout session, audit log, outbox and notification tables.">
+  </div>
+  <details>
+    <summary>Where this comes from and what it cannot say</summary>
+    <h2>The data</h2>
+    <p>Every row value comes from one capture of the code at commit <code>c65dbda</code> on a throwaway in-memory test database. The users are the fixtures <code>demo_organizer</code>, <code>demo_rival</code> and <code>demo_provider</code>. The request returned HTTP 200 after 18 queries.</p>
+    <h2>The 60 seconds</h2>
+    <p>The test moved the hold one minute into the past, so 60 seconds says nothing about how long a real hold waits. The capture did not measure a real delay.</p>
+    <h2>Read from the code, outside the capture</h2>
+    <p>What can end the wait: <code>search_availability</code>, the provider's slot list, reserving slots for a request, <code>create_booking</code>, <code>finalize_draft_bookings</code>, <code>reschedule_booking</code>, and the hand-run commands <code>expire_checkout_holds</code> and <code>expire_draft_holds</code>. A search of the repo's config files at that commit found no schedule for those commands.</p>
+    <p>All seven writes sit inside one <code>transaction.atomic</code> block in <code>release_checkout_session</code>.</p>
+    <h2>The original expiry time</h2>
+    <p>The release overwrites <code>hold_expires_at</code> on the session and <code>draft_hold_expires_at</code> on the request, and none of the seven writes keeps the old value. In normal use the earlier <code>checkout.started</code> audit row stores it. This test moved the time with a direct update, so that row does not hold the 16:27:22 value.</p>
+  </details>
+</main>

@@ -1,0 +1,22 @@
+{
+ "resource_shown_under_confirmed": true,
+ "hold_before_publish": "ConflictError: Slot capacity exceeded for window 2026-11-24T07:00:00+00:00 - 2026-11-24T20:00:0",
+ "publish_status": 200,
+ "booking_publish_summary": {
+  "finalized_request_ids": [],
+  "skipped_request_ids": [
+   39
+  ],
+  "released_request_ids": []
+ },
+ "page_badge_published": true,
+ "warning_on_page_after_publish": null,
+ "failed_api_calls": [],
+ "after_publish": {
+  "draft_status": "published",
+  "request_status": "approved",
+  "request_still_on_draft": false,
+  "bookings_for_request": 0,
+  "retry_hold": "PolicyViolationError: All checkout requests must belong to the same event draft."
+ }
+}

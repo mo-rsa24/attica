@@ -1,0 +1,12 @@
+record,a working hold and publish writes,table,code,request 39 has
+39,hold: a checkout session,scheduling_checkoutsession,services.py:1363,0 rows
+39,hold: capacity reserved on the slot,scheduling_availabilityslot,services.py:369,capacity_reserved 0
+39,hold: session and expiry on the request,scheduling_bookingrequest,services.py:1397,all blank
+39,hold: owner told it started,notifications_notification,services.py:1428,0 rows
+39,audit: checkout.started,scheduling_auditlog,services.py:1445,0 rows
+39,outbox: checkout.started,scheduling_outboxevent,services.py:1455,0 rows
+39,publish: the booking,scheduling_booking,services.py:677,0 rows
+39,audit: booking.created,scheduling_auditlog,services.py:705,0 rows
+39,outbox: booking.confirmed,scheduling_outboxevent,services.py:715,0 rows
+39,publish: owner told it is confirmed,notifications_notification,services.py:1879,0 rows
+39,publish: organizer told it is confirmed,notifications_notification,services.py:1892,0 rows

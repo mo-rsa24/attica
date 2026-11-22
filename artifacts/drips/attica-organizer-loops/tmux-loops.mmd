@@ -1,0 +1,28 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart TB
+    YOU(["You, 20:30 to 22:00<br/>Ctrl+b n to switch loops"])
+
+    subgraph TMUX["tmux session: attica-loops, one window per loop"]
+        direction LR
+        SETUP["setup<br/>tonight, then finished"]
+        BUGS["bugs<br/>from 22 Nov<br/>branch loop/bugs"]
+        ARCH["architecture<br/>from 22 Nov<br/>changes no app code"]
+        DESIGN["design<br/>from 25 Nov<br/>branch loop/design"]
+        ORG["organizer<br/>from 27 Nov<br/>branch loop/organizer"]
+        FRICTION["friction<br/>from 2 Dec<br/>one branch per round"]
+    end
+
+    BOARD[("Progress board, built by setup<br/>which step is ready, who owns it, its proof")]
+    APP["App lock<br/>one loop at a time on ports 8000 and 5173"]
+    CAL["Google Calendar<br/>17 evening blocks"]
+
+    CAL -->|"tells you what to review"| YOU
+    YOU -->|"yes, or what to change"| TMUX
+    TMUX <-->|"every tick: claim a step, prove it"| BOARD
+    TMUX -.->|"only while running the app"| APP
+
+    classDef plain fill:#ffffff,stroke:#222222,stroke-width:2px,color:#111111
+    classDef tonight fill:#ffd8a8,stroke:#e8590c,stroke-width:3px,color:#111111
+    class YOU,DESIGN,ORG,FRICTION,BOARD,APP,CAL plain
+    class SETUP,BUGS,ARCH tonight
+    style TMUX fill:#eaf1ff,stroke:#a8c7fa,stroke-width:3px

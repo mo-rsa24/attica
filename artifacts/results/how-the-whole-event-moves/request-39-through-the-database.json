@@ -1,0 +1,163 @@
+{
+  "title": "Booking request {id}: accepted, its hold refused, published, and no booking written",
+  "root": ".",
+  "max_chars": 90,
+  "per_row": 2,
+  "files": [
+    {
+      "id": "written",
+      "path": "request-39-rows-written.csv",
+      "title": "Every row written for this request, in time order (2026-11-22)",
+      "key": "record",
+      "neighbours": 0,
+      "red": [],
+      "columns": ["step", "when (UTC)", "after", "table", "row", "what the row says", "written by"]
+    },
+    {
+      "id": "missing",
+      "path": "request-39-missing-writes.csv",
+      "title": "What a working hold and publish write, and what this request has",
+      "key": "record",
+      "neighbours": 0,
+      "red": ["request 39 has"],
+      "columns": ["a working hold and publish writes", "table", "code", "request 39 has"]
+    },
+    {
+      "id": "moments",
+      "path": "request-39-no-row-moments.csv",
+      "title": "{n} moments that left no row (their results come from the run's record, failed-hold-screen.json)",
+      "key": "record",
+      "neighbours": 0,
+      "red": ["rows left"],
+      "columns": ["comes after step", "what happened", "code", "result", "rows left"]
+    },
+    {
+      "id": "notifications",
+      "path": "request-39-notifications.csv",
+      "title": "notifications_notification: two messages, no booking behind either",
+      "key": "record",
+      "neighbours": 0,
+      "red": ["notification_type", "link_type"],
+      "columns": ["id", "notification_type", "link_type", "link_id", "recipient_id", "sender_id", "is_read", "created_at"],
+      "notes": [
+        {"text": "The owner's link says booking, but its id is the request's.", "style": "warn"},
+        {"text": "The organizer's type says booking_confirmed, and no booking exists.", "style": "warn"}
+      ]
+    },
+    {
+      "id": "request",
+      "path": "request-39-booking-request.csv",
+      "title": "scheduling_bookingrequest: the request as it ended",
+      "key": "id",
+      "neighbours": 0,
+      "red": ["status", "event_draft_id", "checkout_session_id", "draft_hold_expires_at"],
+      "columns": ["id", "status", "organizer_id", "resource_id", "event_id", "event_draft_id", "attendee_count", "requested_start_at", "reviewed_by_id", "reviewed_at", "checkout_session_id", "draft_hold_expires_at"],
+      "notes": [
+        {"text": "Still {request.status}, with no hold and no draft, so a new hold is refused.", "style": "warn"}
+      ]
+    },
+    {
+      "id": "booking",
+      "path": "request-39-booking.csv",
+      "title": "scheduling_booking: where the booking should be",
+      "key": "record",
+      "neighbours": 0,
+      "red": ["source_request_id", "id", "status", "event_id", "start_at"],
+      "columns": ["source_request_id", "id", "status", "event_id", "start_at"],
+      "notes": [
+        {"text": "No row has source_request_id {id}. Publish still answered HTTP 200.", "style": "warn"}
+      ]
+    },
+    {
+      "id": "draft",
+      "path": "request-39-draft.csv",
+      "title": "events_eventdraft: the draft it was on",
+      "key": "record",
+      "neighbours": 0,
+      "red": ["id", "published_event_id"],
+      "columns": ["id", "status", "current_step", "published_event_id", "organizer_id", "created_at", "published_at"]
+    },
+    {
+      "id": "event",
+      "path": "request-39-event.csv",
+      "title": "events_event: the event publish created",
+      "neighbours": 0,
+      "red": ["id", "date"],
+      "columns": ["id", "status", "date", "guest_count", "organizer_id", "created_at"],
+      "notes": [
+        {"text": "Its date is {event.date}, the day of publish, because this draft held no date (events/views.py:355).", "style": "warn"},
+        {"text": "The request asks for {request.requested_start_at}.", "style": "warn"}
+      ]
+    },
+    {
+      "id": "audit",
+      "path": "request-39-audit.csv",
+      "title": "scheduling_auditlog: nothing after the accept",
+      "key": "record",
+      "neighbours": 0,
+      "red": ["action"],
+      "columns": ["id", "action", "actor_id", "status after", "created_at"]
+    },
+    {
+      "id": "outbox",
+      "path": "request-39-outbox.csv",
+      "title": "scheduling_outboxevent: nothing after the accept",
+      "key": "record",
+      "neighbours": 0,
+      "red": ["event_type", "status"],
+      "columns": ["id", "event_type", "status", "attempts", "created_at"],
+      "notes": [
+        {"text": "Both are unsent because the run started no outbox worker.", "style": "muted"}
+      ]
+    },
+    {
+      "id": "listing",
+      "path": "request-39-listing.csv",
+      "title": "scheduling_marketplaceresource: the artist listing",
+      "neighbours": 0,
+      "red": ["id", "owner_id"],
+      "columns": ["id", "resource_type", "artist_id", "owner_id", "timezone", "is_active"]
+    },
+    {
+      "id": "slot",
+      "path": "request-39-slot.csv",
+      "title": "scheduling_availabilityslot: the window it asked for",
+      "neighbours": 0,
+      "red": ["capacity_total", "capacity_reserved"],
+      "columns": ["resource_id", "id", "start_at", "end_at", "capacity_total", "capacity_reserved", "is_bookable", "version"],
+      "notes": [
+        {"text": "{request.attendee_count} guests against capacity {slot.capacity_total}: services.py:358 refuses the hold, so capacity_reserved stays {slot.capacity_reserved}.", "style": "warn"}
+      ]
+    },
+    {
+      "id": "people",
+      "path": "request-39-people.csv",
+      "title": "users_customuser: the two accounts, by role and id",
+      "key": "record",
+      "neighbours": 0,
+      "red": ["user id"],
+      "columns": ["role in this request", "user id", "user_type", "is_active"]
+    },
+    {
+      "id": "other",
+      "path": "request-39-other-tables.csv",
+      "title": "Other tables that could hold a row for it",
+      "key": "record",
+      "neighbours": 0,
+      "red": ["rows for this record"],
+      "columns": ["table", "rows for this record", "why"],
+      "notes": [
+        {"text": "The undone incident write is read from the code and was not run.", "style": "muted"}
+      ]
+    }
+  ],
+  "joins": [
+    {"from": "request.id", "to": "booking.source_request_id", "label": "request 39\nshould appear here"},
+    {"from": "draft.published_event_id", "to": "event.id"},
+    {"from": "request.resource_id", "to": "listing.id"},
+    {"from": "listing.id", "to": "slot.resource_id"}
+  ],
+  "notes": [
+    {"text": "Read-only from a copy of the dev database after the failed-hold run at commit e86185c. People appear as role and id. request-39-read.py checks every code line against that commit.", "style": "muted"}
+  ]
+}

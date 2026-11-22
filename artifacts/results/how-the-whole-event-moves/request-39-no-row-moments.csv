@@ -1,0 +1,5 @@
+record,comes after step,what happened,code,result,rows left
+39,9,hold tried: 200 guests against capacity 1,services.py:358,ConflictError: Slot capacity exceeded,0 rows
+39,9,review popup reads status approved,"ListingReview.jsx:42, ListingReview.jsx:75",listed under Confirmed,0 rows
+39,12,"publish looks for a live hold, finds none","services.py:1856, services.py:1924",skipped_request_ids: 39,0 rows
+39,13,hold tried again after publish,services.py:1335,PolicyViolationError: All checkout requests must belong to the same event draft.,0 rows

@@ -1,0 +1,5 @@
+record,field,before,after
+1,capacity_reserved,1,0
+other,capacity_total,1,not changed
+other,version,1,not changed
+other,updated_at,16:28:22.262272,not changed

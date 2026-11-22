@@ -48,12 +48,14 @@ providers while the event is still being built. See [Event
 draft](event-draft.md#what-an-event-draft-is). Nothing in the model requires one of the two to be
 set, so a request belonging to neither is legal.
 
-**It can expire on its own.** ✅
+**It expires only when someone runs a command, and only while `pending`.** ✅
 
-`expires_at` is a nullable datetime, and `expire_pending_booking_requests` is a management command.
-An unanswered request is not left pending forever, provided someone runs the command.
+`create_request` sets `expires_at` 48 hours ahead. `expire_pending_booking_requests` moves `pending`
+requests past that time to `expired`, and nothing runs the command on a schedule. A
+`counter_proposed` request never expires, because the command selects only `pending`
+(`backend/main/scheduling/services.py:2661`).
 
-📊 Drawn in [Seven states, and the provider owns five of them](artifacts/scenes/scheduling-process-flows/figure-explainer.md#figure-2-seven-states-and-the-provider-owns-five-of-them).
+📊 Drawn in [Seven states, and the provider owns five of them](artifacts/scenes/scheduling-process-flows/figure-explainer.md#figure-2-seven-states-and-the-provider-owns-five-of-them), with every change proved in [the booking request's states](../../artifacts/results/how-the-whole-event-moves/request-states.png) and its place in [the five-party swimlane](../../artifacts/results/how-the-whole-event-moves/whole-event-swimlane.png).
 
 ## Why the project cares
 
@@ -118,5 +120,6 @@ Navigation: ⬅️ [What people get wrong](#what-people-get-wrong) | 📋 [TOC](
 | The seven statuses and the default of `pending` | Read `backend/main/scheduling/models.py:300-341` | 2026-08-22 |
 | Both `event` and `event_draft` are nullable | Read the same block | 2026-08-22 |
 | Expiry is a management command | Listed `backend/main/scheduling/management/commands/`; `expire_pending_booking_requests.py` present | 2026-08-22 |
-| The request creation path is `create_request` | Read `backend/main/scheduling/services.py:386` | 2026-08-22 |
+| Expiry covers only `pending`, and a `counter_proposed` request past its time stays as it is | Ran the command on a database copy, in [every state change with its result](../../artifacts/results/how-the-whole-event-moves/transitions.md) | 2026-11-22 |
+| The request creation path is `create_request` | Read `backend/main/scheduling/services.py:422` | 2026-11-22 |
 | Whether approval creates a booking directly | Not established; the two paths were not driven | 2026-08-22 |
