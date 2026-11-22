@@ -29,6 +29,25 @@ PAST_START_MESSAGE = "This event's start is in the past. Choose a future date an
 NEGATIVE_PRICE_MESSAGE = "The ticket price cannot be negative."
 
 
+BOOKING_RECORD_MODELS = {
+    "scheduling.Booking",
+    "vendors.Booking",
+    "chat.Booking",
+    "artists.ArtistBooking",
+    "locations.VenueBooking",
+}
+
+
+def _records_on_event(event):
+    """Count the tickets and bookings that deleting this event would remove."""
+    bookings = sum(
+        relation.related_model._default_manager.filter(**{relation.field.name: event}).count()
+        for relation in Event._meta.related_objects
+        if relation.related_model._meta.label in BOOKING_RECORD_MODELS
+    )
+    return event.tickets.count(), bookings
+
+
 def _aware(value):
     return timezone.make_aware(value) if value and timezone.is_naive(value) else value
 
@@ -81,6 +100,26 @@ class EventViewSet(viewsets.ModelViewSet):
         instance = serializer.instance
         validated_data = serializer.validated_data
         serializer.save(**_enforce_published_guard(instance, validated_data))
+
+    def destroy(self, request, *args, **kwargs):
+        event = self.get_object()
+        with transaction.atomic():
+            Event.objects.select_for_update().get(pk=event.pk)
+            tickets, bookings = _records_on_event(event)
+            if tickets or bookings:
+                return Response(
+                    {
+                        "detail": (
+                            f"This event has {tickets} ticket record(s) and {bookings} booking(s), "
+                            "so it cannot be deleted."
+                        ),
+                        "tickets": tickets,
+                        "bookings": bookings,
+                    },
+                    status=status.HTTP_409_CONFLICT,
+                )
+            self.perform_destroy(event)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=True, methods=['post'], url_path='publish', permission_classes=[IsAuthenticated])
     def publish(self, request, pk=None):
