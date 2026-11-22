@@ -43,8 +43,8 @@ list](sources.md).
 
 The things nobody could say yet. Each carries who or what would settle it.
 
-- [ ] Which of the two role systems is meant to survive. Both are enforced today, in different
-      apps. Would settle it: a decision from the product owner. See
+- [x] Which of the two role systems is meant to survive: the many-to-many `roles`, chosen by the
+      product owner on 2026-11-22. See
       [Organizer § What people get wrong](world/organizer.md#what-people-get-wrong).
 - [ ] Whether the four vestigial booking tables are kept deliberately or are dead weight nobody
       removed. Would settle it: the product owner. See

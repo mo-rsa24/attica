@@ -249,7 +249,7 @@ export default function EventOrganizerDashboard() {
 
         // Fetch all data in parallel
         const [eventsRes, bookingsRes, schedReqRes, schedBookRes] = await Promise.all([
-          fetch('/api/events/my/', { headers }),
+          fetch('/api/events/my-events/', { headers }),
           fetch('/api/chat/bookings/?role=organizer', { headers }),
           fetch('/api/scheduling/requests/?role=organizer', { headers }),
           fetch('/api/scheduling/bookings/?role=organizer', { headers }),
