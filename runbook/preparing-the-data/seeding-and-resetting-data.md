@@ -78,25 +78,38 @@ not run. Run it, then run this again.
 
 Navigation: ⬅️ [2. Seed the booking scenarios](#2-seed-the-booking-scenarios) | 📋 [Contents](#contents) | [Next](#4-the-test-accounts) ➡️
 
-`unverified`
+`ran 2026-11-22 on a database copy, branch loop/bugs`
 
-**This is the step that gets forgotten, and its symptom looks like a bug.** Without it the
-availability search returns nothing and the calendar timeline is empty, even though providers exist
-and look correct.
+**This is the step that gets forgotten.** Dates past the last run have no `AvailabilitySlot` rows.
+Availability search can still list a provider for those dates by reading its rule directly, so a
+search result alone does not prove the slots exist.
 
 ```bash
 python manage.py materialize_availability_slots --days 90
 ```
 
-✅ It writes `AvailabilitySlot` rows from the `AvailabilityRule` rows that `seed_marketplace`
-created. Confirm by searching availability at `/scheduling` and getting results.
+**When to run it**
 
-The expected-output block that used to sit here in [the original QA guide](../sources/booking-test-guide-original.md) was the output of
-`seed_booking_workflow`, pasted under the wrong command. It has been removed rather than guessed
-at; fill it in the next time you run this.
+Run it at least once every 30 days until a scheduler owns this job. Each run writes 90 days ahead,
+so a 30-day gap still leaves 60 bookable days. The background worker `expire_and_materialize` only
+expires stale requests and writes no slots, despite its name.
 
-❌ Search still returns nothing: check that `seed_marketplace` actually created rules, since this
-command has nothing to materialize without them.
+Running it on the development database changes `backend/main/db.sqlite3`, which is committed to git.
+
+✅ Real output on a database copy, 2026-11-22:
+
+```
+Materialization complete: rules=16 created=1376 updated=0 skipped_nonexistent=0 range=2026-11-22..2027-02-20
+Listings with no active rule reaching 2027-02-20: 2
+  id=12 Blxckie
+  id=18 R1
+```
+
+A second run on the same day reports `created=0 updated=0`, so repeating it is safe.
+
+❌ A listing appears under `no active rule`: the command cannot extend it, because it has no rule
+reaching that date. Give it one with [the availability recipe](preparing-artist-availability.md#1-make-an-artist-bookable-from-scratch),
+or extend its rule's end date.
 
 <details>
 <summary><b>Why availability is two layers</b></summary>

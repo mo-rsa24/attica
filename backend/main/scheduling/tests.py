@@ -1733,3 +1733,54 @@ class ResourceOwnerFilterTests(TestCase):
         self.assertEqual(response.status_code, 200)
         rows = response.data["results"] if isinstance(response.data, dict) else response.data
         self.assertEqual([row["id"] for row in rows], [self.resource.id])
+
+
+class MaterializeSlotsCommandTests(TestCase):
+    def setUp(self):
+        from users.models import CustomUser
+
+        self.today = timezone.localdate()
+        self.owner = CustomUser.objects.create_user(username="slots_owner", password="pw12345!")
+        self.covered = self._make_listing("Covered Listing")
+        self.short_rule = self._make_listing("Short Rule Listing")
+        self.no_rule = self._make_listing("No Rule Listing")
+        self._make_rule(self.covered, effective_end_date=None)
+        self._make_rule(self.short_rule, effective_end_date=self.today + timedelta(days=10))
+
+    def _make_listing(self, name):
+        return MarketplaceResource.objects.create(
+            owner=self.owner,
+            resource_type=MarketplaceResource.ResourceType.VENDOR,
+            display_name=name,
+            timezone="UTC",
+            city="Johannesburg",
+            is_active=True,
+        )
+
+    def _make_rule(self, resource, effective_end_date):
+        return AvailabilityRule.objects.create(
+            resource=resource,
+            name=f"{resource.display_name} rule",
+            timezone="UTC",
+            frequency=AvailabilityRule.Frequency.DAILY,
+            effective_start_date=self.today,
+            effective_end_date=effective_end_date,
+            local_start_time=time(10, 0),
+            local_end_time=time(12, 0),
+            capacity=1,
+        )
+
+    def test_extends_sixty_days_and_names_listings_it_cannot_reach(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        output = StringIO()
+        call_command("materialize_availability_slots", "--days", "60", stdout=output)
+
+        last_slot = AvailabilitySlot.objects.filter(resource=self.covered).order_by("-start_at").first()
+        self.assertEqual(last_slot.start_at.date(), self.today + timedelta(days=60))
+        text = output.getvalue()
+        self.assertIn(f"id={self.short_rule.id} Short Rule Listing", text)
+        self.assertIn(f"id={self.no_rule.id} No Rule Listing", text)
+        self.assertNotIn(f"id={self.covered.id} Covered Listing", text)

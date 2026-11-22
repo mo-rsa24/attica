@@ -3,7 +3,9 @@ from __future__ import annotations
 from datetime import date
 
 from django.core.management.base import BaseCommand, CommandError
+from django.db.models import Q
 
+from scheduling.models import AvailabilityRule, MarketplaceResource
 from scheduling.services import materialize_availability_slots
 
 
@@ -47,3 +49,24 @@ class Command(BaseCommand):
                 f"range={result['range_start']}..{result['range_end']}"
             )
         )
+        self._report_unreached_listings(date.fromisoformat(result["range_end"]), options["resource_id"])
+
+    def _report_unreached_listings(self, range_end: date, resource_id: int | None):
+        reaching_rules = AvailabilityRule.objects.filter(
+            is_active=True,
+            effective_start_date__lte=range_end,
+        ).filter(Q(effective_end_date__isnull=True) | Q(effective_end_date__gte=range_end))
+        unreached = (
+            MarketplaceResource.objects.filter(is_active=True)
+            .exclude(id__in=reaching_rules.values("resource_id"))
+            .order_by("id")
+        )
+        if resource_id:
+            unreached = unreached.filter(id=resource_id)
+        if not unreached:
+            return
+        self.stdout.write(
+            self.style.WARNING(f"Listings with no active rule reaching {range_end}: {len(unreached)}")
+        )
+        for listing in unreached:
+            self.stdout.write(self.style.WARNING(f"  id={listing.id} {listing.display_name}"))
