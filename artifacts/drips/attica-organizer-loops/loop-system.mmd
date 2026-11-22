@@ -1,0 +1,29 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart TB
+    YOU(["You<br/>approve decisions in calendar blocks"])
+    BOARD[("Progress board<br/>every step, its owner, its proof")]
+    CAL["Google Calendar<br/>one block per loop"]
+
+    subgraph STANDING["Three standing loops"]
+        ARCH["Architecture loop<br/>state machines, workflows, HLD"]
+        DESIGN["Design loop<br/>tokens, components, screens"]
+        BUGS["Bug loop<br/>keeps the app and tests true"]
+    end
+
+    subgraph TURNS["Organizer loops: one runs at a time"]
+        S1["1. Sign up, sign in"] --> S2["2. Home, navigation"] --> S3["3. Create event"] --> S4["4. Book venue"] --> S5["5. Book artist"] --> S6["6. Book services"] --> S7["7. Ticket buyers"] --> S8["8. Tours, profile, posts"]
+    end
+
+    ARCH -->|"the flow to build"| TURNS
+    DESIGN -->|"the screens and parts"| TURNS
+    TURNS -->|"bugs found"| BUGS
+    BUGS -->|"green tests"| TURNS
+    TURNS -.->|"proof of each step"| BOARD
+    BOARD -.->|"ready blocks"| CAL
+    CAL -.-> YOU
+    YOU -.->|"yes or change"| BOARD
+
+    classDef plain fill:#ffffff,stroke:#222222,stroke-width:2px,color:#111111
+    class YOU,BOARD,CAL,ARCH,DESIGN,BUGS,S1,S2,S3,S4,S5,S6,S7,S8 plain
+    style STANDING fill:#eaf1ff,stroke:#a8c7fa,stroke-width:3px
+    style TURNS fill:#eaf1ff,stroke:#a8c7fa,stroke-width:3px

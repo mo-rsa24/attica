@@ -1,0 +1,11 @@
+record,real accept writes,table,code,this record has
+14,audit: request.created,scheduling_auditlog,services.py:520,0 rows
+14,outbox: request.created,scheduling_outboxevent,services.py:531,0 rows
+14,provider told of the request,notifications_notification,services.py:548,0 rows
+14,capacity reserved on the slot,scheduling_availabilityslot,services.py:638,capacity_reserved 0
+14,audit: booking.created,scheduling_auditlog,services.py:705,0 rows
+14,outbox: booking.confirmed,scheduling_outboxevent,services.py:715,0 rows
+14,"who accepted, and when",scheduling_bookingrequest,services.py:913,both blank
+14,audit: request.approved,scheduling_auditlog,services.py:921,0 rows
+14,outbox: request.approved,scheduling_outboxevent,services.py:928,0 rows
+14,"organizer told, with both ids",notifications_notification,services.py:943,0 rows

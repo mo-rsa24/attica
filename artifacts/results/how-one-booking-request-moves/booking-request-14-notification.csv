@@ -1,0 +1,2 @@
+record,id,notification_type,link_type,link_id,recipient_id,sender_id,is_read,created_at,read_at,data
+14,10,booking_confirmed,confirmed_booking,1,72,65,1,2026-02-28 21:34:20.873734,2026-02-28 21:35:31.125735,{}

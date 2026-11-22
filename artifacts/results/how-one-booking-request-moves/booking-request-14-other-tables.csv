@@ -1,0 +1,9 @@
+record,table,rows for this record,why
+14,scheduling_checkoutsession,0,only draft-linked requests take a hold
+14,scheduling_calendarevent,0,table holds 0 rows; no code writes it
+14,scheduling_idempotencyrecord,0,written only when a client sends a key
+14,scheduling_bookingconflictincident,0,written only on a conflict
+14,scheduling_review,0,the one review belongs to booking 2
+14,chat_chatroom,0,no chat between these two accounts
+14,chat_chatbid,0,no bid between these two accounts
+14,the four unused booking tables,0,"chat, artists, locations, vendors"

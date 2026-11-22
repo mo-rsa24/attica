@@ -1,0 +1,3306 @@
+{
+  "question": "How much friction does the existing create-event wizard have?",
+  "commit": "0fc6dad5052bfb9f14e44c35fa126542c68fcef7",
+  "branch": "fix-maintenance-worker-import",
+  "measured_on": "2026-11-22",
+  "event_date_used": "2026-11-25",
+  "units": {
+    "screens": "distinct wizard routes visited",
+    "clicks": "clicks from Get started to Publish now",
+    "questions": "distinct controls answered on the measured path",
+    "seconds": "scripted machine seconds from the first click to the publish response"
+  },
+  "real_database_sha256": {
+    "before": "a7ff87b5cf2bc8841b2eac6870b7edb034da1e532b6a7306242894bfb1e2100e",
+    "after": "a7ff87b5cf2bc8841b2eac6870b7edb034da1e532b6a7306242894bfb1e2100e",
+    "match": true
+  },
+  "medians_and_spread": {
+    "screens": {
+      "median": 9,
+      "min": 9,
+      "max": 9,
+      "range": 0
+    },
+    "clicks": {
+      "median": 29,
+      "min": 29,
+      "max": 29,
+      "range": 0
+    },
+    "questions": {
+      "median": 15,
+      "min": 15,
+      "max": 15,
+      "range": 0
+    },
+    "seconds": {
+      "median": 5.453,
+      "min": 5.181,
+      "max": 5.771,
+      "range": 0.59
+    },
+    "clicks_on_controls": {
+      "median": 19,
+      "min": 19,
+      "max": 19,
+      "range": 0
+    },
+    "clicks_into_fields": {
+      "median": 9,
+      "min": 9,
+      "max": 9,
+      "range": 0
+    },
+    "clicks_in_file_dialog": {
+      "median": 1,
+      "min": 1,
+      "max": 1,
+      "range": 0
+    },
+    "questions_enforced": {
+      "median": 6,
+      "min": 6,
+      "max": 6,
+      "range": 0
+    }
+  },
+  "per_screen_median": [
+    {
+      "screen": "create-event-splash",
+      "route": "/createEvent",
+      "clicks": {
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "range": 0
+      },
+      "questions": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "questions_enforced": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "visible_controls": {
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "range": 0
+      },
+      "visible_fields": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "visible_buttons": {
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "range": 0
+      },
+      "seconds": {
+        "median": 0.185,
+        "min": 0.181,
+        "max": 0.206,
+        "range": 0.025
+      },
+      "controls_covered_by_site_navbar": [
+        "Exit"
+      ],
+      "scroll_y_on_arrival": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "question_names": [],
+      "enforced_question_names": []
+    },
+    {
+      "screen": "step1-event-details",
+      "route": "/listing/:id/step1",
+      "clicks": {
+        "median": 12,
+        "min": 12,
+        "max": 12,
+        "range": 0
+      },
+      "questions": {
+        "median": 10,
+        "min": 10,
+        "max": 10,
+        "range": 0
+      },
+      "questions_enforced": {
+        "median": 5,
+        "min": 5,
+        "max": 5,
+        "range": 0
+      },
+      "visible_controls": {
+        "median": 24,
+        "min": 24,
+        "max": 24,
+        "range": 0
+      },
+      "visible_fields": {
+        "median": 13,
+        "min": 13,
+        "max": 13,
+        "range": 0
+      },
+      "visible_buttons": {
+        "median": 11,
+        "min": 11,
+        "max": 11,
+        "range": 0
+      },
+      "seconds": {
+        "median": 1.108,
+        "min": 0.905,
+        "max": 1.148,
+        "range": 0.243
+      },
+      "controls_covered_by_site_navbar": [
+        "Questions?",
+        "Save & exit"
+      ],
+      "scroll_y_on_arrival": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "question_names": [
+        "event name",
+        "description",
+        "region",
+        "theme",
+        "expected capacity",
+        "start date",
+        "start time",
+        "end date",
+        "end time",
+        "event type"
+      ],
+      "enforced_question_names": [
+        "event name",
+        "description",
+        "region",
+        "start date",
+        "start time"
+      ]
+    },
+    {
+      "screen": "step3-time-window",
+      "route": "/listing/:id/step3",
+      "clicks": {
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "range": 0
+      },
+      "questions": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "questions_enforced": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "visible_controls": {
+        "median": 20,
+        "min": 20,
+        "max": 20,
+        "range": 0
+      },
+      "visible_fields": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "visible_buttons": {
+        "median": 20,
+        "min": 20,
+        "max": 20,
+        "range": 0
+      },
+      "seconds": {
+        "median": 1.292,
+        "min": 1.279,
+        "max": 1.326,
+        "range": 0.047
+      },
+      "controls_covered_by_site_navbar": [
+        "Open booking summary",
+        "Save & exit"
+      ],
+      "scroll_y_on_arrival": {
+        "median": 702,
+        "min": 700,
+        "max": 702,
+        "range": 2
+      },
+      "question_names": [],
+      "enforced_question_names": []
+    },
+    {
+      "screen": "step3-providers",
+      "route": "/listing/:id/step3",
+      "clicks": {
+        "median": 2,
+        "min": 2,
+        "max": 2,
+        "range": 0
+      },
+      "questions": {
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "range": 0
+      },
+      "questions_enforced": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "visible_controls": {
+        "median": 12,
+        "min": 12,
+        "max": 12,
+        "range": 0
+      },
+      "visible_fields": {
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "range": 0
+      },
+      "visible_buttons": {
+        "median": 11,
+        "min": 11,
+        "max": 11,
+        "range": 0
+      },
+      "seconds": {
+        "median": 0.575,
+        "min": 0.558,
+        "max": 0.593,
+        "range": 0.035
+      },
+      "controls_covered_by_site_navbar": [
+        "Open booking summary",
+        "Save & exit"
+      ],
+      "scroll_y_on_arrival": {
+        "median": 457,
+        "min": 457,
+        "max": 457,
+        "range": 0
+      },
+      "question_names": [
+        "which venue to request"
+      ],
+      "enforced_question_names": []
+    },
+    {
+      "screen": "step4-location",
+      "route": "/listing/:id/step4",
+      "clicks": {
+        "median": 3,
+        "min": 3,
+        "max": 3,
+        "range": 0
+      },
+      "questions": {
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "range": 0
+      },
+      "questions_enforced": {
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "range": 0
+      },
+      "visible_controls": {
+        "median": 5,
+        "min": 5,
+        "max": 5,
+        "range": 0
+      },
+      "visible_fields": {
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "range": 0
+      },
+      "visible_buttons": {
+        "median": 4,
+        "min": 4,
+        "max": 4,
+        "range": 0
+      },
+      "seconds": {
+        "median": 1.054,
+        "min": 1.04,
+        "max": 1.159,
+        "range": 0.119
+      },
+      "controls_covered_by_site_navbar": [
+        "Open booking summary",
+        "Save & exit"
+      ],
+      "scroll_y_on_arrival": {
+        "median": 129,
+        "min": 129,
+        "max": 129,
+        "range": 0
+      },
+      "question_names": [
+        "event address"
+      ],
+      "enforced_question_names": [
+        "event address"
+      ]
+    },
+    {
+      "screen": "step5-ticket-price",
+      "route": "/listing/:id/step5",
+      "clicks": {
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "range": 0
+      },
+      "questions": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "questions_enforced": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "visible_controls": {
+        "median": 12,
+        "min": 12,
+        "max": 12,
+        "range": 0
+      },
+      "visible_fields": {
+        "median": 2,
+        "min": 2,
+        "max": 2,
+        "range": 0
+      },
+      "visible_buttons": {
+        "median": 10,
+        "min": 10,
+        "max": 10,
+        "range": 0
+      },
+      "seconds": {
+        "median": 0.159,
+        "min": 0.147,
+        "max": 0.294,
+        "range": 0.147
+      },
+      "controls_covered_by_site_navbar": [
+        "Open booking summary",
+        "Save & exit"
+      ],
+      "scroll_y_on_arrival": {
+        "median": 129,
+        "min": 129,
+        "max": 129,
+        "range": 0
+      },
+      "question_names": [],
+      "enforced_question_names": []
+    },
+    {
+      "screen": "step6-stand-out",
+      "route": "/listing/:id/step6",
+      "clicks": {
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "range": 0
+      },
+      "questions": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "questions_enforced": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "visible_controls": {
+        "median": 2,
+        "min": 2,
+        "max": 2,
+        "range": 0
+      },
+      "visible_fields": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "visible_buttons": {
+        "median": 2,
+        "min": 2,
+        "max": 2,
+        "range": 0
+      },
+      "seconds": {
+        "median": 0.171,
+        "min": 0.143,
+        "max": 0.179,
+        "range": 0.036
+      },
+      "controls_covered_by_site_navbar": [
+        "Open booking summary",
+        "Save & exit"
+      ],
+      "scroll_y_on_arrival": {
+        "median": 129,
+        "min": 129,
+        "max": 129,
+        "range": 0
+      },
+      "question_names": [],
+      "enforced_question_names": []
+    },
+    {
+      "screen": "step7-amenities",
+      "route": "/listing/:id/step7",
+      "clicks": {
+        "median": 3,
+        "min": 3,
+        "max": 3,
+        "range": 0
+      },
+      "questions": {
+        "median": 2,
+        "min": 2,
+        "max": 2,
+        "range": 0
+      },
+      "questions_enforced": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "visible_controls": {
+        "median": 15,
+        "min": 15,
+        "max": 15,
+        "range": 0
+      },
+      "visible_fields": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "visible_buttons": {
+        "median": 15,
+        "min": 15,
+        "max": 15,
+        "range": 0
+      },
+      "seconds": {
+        "median": 0.295,
+        "min": 0.291,
+        "max": 0.343,
+        "range": 0.052
+      },
+      "controls_covered_by_site_navbar": [],
+      "scroll_y_on_arrival": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "question_names": [
+        "amenity: bar",
+        "amenity: card payments"
+      ],
+      "enforced_question_names": []
+    },
+    {
+      "screen": "step8-media",
+      "route": "/listing/:id/step8",
+      "clicks": {
+        "median": 3,
+        "min": 3,
+        "max": 3,
+        "range": 0
+      },
+      "questions": {
+        "median": 1,
+        "min": 1,
+        "max": 1,
+        "range": 0
+      },
+      "questions_enforced": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "visible_controls": {
+        "median": 4,
+        "min": 4,
+        "max": 4,
+        "range": 0
+      },
+      "visible_fields": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "visible_buttons": {
+        "median": 4,
+        "min": 4,
+        "max": 4,
+        "range": 0
+      },
+      "seconds": {
+        "median": 0.366,
+        "min": 0.352,
+        "max": 0.392,
+        "range": 0.04
+      },
+      "controls_covered_by_site_navbar": [
+        "Open booking summary",
+        "Save & exit"
+      ],
+      "scroll_y_on_arrival": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "question_names": [
+        "event image"
+      ],
+      "enforced_question_names": []
+    },
+    {
+      "screen": "review-and-publish",
+      "route": "/listing/:id/review",
+      "clicks": {
+        "median": 2,
+        "min": 2,
+        "max": 2,
+        "range": 0
+      },
+      "questions": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "questions_enforced": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "visible_controls": {
+        "median": 2,
+        "min": 2,
+        "max": 2,
+        "range": 0
+      },
+      "visible_fields": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "visible_buttons": {
+        "median": 2,
+        "min": 2,
+        "max": 2,
+        "range": 0
+      },
+      "seconds": {
+        "median": 0.247,
+        "min": 0.221,
+        "max": 0.263,
+        "range": 0.042
+      },
+      "controls_covered_by_site_navbar": [],
+      "scroll_y_on_arrival": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "range": 0
+      },
+      "question_names": [],
+      "enforced_question_names": []
+    }
+  ],
+  "runs": [
+    {
+      "mode": "full",
+      "draft_id": 46,
+      "published_event_id": 49,
+      "publish_status": 200,
+      "draft_status": "published",
+      "totals": {
+        "screens": 9,
+        "clicks": 29,
+        "clicks_on_controls": 19,
+        "clicks_into_fields": 9,
+        "clicks_in_file_dialog": 1,
+        "questions": 15,
+        "questions_enforced": 6,
+        "seconds": 5.181
+      },
+      "routes": [
+        "/createEvent",
+        "/listing/:id/step1",
+        "/listing/:id/step3",
+        "/listing/:id/step4",
+        "/listing/:id/step5",
+        "/listing/:id/step6",
+        "/listing/:id/step7",
+        "/listing/:id/step8",
+        "/listing/:id/review"
+      ],
+      "screens": [
+        {
+          "screen": "create-event-splash",
+          "route": "/createEvent",
+          "clicks": 1,
+          "clicks_on_controls": 1,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 1,
+          "visible_fields": 0,
+          "visible_buttons": 1,
+          "visible_control_names": [
+            "Get started"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Exit"
+          ],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.182
+        },
+        {
+          "screen": "step1-event-details",
+          "route": "/listing/:id/step1",
+          "clicks": 12,
+          "clicks_on_controls": 4,
+          "clicks_into_fields": 8,
+          "clicks_in_file_dialog": 0,
+          "questions": [
+            "event name",
+            "description",
+            "region",
+            "theme",
+            "expected capacity",
+            "start date",
+            "start time",
+            "end date",
+            "end time",
+            "event type"
+          ],
+          "questions_enforced": [
+            "event name",
+            "description",
+            "region",
+            "start date",
+            "start time"
+          ],
+          "visible_controls": 24,
+          "visible_fields": 13,
+          "visible_buttons": 11,
+          "visible_control_names": [
+            "eventName",
+            "description",
+            "Add genres (e.g., Amapiano, R&B)",
+            "Add tags (e.g., Outdoor, LGBTQ-friendly)",
+            "region",
+            "theme",
+            "capacity",
+            "videoUrl",
+            "startDate",
+            "startTime",
+            "endDate",
+            "endTime",
+            "additionalNotes",
+            "\ud83c\udfa4Concert",
+            "\ud83c\udfaaFestival",
+            "\ud83d\udc8dWedding",
+            "\ud83c\udf82Birthday Party",
+            "\ud83d\udcbcConference",
+            "\ud83e\udea9Club Night",
+            "\ud83e\udd42Gala / Formal",
+            "\ud83c\udf77Food & Wine",
+            "\ud83d\udee0\ufe0fWorkshop",
+            "Back",
+            "Save & Continue"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Questions?",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.905
+        },
+        {
+          "screen": "step3-time-window",
+          "route": "/listing/:id/step3",
+          "clicks": 1,
+          "clicks_on_controls": 1,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 20,
+          "visible_fields": 0,
+          "visible_buttons": 20,
+          "visible_control_names": [
+            "Back",
+            "Week",
+            "Day",
+            "Month",
+            "Today",
+            "Back",
+            "Next",
+            "Month",
+            "Week",
+            "Day",
+            "Agenda",
+            "22 Sun",
+            "23 Mon",
+            "24 Tue",
+            "25 Wed",
+            "26 Thu",
+            "27 Fri",
+            "28 Sat",
+            "6:00 PM \u2013 10:00 PMYour Event",
+            "Find Available Providers"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 700,
+          "seconds": 1.295
+        },
+        {
+          "screen": "step3-providers",
+          "route": "/listing/:id/step3",
+          "clicks": 2,
+          "clicks_on_controls": 2,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [
+            "which venue to request"
+          ],
+          "questions_enforced": [],
+          "visible_controls": 12,
+          "visible_fields": 1,
+          "visible_buttons": 11,
+          "visible_control_names": [
+            "Search venues\u2026",
+            "Adjust time",
+            "6:00 PM \u2013 10:00 PMYour Event",
+            "\ud83c\udfdf\ufe0fVenues",
+            "\ud83c\udfa4Artists",
+            "\ud83d\udee0\ufe0fVendors",
+            "Filters",
+            "Request to Book",
+            "Request to Book",
+            "Request to Book",
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 457,
+          "seconds": 0.575
+        },
+        {
+          "screen": "step4-location",
+          "route": "/listing/:id/step4",
+          "clicks": 3,
+          "clicks_on_controls": 2,
+          "clicks_into_fields": 1,
+          "clicks_in_file_dialog": 0,
+          "questions": [
+            "event address"
+          ],
+          "questions_enforced": [
+            "event address"
+          ],
+          "visible_controls": 5,
+          "visible_fields": 1,
+          "visible_buttons": 4,
+          "visible_control_names": [
+            "Start typing an address...",
+            "Zoom in",
+            "Zoom out",
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 129,
+          "seconds": 1.064
+        },
+        {
+          "screen": "step5-ticket-price",
+          "route": "/listing/:id/step5",
+          "clicks": 1,
+          "clicks_on_controls": 1,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 12,
+          "visible_fields": 2,
+          "visible_buttons": 10,
+          "visible_control_names": [
+            "INPUT",
+            "Full Refund (up to 24 hours before)Parti",
+            "-",
+            "+",
+            "Tiered Pricing",
+            "Promo Codes & Discounts",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "Custom Registration Questions",
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 129,
+          "seconds": 0.147
+        },
+        {
+          "screen": "step6-stand-out",
+          "route": "/listing/:id/step6",
+          "clicks": 1,
+          "clicks_on_controls": 1,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 2,
+          "visible_fields": 0,
+          "visible_buttons": 2,
+          "visible_control_names": [
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 129,
+          "seconds": 0.147
+        },
+        {
+          "screen": "step7-amenities",
+          "route": "/listing/:id/step7",
+          "clicks": 3,
+          "clicks_on_controls": 3,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [
+            "amenity: bar",
+            "amenity: card payments"
+          ],
+          "questions_enforced": [],
+          "visible_controls": 15,
+          "visible_fields": 0,
+          "visible_buttons": 15,
+          "visible_control_names": [
+            "Food TrucksGourmet street food options",
+            "Bar AvailableAlcoholic & non-alcoholic d",
+            "Merch StallSpace for selling merchandise",
+            "Wheelchair AccessibleRamps and accessibl",
+            "Outdoor SeatingComfortable open-air spot",
+            "Accepts CardsCashless payment options",
+            "Special Guest AppearanceCelebrity or ind",
+            "VIP AreaExclusive lounge access",
+            "Meet & GreetPhoto ops with talent",
+            "Live Q&AInteractive audience sessions",
+            "Photo BoothFun props and instant prints",
+            "Back",
+            "Open booking summary",
+            "Save & exit",
+            "Next Step"
+          ],
+          "controls_covered_by_site_navbar": [],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.292
+        },
+        {
+          "screen": "step8-media",
+          "route": "/listing/:id/step8",
+          "clicks": 3,
+          "clicks_on_controls": 2,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 1,
+          "questions": [
+            "event image"
+          ],
+          "questions_enforced": [],
+          "visible_controls": 4,
+          "visible_fields": 0,
+          "visible_buttons": 4,
+          "visible_control_names": [
+            "Drag your media here to uploadHigh-quali",
+            "Browse files",
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.353
+        },
+        {
+          "screen": "review-and-publish",
+          "route": "/listing/:id/review",
+          "clicks": 2,
+          "clicks_on_controls": 2,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 2,
+          "visible_fields": 0,
+          "visible_buttons": 2,
+          "visible_control_names": [
+            "Publish listing",
+            "Back to pricing (Step 6)"
+          ],
+          "controls_covered_by_site_navbar": [],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.221
+        }
+      ],
+      "click_log": [
+        {
+          "screen": "create-event-splash",
+          "kind": "control",
+          "label": "Get started"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into event name"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into description"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "control",
+          "label": "open region"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "control",
+          "label": "choose Gauteng"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into theme"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into expected capacity"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into start date"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into start time"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into end date"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into end time"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "control",
+          "label": "Concert card"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "control",
+          "label": "Save & Continue"
+        },
+        {
+          "screen": "step3-time-window",
+          "kind": "control",
+          "label": "Find Available Providers"
+        },
+        {
+          "screen": "step3-providers",
+          "kind": "control",
+          "label": "Request to Book: Rise Rooftop, Sandton"
+        },
+        {
+          "screen": "step3-providers",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "step4-location",
+          "kind": "field",
+          "label": "into event address"
+        },
+        {
+          "screen": "step4-location",
+          "kind": "control",
+          "label": "address suggestion"
+        },
+        {
+          "screen": "step4-location",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "step5-ticket-price",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "step6-stand-out",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "step7-amenities",
+          "kind": "control",
+          "label": "Bar Available"
+        },
+        {
+          "screen": "step7-amenities",
+          "kind": "control",
+          "label": "Accepts Cards"
+        },
+        {
+          "screen": "step7-amenities",
+          "kind": "control",
+          "label": "Next Step"
+        },
+        {
+          "screen": "step8-media",
+          "kind": "control",
+          "label": "Browse files"
+        },
+        {
+          "screen": "step8-media",
+          "kind": "file-dialog",
+          "label": "pick the file in the system dialog"
+        },
+        {
+          "screen": "step8-media",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "review-and-publish",
+          "kind": "control",
+          "label": "Publish listing"
+        },
+        {
+          "screen": "review-and-publish",
+          "kind": "control",
+          "label": "Publish now"
+        }
+      ],
+      "failed_requests": [],
+      "page_errors": [],
+      "outside_hosts_stubbed": [
+        "a.tile.openstreetmap.org",
+        "b.tile.openstreetmap.org",
+        "c.tile.openstreetmap.org",
+        "fonts.googleapis.com",
+        "images.pexels.com",
+        "images.unsplash.com",
+        "nominatim.openstreetmap.org",
+        "placehold.co",
+        "unpkg.com"
+      ],
+      "database_check": {
+        "draft_row_status": "published",
+        "event_row_id": 49,
+        "event_row_status": "published"
+      }
+    },
+    {
+      "mode": "full",
+      "draft_id": 46,
+      "published_event_id": 49,
+      "publish_status": 200,
+      "draft_status": "published",
+      "totals": {
+        "screens": 9,
+        "clicks": 29,
+        "clicks_on_controls": 19,
+        "clicks_into_fields": 9,
+        "clicks_in_file_dialog": 1,
+        "questions": 15,
+        "questions_enforced": 6,
+        "seconds": 5.771
+      },
+      "routes": [
+        "/createEvent",
+        "/listing/:id/step1",
+        "/listing/:id/step3",
+        "/listing/:id/step4",
+        "/listing/:id/step5",
+        "/listing/:id/step6",
+        "/listing/:id/step7",
+        "/listing/:id/step8",
+        "/listing/:id/review"
+      ],
+      "screens": [
+        {
+          "screen": "create-event-splash",
+          "route": "/createEvent",
+          "clicks": 1,
+          "clicks_on_controls": 1,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 1,
+          "visible_fields": 0,
+          "visible_buttons": 1,
+          "visible_control_names": [
+            "Get started"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Exit"
+          ],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.185
+        },
+        {
+          "screen": "step1-event-details",
+          "route": "/listing/:id/step1",
+          "clicks": 12,
+          "clicks_on_controls": 4,
+          "clicks_into_fields": 8,
+          "clicks_in_file_dialog": 0,
+          "questions": [
+            "event name",
+            "description",
+            "region",
+            "theme",
+            "expected capacity",
+            "start date",
+            "start time",
+            "end date",
+            "end time",
+            "event type"
+          ],
+          "questions_enforced": [
+            "event name",
+            "description",
+            "region",
+            "start date",
+            "start time"
+          ],
+          "visible_controls": 24,
+          "visible_fields": 13,
+          "visible_buttons": 11,
+          "visible_control_names": [
+            "eventName",
+            "description",
+            "Add genres (e.g., Amapiano, R&B)",
+            "Add tags (e.g., Outdoor, LGBTQ-friendly)",
+            "region",
+            "theme",
+            "capacity",
+            "videoUrl",
+            "startDate",
+            "startTime",
+            "endDate",
+            "endTime",
+            "additionalNotes",
+            "\ud83c\udfa4Concert",
+            "\ud83c\udfaaFestival",
+            "\ud83d\udc8dWedding",
+            "\ud83c\udf82Birthday Party",
+            "\ud83d\udcbcConference",
+            "\ud83e\udea9Club Night",
+            "\ud83e\udd42Gala / Formal",
+            "\ud83c\udf77Food & Wine",
+            "\ud83d\udee0\ufe0fWorkshop",
+            "Back",
+            "Save & Continue"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Questions?",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 0,
+          "seconds": 1.108
+        },
+        {
+          "screen": "step3-time-window",
+          "route": "/listing/:id/step3",
+          "clicks": 1,
+          "clicks_on_controls": 1,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 20,
+          "visible_fields": 0,
+          "visible_buttons": 20,
+          "visible_control_names": [
+            "Back",
+            "Week",
+            "Day",
+            "Month",
+            "Today",
+            "Back",
+            "Next",
+            "Month",
+            "Week",
+            "Day",
+            "Agenda",
+            "22 Sun",
+            "23 Mon",
+            "24 Tue",
+            "25 Wed",
+            "26 Thu",
+            "27 Fri",
+            "28 Sat",
+            "6:00 PM \u2013 10:00 PMYour Event",
+            "Find Available Providers"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 702,
+          "seconds": 1.292
+        },
+        {
+          "screen": "step3-providers",
+          "route": "/listing/:id/step3",
+          "clicks": 2,
+          "clicks_on_controls": 2,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [
+            "which venue to request"
+          ],
+          "questions_enforced": [],
+          "visible_controls": 12,
+          "visible_fields": 1,
+          "visible_buttons": 11,
+          "visible_control_names": [
+            "Search venues\u2026",
+            "Adjust time",
+            "6:00 PM \u2013 10:00 PMYour Event",
+            "\ud83c\udfdf\ufe0fVenues",
+            "\ud83c\udfa4Artists",
+            "\ud83d\udee0\ufe0fVendors",
+            "Filters",
+            "Request to Book",
+            "Request to Book",
+            "Request to Book",
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 457,
+          "seconds": 0.579
+        },
+        {
+          "screen": "step4-location",
+          "route": "/listing/:id/step4",
+          "clicks": 3,
+          "clicks_on_controls": 2,
+          "clicks_into_fields": 1,
+          "clicks_in_file_dialog": 0,
+          "questions": [
+            "event address"
+          ],
+          "questions_enforced": [
+            "event address"
+          ],
+          "visible_controls": 5,
+          "visible_fields": 1,
+          "visible_buttons": 4,
+          "visible_control_names": [
+            "Start typing an address...",
+            "Zoom in",
+            "Zoom out",
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 129,
+          "seconds": 1.159
+        },
+        {
+          "screen": "step5-ticket-price",
+          "route": "/listing/:id/step5",
+          "clicks": 1,
+          "clicks_on_controls": 1,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 12,
+          "visible_fields": 2,
+          "visible_buttons": 10,
+          "visible_control_names": [
+            "INPUT",
+            "Full Refund (up to 24 hours before)Parti",
+            "-",
+            "+",
+            "Tiered Pricing",
+            "Promo Codes & Discounts",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "Custom Registration Questions",
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 129,
+          "seconds": 0.294
+        },
+        {
+          "screen": "step6-stand-out",
+          "route": "/listing/:id/step6",
+          "clicks": 1,
+          "clicks_on_controls": 1,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 2,
+          "visible_fields": 0,
+          "visible_buttons": 2,
+          "visible_control_names": [
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 129,
+          "seconds": 0.171
+        },
+        {
+          "screen": "step7-amenities",
+          "route": "/listing/:id/step7",
+          "clicks": 3,
+          "clicks_on_controls": 3,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [
+            "amenity: bar",
+            "amenity: card payments"
+          ],
+          "questions_enforced": [],
+          "visible_controls": 15,
+          "visible_fields": 0,
+          "visible_buttons": 15,
+          "visible_control_names": [
+            "Food TrucksGourmet street food options",
+            "Bar AvailableAlcoholic & non-alcoholic d",
+            "Merch StallSpace for selling merchandise",
+            "Wheelchair AccessibleRamps and accessibl",
+            "Outdoor SeatingComfortable open-air spot",
+            "Accepts CardsCashless payment options",
+            "Special Guest AppearanceCelebrity or ind",
+            "VIP AreaExclusive lounge access",
+            "Meet & GreetPhoto ops with talent",
+            "Live Q&AInteractive audience sessions",
+            "Photo BoothFun props and instant prints",
+            "Back",
+            "Open booking summary",
+            "Save & exit",
+            "Next Step"
+          ],
+          "controls_covered_by_site_navbar": [],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.343
+        },
+        {
+          "screen": "step8-media",
+          "route": "/listing/:id/step8",
+          "clicks": 3,
+          "clicks_on_controls": 2,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 1,
+          "questions": [
+            "event image"
+          ],
+          "questions_enforced": [],
+          "visible_controls": 4,
+          "visible_fields": 0,
+          "visible_buttons": 4,
+          "visible_control_names": [
+            "Drag your media here to uploadHigh-quali",
+            "Browse files",
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.379
+        },
+        {
+          "screen": "review-and-publish",
+          "route": "/listing/:id/review",
+          "clicks": 2,
+          "clicks_on_controls": 2,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 2,
+          "visible_fields": 0,
+          "visible_buttons": 2,
+          "visible_control_names": [
+            "Publish listing",
+            "Back to pricing (Step 6)"
+          ],
+          "controls_covered_by_site_navbar": [],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.262
+        }
+      ],
+      "click_log": [
+        {
+          "screen": "create-event-splash",
+          "kind": "control",
+          "label": "Get started"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into event name"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into description"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "control",
+          "label": "open region"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "control",
+          "label": "choose Gauteng"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into theme"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into expected capacity"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into start date"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into start time"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into end date"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into end time"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "control",
+          "label": "Concert card"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "control",
+          "label": "Save & Continue"
+        },
+        {
+          "screen": "step3-time-window",
+          "kind": "control",
+          "label": "Find Available Providers"
+        },
+        {
+          "screen": "step3-providers",
+          "kind": "control",
+          "label": "Request to Book: Rise Rooftop, Sandton"
+        },
+        {
+          "screen": "step3-providers",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "step4-location",
+          "kind": "field",
+          "label": "into event address"
+        },
+        {
+          "screen": "step4-location",
+          "kind": "control",
+          "label": "address suggestion"
+        },
+        {
+          "screen": "step4-location",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "step5-ticket-price",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "step6-stand-out",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "step7-amenities",
+          "kind": "control",
+          "label": "Bar Available"
+        },
+        {
+          "screen": "step7-amenities",
+          "kind": "control",
+          "label": "Accepts Cards"
+        },
+        {
+          "screen": "step7-amenities",
+          "kind": "control",
+          "label": "Next Step"
+        },
+        {
+          "screen": "step8-media",
+          "kind": "control",
+          "label": "Browse files"
+        },
+        {
+          "screen": "step8-media",
+          "kind": "file-dialog",
+          "label": "pick the file in the system dialog"
+        },
+        {
+          "screen": "step8-media",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "review-and-publish",
+          "kind": "control",
+          "label": "Publish listing"
+        },
+        {
+          "screen": "review-and-publish",
+          "kind": "control",
+          "label": "Publish now"
+        }
+      ],
+      "failed_requests": [],
+      "page_errors": [],
+      "outside_hosts_stubbed": [
+        "a.tile.openstreetmap.org",
+        "b.tile.openstreetmap.org",
+        "c.tile.openstreetmap.org",
+        "fonts.googleapis.com",
+        "images.pexels.com",
+        "images.unsplash.com",
+        "nominatim.openstreetmap.org",
+        "placehold.co",
+        "unpkg.com"
+      ],
+      "database_check": {
+        "draft_row_status": "published",
+        "event_row_id": 49,
+        "event_row_status": "published"
+      }
+    },
+    {
+      "mode": "full",
+      "draft_id": 46,
+      "published_event_id": 49,
+      "publish_status": 200,
+      "draft_status": "published",
+      "totals": {
+        "screens": 9,
+        "clicks": 29,
+        "clicks_on_controls": 19,
+        "clicks_into_fields": 9,
+        "clicks_in_file_dialog": 1,
+        "questions": 15,
+        "questions_enforced": 6,
+        "seconds": 5.53
+      },
+      "routes": [
+        "/createEvent",
+        "/listing/:id/step1",
+        "/listing/:id/step3",
+        "/listing/:id/step4",
+        "/listing/:id/step5",
+        "/listing/:id/step6",
+        "/listing/:id/step7",
+        "/listing/:id/step8",
+        "/listing/:id/review"
+      ],
+      "screens": [
+        {
+          "screen": "create-event-splash",
+          "route": "/createEvent",
+          "clicks": 1,
+          "clicks_on_controls": 1,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 1,
+          "visible_fields": 0,
+          "visible_buttons": 1,
+          "visible_control_names": [
+            "Get started"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Exit"
+          ],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.201
+        },
+        {
+          "screen": "step1-event-details",
+          "route": "/listing/:id/step1",
+          "clicks": 12,
+          "clicks_on_controls": 4,
+          "clicks_into_fields": 8,
+          "clicks_in_file_dialog": 0,
+          "questions": [
+            "event name",
+            "description",
+            "region",
+            "theme",
+            "expected capacity",
+            "start date",
+            "start time",
+            "end date",
+            "end time",
+            "event type"
+          ],
+          "questions_enforced": [
+            "event name",
+            "description",
+            "region",
+            "start date",
+            "start time"
+          ],
+          "visible_controls": 24,
+          "visible_fields": 13,
+          "visible_buttons": 11,
+          "visible_control_names": [
+            "eventName",
+            "description",
+            "Add genres (e.g., Amapiano, R&B)",
+            "Add tags (e.g., Outdoor, LGBTQ-friendly)",
+            "region",
+            "theme",
+            "capacity",
+            "videoUrl",
+            "startDate",
+            "startTime",
+            "endDate",
+            "endTime",
+            "additionalNotes",
+            "\ud83c\udfa4Concert",
+            "\ud83c\udfaaFestival",
+            "\ud83d\udc8dWedding",
+            "\ud83c\udf82Birthday Party",
+            "\ud83d\udcbcConference",
+            "\ud83e\udea9Club Night",
+            "\ud83e\udd42Gala / Formal",
+            "\ud83c\udf77Food & Wine",
+            "\ud83d\udee0\ufe0fWorkshop",
+            "Back",
+            "Save & Continue"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Questions?",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 0,
+          "seconds": 1.148
+        },
+        {
+          "screen": "step3-time-window",
+          "route": "/listing/:id/step3",
+          "clicks": 1,
+          "clicks_on_controls": 1,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 20,
+          "visible_fields": 0,
+          "visible_buttons": 20,
+          "visible_control_names": [
+            "Back",
+            "Week",
+            "Day",
+            "Month",
+            "Today",
+            "Back",
+            "Next",
+            "Month",
+            "Week",
+            "Day",
+            "Agenda",
+            "22 Sun",
+            "23 Mon",
+            "24 Tue",
+            "25 Wed",
+            "26 Thu",
+            "27 Fri",
+            "28 Sat",
+            "6:00 PM \u2013 10:00 PMYour Event",
+            "Find Available Providers"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 702,
+          "seconds": 1.279
+        },
+        {
+          "screen": "step3-providers",
+          "route": "/listing/:id/step3",
+          "clicks": 2,
+          "clicks_on_controls": 2,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [
+            "which venue to request"
+          ],
+          "questions_enforced": [],
+          "visible_controls": 12,
+          "visible_fields": 1,
+          "visible_buttons": 11,
+          "visible_control_names": [
+            "Search venues\u2026",
+            "Adjust time",
+            "6:00 PM \u2013 10:00 PMYour Event",
+            "\ud83c\udfdf\ufe0fVenues",
+            "\ud83c\udfa4Artists",
+            "\ud83d\udee0\ufe0fVendors",
+            "Filters",
+            "Request to Book",
+            "Request to Book",
+            "Request to Book",
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 457,
+          "seconds": 0.593
+        },
+        {
+          "screen": "step4-location",
+          "route": "/listing/:id/step4",
+          "clicks": 3,
+          "clicks_on_controls": 2,
+          "clicks_into_fields": 1,
+          "clicks_in_file_dialog": 0,
+          "questions": [
+            "event address"
+          ],
+          "questions_enforced": [
+            "event address"
+          ],
+          "visible_controls": 5,
+          "visible_fields": 1,
+          "visible_buttons": 4,
+          "visible_control_names": [
+            "Start typing an address...",
+            "Zoom in",
+            "Zoom out",
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 129,
+          "seconds": 1.054
+        },
+        {
+          "screen": "step5-ticket-price",
+          "route": "/listing/:id/step5",
+          "clicks": 1,
+          "clicks_on_controls": 1,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 12,
+          "visible_fields": 2,
+          "visible_buttons": 10,
+          "visible_control_names": [
+            "INPUT",
+            "Full Refund (up to 24 hours before)Parti",
+            "-",
+            "+",
+            "Tiered Pricing",
+            "Promo Codes & Discounts",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "Custom Registration Questions",
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 129,
+          "seconds": 0.162
+        },
+        {
+          "screen": "step6-stand-out",
+          "route": "/listing/:id/step6",
+          "clicks": 1,
+          "clicks_on_controls": 1,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 2,
+          "visible_fields": 0,
+          "visible_buttons": 2,
+          "visible_control_names": [
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 129,
+          "seconds": 0.174
+        },
+        {
+          "screen": "step7-amenities",
+          "route": "/listing/:id/step7",
+          "clicks": 3,
+          "clicks_on_controls": 3,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [
+            "amenity: bar",
+            "amenity: card payments"
+          ],
+          "questions_enforced": [],
+          "visible_controls": 15,
+          "visible_fields": 0,
+          "visible_buttons": 15,
+          "visible_control_names": [
+            "Food TrucksGourmet street food options",
+            "Bar AvailableAlcoholic & non-alcoholic d",
+            "Merch StallSpace for selling merchandise",
+            "Wheelchair AccessibleRamps and accessibl",
+            "Outdoor SeatingComfortable open-air spot",
+            "Accepts CardsCashless payment options",
+            "Special Guest AppearanceCelebrity or ind",
+            "VIP AreaExclusive lounge access",
+            "Meet & GreetPhoto ops with talent",
+            "Live Q&AInteractive audience sessions",
+            "Photo BoothFun props and instant prints",
+            "Back",
+            "Open booking summary",
+            "Save & exit",
+            "Next Step"
+          ],
+          "controls_covered_by_site_navbar": [],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.291
+        },
+        {
+          "screen": "step8-media",
+          "route": "/listing/:id/step8",
+          "clicks": 3,
+          "clicks_on_controls": 2,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 1,
+          "questions": [
+            "event image"
+          ],
+          "questions_enforced": [],
+          "visible_controls": 4,
+          "visible_fields": 0,
+          "visible_buttons": 4,
+          "visible_control_names": [
+            "Drag your media here to uploadHigh-quali",
+            "Browse files",
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.366
+        },
+        {
+          "screen": "review-and-publish",
+          "route": "/listing/:id/review",
+          "clicks": 2,
+          "clicks_on_controls": 2,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 2,
+          "visible_fields": 0,
+          "visible_buttons": 2,
+          "visible_control_names": [
+            "Publish listing",
+            "Back to pricing (Step 6)"
+          ],
+          "controls_covered_by_site_navbar": [],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.263
+        }
+      ],
+      "click_log": [
+        {
+          "screen": "create-event-splash",
+          "kind": "control",
+          "label": "Get started"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into event name"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into description"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "control",
+          "label": "open region"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "control",
+          "label": "choose Gauteng"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into theme"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into expected capacity"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into start date"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into start time"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into end date"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into end time"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "control",
+          "label": "Concert card"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "control",
+          "label": "Save & Continue"
+        },
+        {
+          "screen": "step3-time-window",
+          "kind": "control",
+          "label": "Find Available Providers"
+        },
+        {
+          "screen": "step3-providers",
+          "kind": "control",
+          "label": "Request to Book: Rise Rooftop, Sandton"
+        },
+        {
+          "screen": "step3-providers",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "step4-location",
+          "kind": "field",
+          "label": "into event address"
+        },
+        {
+          "screen": "step4-location",
+          "kind": "control",
+          "label": "address suggestion"
+        },
+        {
+          "screen": "step4-location",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "step5-ticket-price",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "step6-stand-out",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "step7-amenities",
+          "kind": "control",
+          "label": "Bar Available"
+        },
+        {
+          "screen": "step7-amenities",
+          "kind": "control",
+          "label": "Accepts Cards"
+        },
+        {
+          "screen": "step7-amenities",
+          "kind": "control",
+          "label": "Next Step"
+        },
+        {
+          "screen": "step8-media",
+          "kind": "control",
+          "label": "Browse files"
+        },
+        {
+          "screen": "step8-media",
+          "kind": "file-dialog",
+          "label": "pick the file in the system dialog"
+        },
+        {
+          "screen": "step8-media",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "review-and-publish",
+          "kind": "control",
+          "label": "Publish listing"
+        },
+        {
+          "screen": "review-and-publish",
+          "kind": "control",
+          "label": "Publish now"
+        }
+      ],
+      "failed_requests": [],
+      "page_errors": [],
+      "outside_hosts_stubbed": [
+        "a.tile.openstreetmap.org",
+        "b.tile.openstreetmap.org",
+        "c.tile.openstreetmap.org",
+        "fonts.googleapis.com",
+        "images.pexels.com",
+        "images.unsplash.com",
+        "nominatim.openstreetmap.org",
+        "placehold.co",
+        "unpkg.com"
+      ],
+      "database_check": {
+        "draft_row_status": "published",
+        "event_row_id": 49,
+        "event_row_status": "published"
+      }
+    },
+    {
+      "mode": "full",
+      "draft_id": 46,
+      "published_event_id": 49,
+      "publish_status": 200,
+      "draft_status": "published",
+      "totals": {
+        "screens": 9,
+        "clicks": 29,
+        "clicks_on_controls": 19,
+        "clicks_into_fields": 9,
+        "clicks_in_file_dialog": 1,
+        "questions": 15,
+        "questions_enforced": 6,
+        "seconds": 5.363
+      },
+      "routes": [
+        "/createEvent",
+        "/listing/:id/step1",
+        "/listing/:id/step3",
+        "/listing/:id/step4",
+        "/listing/:id/step5",
+        "/listing/:id/step6",
+        "/listing/:id/step7",
+        "/listing/:id/step8",
+        "/listing/:id/review"
+      ],
+      "screens": [
+        {
+          "screen": "create-event-splash",
+          "route": "/createEvent",
+          "clicks": 1,
+          "clicks_on_controls": 1,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 1,
+          "visible_fields": 0,
+          "visible_buttons": 1,
+          "visible_control_names": [
+            "Get started"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Exit"
+          ],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.181
+        },
+        {
+          "screen": "step1-event-details",
+          "route": "/listing/:id/step1",
+          "clicks": 12,
+          "clicks_on_controls": 4,
+          "clicks_into_fields": 8,
+          "clicks_in_file_dialog": 0,
+          "questions": [
+            "event name",
+            "description",
+            "region",
+            "theme",
+            "expected capacity",
+            "start date",
+            "start time",
+            "end date",
+            "end time",
+            "event type"
+          ],
+          "questions_enforced": [
+            "event name",
+            "description",
+            "region",
+            "start date",
+            "start time"
+          ],
+          "visible_controls": 24,
+          "visible_fields": 13,
+          "visible_buttons": 11,
+          "visible_control_names": [
+            "eventName",
+            "description",
+            "Add genres (e.g., Amapiano, R&B)",
+            "Add tags (e.g., Outdoor, LGBTQ-friendly)",
+            "region",
+            "theme",
+            "capacity",
+            "videoUrl",
+            "startDate",
+            "startTime",
+            "endDate",
+            "endTime",
+            "additionalNotes",
+            "\ud83c\udfa4Concert",
+            "\ud83c\udfaaFestival",
+            "\ud83d\udc8dWedding",
+            "\ud83c\udf82Birthday Party",
+            "\ud83d\udcbcConference",
+            "\ud83e\udea9Club Night",
+            "\ud83e\udd42Gala / Formal",
+            "\ud83c\udf77Food & Wine",
+            "\ud83d\udee0\ufe0fWorkshop",
+            "Back",
+            "Save & Continue"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Questions?",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 0,
+          "seconds": 1.123
+        },
+        {
+          "screen": "step3-time-window",
+          "route": "/listing/:id/step3",
+          "clicks": 1,
+          "clicks_on_controls": 1,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 20,
+          "visible_fields": 0,
+          "visible_buttons": 20,
+          "visible_control_names": [
+            "Back",
+            "Week",
+            "Day",
+            "Month",
+            "Today",
+            "Back",
+            "Next",
+            "Month",
+            "Week",
+            "Day",
+            "Agenda",
+            "22 Sun",
+            "23 Mon",
+            "24 Tue",
+            "25 Wed",
+            "26 Thu",
+            "27 Fri",
+            "28 Sat",
+            "6:00 PM \u2013 10:00 PMYour Event",
+            "Find Available Providers"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 702,
+          "seconds": 1.288
+        },
+        {
+          "screen": "step3-providers",
+          "route": "/listing/:id/step3",
+          "clicks": 2,
+          "clicks_on_controls": 2,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [
+            "which venue to request"
+          ],
+          "questions_enforced": [],
+          "visible_controls": 12,
+          "visible_fields": 1,
+          "visible_buttons": 11,
+          "visible_control_names": [
+            "Search venues\u2026",
+            "Adjust time",
+            "6:00 PM \u2013 10:00 PMYour Event",
+            "\ud83c\udfdf\ufe0fVenues",
+            "\ud83c\udfa4Artists",
+            "\ud83d\udee0\ufe0fVendors",
+            "Filters",
+            "Request to Book",
+            "Request to Book",
+            "Request to Book",
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 457,
+          "seconds": 0.558
+        },
+        {
+          "screen": "step4-location",
+          "route": "/listing/:id/step4",
+          "clicks": 3,
+          "clicks_on_controls": 2,
+          "clicks_into_fields": 1,
+          "clicks_in_file_dialog": 0,
+          "questions": [
+            "event address"
+          ],
+          "questions_enforced": [
+            "event address"
+          ],
+          "visible_controls": 5,
+          "visible_fields": 1,
+          "visible_buttons": 4,
+          "visible_control_names": [
+            "Start typing an address...",
+            "Zoom in",
+            "Zoom out",
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 129,
+          "seconds": 1.04
+        },
+        {
+          "screen": "step5-ticket-price",
+          "route": "/listing/:id/step5",
+          "clicks": 1,
+          "clicks_on_controls": 1,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 12,
+          "visible_fields": 2,
+          "visible_buttons": 10,
+          "visible_control_names": [
+            "INPUT",
+            "Full Refund (up to 24 hours before)Parti",
+            "-",
+            "+",
+            "Tiered Pricing",
+            "Promo Codes & Discounts",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "Custom Registration Questions",
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 129,
+          "seconds": 0.153
+        },
+        {
+          "screen": "step6-stand-out",
+          "route": "/listing/:id/step6",
+          "clicks": 1,
+          "clicks_on_controls": 1,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 2,
+          "visible_fields": 0,
+          "visible_buttons": 2,
+          "visible_control_names": [
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 129,
+          "seconds": 0.143
+        },
+        {
+          "screen": "step7-amenities",
+          "route": "/listing/:id/step7",
+          "clicks": 3,
+          "clicks_on_controls": 3,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [
+            "amenity: bar",
+            "amenity: card payments"
+          ],
+          "questions_enforced": [],
+          "visible_controls": 15,
+          "visible_fields": 0,
+          "visible_buttons": 15,
+          "visible_control_names": [
+            "Food TrucksGourmet street food options",
+            "Bar AvailableAlcoholic & non-alcoholic d",
+            "Merch StallSpace for selling merchandise",
+            "Wheelchair AccessibleRamps and accessibl",
+            "Outdoor SeatingComfortable open-air spot",
+            "Accepts CardsCashless payment options",
+            "Special Guest AppearanceCelebrity or ind",
+            "VIP AreaExclusive lounge access",
+            "Meet & GreetPhoto ops with talent",
+            "Live Q&AInteractive audience sessions",
+            "Photo BoothFun props and instant prints",
+            "Back",
+            "Open booking summary",
+            "Save & exit",
+            "Next Step"
+          ],
+          "controls_covered_by_site_navbar": [],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.295
+        },
+        {
+          "screen": "step8-media",
+          "route": "/listing/:id/step8",
+          "clicks": 3,
+          "clicks_on_controls": 2,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 1,
+          "questions": [
+            "event image"
+          ],
+          "questions_enforced": [],
+          "visible_controls": 4,
+          "visible_fields": 0,
+          "visible_buttons": 4,
+          "visible_control_names": [
+            "Drag your media here to uploadHigh-quali",
+            "Browse files",
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.352
+        },
+        {
+          "screen": "review-and-publish",
+          "route": "/listing/:id/review",
+          "clicks": 2,
+          "clicks_on_controls": 2,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 2,
+          "visible_fields": 0,
+          "visible_buttons": 2,
+          "visible_control_names": [
+            "Publish listing",
+            "Back to pricing (Step 6)"
+          ],
+          "controls_covered_by_site_navbar": [],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.23
+        }
+      ],
+      "click_log": [
+        {
+          "screen": "create-event-splash",
+          "kind": "control",
+          "label": "Get started"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into event name"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into description"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "control",
+          "label": "open region"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "control",
+          "label": "choose Gauteng"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into theme"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into expected capacity"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into start date"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into start time"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into end date"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into end time"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "control",
+          "label": "Concert card"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "control",
+          "label": "Save & Continue"
+        },
+        {
+          "screen": "step3-time-window",
+          "kind": "control",
+          "label": "Find Available Providers"
+        },
+        {
+          "screen": "step3-providers",
+          "kind": "control",
+          "label": "Request to Book: Rise Rooftop, Sandton"
+        },
+        {
+          "screen": "step3-providers",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "step4-location",
+          "kind": "field",
+          "label": "into event address"
+        },
+        {
+          "screen": "step4-location",
+          "kind": "control",
+          "label": "address suggestion"
+        },
+        {
+          "screen": "step4-location",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "step5-ticket-price",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "step6-stand-out",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "step7-amenities",
+          "kind": "control",
+          "label": "Bar Available"
+        },
+        {
+          "screen": "step7-amenities",
+          "kind": "control",
+          "label": "Accepts Cards"
+        },
+        {
+          "screen": "step7-amenities",
+          "kind": "control",
+          "label": "Next Step"
+        },
+        {
+          "screen": "step8-media",
+          "kind": "control",
+          "label": "Browse files"
+        },
+        {
+          "screen": "step8-media",
+          "kind": "file-dialog",
+          "label": "pick the file in the system dialog"
+        },
+        {
+          "screen": "step8-media",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "review-and-publish",
+          "kind": "control",
+          "label": "Publish listing"
+        },
+        {
+          "screen": "review-and-publish",
+          "kind": "control",
+          "label": "Publish now"
+        }
+      ],
+      "failed_requests": [],
+      "page_errors": [],
+      "outside_hosts_stubbed": [
+        "a.tile.openstreetmap.org",
+        "b.tile.openstreetmap.org",
+        "c.tile.openstreetmap.org",
+        "fonts.googleapis.com",
+        "images.pexels.com",
+        "images.unsplash.com",
+        "nominatim.openstreetmap.org",
+        "placehold.co",
+        "unpkg.com"
+      ],
+      "database_check": {
+        "draft_row_status": "published",
+        "event_row_id": 49,
+        "event_row_status": "published"
+      }
+    },
+    {
+      "mode": "full",
+      "draft_id": 46,
+      "published_event_id": 49,
+      "publish_status": 200,
+      "draft_status": "published",
+      "totals": {
+        "screens": 9,
+        "clicks": 29,
+        "clicks_on_controls": 19,
+        "clicks_into_fields": 9,
+        "clicks_in_file_dialog": 1,
+        "questions": 15,
+        "questions_enforced": 6,
+        "seconds": 5.453
+      },
+      "routes": [
+        "/createEvent",
+        "/listing/:id/step1",
+        "/listing/:id/step3",
+        "/listing/:id/step4",
+        "/listing/:id/step5",
+        "/listing/:id/step6",
+        "/listing/:id/step7",
+        "/listing/:id/step8",
+        "/listing/:id/review"
+      ],
+      "screens": [
+        {
+          "screen": "create-event-splash",
+          "route": "/createEvent",
+          "clicks": 1,
+          "clicks_on_controls": 1,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 1,
+          "visible_fields": 0,
+          "visible_buttons": 1,
+          "visible_control_names": [
+            "Get started"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Exit"
+          ],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.206
+        },
+        {
+          "screen": "step1-event-details",
+          "route": "/listing/:id/step1",
+          "clicks": 12,
+          "clicks_on_controls": 4,
+          "clicks_into_fields": 8,
+          "clicks_in_file_dialog": 0,
+          "questions": [
+            "event name",
+            "description",
+            "region",
+            "theme",
+            "expected capacity",
+            "start date",
+            "start time",
+            "end date",
+            "end time",
+            "event type"
+          ],
+          "questions_enforced": [
+            "event name",
+            "description",
+            "region",
+            "start date",
+            "start time"
+          ],
+          "visible_controls": 24,
+          "visible_fields": 13,
+          "visible_buttons": 11,
+          "visible_control_names": [
+            "eventName",
+            "description",
+            "Add genres (e.g., Amapiano, R&B)",
+            "Add tags (e.g., Outdoor, LGBTQ-friendly)",
+            "region",
+            "theme",
+            "capacity",
+            "videoUrl",
+            "startDate",
+            "startTime",
+            "endDate",
+            "endTime",
+            "additionalNotes",
+            "\ud83c\udfa4Concert",
+            "\ud83c\udfaaFestival",
+            "\ud83d\udc8dWedding",
+            "\ud83c\udf82Birthday Party",
+            "\ud83d\udcbcConference",
+            "\ud83e\udea9Club Night",
+            "\ud83e\udd42Gala / Formal",
+            "\ud83c\udf77Food & Wine",
+            "\ud83d\udee0\ufe0fWorkshop",
+            "Back",
+            "Save & Continue"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Questions?",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 0,
+          "seconds": 1.022
+        },
+        {
+          "screen": "step3-time-window",
+          "route": "/listing/:id/step3",
+          "clicks": 1,
+          "clicks_on_controls": 1,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 20,
+          "visible_fields": 0,
+          "visible_buttons": 20,
+          "visible_control_names": [
+            "Back",
+            "Week",
+            "Day",
+            "Month",
+            "Today",
+            "Back",
+            "Next",
+            "Month",
+            "Week",
+            "Day",
+            "Agenda",
+            "22 Sun",
+            "23 Mon",
+            "24 Tue",
+            "25 Wed",
+            "26 Thu",
+            "27 Fri",
+            "28 Sat",
+            "6:00 PM \u2013 10:00 PMYour Event",
+            "Find Available Providers"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 702,
+          "seconds": 1.326
+        },
+        {
+          "screen": "step3-providers",
+          "route": "/listing/:id/step3",
+          "clicks": 2,
+          "clicks_on_controls": 2,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [
+            "which venue to request"
+          ],
+          "questions_enforced": [],
+          "visible_controls": 12,
+          "visible_fields": 1,
+          "visible_buttons": 11,
+          "visible_control_names": [
+            "Search venues\u2026",
+            "Adjust time",
+            "6:00 PM \u2013 10:00 PMYour Event",
+            "\ud83c\udfdf\ufe0fVenues",
+            "\ud83c\udfa4Artists",
+            "\ud83d\udee0\ufe0fVendors",
+            "Filters",
+            "Request to Book",
+            "Request to Book",
+            "Request to Book",
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 457,
+          "seconds": 0.567
+        },
+        {
+          "screen": "step4-location",
+          "route": "/listing/:id/step4",
+          "clicks": 3,
+          "clicks_on_controls": 2,
+          "clicks_into_fields": 1,
+          "clicks_in_file_dialog": 0,
+          "questions": [
+            "event address"
+          ],
+          "questions_enforced": [
+            "event address"
+          ],
+          "visible_controls": 5,
+          "visible_fields": 1,
+          "visible_buttons": 4,
+          "visible_control_names": [
+            "Start typing an address...",
+            "Zoom in",
+            "Zoom out",
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 129,
+          "seconds": 1.044
+        },
+        {
+          "screen": "step5-ticket-price",
+          "route": "/listing/:id/step5",
+          "clicks": 1,
+          "clicks_on_controls": 1,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 12,
+          "visible_fields": 2,
+          "visible_buttons": 10,
+          "visible_control_names": [
+            "INPUT",
+            "Full Refund (up to 24 hours before)Parti",
+            "-",
+            "+",
+            "Tiered Pricing",
+            "Promo Codes & Discounts",
+            "BUTTON",
+            "BUTTON",
+            "BUTTON",
+            "Custom Registration Questions",
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 129,
+          "seconds": 0.159
+        },
+        {
+          "screen": "step6-stand-out",
+          "route": "/listing/:id/step6",
+          "clicks": 1,
+          "clicks_on_controls": 1,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 2,
+          "visible_fields": 0,
+          "visible_buttons": 2,
+          "visible_control_names": [
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 129,
+          "seconds": 0.179
+        },
+        {
+          "screen": "step7-amenities",
+          "route": "/listing/:id/step7",
+          "clicks": 3,
+          "clicks_on_controls": 3,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [
+            "amenity: bar",
+            "amenity: card payments"
+          ],
+          "questions_enforced": [],
+          "visible_controls": 15,
+          "visible_fields": 0,
+          "visible_buttons": 15,
+          "visible_control_names": [
+            "Food TrucksGourmet street food options",
+            "Bar AvailableAlcoholic & non-alcoholic d",
+            "Merch StallSpace for selling merchandise",
+            "Wheelchair AccessibleRamps and accessibl",
+            "Outdoor SeatingComfortable open-air spot",
+            "Accepts CardsCashless payment options",
+            "Special Guest AppearanceCelebrity or ind",
+            "VIP AreaExclusive lounge access",
+            "Meet & GreetPhoto ops with talent",
+            "Live Q&AInteractive audience sessions",
+            "Photo BoothFun props and instant prints",
+            "Back",
+            "Open booking summary",
+            "Save & exit",
+            "Next Step"
+          ],
+          "controls_covered_by_site_navbar": [],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.311
+        },
+        {
+          "screen": "step8-media",
+          "route": "/listing/:id/step8",
+          "clicks": 3,
+          "clicks_on_controls": 2,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 1,
+          "questions": [
+            "event image"
+          ],
+          "questions_enforced": [],
+          "visible_controls": 4,
+          "visible_fields": 0,
+          "visible_buttons": 4,
+          "visible_control_names": [
+            "Drag your media here to uploadHigh-quali",
+            "Browse files",
+            "Back",
+            "Next"
+          ],
+          "controls_covered_by_site_navbar": [
+            "Open booking summary",
+            "Save & exit"
+          ],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.392
+        },
+        {
+          "screen": "review-and-publish",
+          "route": "/listing/:id/review",
+          "clicks": 2,
+          "clicks_on_controls": 2,
+          "clicks_into_fields": 0,
+          "clicks_in_file_dialog": 0,
+          "questions": [],
+          "questions_enforced": [],
+          "visible_controls": 2,
+          "visible_fields": 0,
+          "visible_buttons": 2,
+          "visible_control_names": [
+            "Publish listing",
+            "Back to pricing (Step 6)"
+          ],
+          "controls_covered_by_site_navbar": [],
+          "scroll_y_on_arrival": 0,
+          "seconds": 0.247
+        }
+      ],
+      "click_log": [
+        {
+          "screen": "create-event-splash",
+          "kind": "control",
+          "label": "Get started"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into event name"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into description"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "control",
+          "label": "open region"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "control",
+          "label": "choose Gauteng"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into theme"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into expected capacity"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into start date"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into start time"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into end date"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "field",
+          "label": "into end time"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "control",
+          "label": "Concert card"
+        },
+        {
+          "screen": "step1-event-details",
+          "kind": "control",
+          "label": "Save & Continue"
+        },
+        {
+          "screen": "step3-time-window",
+          "kind": "control",
+          "label": "Find Available Providers"
+        },
+        {
+          "screen": "step3-providers",
+          "kind": "control",
+          "label": "Request to Book: Rise Rooftop, Sandton"
+        },
+        {
+          "screen": "step3-providers",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "step4-location",
+          "kind": "field",
+          "label": "into event address"
+        },
+        {
+          "screen": "step4-location",
+          "kind": "control",
+          "label": "address suggestion"
+        },
+        {
+          "screen": "step4-location",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "step5-ticket-price",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "step6-stand-out",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "step7-amenities",
+          "kind": "control",
+          "label": "Bar Available"
+        },
+        {
+          "screen": "step7-amenities",
+          "kind": "control",
+          "label": "Accepts Cards"
+        },
+        {
+          "screen": "step7-amenities",
+          "kind": "control",
+          "label": "Next Step"
+        },
+        {
+          "screen": "step8-media",
+          "kind": "control",
+          "label": "Browse files"
+        },
+        {
+          "screen": "step8-media",
+          "kind": "file-dialog",
+          "label": "pick the file in the system dialog"
+        },
+        {
+          "screen": "step8-media",
+          "kind": "control",
+          "label": "Next"
+        },
+        {
+          "screen": "review-and-publish",
+          "kind": "control",
+          "label": "Publish listing"
+        },
+        {
+          "screen": "review-and-publish",
+          "kind": "control",
+          "label": "Publish now"
+        }
+      ],
+      "failed_requests": [],
+      "page_errors": [],
+      "outside_hosts_stubbed": [
+        "a.tile.openstreetmap.org",
+        "b.tile.openstreetmap.org",
+        "c.tile.openstreetmap.org",
+        "fonts.googleapis.com",
+        "images.pexels.com",
+        "images.unsplash.com",
+        "nominatim.openstreetmap.org",
+        "placehold.co",
+        "unpkg.com"
+      ],
+      "database_check": {
+        "draft_row_status": "published",
+        "event_row_id": 49,
+        "event_row_status": "published"
+      }
+    }
+  ],
+  "check_with_only_enforced_answers": {
+    "published": true,
+    "totals": {
+      "screens": 9,
+      "clicks": 19,
+      "clicks_on_controls": 14,
+      "clicks_into_fields": 5,
+      "clicks_in_file_dialog": 0,
+      "questions": 6,
+      "questions_enforced": 6,
+      "seconds": 4.44
+    },
+    "database_check": {
+      "draft_row_status": "published",
+      "event_row_id": 49,
+      "event_row_status": "published"
+    }
+  }
+}

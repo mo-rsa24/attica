@@ -1,0 +1,2 @@
+record,id,resource_id,start_at,end_at,capacity_total,capacity_reserved,is_bookable,version
+14,236,3,2026-04-15 07:00:00,2026-04-15 20:00:00,1,0,1,1

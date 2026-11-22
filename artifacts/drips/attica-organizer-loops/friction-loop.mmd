@@ -1,0 +1,22 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart TB
+    subgraph NOW["Now: the route stops improving at the finish line"]
+        E1["E-1<br/>One test proves the event"] --> NEXT["Step 6<br/>Move on to tours, profile, posts"]
+    end
+
+    subgraph NEXTLOOP["Proposed: a friction loop that repeats"]
+        BASE["Measure the old wizard first<br/>screens, clicks, seconds, questions"] --> DRIVE["Use the new flow<br/>as a real organizer"]
+        DRIVE --> WORST["Pick the one worst<br/>moment of friction"]
+        WORST --> IDEAS["Claude Design<br/>2 to 3 simpler versions"]
+        IDEAS --> PICK{"You pick one"}
+        PICK --> BUILD["Build only that change"]
+        BUILD --> MEASURE{"Simpler, and<br/>nothing got worse?"}
+        MEASURE -->|"yes, keep it"| DRIVE
+        MEASURE -->|"no, undo it"| WORST
+        MEASURE -.->|"2 rounds with under 10% gain"| STOP(["Stop and move on"])
+    end
+
+    classDef plain fill:#ffffff,stroke:#222222,stroke-width:2px,color:#111111
+    class E1,NEXT,BASE,DRIVE,WORST,IDEAS,PICK,BUILD,MEASURE,STOP plain
+    style NOW fill:#f8f9fa,stroke:#adb5bd
+    style NEXTLOOP fill:#eaf1ff,stroke:#a8c7fa,stroke-width:3px

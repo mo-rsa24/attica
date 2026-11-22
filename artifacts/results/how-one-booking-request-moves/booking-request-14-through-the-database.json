@@ -1,0 +1,281 @@
+{
+  "title": "Booking request {id}: a test-data script wrote it as approved, and no accept ever ran",
+  "root": "../../../backend/main",
+  "max_chars": 44,
+  "per_row": 2,
+  "files": [
+    {
+      "id": "states",
+      "path": "../../artifacts/results/how-one-booking-request-moves/booking-request-14-states.csv",
+      "title": "What happened to this record, in order",
+      "key": "record",
+      "neighbours": 0,
+      "red": [
+        "state"
+      ],
+      "columns": [
+        "order",
+        "when (UTC)",
+        "after",
+        "table",
+        "row",
+        "state",
+        "written by"
+      ],
+      "notes": [
+        {
+          "text": "Four rows written in one run of the seed command. The only later change is the notification being read.",
+          "style": "warn"
+        }
+      ]
+    },
+    {
+      "id": "expected",
+      "path": "../../artifacts/results/how-one-booking-request-moves/booking-request-14-expected-writes.csv",
+      "title": "What a real accept writes, and what this record has",
+      "key": "record",
+      "neighbours": 0,
+      "red": [
+        "this record has"
+      ],
+      "columns": [
+        "real accept writes",
+        "table",
+        "code",
+        "this record has"
+      ]
+    },
+    {
+      "id": "request",
+      "path": "db.sqlite3",
+      "table": "scheduling_bookingrequest",
+      "title": "scheduling_bookingrequest: the ask, with its seed-run neighbours",
+      "key": "id",
+      "neighbours": 1,
+      "red": [
+        "id",
+        "status",
+        "reviewed_by_id",
+        "reviewed_at"
+      ],
+      "columns": [
+        "id",
+        "status",
+        "organizer_id",
+        "resource_id",
+        "event_id",
+        "attendee_count",
+        "requested_start_at",
+        "reviewed_by_id",
+        "reviewed_at",
+        "checkout_session_id",
+        "estimated_total_amount",
+        "created_at"
+      ],
+      "notes": [
+        {
+          "text": "Status is {request.status}, and the columns that name who accepted it are blank. All price fields are blank too.",
+          "style": "warn"
+        }
+      ]
+    },
+    {
+      "id": "event",
+      "path": "db.sqlite3",
+      "table": "events_event",
+      "title": "events_event: the event",
+      "neighbours": 0,
+      "red": [
+        "id",
+        "date",
+        "start_time"
+      ],
+      "columns": [
+        "id",
+        "name",
+        "status",
+        "date",
+        "start_time",
+        "organizer_id"
+      ],
+      "notes": [
+        {
+          "text": "Its date says {event.date}. Its start_time says {event.start_time}, the booking's day.",
+          "style": "warn"
+        }
+      ]
+    },
+    {
+      "id": "booking",
+      "path": "db.sqlite3",
+      "table": "scheduling_booking",
+      "title": "scheduling_booking: what the request became",
+      "neighbours": 0,
+      "red": [
+        "source_request_id",
+        "status"
+      ],
+      "columns": [
+        "source_request_id",
+        "id",
+        "status",
+        "source",
+        "organizer_id",
+        "resource_id",
+        "event_id",
+        "start_at",
+        "end_at",
+        "version",
+        "created_at"
+      ]
+    },
+    {
+      "id": "organizer",
+      "path": "db.sqlite3",
+      "table": "users_customuser",
+      "title": "users_customuser: organizer {organizer.id}",
+      "neighbours": 0,
+      "red": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "user_type",
+        "is_active",
+        "date_joined",
+        "last_login"
+      ]
+    },
+    {
+      "id": "resource",
+      "path": "db.sqlite3",
+      "table": "scheduling_marketplaceresource",
+      "title": "scheduling_marketplaceresource: what was booked",
+      "neighbours": 0,
+      "red": [
+        "id",
+        "owner_id"
+      ],
+      "columns": [
+        "id",
+        "resource_type",
+        "artist_id",
+        "owner_id",
+        "timezone",
+        "is_active"
+      ]
+    },
+    {
+      "id": "provider",
+      "path": "db.sqlite3",
+      "table": "users_customuser",
+      "title": "users_customuser: provider {provider.id}",
+      "neighbours": 0,
+      "red": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "user_type",
+        "is_active",
+        "date_joined",
+        "last_login"
+      ]
+    },
+    {
+      "id": "notification",
+      "path": "../../artifacts/results/how-one-booking-request-moves/booking-request-14-notification.csv",
+      "title": "notifications_notification: the one message",
+      "key": "record",
+      "neighbours": 0,
+      "red": [
+        "link_id",
+        "read_at"
+      ],
+      "columns": [
+        "id",
+        "notification_type",
+        "link_type",
+        "link_id",
+        "recipient_id",
+        "sender_id",
+        "is_read",
+        "created_at",
+        "read_at",
+        "data"
+      ]
+    },
+    {
+      "id": "slot",
+      "path": "../../artifacts/results/how-one-booking-request-moves/booking-request-14-slot.csv",
+      "title": "scheduling_availabilityslot: the window it sits in",
+      "key": "record",
+      "neighbours": 0,
+      "red": [
+        "capacity_total",
+        "capacity_reserved"
+      ],
+      "columns": [
+        "id",
+        "resource_id",
+        "start_at",
+        "end_at",
+        "capacity_total",
+        "capacity_reserved",
+        "is_bookable",
+        "version"
+      ],
+      "notes": [
+        {
+          "text": "A confirmed booking sits here with capacity_reserved {slot.capacity_reserved}.",
+          "style": "warn"
+        },
+        {
+          "text": "Read from the code, not run: a real accept compares {request.attendee_count} attendees with capacity {slot.capacity_total} and refuses (services.py:358).",
+          "style": "warn"
+        }
+      ]
+    },
+    {
+      "id": "other",
+      "path": "../../artifacts/results/how-one-booking-request-moves/booking-request-14-other-tables.csv",
+      "title": "Other tables checked",
+      "key": "record",
+      "neighbours": 0,
+      "red": [],
+      "columns": [
+        "table",
+        "rows for this record",
+        "why"
+      ]
+    }
+  ],
+  "joins": [
+    {
+      "from": "request.event_id",
+      "to": "event.id"
+    },
+    {
+      "from": "request.id",
+      "to": "booking.source_request_id"
+    },
+    {
+      "from": "booking.organizer_id",
+      "to": "organizer.id"
+    },
+    {
+      "from": "booking.resource_id",
+      "to": "resource.id"
+    },
+    {
+      "from": "resource.owner_id",
+      "to": "provider.id"
+    }
+  ],
+  "notes": [
+    {
+      "text": "Read-only from backend/main/db.sqlite3. People appear as role and id. Line references are checked against the code by read-booking-request-14.py.",
+      "style": "muted"
+    }
+  ]
+}

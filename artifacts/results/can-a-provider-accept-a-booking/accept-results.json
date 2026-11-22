@@ -1,0 +1,200 @@
+[
+ {
+  "door": "published event",
+  "resource": 8,
+  "type": "venue",
+  "attendees": 1,
+  "steps": [
+   [
+    "request",
+    "ok"
+   ],
+   [
+    "provider accepts",
+    "ok"
+   ]
+  ],
+  "status": "approved",
+  "slot_reserved": 1,
+  "slot_total": 1,
+  "added": {
+   "audit": 3,
+   "outbox": 3,
+   "booking": 1,
+   "conflicts": 0
+  }
+ },
+ {
+  "door": "published event",
+  "resource": 9,
+  "type": "venue",
+  "attendees": 200,
+  "steps": [
+   [
+    "request",
+    "ok"
+   ],
+   [
+    "provider accepts",
+    "ConflictError: Slot capacity exceeded for window 2026-11-24T07:00:00+00:00 - 2026-11-24T20:00:00+00:00."
+   ]
+  ],
+  "status": "pending",
+  "slot_reserved": 0,
+  "slot_total": 1,
+  "added": {
+   "audit": 1,
+   "outbox": 1,
+   "booking": 0,
+   "conflicts": 0
+  }
+ },
+ {
+  "door": "wizard draft",
+  "resource": 1,
+  "type": "artist",
+  "attendees": 1,
+  "steps": [
+   [
+    "request",
+    "ok"
+   ],
+   [
+    "provider accepts",
+    "ok"
+   ],
+   [
+    "organizer holds the slot",
+    "ok"
+   ],
+   [
+    "copy event for publish",
+    "ok"
+   ],
+   [
+    "publish finalizes booking",
+    "ok"
+   ]
+  ],
+  "status": "approved",
+  "slot_reserved": 1,
+  "slot_total": 1,
+  "added": {
+   "audit": 4,
+   "outbox": 4,
+   "booking": 1,
+   "conflicts": 0
+  }
+ },
+ {
+  "door": "wizard draft",
+  "resource": 2,
+  "type": "artist",
+  "attendees": 200,
+  "steps": [
+   [
+    "request",
+    "ok"
+   ],
+   [
+    "provider accepts",
+    "ok"
+   ],
+   [
+    "organizer holds the slot",
+    "ConflictError: Slot capacity exceeded for window 2026-11-24T07:00:00+00:00 - 2026-11-24T20:00:00+00:00."
+   ],
+   [
+    "copy event for publish",
+    "ok"
+   ],
+   [
+    "publish finalizes booking",
+    "ok"
+   ]
+  ],
+  "status": "approved",
+  "slot_reserved": 0,
+  "slot_total": 1,
+  "added": {
+   "audit": 2,
+   "outbox": 2,
+   "booking": 0,
+   "conflicts": 0
+  }
+ },
+ {
+  "door": "wizard draft",
+  "resource": 5,
+  "type": "vendor",
+  "attendees": 1,
+  "steps": [
+   [
+    "request",
+    "ok"
+   ],
+   [
+    "provider accepts",
+    "ok"
+   ],
+   [
+    "organizer holds the slot",
+    "ok"
+   ],
+   [
+    "copy event for publish",
+    "ok"
+   ],
+   [
+    "publish finalizes booking",
+    "ok"
+   ]
+  ],
+  "status": "approved",
+  "slot_reserved": 1,
+  "slot_total": 1,
+  "added": {
+   "audit": 4,
+   "outbox": 4,
+   "booking": 1,
+   "conflicts": 0
+  }
+ },
+ {
+  "door": "wizard draft",
+  "resource": 6,
+  "type": "vendor",
+  "attendees": 200,
+  "steps": [
+   [
+    "request",
+    "ok"
+   ],
+   [
+    "provider accepts",
+    "ok"
+   ],
+   [
+    "organizer holds the slot",
+    "ConflictError: Slot capacity exceeded for window 2026-11-24T07:00:00+00:00 - 2026-11-24T20:00:00+00:00."
+   ],
+   [
+    "copy event for publish",
+    "ok"
+   ],
+   [
+    "publish finalizes booking",
+    "ok"
+   ]
+  ],
+  "status": "approved",
+  "slot_reserved": 0,
+  "slot_total": 1,
+  "added": {
+   "audit": 2,
+   "outbox": 2,
+   "booking": 0,
+   "conflicts": 0
+  }
+ }
+]

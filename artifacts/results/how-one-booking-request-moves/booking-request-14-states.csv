@@ -1,0 +1,6 @@
+record,order,when (UTC),after,table,row,state,written by
+14,1,2026-02-28 21:34:20.859589,first row,events_event,37,published,seed_booking_workflow.py:329
+14,2,2026-02-28 21:34:20.860181,+0.6 ms,scheduling_bookingrequest,14,approved,seed_booking_workflow.py:365
+14,3,2026-02-28 21:34:20.861429,+1.8 ms,scheduling_booking,1,confirmed,seed_booking_workflow.py:395
+14,4,2026-02-28 21:34:20.873734,+14.1 ms,notifications_notification,10,"booking_confirmed, unread",seed_booking_workflow.py:469
+14,5,2026-02-28 21:35:31.125735,+70.3 s,notifications_notification,10,"booking_confirmed, read",notifications/models.py:66

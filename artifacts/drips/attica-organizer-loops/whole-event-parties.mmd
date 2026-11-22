@@ -1,0 +1,24 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart LR
+    ORG(["Event organizer<br/>brings everyone together<br/>4 accounts hold this role"])
+
+    subgraph BOOKED["Booked by the organizer: request, agree price, accept"]
+        VENUE["Venue<br/>3 listed, 1 manager account"]
+        ARTIST["Artist<br/>10 listed, 22 accounts"]
+        SERVICE["Service provider<br/>5 listed, 2 accounts"]
+    end
+
+    EVENT[("The event<br/>48 events in dev database")]
+    BUYER["Ticket buyer<br/>1 account, 2 tickets"]
+
+    ORG -->|"29 requests sent"| BOOKED
+    BOOKED -->|"2 bookings exist"| EVENT
+    ORG -->|"publish"| EVENT
+    EVENT -. "BROKEN: Buy Tickets button does nothing" .-> BUYER
+
+    classDef plain fill:#ffffff,stroke:#222222,stroke-width:2px,color:#111111
+    classDef broken fill:#ffe3e3,stroke:#c92a2a,stroke-width:3px,color:#111111
+    class ORG,VENUE,ARTIST,SERVICE,EVENT plain
+    class BUYER broken
+    style BOOKED fill:#eaf1ff,stroke:#a8c7fa,stroke-width:3px
+    linkStyle 3 stroke:#c92a2a,stroke-width:3px
