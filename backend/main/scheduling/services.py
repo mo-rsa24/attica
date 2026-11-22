@@ -1939,11 +1939,10 @@ def finalize_draft_bookings(*, draft, published_event, organizer):
                 if request.checkout_session_id:
                     touched_session_ids.add(request.checkout_session_id)
 
-            request.event_draft = None
+            # The draft link stays so the organizer can hold this request and publish again.
             request.save(
                 update_fields=[
                     "event",
-                    "event_draft",
                     "checkout_released_at",
                     "draft_hold_expires_at",
                     "updated_at",
