@@ -76,6 +76,7 @@ from .services import (
     release_checkout_session,
     replay_dead_letter,
     reschedule_booking,
+    release_lapsed_holds_before_read,
     search_availability,
     search_availability_enriched,
     start_checkout_session,
@@ -215,6 +216,10 @@ class AvailabilitySlotViewSet(viewsets.ModelViewSet):
         if is_admin(self.request.user):
             return qs
         return qs.filter(resource__owner=self.request.user)
+
+    def list(self, request, *args, **kwargs):
+        release_lapsed_holds_before_read()
+        return super().list(request, *args, **kwargs)
 
     def perform_create(self, serializer):
         resource = serializer.validated_data["resource"]

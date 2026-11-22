@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import logging
 from decimal import Decimal, InvalidOperation
 from datetime import date, datetime, timedelta, timezone as datetime_timezone
 from urllib import error as urllib_error
@@ -11,9 +12,11 @@ from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.core.cache import cache
-from django.db import IntegrityError, connection, transaction
+from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.db.models import Count, F, Q
 from django.utils import timezone
+
+logger = logging.getLogger(__name__)
 
 from notifications.models import Notification
 
@@ -376,6 +379,11 @@ def _reserve_slots_for_request(locked_request, *, organizer, phase: str):
     the window, which is the caller's cue to fall back to conflict checks. A shortfall records a
     conflict incident against `phase` and raises ConflictError without reserving anything.
     """
+    _release_lapsed_holds_in_window(
+        locked_request.resource,
+        locked_request.requested_start_at,
+        locked_request.requested_end_at,
+    )
     MarketplaceResource.objects.select_for_update().get(id=locked_request.resource_id)
     slots = list(
         _lock_overlapping_slots(
@@ -611,6 +619,8 @@ def create_booking(
     with transaction.atomic():
         MarketplaceResource.objects.select_for_update().get(id=resource.id)
         exclude_request_ids = [source_request.id] if consume_checkout_hold and source_request else []
+        if not consume_checkout_hold:
+            _release_lapsed_holds_in_window(resource, start_at, end_at)
 
         # Lock slots first so concurrent approvals are serialised at the DB level.
         slot_qs = _lock_overlapping_slots(resource, start_at, end_at)
@@ -1766,16 +1776,33 @@ def release_checkout_session(
     return locked_session
 
 
-def expire_checkout_sessions(limit: int = 500):
-    now = timezone.now()
-    session_ids = list(
-        CheckoutSession.objects.filter(
-            status=CheckoutSession.Status.ACTIVE,
-            hold_expires_at__lte=now,
+def _release_lapsed_holds_in_window(resource: MarketplaceResource, start_at: datetime, end_at: datetime):
+    expire_checkout_sessions(
+        scope=Q(
+            booking_requests__resource=resource,
+            booking_requests__requested_start_at__lt=end_at,
+            booking_requests__requested_end_at__gt=start_at,
         )
-        .order_by("hold_expires_at")
-        .values_list("id", flat=True)[:limit]
     )
+
+
+def release_lapsed_holds_before_read():
+    """Free lapsed holds before showing capacity, without letting a failed write break the read."""
+    try:
+        expire_checkout_sessions()
+    except DatabaseError:
+        logger.warning("Could not release lapsed checkout holds before a read.", exc_info=True)
+
+
+def expire_checkout_sessions(limit: int = 500, *, scope: Q | None = None):
+    now = timezone.now()
+    lapsed_sessions = CheckoutSession.objects.filter(
+        status=CheckoutSession.Status.ACTIVE,
+        hold_expires_at__lte=now,
+    )
+    if scope is not None:
+        lapsed_sessions = lapsed_sessions.filter(scope).distinct()
+    session_ids = list(lapsed_sessions.order_by("hold_expires_at").values_list("id", flat=True)[:limit])
     expired = 0
     for session_id in session_ids:
         session = CheckoutSession.objects.filter(id=session_id).first()
@@ -1838,6 +1865,7 @@ def nudge_organizer_checkout(*, provider, booking_request: BookingRequest):
 
 def finalize_draft_bookings(*, draft, published_event, organizer):
     with transaction.atomic():
+        expire_checkout_sessions(scope=Q(event_draft=draft))
         now = timezone.now()
         approved_requests = list(
             BookingRequest.objects.select_for_update()
@@ -2167,6 +2195,7 @@ def reschedule_booking(*, actor, booking: Booking, new_start_at: datetime, new_e
         # automatically if the new-window check below fails, so no manual restore needed.
         _release_capacity(locked_booking.resource, old_start, old_end, attendee_count)
 
+        _release_lapsed_holds_in_window(locked_booking.resource, new_start_at, new_end_at)
         new_slots = list(_lock_overlapping_slots(locked_booking.resource, new_start_at, new_end_at))
         if new_slots:
             # Capacity-aware: allow reschedule if the new slot still has room.
@@ -2431,6 +2460,7 @@ def search_availability(
     limit: int = 25,
     offset: int = 0,
 ):
+    release_lapsed_holds_before_read()
     resources = MarketplaceResource.objects.filter(is_active=True)
     if resource_type:
         resources = resources.filter(resource_type=resource_type)
