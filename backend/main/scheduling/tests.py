@@ -12,6 +12,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from events.models import Event, EventDraft
+from events.publishable import publishable_steps
 from notifications.models import Notification
 
 from .models import (
@@ -322,12 +323,12 @@ class SchedulingCheckoutWorkflowTests(TestCase):
         self.event_draft = EventDraft.objects.create(
             organizer=self.organizer,
             current_step="step3",
-            data={"steps": {"step1": {"name": "Checkout Draft"}}},
+            data={"steps": publishable_steps(name="Checkout Draft")},
         )
         self.event_draft_two = EventDraft.objects.create(
             organizer=self.organizer_two,
             current_step="step3",
-            data={"steps": {"step1": {"name": "Competing Draft"}}},
+            data={"steps": publishable_steps(name="Competing Draft")},
         )
 
         self.resource = MarketplaceResource.objects.create(
@@ -1517,12 +1518,12 @@ class InstantModeHoldCapacityTests(TestCase):
         self.event_draft = EventDraft.objects.create(
             organizer=self.organizer,
             current_step="step3",
-            data={"steps": {"step1": {"name": "Instant Draft"}}},
+            data={"steps": publishable_steps(name="Instant Draft")},
         )
         self.event_draft_two = EventDraft.objects.create(
             organizer=self.organizer_two,
             current_step="step3",
-            data={"steps": {"step1": {"name": "Approval Draft"}}},
+            data={"steps": publishable_steps(name="Approval Draft")},
         )
 
         self.resource = MarketplaceResource.objects.create(

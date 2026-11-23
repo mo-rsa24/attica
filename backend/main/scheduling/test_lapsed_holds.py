@@ -5,6 +5,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from events.models import Event, EventDraft
+from events.publishable import publishable_steps
 from users.models import CustomUser
 
 from .models import (
@@ -62,7 +63,7 @@ class LapsedHoldsFreeTheirSlotTests(TestCase):
         return EventDraft.objects.create(
             organizer=organizer,
             current_step="step3",
-            data={"steps": {"step1": {"name": name}}},
+            data={"steps": publishable_steps(name=name)},
         )
 
     def _accepted_request(self, organizer, draft):

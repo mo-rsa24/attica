@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { E2E_ORGANIZER } from './global-setup';
+import { publishableSteps } from './publishable';
 
 const BACKEND = 'http://localhost:8000';
 
@@ -22,10 +23,10 @@ test('a published event shows the address chosen at step 4', async ({ page, requ
     data: {
       current_step: 'review',
       data: {
-        steps: {
-          step1: { name: `Address ${address}`, start_date: start },
-          step4: { location: { lat: -26.1076, lon: 28.0567, address } },
-        },
+        steps: publishableSteps(
+          { name: `Address ${address}`, start_date: start },
+          { location: { lat: -26.1076, lon: 28.0567, address } },
+        ),
       },
     },
   });

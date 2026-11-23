@@ -8,6 +8,7 @@ from rest_framework.test import APIClient
 from locations.models import Location
 
 from .models import Event, EventDraft
+from .publishable import publishable_steps
 
 ADDRESS = "1 Mandela Square, Sandton, Johannesburg, Gauteng, South Africa"
 
@@ -23,7 +24,10 @@ class PublishKeepsAddressTests(TestCase):
         draft = draft or EventDraft.objects.create(organizer=self.organizer, data={})
         draft.data = {
             **(draft.data or {}),
-            "steps": {"step1": {"name": "Address Event", "start_date": self.start}, "step4": step4},
+            "steps": {
+                **publishable_steps(with_address=False, name="Address Event", start_date=self.start),
+                "step4": step4,
+            },
         }
         draft.save(update_fields=["data"])
         response = self.client.post(f"/api/events/event-drafts/{draft.id}/publish/", {}, format="json")
@@ -71,7 +75,14 @@ class PublishKeepsAddressTests(TestCase):
 
         self.assertEqual(event.location_id, venue.id)
 
-    def test_no_address_leaves_the_venue_empty(self):
-        _draft, event = self._publish({})
+    def test_no_address_is_refused_on_a_first_publish(self):
+        draft = EventDraft.objects.create(
+            organizer=self.organizer,
+            data={"steps": publishable_steps(with_address=False, start_date=self.start)},
+        )
 
-        self.assertIsNone(event.venue)
+        response = self.client.post(f"/api/events/event-drafts/{draft.id}/publish/", {}, format="json")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("address", response.data)
+        self.assertFalse(Event.objects.filter(organizer=self.organizer).exists())

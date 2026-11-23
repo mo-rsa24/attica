@@ -418,7 +418,7 @@ export default function EventOrganizerDashboard() {
               Messages
             </button>
             <button
-              onClick={() => navigate('/createEvent')}
+              onClick={() => navigate('/events/new')}
               className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 transition-colors flex items-center gap-2"
             >
               <FaPlus className="w-4 h-4" />
@@ -542,7 +542,7 @@ export default function EventOrganizerDashboard() {
                 Create your first event to start booking providers.
               </p>
               <button
-                onClick={() => navigate('/createEvent')}
+                onClick={() => navigate('/events/new')}
                 className="px-6 py-3 bg-pink-600 text-white rounded-lg hover:bg-pink-700 transition-colors inline-flex items-center gap-2"
               >
                 <FaPlus className="w-4 h-4" />

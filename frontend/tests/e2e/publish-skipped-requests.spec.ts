@@ -1,5 +1,6 @@
 import { test, expect, Page, APIRequestContext } from '@playwright/test';
 import { E2E_ORGANIZER } from './global-setup';
+import { publishableSteps } from './publishable';
 
 const BACKEND = 'http://localhost:8000';
 
@@ -57,7 +58,7 @@ async function acceptedRequestWithoutHold(page: Page, request: APIRequestContext
     headers: organizer.headers,
     data: {
       current_step: 'review',
-      data: { steps: { step1: { name: `Skipped publish ${name}`, start_date: startAt } } },
+      data: { steps: publishableSteps({ name: `Skipped publish ${name}`, start_date: startAt }) },
     },
   });
   expect(patched.ok()).toBeTruthy();

@@ -1,0 +1,590 @@
+import { test, expect, type Page } from '@playwright/test';
+import { E2E_ORGANIZER } from './global-setup';
+
+const SHOT_DIR = process.env.WORKSPACE_SHOT_DIR;
+const WIDTHS = [
+  { name: 'desktop', width: 1280, height: 800 },
+  { name: 'phone', width: 390, height: 844 },
+];
+
+async function openWorkspace(page: Page, width: number, height: number) {
+  await page.setViewportSize({ width, height });
+  await page.goto('/login');
+  await page.getByPlaceholder('Enter your username').fill(E2E_ORGANIZER.username);
+  await page.getByPlaceholder('Enter your password').fill(E2E_ORGANIZER.password);
+  await page.getByRole('button', { name: 'Log in' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto('/events/new');
+  await expect(page.getByRole('main', { name: 'Week calendar' })).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('button', { name: 'Next week' }).click();
+}
+
+/** Earlier runs leave drafts behind, so walk forward to a week where this slot is uncovered. */
+async function goToFreeWeek(page: Page, day: number, hour: number) {
+  let weeksAhead = 1;
+  for (; weeksAhead < 80; weeksAhead += 1) {
+    await page.locator(`[data-day="${day}"]`).click();
+    const covered = await page.locator(`[data-slot="${day}-${hour}"]`).evaluate((slot) => {
+      const box = slot.getBoundingClientRect();
+      return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) !== slot;
+    });
+    if (!covered) return weeksAhead;
+    await page.getByRole('button', { name: 'Next week' }).click();
+  }
+  throw new Error('no free week found');
+}
+
+/** With the panel open the columns are narrowest, which is where a name can collapse. */
+async function panelReopensBeside(page: Page, block: ReturnType<Page['getByRole']>) {
+  await block.click();
+  const panel = page.getByRole('complementary', { name: 'Event details' });
+  await expect(panel).toBeVisible();
+  if ((page.viewportSize()?.width ?? 0) > 860) {
+    await expect(block.locator('span').first(), 'the name must survive a narrow column').toBeVisible();
+  }
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+}
+
+for (const screen of WIDTHS) {
+  test(`a clicked slot and the popover save a draft on ${screen.name}`, async ({ page }) => {
+    await openWorkspace(page, screen.width, screen.height);
+    const weeksAhead = await goToFreeWeek(page, 2, 18);
+    await page.getByRole('button', { name: 'Add an event on Wednesday at 18:00' }).click();
+
+    const popover = page.getByRole('dialog', { name: /New event, Wed/ });
+    await expect(popover).toBeVisible();
+    await expect(popover.getByLabel('Starts')).toHaveValue('18:00');
+    await expect(popover.getByLabel('Ends')).toHaveValue('19:00');
+    const name = `Workspace ${screen.name} ${Date.now()}`;
+    await popover.getByLabel('Event name').fill(name);
+    await popover.getByLabel('Expected guests').fill('120');
+    if (SHOT_DIR) await page.screenshot({ path: `${SHOT_DIR}/${screen.name}-popover.png` });
+
+    const saved = page.waitForResponse(
+      (r) => r.url().endsWith('/api/events/event-drafts/') && r.request().method() === 'POST',
+    );
+    await popover.getByRole('button', { name: 'Continue' }).click();
+    const response = await saved;
+    expect(response.status()).toBe(201);
+    const step1 = (await response.json()).data.steps.step1;
+    expect(step1.name).toBe(name);
+    expect(step1.guest_count).toBe(120);
+    expect(step1.end_time).toBe('19:00');
+    expect(new Date(step1.end_date).getTime() - new Date(step1.start_date).getTime()).toBe(60 * 60 * 1000);
+
+    await expect(popover).toHaveCount(0);
+    const panel = page.getByRole('complementary', { name: 'Event details' });
+    await expect(panel.getByLabel('Description')).toBeFocused();
+    if (SHOT_DIR) await page.screenshot({ path: `${SHOT_DIR}/${screen.name}-panel.png` });
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    const block = page.getByRole('button', { name: new RegExp(`${name}, draft, 18:00 to 19:00`) });
+    await expect(block).toBeVisible();
+    await expect(block).toBeFocused();
+    await expect(block.locator('span').first(), 'the event name must stay readable').toBeVisible();
+    await panelReopensBeside(page, block);
+    if (SHOT_DIR) await page.screenshot({ path: `${SHOT_DIR}/${screen.name}-saved.png` });
+
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+    for (let week = 0; week < weeksAhead; week += 1) {
+      await page.getByRole('button', { name: 'Next week' }).click();
+    }
+    await page.locator('[data-day="2"]').click();
+    await expect(page.getByRole('button', { name: new RegExp(name) })).toBeVisible();
+  });
+}
+
+test('the popover refuses an end before the start and saves nothing', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  let posted = 0;
+  page.on('request', (r) => {
+    if (r.url().endsWith('/api/events/event-drafts/') && r.method() === 'POST') posted += 1;
+  });
+  await goToFreeWeek(page, 1, 12);
+  await page.getByRole('button', { name: 'Add an event on Tuesday at 12:00' }).click();
+  const popover = page.getByRole('dialog', { name: /New event, Tue/ });
+  await popover.getByLabel('Event name').fill('Backwards event');
+  await popover.getByLabel('Ends').fill('11:00');
+  await popover.getByRole('button', { name: 'Continue' }).click();
+  await expect(popover.getByRole('alert')).toHaveText('The event must end after it starts.');
+  expect(posted).toBe(0);
+});
+
+test('the week works by keyboard alone', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  const start = page.locator('[data-slot][tabindex="0"]');
+  await expect(start).toHaveCount(1);
+  await start.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('[data-slot="1-11"]')).toBeFocused();
+  await expect(page.locator('[data-slot][tabindex="0"]')).toHaveCount(1);
+
+  await page.keyboard.press('Enter');
+  const popover = page.getByRole('dialog', { name: /New event, Tue/ });
+  await expect(popover.getByLabel('Event name')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(popover).toHaveCount(0);
+  await expect(page.locator('[data-slot="1-11"]')).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  const name = `Keyboard ${Date.now()}`;
+  await page.keyboard.type(name);
+  await page.keyboard.press('Enter');
+  const panel = page.getByRole('complementary', { name: 'Event details' });
+  await expect(panel.getByLabel('Expected guests')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  const block = page.getByRole('button', { name: new RegExp(`${name}, draft`) });
+  await expect(block).toBeFocused();
+});
+
+test('two events at the same time both stay reachable', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  await goToFreeWeek(page, 3, 15);
+  const names = [`Overlap one ${Date.now()}`, `Overlap two ${Date.now()}`];
+  for (const name of names) {
+    await page.locator('[data-slot="3-15"]').focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.type(name);
+    await page.keyboard.press('Enter');
+    const panel = page.getByRole('complementary', { name: 'Event details' });
+    await expect(panel.getByLabel('Expected guests')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(page.getByRole('button', { name: new RegExp(name) })).toBeFocused();
+  }
+  for (const name of names) {
+    await page.getByRole('button', { name: new RegExp(name) }).click({ trial: true });
+  }
+});
+
+test('the panel saves its fields, keeps other sections and survives a reload', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  const weeksAhead = await goToFreeWeek(page, 4, 14);
+  await page.getByRole('button', { name: 'Add an event on Friday at 14:00' }).click();
+  const popover = page.getByRole('dialog', { name: /New event, Fri/ });
+  const name = `Panel ${Date.now()}`;
+  await popover.getByLabel('Event name').fill(name);
+  await popover.getByLabel('Expected guests').fill('80');
+  const created = page.waitForResponse(
+    (r) => r.url().endsWith('/api/events/event-drafts/') && r.request().method() === 'POST',
+  );
+  await popover.getByRole('button', { name: 'Continue' }).click();
+  const draft = await (await created).json();
+
+  const headers = {
+    Authorization: `Bearer ${await page.evaluate(() => JSON.parse(localStorage.getItem('tokens') || '{}').access)}`,
+  };
+  const url = `http://localhost:8000/api/events/event-drafts/${draft.id}/`;
+  const seeded = { ...draft.data.steps, step5: { base_price: '275.00' } };
+  expect((await page.request.patch(url, { headers, data: { data: { steps: seeded } } })).ok()).toBeTruthy();
+  await page.reload();
+  await page.waitForLoadState('networkidle');
+  for (let week = 0; week < weeksAhead; week += 1) {
+    await page.getByRole('button', { name: 'Next week' }).click();
+  }
+  await page.getByRole('button', { name: new RegExp(name) }).click();
+
+  const panel = page.getByRole('complementary', { name: 'Event details' });
+  await panel.getByLabel('Description').fill('Live music on the roof.');
+  await panel.getByRole('button', { name: 'Concert' }).click();
+  await panel.getByRole('button', { name: '+ Photos, genres and extras' }).click();
+  await panel.getByLabel('Additional notes').fill('Parking at the back.');
+  await panel.getByLabel('Bar Available').check();
+  await panel.getByRole('button', { name: 'When and guests' }).click();
+  await panel.getByLabel('End date').fill(await panel.getByLabel('Start date').inputValue().then((day) => {
+    const next = new Date(`${day}T12:00:00`);
+    next.setDate(next.getDate() + 1);
+    return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
+  }));
+  await panel.getByLabel('End time').fill('01:00');
+  await expect(panel.getByRole('status')).toHaveText('Draft saved', { timeout: 5_000 });
+  await expect.poll(async () => {
+    const body = await (await page.request.get(url, { headers })).json();
+    return body.data.steps.step1.end_time;
+  }).toBe('01:00');
+
+  const body = await (await page.request.get(url, { headers })).json();
+  const { step1, step5, step7 } = body.data.steps;
+  expect(step1.description).toBe('Live music on the roof.');
+  expect(step1.notes).toBe('Live music on the roof.\n\nParking at the back.');
+  expect(step1.selectedEventType).toBe('Concert');
+  expect(step5.base_price).toBe('275.00');
+  expect(step7.features).toEqual(['Bar Available']);
+  expect(new Date(step1.end_date).getTime()).toBeGreaterThan(new Date(step1.start_date).getTime());
+
+  await page.reload();
+  await page.waitForLoadState('networkidle');
+  for (let week = 0; week < weeksAhead; week += 1) {
+    await page.getByRole('button', { name: 'Next week' }).click();
+  }
+  await page.getByRole('button', { name: new RegExp(name) }).click();
+  await panel.getByRole('button', { name: 'About the event' }).click();
+  await expect(panel.getByLabel('Description')).toHaveValue('Live music on the roof.');
+});
+
+test('the panel shows when the end is before the start', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  await goToFreeWeek(page, 5, 13);
+  await page.getByRole('button', { name: 'Add an event on Saturday at 13:00' }).click();
+  const popover = page.getByRole('dialog', { name: /New event, Sat/ });
+  await popover.getByLabel('Event name').fill(`Schedule ${Date.now()}`);
+  await popover.getByRole('button', { name: 'Continue' }).click();
+  const panel = page.getByRole('complementary', { name: 'Event details' });
+  await panel.getByLabel('End time').fill('12:00');
+  await expect(panel.getByRole('alert')).toHaveText('The event must end after it starts.');
+  await expect(panel.getByRole('button', { name: /details left/ })).toContainText('5 details left');
+});
+
+test('Escape during a save does not abandon the popover', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  await goToFreeWeek(page, 6, 16);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route('**/api/events/event-drafts/', async (route) => {
+    if (route.request().method() === 'POST') await held;
+    await route.continue();
+  });
+  await page.getByRole('button', { name: 'Add an event on Sunday at 16:00' }).click();
+  const popover = page.getByRole('dialog', { name: /New event, Sun/ });
+  await popover.getByLabel('Event name').fill(`Slow save ${Date.now()}`);
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(popover).toBeVisible();
+  release();
+  await expect(popover).toHaveCount(0);
+  await expect(page.getByRole('complementary', { name: 'Event details' })).toBeVisible();
+});
+
+async function newDraftInPanel(page: Page, day: number, dayName: string, hour: number, guests = '60') {
+  await goToFreeWeek(page, day, hour);
+  await page.getByRole('button', { name: `Add an event on ${dayName} at ${hour}:00` }).click();
+  const popover = page.getByRole('dialog', { name: /New event/ });
+  await popover.getByLabel('Event name').fill(`${dayName} ${Date.now()}`);
+  await popover.getByLabel('Expected guests').fill(guests);
+  const created = page.waitForResponse(
+    (r) => r.url().endsWith('/api/events/event-drafts/') && r.request().method() === 'POST',
+  );
+  await popover.getByRole('button', { name: 'Continue' }).click();
+  const draft = await (await created).json();
+  const token = await page.evaluate(() => JSON.parse(localStorage.getItem('tokens') || '{}').access);
+  const headers = { Authorization: `Bearer ${token}` };
+  const url = `http://localhost:8000/api/events/event-drafts/${draft.id}/`;
+  const readSteps = async () => (await (await page.request.get(url, { headers })).json()).data.steps;
+  return { draft, readSteps, panel: page.getByRole('complementary', { name: 'Event details' }) };
+}
+
+test('a typed address keeps its province in the published text', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  const { panel, readSteps } = await newDraftInPanel(page, 0, 'Monday', 12);
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  await panel.getByLabel('Address').fill('12 Long Street, Observatory');
+  await panel.getByLabel('Province').selectOption('Western Cape');
+  await expect.poll(async () => (await readSteps()).step1.region).toBe('Western Cape');
+  const { step4 } = await readSteps();
+  expect(step4.location.entered).toBe('12 Long Street, Observatory');
+  expect(step4.location.address).toBe('12 Long Street, Observatory, Western Cape');
+
+  await panel.getByLabel('Province').selectOption('Gauteng');
+  await expect.poll(async () => (await readSteps()).step4.location.address)
+    .toBe('12 Long Street, Observatory, Gauteng');
+});
+
+test('a listed venue fills the address and its real province', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  const { panel, readSteps } = await newDraftInPanel(page, 1, 'Tuesday', 13);
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  await panel.getByLabel('Address').fill('Somtseu');
+  await panel.getByRole('group', { name: 'Listed venues' }).getByRole('button', { name: /Durban July/ }).click();
+  await expect(panel.getByLabel('Province')).toHaveValue('KwaZulu-Natal');
+  await expect(panel.getByText('Filled in from the venue.')).toBeVisible();
+  await expect.poll(async () => (await readSteps()).step1.region).toBe('KwaZulu-Natal');
+  if (SHOT_DIR) await page.screenshot({ path: `${SHOT_DIR}/desktop-where.png` });
+  expect((await readSteps()).step4.location.address).toContain('Durban July');
+});
+
+test('tickets start at R 150 and save their changes', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  const { draft, panel, readSteps } = await newDraftInPanel(page, 2, 'Wednesday', 11, '200');
+  expect(draft.data.steps.step5.base_price).toBe(150);
+  await panel.getByRole('button', { name: /^Tickets/ }).click();
+  await expect(panel.getByText('R 30', { exact: false })).toBeVisible();
+  await panel.getByLabel('Ticket price (ZAR)').fill('95');
+  await panel.getByLabel('Refund policy').selectOption('custom');
+  await panel.getByLabel('Your refund policy').fill('Refunds until Friday.');
+  await panel.getByLabel('Age restricted (18+)').check();
+  await panel.getByLabel('Invite-only access').check();
+  await expect.poll(async () => (await readSteps()).step5.refund_policy).toBe('Refunds until Friday.');
+  if (SHOT_DIR) await page.screenshot({ path: `${SHOT_DIR}/desktop-tickets.png` });
+  const { step5 } = await readSteps();
+  expect(step5).toMatchObject({
+    base_price: '95', custom_policy: 'Refunds until Friday.', is_age_restricted: true, access_type: 'private',
+  });
+});
+
+async function fillToPublishable(panel: ReturnType<Page['getByRole']>) {
+  await panel.getByLabel('Description').fill('An evening of live music.');
+  await panel.getByRole('button', { name: 'Next: Where' }).click();
+  await panel.getByLabel('Address').fill('12 Main Road, Sandton');
+  await panel.getByLabel('Province').selectOption('Gauteng');
+  await expect(panel.getByRole('button', { name: 'Ready to publish' })).toBeVisible();
+}
+
+for (const screen of WIDTHS) {
+  test(`an organizer publishes from a calendar slot on ${screen.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: screen.width, height: screen.height });
+    await page.goto('/login');
+    await page.getByPlaceholder('Enter your username').fill(E2E_ORGANIZER.username);
+    await page.getByPlaceholder('Enter your password').fill(E2E_ORGANIZER.password);
+    await page.getByRole('button', { name: 'Log in' }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.locator('nav.navbar-atmosphere').getByRole('link', { name: 'Create event' }).filter({ visible: true }).click();
+    await expect(page).toHaveURL(/\/events\/new$/);
+    await page.waitForLoadState('networkidle');
+    await page.getByRole('button', { name: 'Next week' }).click();
+    const { panel } = await newDraftInPanel(page, 3, 'Thursday', 17, '150');
+    await fillToPublishable(panel);
+    if (SHOT_DIR) await page.screenshot({ path: `${SHOT_DIR}/${screen.name}-ready.png` });
+
+    await panel.getByRole('button', { name: 'Review and publish' }).click();
+    const review = panel.getByRole('dialog', { name: 'Ready to publish?' });
+    await expect(review.getByText('R 150, up to 10 each, full refund')).toBeVisible();
+    if (SHOT_DIR) await page.screenshot({ path: `${SHOT_DIR}/${screen.name}-review.png` });
+
+    // The server is held, so anything saying Published before it answers fails here.
+    let release = () => {};
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    await page.route('**/publish/', async (route) => { await held; await route.continue(); });
+    const answer = page.waitForResponse((r) => r.url().endsWith('/publish/'));
+    await review.getByRole('button', { name: 'Publish now' }).click();
+    await expect(review.getByRole('button', { name: 'Publishing' })).toBeVisible();
+    await expect(panel.getByText('Your event is live')).toHaveCount(0);
+    await expect(panel.getByRole('status').first()).not.toHaveText('Published');
+    release();
+
+    const published = await answer;
+    expect(published.status()).toBe(200);
+    const eventId = (await published.json()).published_event_id;
+    await expect(panel.getByText('Your event is live')).toBeVisible();
+    await expect(panel.getByRole('status').first()).toHaveText('Published');
+    await expect(panel.getByLabel('Event name')).toBeDisabled();
+    await expect(panel.getByRole('button', { name: /^Next:/ })).toHaveCount(0);
+    if (SHOT_DIR) await page.screenshot({ path: `${SHOT_DIR}/${screen.name}-published.png` });
+
+    const token = await page.evaluate(() => JSON.parse(localStorage.getItem('tokens') || '{}').access);
+    const event = await (await page.request.get(`http://localhost:8000/api/events/events/${eventId}/`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })).json();
+    expect(event.status).toBe('published');
+    expect(event.guest_count).toBe(150);
+    expect(event.venue).toBe('12 Main Road, Sandton, Gauteng');
+    expect(Number(event.base_price)).toBe(150);
+
+    await panel.getByRole('link', { name: 'Open guest page' }).click();
+    await expect(page).toHaveURL(new RegExp(`/events/${eventId}$`));
+  });
+}
+
+test('the review names what is missing and opens its section', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  const { panel } = await newDraftInPanel(page, 4, 'Friday', 12);
+  await panel.getByRole('button', { name: 'Review and publish' }).click();
+  const review = panel.getByRole('dialog', { name: 'Ready to publish?' });
+  await expect(review.getByRole('alert')).toContainText('Add a description, a province and an address before publishing.');
+  await expect(review.getByRole('button', { name: 'Publish now' })).toBeDisabled();
+  await review.getByRole('button', { name: 'Add a province and an address in Where' }).click();
+  await expect(review).toHaveCount(0);
+  await expect(panel.getByLabel('Address')).toBeFocused();
+});
+
+test('a server refusal stays on the review and publishes nothing', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  const { panel } = await newDraftInPanel(page, 5, 'Saturday', 12);
+  await fillToPublishable(panel);
+  await page.route('**/publish/', (route) => route.fulfill({
+    status: 400, contentType: 'application/json', body: JSON.stringify({ start_date: ['This event has already started.'] }),
+  }));
+  await panel.getByRole('button', { name: 'Review and publish' }).click();
+  const review = panel.getByRole('dialog', { name: 'Ready to publish?' });
+  await review.getByRole('button', { name: 'Publish now' }).click();
+  await expect(review.getByRole('alert')).toHaveText('This event has already started.');
+  await expect(panel.getByRole('status').first()).not.toHaveText('Published');
+  await page.keyboard.press('Escape');
+  await expect(review).toHaveCount(0);
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Review and publish' })).toBeFocused();
+});
+
+test('Create event pressed on the calendar opens a new event', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  await page.locator('nav.navbar-atmosphere').getByRole('link', { name: 'Create event' }).filter({ visible: true }).click();
+  await expect(page.getByRole('dialog', { name: /New event/ })).toBeVisible();
+});
+
+async function expectOnScreen(page: Page, target: ReturnType<Page['getByRole']>) {
+  const box = await target.boundingBox();
+  const view = page.viewportSize();
+  expect(box, 'the element must be on the page').not.toBeNull();
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.y).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(view!.width);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(view!.height);
+}
+
+for (const width of [861, 1000, 1160]) {
+  test(`the whole flow works at ${width} px wide`, async ({ page }) => {
+    test.setTimeout(60_000);
+    await openWorkspace(page, width, 800);
+    for (const [day, dayName, hour] of [[0, 'Monday', 10], [3, 'Thursday', 22], [6, 'Sunday', 23]] as const) {
+      await goToFreeWeek(page, day, hour);
+      await page.getByRole('button', { name: `Add an event on ${dayName} at ${hour}:00` }).click();
+      const popover = page.getByRole('dialog', { name: /New event/ });
+      await expect(popover).toBeVisible();
+      await expectOnScreen(page, popover);
+      await page.keyboard.press('Escape');
+      await expect(popover).toHaveCount(0);
+    }
+
+    const { panel } = await newDraftInPanel(page, 2, 'Wednesday', 14);
+    await expectOnScreen(page, panel);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    for (const name of [/^When and guests/, /^Where/, /^Tickets/, /^About the event/]) {
+      await panel.getByRole('button', { name }).click();
+      await expect(panel.getByRole('button', { name })).toHaveAttribute('aria-expanded', 'true');
+    }
+    await fillToPublishable(panel);
+    if (SHOT_DIR) await page.screenshot({ path: `${SHOT_DIR}/tablet-${width}.png` });
+    await panel.getByRole('button', { name: 'Review and publish' }).click();
+    const answer = page.waitForResponse((r) => r.url().endsWith('/publish/'));
+    await panel.getByRole('dialog', { name: 'Ready to publish?' }).getByRole('button', { name: 'Publish now' }).click();
+    expect((await answer).status()).toBe(200);
+    await expect(panel.getByText('Your event is live')).toBeVisible();
+  });
+}
+
+async function tabTo(page: Page, target: ReturnType<Page['locator']>, key = 'Tab', limit = 120) {
+  for (let press = 0; press < limit; press += 1) {
+    if (await target.evaluate((el) => el === document.activeElement)) return;
+    await page.keyboard.press(key);
+  }
+  throw new Error(`keyboard never reached ${target}`);
+}
+
+test('the whole flow is completed by keyboard alone', async ({ page }) => {
+  test.setTimeout(60_000);
+  await openWorkspace(page, 1280, 800);
+  const weeksAhead = await goToFreeWeek(page, 4, 15);
+  await page.reload();
+  await page.waitForLoadState('networkidle');
+  const nextWeek = page.getByRole('button', { name: 'Next week' });
+  await tabTo(page, nextWeek);
+  for (let week = 0; week < weeksAhead; week += 1) await page.keyboard.press('Enter');
+
+  await tabTo(page, page.locator('[data-slot][tabindex="0"]'));
+  const from = (await page.locator('[data-slot][tabindex="0"]').getAttribute('data-slot'))!.split('-').map(Number);
+  for (let move = from[0]; move < 4; move += 1) await page.keyboard.press('ArrowRight');
+  for (let move = from[1]; move < 15; move += 1) await page.keyboard.press('ArrowDown');
+  await expect(page.locator('[data-slot="4-15"]')).toBeFocused();
+  await page.keyboard.press('Enter');
+
+  const popover = page.getByRole('dialog', { name: /New event, Fri/ });
+  const name = `Keyboard only ${Date.now()}`;
+  await page.keyboard.type(name);
+  await tabTo(page, popover.getByLabel('Expected guests'));
+  await page.keyboard.type('90');
+  await page.keyboard.press('Enter');
+
+  const panel = page.getByRole('complementary', { name: 'Event details' });
+  await expect(panel.getByLabel('Description')).toBeFocused();
+  await page.keyboard.type('Typed without a mouse.');
+  await tabTo(page, panel.getByRole('button', { name: 'Next: Where' }));
+  await page.keyboard.press('Enter');
+  await expect(panel.getByLabel('Address')).toBeFocused();
+  await page.keyboard.type('5 Keyboard Street, Rosebank');
+  await tabTo(page, panel.getByLabel('Province'));
+  await page.keyboard.type('Gauteng');
+  await expect(panel.getByLabel('Province')).toHaveValue('Gauteng');
+  await expect(panel.getByRole('button', { name: 'Ready to publish' })).toBeVisible();
+
+  await tabTo(page, panel.locator('[data-review-button]').first(), 'Shift+Tab');
+  await page.keyboard.press('Enter');
+  const review = panel.getByRole('dialog', { name: 'Ready to publish?' });
+  await expect(review.getByRole('button', { name: 'Keep editing' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(review).toHaveCount(0);
+  await expect(panel.locator('[data-review-button]').first()).toBeFocused();
+  await page.keyboard.press('Enter');
+  await tabTo(page, review.getByRole('button', { name: 'Publish now' }));
+  const answer = page.waitForResponse((r) => r.url().endsWith('/publish/'));
+  await page.keyboard.press('Enter');
+  expect((await answer).status()).toBe(200);
+
+  const guestLink = panel.getByRole('link', { name: 'Open guest page' });
+  await expect(guestLink).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await tabTo(page, panel.getByRole('button', { name: 'Close event details' }), 'Shift+Tab');
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  await expect(page.getByRole('button', { name: new RegExp(`${name}, published`) })).toBeFocused();
+});
+
+for (const width of [1000, 1280]) {
+  test(`clicks sent straight after an action reach their own button at ${width} px`, async ({ page }) => {
+    await openWorkspace(page, width, 800);
+    const { panel } = await newDraftInPanel(page, 1, 'Tuesday', 16);
+    const clickNow = async (target: ReturnType<Page['getByRole']>) => {
+      const box = (await target.boundingBox())!;
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    };
+    for (const name of [/^Where/, /^Tickets/, /^When and guests/, /^About the event/, /^Where/]) {
+      const head = panel.getByRole('button', { name });
+      await clickNow(head);
+      await expect(head).toHaveAttribute('aria-expanded', 'true');
+    }
+    await clickNow(panel.getByRole('button', { name: 'Review and publish' }));
+    const review = panel.getByRole('dialog', { name: 'Ready to publish?' });
+    await clickNow(review.getByRole('button', { name: 'Keep editing' }));
+    await expect(review).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: /New event/ }), 'no click may reach the calendar behind').toHaveCount(0);
+    await expect(panel).toBeVisible();
+  });
+}
+
+test('a double click creates one draft and publishes once', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  await goToFreeWeek(page, 0, 20);
+  const calls = { drafts: 0, publishes: 0 };
+  page.on('request', (r) => {
+    if (r.method() !== 'POST') return;
+    if (r.url().endsWith('/api/events/event-drafts/')) calls.drafts += 1;
+    if (r.url().endsWith('/publish/')) calls.publishes += 1;
+  });
+  await page.getByRole('button', { name: 'Add an event on Monday at 20:00' }).click();
+  const popover = page.getByRole('dialog', { name: /New event/ });
+  await popover.getByLabel('Event name').fill(`Double ${Date.now()}`);
+  await popover.getByLabel('Expected guests').fill('40');
+  await popover.getByRole('button', { name: 'Continue' }).dblclick();
+  const panel = page.getByRole('complementary', { name: 'Event details' });
+  await expect(panel).toBeVisible();
+  await fillToPublishable(panel);
+  await panel.getByRole('button', { name: 'Review and publish' }).click();
+  await panel.getByRole('dialog', { name: 'Ready to publish?' }).getByRole('button', { name: 'Publish now' }).dblclick();
+  await expect(panel.getByText('Your event is live')).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(calls).toEqual({ drafts: 1, publishes: 1 });
+});
+
+test('a past hour cannot be picked', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  await page.getByRole('button', { name: 'Previous week' }).click();
+  await expect(page.getByRole('button', { name: 'Previous week' })).toBeDisabled();
+  await page.evaluate(() => {
+    const past = document.querySelector<HTMLElement>('[data-slot][aria-disabled="true"]');
+    past?.click();
+  });
+  await expect(page.getByRole('dialog', { name: /New event/ })).toHaveCount(0);
+});

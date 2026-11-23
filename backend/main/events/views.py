@@ -1,3 +1,4 @@
+from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
 from rest_framework import viewsets, permissions, generics, status
@@ -27,6 +28,14 @@ def _enforce_published_guard(instance, validated_data):
 
 PAST_START_MESSAGE = "This event's start is in the past. Choose a future date and time before publishing."
 NEGATIVE_PRICE_MESSAGE = "The ticket price cannot be negative."
+REQUIRED_TO_PUBLISH = {
+    "name": "Give the event a name.",
+    "guest_count": "Say how many guests you expect.",
+    "end_date": "Give the event an end after its start.",
+    "description": "Add a description.",
+    "region": "Choose a province.",
+    "address": "Add an address.",
+}
 
 
 BOOKING_RECORD_MODELS = {
@@ -495,6 +504,50 @@ class EventDraftViewSet(viewsets.ModelViewSet):
         if not start_unchanged and _start_is_past(start_at, payload["date"]):
             raise ValidationError({"start_date": [PAST_START_MESSAGE]})
         _reject_negative_price(payload["base_price"])
+        # An event already live may predate these checks and must stay editable.
+        if event is None:
+            missing = self._missing_to_publish(draft, payload)
+            if missing:
+                raise ValidationError({field: [REQUIRED_TO_PUBLISH[field]] for field in missing})
+
+    def _missing_to_publish(self, draft, payload):
+        step1 = self._draft_step(draft, "step1")
+        data = draft.data if isinstance(draft.data, dict) else {}
+
+        def filled(*values):
+            return any(str(value).strip() for value in values if value is not None)
+
+        try:
+            has_guests = int(payload["guest_count"]) > 0
+        except (TypeError, ValueError):
+            has_guests = False
+
+        present = {
+            "name": filled(step1.get("name"), step1.get("eventName"), data.get("name"), data.get("eventName")),
+            "guest_count": has_guests,
+            "end_date": self._ends_after_start(step1, data, payload),
+            "description": filled(step1.get("description"), data.get("description")),
+            "region": filled(step1.get("region"), data.get("region")),
+            "address": bool(payload["location"]) or filled(payload["venue"]),
+        }
+        return [field for field in REQUIRED_TO_PUBLISH if not present[field]]
+
+    def _ends_after_start(self, step1, data, payload):
+        start = _aware(payload["start_date"])
+        if not start and self._first_truthy(step1.get("date"), data.get("date")):
+            start = timezone.make_aware(datetime.combine(payload["date"], datetime.min.time()))
+        if not start:
+            return False
+        raw_end = self._first_truthy(step1.get("end_date"), data.get("end_date"))
+        # A full end moment wins, because its date part can be UTC while end_time is local.
+        if raw_end and "T" in str(raw_end):
+            end = _aware(parse_datetime(str(raw_end)))
+        elif payload["end_time"]:
+            end_day = payload["end_date"] or timezone.localtime(start).date()
+            end = timezone.make_aware(datetime.combine(end_day, payload["end_time"].replace(tzinfo=None)))
+        else:
+            return False
+        return bool(end) and end > start
 
     def _upsert_event_from_draft(self, draft, request=None, event=None):
         event_payload, seating_chart_name = self._build_event_payload(draft, request=request)

@@ -1,5 +1,6 @@
 import { test, expect, Page, APIRequestContext } from '@playwright/test';
 import { E2E_ORGANIZER } from './global-setup';
+import { publishableSteps } from './publishable';
 
 const BACKEND = 'http://localhost:8000';
 
@@ -53,7 +54,7 @@ async function newRequest(
   ).json();
   const patched = await request.patch(`${BACKEND}/api/events/event-drafts/${draft.id}/`, {
     headers: organizer.headers,
-    data: { current_step: 'review', data: { steps: { step1: { name: `Totals ${name}`, start_date: startAt } } } },
+    data: { current_step: 'review', data: { steps: publishableSteps({ name: `Totals ${name}`, start_date: startAt }) } },
   });
   expect(patched.ok()).toBeTruthy();
   const created = await postOk(request, '/api/scheduling/requests/create/', organizer.headers, {

@@ -1,0 +1,130 @@
+from copy import deepcopy
+from datetime import timedelta
+
+from django.test import TestCase
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from events.models import Event, EventDraft
+from users.models import CustomUser
+
+
+class PublishRequirementsTests(TestCase):
+    def setUp(self):
+        self.organizer = CustomUser.objects.create_user(username="requirements_organizer", password="pw12345!")
+        self.client = APIClient()
+        self.client.force_authenticate(self.organizer)
+        day = timezone.localdate() + timedelta(days=7)
+        self.day = day.isoformat()
+        self.steps = {
+            "step1": {
+                "name": "Rooftop Concert",
+                "guest_count": 120,
+                "start_date": f"{self.day}T18:00",
+                "end_date": self.day,
+                "end_time": "22:00",
+                "description": "An evening of live music.",
+                "notes": "An evening of live music.",
+                "region": "Gauteng",
+            },
+            "step4": {"location": {"address": "12 Main Road, Sandton, Gauteng", "lat": -26.1, "lon": 28.05}},
+        }
+
+    def _draft(self, steps):
+        return EventDraft.objects.create(organizer=self.organizer, current_step="review", data={"steps": steps})
+
+    def _publish(self, draft):
+        return self.client.post(f"/api/events/event-drafts/{draft.id}/publish/", format="json")
+
+    def _without(self, key):
+        steps = deepcopy(self.steps)
+        steps["step1"].pop(key)
+        return steps
+
+    def _with(self, **values):
+        steps = deepcopy(self.steps)
+        steps["step1"].update(values)
+        return steps
+
+    def _assert_refused(self, steps, field):
+        draft = self._draft(steps)
+        response = self._publish(draft)
+        self.assertEqual(response.status_code, 400, response.data)
+        self.assertIn(field, response.data)
+        draft.refresh_from_db()
+        self.assertEqual(draft.status, EventDraft.Status.DRAFT)
+        self.assertEqual(Event.objects.count(), 0)
+
+    def test_a_complete_draft_publishes(self):
+        self.assertEqual(self._publish(self._draft(self.steps)).status_code, 200)
+
+    def test_an_event_name_is_required(self):
+        self._assert_refused(self._without("name"), "name")
+
+    def test_a_blank_event_name_is_refused(self):
+        self._assert_refused(self._with(name="   "), "name")
+
+    def test_expected_guests_are_required(self):
+        self._assert_refused(self._without("guest_count"), "guest_count")
+
+    def test_zero_expected_guests_are_refused(self):
+        self._assert_refused(self._with(guest_count=0), "guest_count")
+
+    def test_an_end_is_required(self):
+        steps = self._without("end_time")
+        steps["step1"].pop("end_date")
+        self._assert_refused(steps, "end_date")
+
+    def test_an_end_before_the_start_is_refused(self):
+        self._assert_refused(self._with(end_time="17:00"), "end_date")
+
+    def test_an_end_equal_to_the_start_is_refused(self):
+        self._assert_refused(self._with(end_time="18:00"), "end_date")
+
+    def test_an_end_on_a_later_day_can_be_earlier_in_the_day(self):
+        next_day = (timezone.localdate() + timedelta(days=8)).isoformat()
+        draft = self._draft(self._with(end_date=next_day, end_time="02:00"))
+        self.assertEqual(self._publish(draft).status_code, 200)
+
+    def test_a_utc_end_past_local_midnight_is_after_the_start(self):
+        # A browser in South Africa: 23:00 to 01:00 local is 21:00 to 23:00 UTC, with end_time still local.
+        draft = self._draft(self._with(
+            start_date=f"{self.day}T21:00:00.000Z",
+            end_date=f"{self.day}T23:00:00.000Z",
+            end_time="01:00",
+        ))
+        self.assertEqual(self._publish(draft).status_code, 200)
+
+    def test_a_description_is_required(self):
+        steps = self._without("description")
+        steps["step1"].pop("notes")
+        self._assert_refused(steps, "description")
+
+    def test_additional_notes_do_not_count_as_a_description(self):
+        self._assert_refused(self._without("description"), "description")
+
+    def test_a_province_is_required(self):
+        self._assert_refused(self._without("region"), "region")
+
+    def test_an_address_is_required(self):
+        steps = deepcopy(self.steps)
+        steps.pop("step4")
+        self._assert_refused(steps, "address")
+
+    def test_every_missing_value_is_named_in_one_refusal(self):
+        draft = self._draft({"step1": {"start_date": f"{self.day}T18:00"}})
+        response = self._publish(draft)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            set(response.data),
+            {"name", "guest_count", "end_date", "description", "region", "address"},
+        )
+
+    def test_republishing_a_live_event_skips_the_six_checks(self):
+        draft = self._draft(self.steps)
+        self.assertEqual(self._publish(draft).status_code, 200)
+        draft.refresh_from_db()
+        draft.data["steps"]["step1"].pop("region")
+        draft.save(update_fields=["data"])
+
+        self.assertEqual(self._publish(draft).status_code, 200)

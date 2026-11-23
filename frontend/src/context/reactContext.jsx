@@ -479,7 +479,9 @@ export const EventCreationProvider = ({ children }) => {
             });
             if (!response.ok) {
                 const body = await response.json().catch(() => ({}));
-                const reason = body?.start_date?.[0] || body?.base_price?.[0];
+                const reason = body?.start_date?.[0] || body?.base_price?.[0]
+                    || ['name', 'guest_count', 'end_date', 'description', 'region', 'address']
+                        .map((field) => body?.[field]?.[0]).filter(Boolean).join(' ');
                 if (reason) {
                     dispatch({ type: 'setError', payload: reason });
                     dispatch({ type: 'setStatus', payload: 'draft' });

@@ -131,7 +131,7 @@ export default function EventsPage() {
                     </Motion.div>
                 </div>
                 <div className="flex justify-end p-6 border-t border-gray-200">
-                    <Link to="/createEvent">
+                    <Link to="/events/new">
                         <Motion.button
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}

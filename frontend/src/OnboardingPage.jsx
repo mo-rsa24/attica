@@ -168,7 +168,7 @@ function DoneStep({ role }) {
         ARTIST: { label: 'Go to your dashboard', path: '/provider-dashboard' },
         SERVICE_PROVIDER: { label: 'Go to your dashboard', path: '/provider-dashboard' },
         VENUE_MANAGER: { label: 'Go to your dashboard', path: '/provider-dashboard' },
-        EVENT_ORGANIZER: { label: 'Create your first event', path: '/createEvent' },
+        EVENT_ORGANIZER: { label: 'Create your first event', path: '/events/new' },
     };
     const dest = roleDestinations[role] || { label: 'Explore Attica', path: '/' };
 

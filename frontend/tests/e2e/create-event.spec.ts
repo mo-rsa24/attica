@@ -1,5 +1,6 @@
 import { test, expect, Page, APIRequestContext } from '@playwright/test';
 import { E2E_ORGANIZER } from './global-setup';
+import { publishableSteps } from './publishable';
 
 const BACKEND = 'http://localhost:8000';
 
@@ -176,13 +177,11 @@ test.describe('create-event invariants (known broken — recorded with test.fail
       data: {
         current_step: 'step1',
         data: {
-          steps: {
-            step1: {
-              name: 'Idempotency Test',
-              date: '2030-12-31',
-              start_date: '2030-12-31T18:00:00Z',
-            },
-          },
+          steps: publishableSteps({
+            name: 'Idempotency Test',
+            date: '2030-12-31',
+            start_date: '2030-12-31T18:00:00Z',
+          }),
         },
       },
     });

@@ -213,6 +213,8 @@ export default function ListingStep1() {
             end_time: formData.endTime || null,
             date: formData.startDate || null,
             notes: [formData.description, formData.additionalNotes].filter(Boolean).join('\n\n'),
+            description: formData.description,
+            region: formData.region,
         };
 
         const result = await saveStep(eventId, 'step1', payload, nextStep);

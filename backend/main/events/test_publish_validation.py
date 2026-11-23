@@ -5,6 +5,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from events.models import Event, EventDraft
+from events.publishable import publishable_steps
 from users.models import CustomUser
 
 
@@ -15,7 +16,7 @@ class PublishValidationTests(TestCase):
         self.client.force_authenticate(self.organizer)
 
     def _draft(self, step1, step5=None):
-        steps = {"step1": {"name": "Validation Event", **step1}}
+        steps = publishable_steps(name="Validation Event", **step1)
         if step5 is not None:
             steps["step5"] = step5
         return EventDraft.objects.create(organizer=self.organizer, current_step="step1", data={"steps": steps})

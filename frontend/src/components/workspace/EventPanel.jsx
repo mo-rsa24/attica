@@ -1,0 +1,454 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { Link } from 'react-router-dom';
+import { ChevronDown, X } from 'lucide-react';
+import { Button, Field } from '../ui';
+import { focusRing } from '../ui/classes';
+import useAutosave from './useAutosave';
+import {
+  EVENT_TYPES, FEATURES, PROVINCES, endsAfterStart, formFromDraft, hasGuests, joinWords, missingBySection,
+  missingFrom, provinceOfVenue, stepsFromForm, venueAddress,
+} from './draftForm';
+
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
+const SAVE_LABELS = { saved: 'Draft saved', saving: 'Saving', error: 'Not saved' };
+const REFUND_SHORT = { full: 'full refund', partial: 'partial refund', none: 'no refunds', custom: 'custom refund' };
+const SHORT_DATE = { weekday: 'short', day: 'numeric', month: 'short' };
+const SAVE_LOOKS = {
+  saved: 'bg-status-neutral-surface text-status-neutral-content',
+  saving: 'bg-status-progress-surface text-status-progress-content',
+  error: 'bg-status-danger-surface text-status-danger-content',
+};
+
+function Section({ title, summary, done, needed, open, locked, onToggle, children }) {
+  const mark = done
+    ? 'bg-status-success-surface text-status-success-content'
+    : needed ? 'bg-status-waiting-surface' : 'border-[1.5px] border-line-subtle';
+  return (
+    <section className={`flex-none rounded-[10px] border bg-surface-card transition-colors duration-state ease-standard ${open ? 'border-action-primary' : 'border-line-subtle'}`}>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={onToggle}
+        className={`flex min-h-12 w-full items-center gap-2 rounded-[10px] py-1.5 pl-3 pr-2.5 text-left hover:bg-surface-page ${focusRing}`}
+      >
+        <span aria-hidden="true" className={`inline-flex h-[18px] w-[18px] flex-none items-center justify-center rounded-pill text-[11px] font-bold ${mark}`}>
+          {done ? '✓' : needed ? <span className="h-2 w-2 rounded-pill bg-status-waiting-mark" /> : ''}
+        </span>
+        <span className="flex-none font-semibold text-content-primary max-[860px]:flex-1">{title}</span>
+        <span className={`min-w-0 flex-1 truncate text-right text-caption text-content-muted max-[860px]:hidden ${open ? 'invisible' : ''}`}>{summary}</span>
+        <ChevronDown aria-hidden="true" size={16} className={`flex-none text-content-muted transition-transform duration-state ease-standard ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && <fieldset disabled={locked} className="flex min-w-0 flex-col gap-field px-3 pb-3 pt-1">{children}</fieldset>}
+    </section>
+  );
+}
+
+function whenSummary(form) {
+  const guests = hasGuests(form) ? `${form.guests} guests` : 'guests needed';
+  const day = form.startDate
+    ? new Date(`${form.startDate}T12:00:00`).toLocaleDateString('en-GB', SHORT_DATE).replace(',', '')
+    : 'No date';
+  return `${day}, ${form.startTime} to ${form.endTime}, ${guests}`;
+}
+
+function CheckRow({ label, checked, onChange }) {
+  return (
+    <label className="flex min-h-control cursor-pointer items-center gap-2 rounded-control border border-line-subtle px-2.5 py-1.5 text-content-primary">
+      <input type="checkbox" checked={checked} onChange={onChange} className="h-[18px] w-[18px] flex-none accent-[rgb(var(--color-action-primary))]" />
+      <span>{label}</span>
+    </label>
+  );
+}
+
+/** One draft's details. Every change saves itself, and nothing here waits for a save button. */
+export default function EventPanel({ api, draft, initialSection, onSaved, onClose }) {
+  const [form, setForm] = useState(() => formFromDraft(draft));
+  const [section, setSection] = useState(initialSection);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [uploadNotes, setUploadNotes] = useState({});
+  const [venues, setVenues] = useState([]);
+  const [regionFilled, setRegionFilled] = useState(false);
+  const searchTurn = useRef(0);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [publishError, setPublishError] = useState('');
+  const nameRef = useRef(null);
+  const panelRef = useRef(null);
+  const reviewRef = useRef(null);
+  const published = draft.status === 'published';
+  const liveEventId = draft?.data?.published_event_id;
+  const stepsRef = useRef(draft?.data?.steps || {});
+
+  const persist = useCallback(async (values) => {
+    const steps = stepsFromForm(values, stepsRef.current);
+    const { data } = await api.patch(`/api/events/event-drafts/${draft.id}/`, { data: { steps } });
+    stepsRef.current = data?.data?.steps || steps;
+    onSaved(data);
+  }, [api, draft.id, onSaved]);
+
+  // A draft from before this screen has no ticket section, so its shown defaults are saved now.
+  const { status, flush } = useAutosave(form, persist, draft.status !== 'published' && !draft?.data?.steps?.step5);
+  const missing = useMemo(() => missingFrom(form), [form]);
+
+  const set = (key) => (event) => {
+    const { value } = event.target;
+    setForm((current) => ({ ...current, [key]: value }));
+  };
+  const setChecked = (key) => (event) => {
+    const { checked } = event.target;
+    setForm((current) => ({ ...current, [key]: checked }));
+  };
+  const toggle = (id) => () => setSection((current) => (current === id ? '' : id));
+  const toggleFeature = (name) => setForm((current) => ({
+    ...current,
+    features: current.features.includes(name)
+      ? current.features.filter((item) => item !== name)
+      : [...current.features, name],
+  }));
+
+  const close = async () => {
+    await flush();
+    onClose();
+  };
+
+  const closeReview = () => {
+    flushSync(() => setReviewOpen(false));
+    // Desktop and phone each have their own button, and only one of them is showing.
+    [...panelRef.current.querySelectorAll('[data-review-button]')].find((button) => button.offsetParent)?.focus();
+  };
+
+  const onKeyDown = (event) => {
+    if (event.key === 'Tab' && reviewOpen) {
+      // The review covers the panel, so Tab stays on what can be seen.
+      const stops = [...reviewRef.current.querySelectorAll('button:not([disabled])')];
+      const first = stops[0];
+      const last = stops[stops.length - 1];
+      const inside = reviewRef.current.contains(document.activeElement);
+      if (!inside || (event.shiftKey && document.activeElement === first)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+      return;
+    }
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    if (publishing) return;
+    if (reviewOpen) closeReview();
+    else close();
+  };
+
+  const openFromReview = (id) => {
+    flushSync(() => {
+      setReviewOpen(false);
+      if (id) setSection(id);
+    });
+    if (!id) nameRef.current?.focus();
+  };
+
+  const publish = async () => {
+    setPublishing(true);
+    setPublishError('');
+    const stored = await flush();
+    if (!stored) {
+      setPublishError('Your latest changes could not be saved, so nothing was published. Try again.');
+      setPublishing(false);
+      return;
+    }
+    try {
+      const { data } = await api.post(`/api/events/event-drafts/${draft.id}/publish/`);
+      flushSync(() => {
+        onSaved(data);
+        setReviewOpen(false);
+      });
+      panelRef.current?.querySelector('[data-guest-link]')?.focus();
+    } catch (error) {
+      const body = error.response?.data;
+      const reasons = body && typeof body === 'object'
+        ? Object.values(body).flat().filter((reason) => typeof reason === 'string')
+        : [];
+      setPublishError(reasons.join(' ') || 'This event could not be published. Try again.');
+    } finally {
+      setPublishing(false);
+    }
+  };
+
+  const onAddress = (event) => {
+    const { value } = event.target;
+    setForm((current) => ({ ...current, address: value }));
+    setRegionFilled(false);
+    const turn = searchTurn.current + 1;
+    searchTurn.current = turn;
+    if (value.trim().length < 2) {
+      setVenues([]);
+      return;
+    }
+    setTimeout(async () => {
+      if (searchTurn.current !== turn) return;
+      try {
+        const { data } = await api.get('/api/locations/search/', { params: { q: value.trim() } });
+        if (searchTurn.current === turn) setVenues(Array.isArray(data) ? data.slice(0, 5) : []);
+      } catch {
+        if (searchTurn.current === turn) setVenues([]);
+      }
+    }, 250);
+  };
+
+  const pickVenue = (venue) => {
+    searchTurn.current += 1;
+    const province = provinceOfVenue(venue);
+    setForm((current) => ({ ...current, address: venueAddress(venue), region: province || current.region }));
+    setRegionFilled(Boolean(province));
+    setVenues([]);
+  };
+
+  useEffect(() => () => { searchTurn.current += 1; }, []);
+
+  const upload = (assetType) => async (event) => {
+    const setUploadNote = (note) => setUploadNotes((current) => ({ ...current, [assetType]: note }));
+    const files = [...event.target.files];
+    event.target.value = '';
+    const tooLarge = files.filter((file) => file.size > MAX_UPLOAD_BYTES);
+    if (tooLarge.length) {
+      setUploadNote(`${tooLarge[0].name} is over the 50 MB limit.`);
+      return;
+    }
+    setUploadNote('Uploading');
+    try {
+      let latest = null;
+      for (const file of files) {
+        const body = new FormData();
+        body.append('file', file);
+        body.append('asset_type', assetType);
+        ({ data: latest } = await api.post(`/api/events/event-drafts/${draft.id}/assets/`, body));
+      }
+      if (latest) onSaved(latest);
+      const count = latest?.assets?.filter((asset) => asset.asset_type === assetType).length ?? files.length;
+      setUploadNote(`${count} ${count === 1 ? 'file' : 'files'} uploaded.`);
+    } catch {
+      setUploadNote('The upload failed. Try again.');
+    }
+  };
+
+  const whenDone = hasGuests(form) && endsAfterStart(form);
+  const aboutDone = Boolean(form.description.trim());
+  const whereDone = Boolean(form.region && form.address.trim());
+  const priceWrong = Number(form.price) < 0;
+  const revenue = hasGuests(form)
+    ? `R ${(Number(form.guests) * Number(form.price || 0)).toLocaleString('en-ZA')}`
+    : 'Add the expected guests';
+  const scheduleWrong = Boolean(form.endDate && form.endTime) && !endsAfterStart(form);
+
+  return (
+    <aside
+      ref={panelRef}
+      aria-label="Event details"
+      onKeyDown={onKeyDown}
+      className="relative z-[6] flex min-h-0 min-w-0 flex-col border-l border-line-subtle bg-surface-card shadow-floating max-[1160px]:absolute max-[1160px]:inset-y-0 max-[1160px]:right-0 max-[1160px]:z-30 max-[1160px]:w-[min(540px,100%)] max-[860px]:fixed max-[860px]:inset-0 max-[860px]:z-[55] max-[860px]:w-full max-[860px]:border-l-0"
+    >
+      <div className="flex flex-none flex-col gap-1.5 border-b border-line-subtle py-2 pl-4 pr-3">
+        <div className="flex items-center gap-2">
+          <input
+            ref={nameRef}
+            disabled={published}
+            type="text"
+            maxLength={70}
+            aria-label="Event name"
+            placeholder="Name your event"
+            value={form.name}
+            onChange={set('name')}
+            className={`-ml-2 min-h-control min-w-0 flex-1 rounded-control border border-transparent bg-transparent px-2 py-1 text-xl font-semibold text-content-primary hover:bg-surface-muted ${focusRing}`}
+          />
+          <button
+            type="button"
+            aria-label="Close event details"
+            onClick={close}
+            className={`inline-flex h-control w-control flex-none items-center justify-center rounded-pill text-content-muted hover:bg-surface-muted ${focusRing}`}
+          >
+            <X aria-hidden="true" size={18} />
+          </button>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span role="status" className={`rounded-pill px-2.5 py-0.5 text-caption font-medium ${published ? 'bg-status-success-surface text-status-success-content' : SAVE_LOOKS[status]}`}>{published ? 'Published' : SAVE_LABELS[status]}</span>
+          {status === 'error' && <Button variant="quiet" onClick={flush}>Try again</Button>}
+          {!published && (
+            <button
+              type="button"
+              onClick={() => { if (missing[0]?.section) setSection(missing[0].section); }}
+              className={`min-h-8 rounded-pill px-3 py-0.5 text-[13px] font-semibold ${missing.length ? 'bg-status-waiting-surface text-status-waiting-content' : 'cursor-default bg-status-success-surface text-status-success-content'} ${focusRing}`}
+            >
+              {missing.length ? `${missing.length} ${missing.length === 1 ? 'detail' : 'details'} left` : 'Ready to publish'}
+            </button>
+          )}
+          {!published && (
+            <Button data-review-button className="ml-auto max-[860px]:hidden" onClick={() => setReviewOpen(true)}>Review and publish</Button>
+          )}
+        </div>
+      </div>
+
+      <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-3 pb-4 pt-2">
+        {published && (
+          <div role="status" className="flex flex-none flex-wrap items-center justify-between gap-2 rounded-[10px] bg-status-success-surface py-2 pl-3 pr-2 font-medium text-status-success-content">
+            <span>Your event is live. Its details are locked here.</span>
+            {liveEventId && (
+              <Link data-guest-link to={`/events/${liveEventId}`} className={`inline-flex min-h-control items-center rounded-pill border border-line-control bg-surface-card px-control-x text-label text-content-primary hover:bg-surface-muted ${focusRing}`}>
+                Open guest page
+              </Link>
+            )}
+          </div>
+        )}
+        <Section title="When and guests" summary={whenSummary(form)} done={whenDone} needed={!whenDone} open={section === 'when'} locked={published} onToggle={toggle('when')}>
+          <div className="grid grid-cols-4 gap-2 max-[860px]:grid-cols-2">
+            <Field label="Start date" type="date" value={form.startDate} onChange={set('startDate')} style={{ padding: '8px 6px' }} />
+            <Field label="Start time" type="time" value={form.startTime} onChange={set('startTime')} style={{ padding: '8px 6px' }} />
+            <Field label="End date" type="date" value={form.endDate} onChange={set('endDate')} style={{ padding: '8px 6px' }} />
+            <Field label="End time" type="time" value={form.endTime} onChange={set('endTime')} style={{ padding: '8px 6px' }} />
+          </div>
+          {scheduleWrong && <p role="alert" className="text-caption text-status-danger-content">The event must end after it starts.</p>}
+          <Field label="Expected guests" type="number" min="1" placeholder="e.g., 200" hint="Sent with every booking request." autoFocus={!hasGuests(form)} value={form.guests} onChange={set('guests')} />
+          {!published && <div className="flex justify-end"><Button variant="secondary" onClick={() => setSection('about')}>Next: About</Button></div>}
+        </Section>
+
+        <Section title="About the event" summary={aboutDone ? form.type || form.description : 'Needed to publish'} done={aboutDone} needed={!aboutDone} open={section === 'about'} locked={published} onToggle={toggle('about')}>
+          <Field as="textarea" label="Description" rows={3} autoFocus placeholder="What makes your event special?" value={form.description} onChange={set('description')} />
+          <div>
+            <span className="mb-label block text-label text-content-primary">Event type</span>
+            <div className="flex flex-wrap gap-1.5">
+              {EVENT_TYPES.map((name) => {
+                const on = form.type === name;
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setForm((current) => ({ ...current, type: on ? '' : name }))}
+                    className={`min-h-10 rounded-pill border px-3 py-1.5 text-label ${on ? 'border-action-primary bg-action-primary-subtle text-action-primary-hover' : 'border-line-control bg-surface-card text-content-primary hover:bg-surface-muted'} ${focusRing}`}
+                  >
+                    {name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <Button variant="quiet" className="-ml-2 self-start" aria-expanded={moreOpen} onClick={() => setMoreOpen((open) => !open)}>
+            {moreOpen ? 'Hide extras' : '+ Photos, genres and extras'}
+          </Button>
+          {moreOpen && (
+            <>
+              <div className="grid grid-cols-2 gap-field max-[420px]:grid-cols-1">
+                <Field label="Photos and video" type="file" accept="image/*,video/*" multiple hint={uploadNotes.media || 'The first two images become the poster and banner. Up to 50 MB each.'} onChange={upload('media')} style={{ padding: 8 }} />
+                <Field label="Promo video URL" type="url" placeholder="https://youtube.com/watch?v=..." value={form.video} onChange={set('video')} />
+              </div>
+              <div className="grid grid-cols-2 gap-field max-[420px]:grid-cols-1">
+                <Field label="Genres" placeholder="e.g., Amapiano, R&B" value={form.genres} onChange={set('genres')} />
+                <Field label="Tags or keywords" placeholder="e.g., Outdoor" value={form.tags} onChange={set('tags')} />
+              </div>
+              <Field label="Theme or style" placeholder="e.g., Black Tie, Bohemian" value={form.theme} onChange={set('theme')} />
+              <fieldset>
+                <legend className="mb-label block text-label text-content-primary">What does your event offer?</legend>
+                <div className="grid grid-cols-2 gap-1.5 max-[420px]:grid-cols-1">
+                  {FEATURES.map((name) => (
+                    <CheckRow key={name} label={name} checked={form.features.includes(name)} onChange={() => toggleFeature(name)} />
+                  ))}
+                </div>
+              </fieldset>
+              <Field as="textarea" label="Additional notes" rows={2} placeholder="Parking, entry instructions and so on" value={form.notes} onChange={set('notes')} />
+            </>
+          )}
+          {!published && <div className="flex justify-end"><Button variant="secondary" onClick={() => setSection('where')}>Next: Where</Button></div>}
+        </Section>
+
+        <Section title="Where" summary={whereDone ? form.address : 'Needed to publish'} done={whereDone} needed={!whereDone} open={section === 'where'} locked={published} onToggle={toggle('where')}>
+          <div className="grid grid-cols-2 gap-field max-[420px]:grid-cols-1">
+            <Field label="Address" autoFocus placeholder="Type a venue or address" autoComplete="off" value={form.address} onChange={onAddress} />
+            <Field as="select" label="Province" hint={regionFilled ? 'Filled in from the venue.' : undefined} value={form.region} onChange={(event) => { setRegionFilled(false); set('region')(event); }}>
+              <option value="">Select a province</option>
+              {PROVINCES.map((name) => <option key={name} value={name}>{name}</option>)}
+            </Field>
+          </div>
+          {venues.length > 0 && (
+            <div role="group" aria-label="Listed venues" className="flex flex-col gap-1">
+              {venues.map((venue) => (
+                <button key={venue.id} type="button" onClick={() => pickVenue(venue)} className={`rounded-control border border-line-subtle px-3 py-2 text-left hover:bg-surface-muted ${focusRing}`}>
+                  <span className="block text-label text-content-primary">{venue.name}</span>
+                  <span className="block text-caption text-content-muted">{venue.address}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {form.address.trim() && (
+            <div role="img" aria-label={`The address on the map: ${form.address}`} className="relative h-[84px] overflow-hidden rounded-control border border-line-subtle bg-surface-muted bg-[linear-gradient(rgb(var(--color-line-subtle))_1px,transparent_1px),linear-gradient(90deg,rgb(var(--color-line-subtle))_1px,transparent_1px)] bg-[length:28px_28px]">
+              <span className="absolute left-1/2 top-1/2 max-w-[92%] -translate-x-1/2 -translate-y-1/2 truncate rounded-pill bg-surface-inverse px-3 py-1 text-caption font-semibold text-content-inverse shadow-floating">{form.address}</span>
+            </div>
+          )}
+          {!published && <div className="flex justify-end"><Button variant="secondary" onClick={() => setSection('tickets')}>Next: Tickets</Button></div>}
+        </Section>
+
+        <Section title="Tickets" summary={`R ${form.price || 0}, up to ${form.maxTickets} each, ${REFUND_SHORT[form.refund] || 'refund set'}`} done needed={false} open={section === 'tickets'} locked={published} onToggle={toggle('tickets')}>
+          <p className="rounded-control bg-surface-muted px-3 py-2.5 text-content-body">Buyers reserve a ticket for now. There is no payment step in this version.</p>
+          <div className="grid grid-cols-2 gap-field">
+            <Field label="Ticket price (ZAR)" type="number" min="0" error={priceWrong ? 'The ticket price cannot be negative.' : undefined} value={form.price} onChange={set('price')} />
+            <Field label="Most tickets per buyer" type="number" min="1" value={form.maxTickets} onChange={set('maxTickets')} />
+          </div>
+          <div>
+            <span className="mb-label block text-label text-content-primary">If every guest buys a ticket</span>
+            <p className="text-xl font-bold leading-tight text-content-primary">{revenue}</p>
+          </div>
+          <Field as="select" label="Refund policy" value={form.refund} onChange={set('refund')}>
+            <option value="full">Full refund (up to 24 hours before)</option>
+            <option value="partial">Partial refund</option>
+            <option value="none">No refunds</option>
+            <option value="custom">Custom policy</option>
+          </Field>
+          {form.refund === 'custom' && <Field as="textarea" label="Your refund policy" rows={2} value={form.customPolicy} onChange={set('customPolicy')} />}
+          <div className="grid grid-cols-2 gap-1.5 max-[420px]:grid-cols-1">
+            <CheckRow label="Assigned seating" checked={form.seated} onChange={setChecked('seated')} />
+            <CheckRow label="Age restricted (18+)" checked={form.age} onChange={setChecked('age')} />
+            <CheckRow label="Invite-only access" checked={form.invite} onChange={setChecked('invite')} />
+          </div>
+          {form.seated && <Field label="Seating chart" type="file" accept="image/*,application/pdf" hint={uploadNotes.seating_chart || 'A PDF or image. A new chart replaces the last one.'} onChange={upload('seating_chart')} style={{ padding: 8 }} />}
+        </Section>
+      </div>
+
+      {!published && (
+        <div className="flex-none border-t border-line-subtle bg-surface-card px-3 py-2 min-[861px]:hidden">
+          <Button data-review-button className="w-full" onClick={() => setReviewOpen(true)}>Review and publish</Button>
+        </div>
+      )}
+
+      {reviewOpen && (
+        <div ref={reviewRef} role="dialog" aria-labelledby="publish-title" className="absolute inset-0 z-10 flex flex-col gap-field overflow-y-auto bg-surface-card px-4 pb-3.5 pt-[18px]">
+          <h2 id="publish-title" className="text-xl font-semibold text-content-primary">Ready to publish?</h2>
+          <p>Publishing makes your event visible. You can keep booking providers afterwards.</p>
+          {missing.length > 0 && (
+            <div role="alert" className="rounded-control bg-status-danger-surface px-3 py-2.5 text-status-danger-content">
+              <p>Add {joinWords(missing.map((item) => item.what))} before publishing.</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {missingBySection(missing).map((group) => (
+                  <button key={group.section} type="button" onClick={() => openFromReview(group.section)} className={`min-h-10 rounded-pill border border-line-control bg-surface-card px-3 py-1.5 text-left text-label text-content-primary hover:bg-surface-muted ${focusRing}`}>
+                    {group.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {publishError && <p role="alert" className="rounded-control bg-status-danger-surface px-3 py-2.5 text-status-danger-content">{publishError}</p>}
+          <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-line-subtle py-2">
+            <div>
+              <div className="font-medium text-content-primary">Tickets</div>
+              <div className="text-caption text-content-muted">{`R ${form.price || 0}, up to ${form.maxTickets} each, ${REFUND_SHORT[form.refund] || 'refund set'}`}</div>
+            </div>
+            <Button variant="secondary" onClick={() => openFromReview('tickets')}>Change</Button>
+          </div>
+          <div className="flex flex-wrap justify-end gap-inline">
+            <Button variant="secondary" autoFocus disabled={publishing} onClick={closeReview}>Keep editing</Button>
+            <Button state={publishing ? 'loading' : 'idle'} loadingLabel="Publishing" disabled={missing.length > 0} onClick={publish}>Publish now</Button>
+          </div>
+        </div>
+      )}
+    </aside>
+  );
+}

@@ -2,7 +2,7 @@ export const ROLE_WORKSPACE_CONFIG = {
     EVENT_ORGANIZER: {
         myLabel: 'My Events',
         createLabel: 'Create event',
-        createRoute: '/createEvent',
+        createRoute: '/events/new',
     },
     ARTIST: {
         myLabel: 'My Bookings',
@@ -28,7 +28,7 @@ export const ROLE_WORKSPACE_CONFIG = {
     ORGANIZER: {
         myLabel: 'My Events',
         createLabel: 'Create event',
-        createRoute: '/createEvent',
+        createRoute: '/events/new',
     },
     VENDOR: {
         myLabel: 'My Offering',

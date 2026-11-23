@@ -5,6 +5,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from events.models import Event, EventDraft
+from events.publishable import publishable_steps
 from users.models import CustomUser
 
 from .models import AvailabilitySlot, Booking, BookingRequest, MarketplaceResource, ResourcePolicy
@@ -18,7 +19,7 @@ class PublishKeepsAcceptedRequestsTests(TestCase):
         self.draft = EventDraft.objects.create(
             organizer=self.organizer,
             current_step="step3",
-            data={"steps": {"step1": {"name": "Keep Requests Event"}}},
+            data={"steps": publishable_steps(name="Keep Requests Event")},
         )
         self.resource = MarketplaceResource.objects.create(
             owner=self.provider,

@@ -300,7 +300,7 @@ const Navbar = ({userProfileImageUrl, onLogout}) => {
     return (
         <nav ref={rootRef} aria-label="Main" className="navbar-atmosphere design-root top-0 z-50 border-b border-line-subtle bg-surface-card">
             {isDesktop ? (
-            <div className="flex h-16 items-center gap-5 px-page max-[1120px]:gap-2.5">
+            <div className="flex h-16 items-center gap-5 px-page max-[1120px]:gap-2.5 max-[900px]:px-3">
                 <Link to="/" aria-label="Attica home" className={`inline-flex min-h-control shrink-0 items-center gap-inline rounded-control pr-1.5 text-section-title text-content-primary ${focusRing}`}>
                     <img src={atticaTemple} alt="" className="h-[25px] w-[45px] object-contain" />
                     <span>Attica</span>

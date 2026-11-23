@@ -23,6 +23,7 @@ import VenueManagerDashboard from "./VenueManagerDashboard.jsx";
 import TicketBuyerDashboard from "./TicketBuyerDashboard.jsx";
 import EventOrganizerDashboard from "./EventOrganizerDashboard.jsx";
 import CreateEventPage from "./CreateEventPage.jsx";
+import CreateEventWorkspace from "./pages/CreateEventWorkspace.jsx";
 import Events from "./Events.jsx";
 import DirectMessagePage from "./pages/DirectMessagePage.jsx";
 import ListingStep1 from "./ListingStep1.jsx";
@@ -98,6 +99,7 @@ function App() {
                     <Route path="/artists/:id" element={requireAuth(<ArtistProfilePage/>)} />
                     <Route path="/artists/:id/book" element={requireAuth(<BookArtistPage/>)} />
                     <Route path="/locations/:id" element={requireAuth(<LocationDetailPage/>)} />
+                    <Route path="/events/new" element={requireAuth(<CreateEventWorkspace/>)} />
                     <Route path="/events/:id" element={requireAuth(<EventListingPage/>)} />
                     <Route path="/vendor/:username" element={requireAuth(<VendorProfile/>)} />
                     <Route path="/profile" element={requireAuth(<ProfileRedirect/>)} />

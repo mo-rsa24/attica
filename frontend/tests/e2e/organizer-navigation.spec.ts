@@ -12,7 +12,7 @@ const PARTIES = [
   {
     username: 'e2e-organizer',
     work: [['My Events', '/my-events'], ['My Bookings', '/dashboard/organizer'], ['Calendar', '/scheduling']],
-    create: ['Create event', '/createEvent'],
+    create: ['Create event', '/events/new'],
   },
   {
     username: 'e2e-artist',
@@ -73,7 +73,7 @@ for (const screen of WIDTHS) {
     await expect(create, 'the navbar should offer Create event').toHaveCount(1);
     await create.click();
 
-    await expect(page).toHaveURL(/\/createEvent/);
+    await expect(page).toHaveURL(/\/events\/new/);
   });
 
   for (const party of PARTIES) {
@@ -100,7 +100,7 @@ for (const screen of WIDTHS) {
 test('the phone bar leaves the wizard buttons clickable', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await logIn(page, E2E_ORGANIZER.username);
-  await navbar(page).getByRole('link', { name: 'Create event' }).click();
+  await page.goto('/createEvent');
   await expect(page).toHaveURL(/\/createEvent/);
   await expect(navbar(page).getByRole('button', { name: 'More' })).toHaveCount(0);
 

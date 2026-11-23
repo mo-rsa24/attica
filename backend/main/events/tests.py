@@ -6,6 +6,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 from .models import EventDraft, Event, EventDraftAsset
+from .publishable import publishable_steps
 
 
 User = get_user_model()
@@ -57,7 +58,7 @@ class EventDraftAPITests(APITestCase):
         self.assertEqual(draft.current_step, "tickets")
 
     def test_publish_sets_status_and_timestamp(self):
-        draft = EventDraft.objects.create(organizer=self.organizer, current_step="details")
+        draft = EventDraft.objects.create(organizer=self.organizer, current_step="details", data={"steps": publishable_steps()})
         self.client.force_authenticate(user=self.organizer)
 
         response = self.client.post(f"/api/events/event-drafts/{draft.id}/publish/")
@@ -143,12 +144,12 @@ class EventDraftAPITests(APITestCase):
             current_step="step8",
             data={
                 "steps": {
-                    "step1": {
-                        "name": "Launch Party",
-                        "date": str(timezone.now().date()),
-                        "guest_count": 120,
-                        "category": "Music",
-                    },
+                    **publishable_steps(
+                        name="Launch Party",
+                        date=str(timezone.now().date()),
+                        guest_count=120,
+                        category="Music",
+                    ),
                     "step5": {
                         "base_price": "250.00",
                         "currency": "ZAR",
