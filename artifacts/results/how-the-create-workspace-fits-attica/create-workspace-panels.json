@@ -1,0 +1,154 @@
+{
+ "_source_note": "Status lines come from the build spec and a static read of the code at commit 970f84d. Input and output shapes are copied from the serializers and views named in each panel. Nothing was run.",
+ "_ui_name": "Attica",
+ "calendar": {
+  "title": "Calendar and popover",
+  "ws": "NEW IN O-3",
+  "what": "The week calendar is where an organizer starts an event. Clicking an empty time opens a popover with four fields, so a draft exists before the longer details are asked for.",
+  "status": "notchecked",
+  "statusText": "Not built. Approved in the design at version 1795398261-03e8, assigned in the build spec.",
+  "input": "A clicked day and hour, then name, start, end and expected guests.",
+  "output": {
+   "code": "POST /api/events/event-drafts/\n{\"current_step\": \"step1\", \"data\": {\"steps\": {\"step1\": {...}}}}"
+  },
+  "pictures": [
+   {
+    "file": "img/create-event-workspace.jpg",
+    "caption": "The planned calendar, not built yet, with one sample event on Saturday 28 November.",
+    "alt": "The approved design: a week calendar with one event block on Saturday, beside the open event panel."
+   }
+  ]
+ },
+ "panel": {
+  "title": "Panel and review",
+  "ws": "NEW IN O-3, P-1, P-2, P-3",
+  "what": "The five sections hold everything the eight-step wizard asked for. O-3 builds When and guests, About, the Where fields, Tickets and the review. P-1 adds venue rows and Hold all, P-2 artist rows and P-3 service rows.",
+  "status": "notchecked",
+  "statusText": "Not built. Approved in the design at version 1795398261-03e8, assigned in the build spec.",
+  "input": "The draft, listed venues from address search, and each provider's request status from the scheduling API.",
+  "output": "Draft saves, booking requests with the real guest count, one hold request for the accepted providers, and the publish call.",
+  "pictures": [
+   {
+    "file": "img/create-event-workspace.jpg",
+    "caption": "The planned panel, not built yet, with Artists and Services open and a Hold all 2 button.",
+    "alt": "The approved design: the event panel with its section headings, sample providers and a Hold all button."
+   },
+   {
+    "file": "img/provider-status-from-request-to-booked.png",
+    "caption": "The planned statuses for one provider row, from Not requested to Booked.",
+    "alt": "Flow chart of a provider row's statuses, from request through reply and hold to booked."
+   }
+  ]
+ },
+ "guest": {
+  "title": "Guest page",
+  "ws": "NEW IN P-4",
+  "what": "The page a guest reads once the event is live. P-4 adds Reserve a ticket, and the first version takes no payment.",
+  "status": "notchecked",
+  "statusText": "Not built. Approved in the design at version 1795398261-03e8, assigned in the build spec. The route /events/:id needs a signed-in account today.",
+  "output": {
+   "code": "POST /api/tickets/tickets/\n{\"event\": <event id>, \"quantity\": 1}"
+  }
+ },
+ "vite": {
+  "title": "Vite proxy",
+  "ws": "EXISTS TODAY",
+  "what": "The development server that serves the React app. It forwards /api calls to Django, so the workspace needs no new proxy rule.",
+  "status": "notchecked",
+  "statusText": "Read from the code at commit 970f84d and not run for this drawing. No facts file checks this part yet.",
+  "record": {
+   "code": "'/api': 'http://localhost:8000'"
+  },
+  "cmds": [
+   {
+    "c": "cd frontend && npm run dev",
+    "m": "Starts Vite on port 5173."
+   }
+  ]
+ },
+ "search": {
+  "title": "Address search",
+  "ws": "EXISTS TODAY",
+  "what": "Finds listed venues whose name or address contains the typed text. It returns at most 10 and never geocodes a free-typed address, so a typed address that is not a venue needs its province asked for.",
+  "status": "notchecked",
+  "statusText": "Read from the code at commit 970f84d and not run for this drawing. No facts file checks this part yet.",
+  "input": {
+   "code": "GET /api/locations/search/?q=<text>&region=<optional region>"
+  },
+  "output": "Up to 10 Location rows, featured venues first."
+ },
+ "tickets": {
+  "title": "Ticket API",
+  "ws": "EXISTS TODAY",
+  "what": "Saves a reserved ticket for a published event and enforces the event's limit per buyer. The server sets the status, so a browser cannot mark its own ticket paid.",
+  "status": "notchecked",
+  "statusText": "Read from the code at commit 970f84d and not run for this drawing. No facts file checks this part yet. No frontend file calls it yet.",
+  "input": {
+   "code": "POST /api/tickets/tickets/\n{\"event\": <event id>, \"quantity\": <1 or more>}"
+  },
+  "record": {
+   "code": "Ticket: event, buyer, quantity, payment_status = reserved"
+  }
+ },
+ "drafts": {
+  "title": "Draft API",
+  "ws": "EXISTS TODAY",
+  "what": "Stores the event as a draft and turns it into a live Event on publish. Publish also books the eligible provider requests, in one database transaction.",
+  "status": "notchecked",
+  "statusText": "Read from the code at commit 970f84d and not run for this drawing. No facts file checks this part yet.",
+  "input": {
+   "code": "POST  /api/events/event-drafts/\nPATCH /api/events/event-drafts/<id>/\nPOST  /api/events/event-drafts/<id>/publish/"
+  },
+  "output": "The saved draft. Publish also returns published_event_id and a booking summary listing finalized, skipped and released request ids."
+ },
+ "scheduling": {
+  "title": "Scheduling API",
+  "ws": "EXISTS TODAY",
+  "what": "Carries each provider from request to booking. A request lasts 48 hours. To be booked at publish it must be approved and have an active hold, and a provider whose policy requires a deposit also needs a paid checkout session.",
+  "status": "notchecked",
+  "statusText": "Read from the code at commit 970f84d and not run for this drawing. No facts file checks this part yet.",
+  "input": {
+   "code": "POST /api/scheduling/requests/create/\n{event_draft_id, resource_id, start_at, end_at, attendee_count}\n\nPOST /api/scheduling/checkout-sessions/start/\n{event_draft_id, request_ids: [<id>, <id>]}\n\nPOST /api/scheduling/requests/<id>/withdraw/\nPOST /api/scheduling/requests/<id>/accept-counter/\nPOST /api/scheduling/requests/<id>/reject-counter/"
+  },
+  "output": "The updated request or checkout session. The workspace reads statuses again with GET /api/scheduling/requests/?event_draft_id=<id>."
+ },
+ "check": {
+  "title": "Six required values",
+  "ws": "NEW IN O-3",
+  "what": "The owner's rule for going live: an event name, expected guests, an end after the start, a description, a province and an address. The server enforces it so a direct API call cannot skip the review.",
+  "status": "notchecked",
+  "statusText": "Not built. Today _reject_unpublishable at events/views.py:488 refuses only a negative price and a past start, and it allows a past start when an existing event is republished with its start unchanged.",
+  "input": "The draft being published.",
+  "output": "A refusal naming what is missing, or the publish carries on."
+ },
+ "expiry": {
+  "title": "48-hour expiry",
+  "ws": "EXISTS, NOTHING SCHEDULES IT",
+  "what": "Commands that mark unanswered requests as expired. Nothing in the repo schedules them, so a request stays Waiting for reply after its 48 hours unless someone runs one by hand.",
+  "status": "notchecked",
+  "statusText": "Read from the code at commit 970f84d and not run for this drawing. No facts file checks this part yet. The four processes in environment/overview.md do not include it.",
+  "record": {
+   "code": "scheduling/management/commands/expire_pending_booking_requests.py\nscheduling/management/commands/expire_and_materialize.py"
+  }
+ },
+ "event-tables": {
+  "title": "Event tables",
+  "ws": "EXISTS TODAY",
+  "what": "EventDraft holds the work in progress as JSON under step keys. Event is the published row, Ticket holds reservations and Location holds listed venues.",
+  "status": "notchecked",
+  "statusText": "Read from the code at commit 970f84d and not run for this drawing. No facts file checks this part yet.",
+  "record": {
+   "code": "EventDraft: organizer, status, current_step, data, published_at\nEvent: name, date, start_date, venue, guest_count, notes, base_price, ...\nTicket: event, buyer, quantity, payment_status\nLocation: name, address, capacity, region, ..."
+  }
+ },
+ "booking-tables": {
+  "title": "Scheduling tables",
+  "ws": "EXISTS TODAY",
+  "what": "BookingRequest tracks each ask. CheckoutSession is the timed hold over one or more requests, AvailabilitySlot carries reserved capacity, and Booking is the final record.",
+  "status": "notchecked",
+  "statusText": "Read from the code at commit 970f84d and not run for this drawing. No facts file checks this part yet.",
+  "record": {
+   "code": "BookingRequest: event_draft, event, resource, requested_start_at, attendee_count, status, expires_at, checkout_session\nCheckoutSession: event_draft, status, hold_minutes, hold_expires_at\nBooking: event, resource, source_request, status"
+  }
+ }
+}

@@ -1,0 +1,31 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart TD
+    N["Not requested"]:::plain
+    W["Waiting for reply<br/>provider has 48 hours"]:::plain
+    C["New time proposed"]:::plain
+    A["Accepted, hold needed<br/>publishing now makes no booking"]:::plain
+    H["Slot held<br/>30 minutes unless the provider sets another length"]:::plain
+    B["Booked"]:::done
+    D["Declined"]:::plain
+    X["Expired, no reply"]:::added
+    O["Withdrawn<br/>same time again after 1 hour"]:::added
+    R["Hold ended<br/>slot open again"]:::added
+
+    N -->|"YOU: Request"| W
+    W -->|"provider accepts"| A
+    W -->|"instant listing accepts"| H
+    W -->|"provider declines"| D
+    W -->|"provider proposes"| C
+    W -->|"48 hours pass"| X
+    W -->|"YOU: Withdraw"| O
+    C -->|"YOU: Accept new time"| A
+    C -->|"YOU: Reject"| D
+    C -->|"YOU: Withdraw"| O
+    A -->|"YOU: Hold slot"| H
+    H -->|"YOU: Publish"| B
+    H -->|"YOU: Let go, or time runs out"| R
+    R -->|"YOU: Hold again, if still free"| H
+
+    classDef plain fill:#ffffff,stroke:#222222,stroke-width:2px,color:#111111
+    classDef done fill:#dcfce7,stroke:#166534,stroke-width:3px,color:#111111
+    classDef added fill:#eaf1ff,stroke:#a8c7fa,stroke-width:3px,color:#111111

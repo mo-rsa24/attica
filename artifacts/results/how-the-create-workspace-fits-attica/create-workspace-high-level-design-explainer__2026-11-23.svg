@@ -1,0 +1,186 @@
+<svg class="hld" style="--fs:13.0px" xmlns="http://www.w3.org/2000/svg" viewBox="7.1 0 1672 915" width="1672" height="915" role="img" aria-labelledby="hld-t hld-d">
+<title id="hld-t">Create event workspace: how it fits Attica</title><desc id="hld-d">Approved design, not built yet. Solid boxes exist today, dashed boxes are added by rows O-3 and P-1 to P-4, and the dotted line is a job nothing schedules.</desc>
+<style>
+svg.hld{font-size:var(--fs,13px);--hld-bg:#f6f7fa;--hld-ink:#18202e;--hld-muted:#566074;--hld-line:#5f6a7e;--hld-box:#ffffff;
+--hld-group:#eceff5;--hld-group-line:#b4bccb;--hld-pill:#ffffff;
+--k-client:#2f62d8;--k-edge:#7a4fe0;--k-service:#0b8a78;--k-worker:#566a86;--k-store:#c4701a;
+--k-cache:#c93a3a;--k-queue:#a67c00;--k-files:#8a6a3c;--k-external:#6b7383;--k-assumed:#b0457a;--k-tensor:#2f7d6b;--k-encoder:#3a6fd8;--k-decoder:#8a4fd0;--k-block:#4a5a78;--k-op:#b06a1a;--k-loss:#b0457a;--hld-lane:#eef2f8;--hld-lane-line:#c3cbd9}
+svg.hld .tensor-frame{fill:none;stroke:var(--k);stroke-width:1.4}
+svg.hld .tensor-frame.dashed{stroke-dasharray:4 3}
+svg.hld .cell{stroke:none}
+svg.hld .lane{fill:var(--hld-lane);stroke:var(--hld-lane-line);stroke-width:1;stroke-dasharray:5 4}
+svg.hld .lane-label{fill:var(--hld-muted);font-size:.80em;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+svg.hld .repeat-brace{fill:none;stroke:var(--hld-muted);stroke-width:1.2}
+svg.hld .repeat-label{fill:var(--hld-muted);font-size:.82em;font-style:italic}
+svg.hld .ellipsis{fill:var(--hld-muted);font-size:20px;letter-spacing:.14em}
+@media (prefers-color-scheme: dark){
+:root:not([data-theme="light"]) svg.hld, svg.hld:root{--hld-bg:#11151d;--hld-ink:#e7eaf1;--hld-muted:#9ba4b6;
+--hld-line:#97a1b4;--hld-box:#1a202b;--hld-group:#161b25;--hld-group-line:#3a4354;--hld-pill:#1a202b;
+--k-client:#7fa3ff;--k-edge:#b394ff;--k-service:#4fd1bc;--k-worker:#9fb0c8;--k-store:#f2a55a;--k-tensor:#55c4ac;--k-encoder:#7fa3ff;--k-decoder:#c0a0ff;--k-block:#9fb0c8;--k-op:#f0a460;--k-loss:#f08ab8;--hld-lane:#151b26;--hld-lane-line:#333d4e;
+--k-cache:#ff8080;--k-queue:#e8c04a;--k-files:#d3b07f;--k-external:#a9b0be;--k-assumed:#f08cbd}}
+:root[data-theme="dark"] svg.hld{--hld-bg:#11151d;--hld-ink:#e7eaf1;--hld-muted:#9ba4b6;
+--hld-line:#97a1b4;--hld-box:#1a202b;--hld-group:#161b25;--hld-group-line:#3a4354;--hld-pill:#1a202b;
+--k-client:#7fa3ff;--k-edge:#b394ff;--k-service:#4fd1bc;--k-worker:#9fb0c8;--k-store:#f2a55a;
+--k-cache:#ff8080;--k-queue:#e8c04a;--k-files:#d3b07f;--k-external:#a9b0be;--k-assumed:#f08cbd}
+svg.hld{font-family:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+svg.hld .bg{fill:var(--hld-bg)}
+svg.hld .title{fill:var(--hld-ink);font-size:1.55em;font-weight:700;letter-spacing:-.01em}
+svg.hld .subtitle{fill:var(--hld-muted);font-size:.92em}
+svg.hld .group{fill:var(--hld-group);stroke:var(--hld-group-line);stroke-width:1.2;stroke-dasharray:5 4}
+svg.hld .group-label{fill:var(--hld-muted);font-size:.82em;font-weight:600;letter-spacing:.04em}
+svg.hld .shape{fill:color-mix(in srgb,var(--k) 11%,var(--hld-box));stroke:var(--k);stroke-width:1.6}
+svg.hld .shape.dashed{stroke-dasharray:6 4}
+svg.hld .shape.planned{stroke-dasharray:1.5 3.5;stroke-linecap:round;stroke-width:2.2}
+svg.hld .rim{fill:none;stroke:var(--k);stroke-width:1.6}
+svg.hld .eyebrow{fill:var(--k);font-size:.70em;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+svg.hld .label{fill:var(--hld-ink);font-size:1em;font-weight:650;letter-spacing:-.005em}
+svg.hld .sub{fill:var(--hld-muted);font-size:.80em;letter-spacing:.005em}
+svg.hld .badge{fill:#ffffff;stroke:#d5dae3;stroke-width:1}
+svg.hld .edge{fill:none;stroke:var(--hld-line);stroke-width:1.5}
+svg.hld .edge.async{stroke-dasharray:7 5}
+svg.hld .edge.optional{stroke-dasharray:2 4;opacity:.8}
+svg.hld .arrow{fill:var(--hld-line)}
+svg.hld .pill{fill:var(--hld-pill);stroke:var(--hld-group-line);stroke-width:1}
+svg.hld .edge-label{fill:var(--hld-ink);font-size:.80em}
+svg.hld .step{fill:var(--hld-ink)}
+svg.hld .step-num{fill:var(--hld-bg);font-size:10px;font-weight:700}
+</style>
+<defs><marker id="hld-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrow" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<rect class="bg" x="7.1" y="0" width="1672" height="915"/>
+<text class="title" x="32" y="32">Create event workspace: how it fits Attica</text>
+<text class="subtitle" x="32" y="52">Approved design, not built yet. Solid boxes exist today, dashed boxes are added by rows O-3 and P-1 to P-4, and the dotted line is a job nothing schedules.</text>
+<rect class="group" x="24.1" y="107.8" width="286.0" height="533.4" rx="14"/>
+<text class="group-label" x="36.1" y="122.8">BROWSER: ORGANIZER AND GUEST SCREENS</text>
+<rect class="group" x="700.1" y="61.0" width="624.0" height="650.8" rx="14"/>
+<text class="group-label" x="712.1" y="76.0">DJANGO ON :8000</text>
+<rect class="group" x="1376.1" y="279.0" width="286.0" height="439.8" rx="14"/>
+<text class="group-label" x="1388.1" y="294.0">ONE SQLITE FILE</text>
+<path class="edge sync" data-edge="calendar&gt;vite" d="M294.1 175.8 L336.1 175.8 L336.1 370.8 L378.1 370.8" marker-end="url(#hld-arrow)"/>
+<path class="edge sync" data-edge="panel&gt;vite" d="M294.1 370.8 L378.1 370.8" marker-end="url(#hld-arrow)"/>
+<path class="edge sync" data-edge="guest&gt;vite" d="M294.1 589.2 L336.1 589.2 L336.1 370.8 L378.1 370.8" marker-end="url(#hld-arrow)"/>
+<path class="edge sync" data-edge="vite&gt;search" d="M632.1 370.8 L674.1 370.8 L674.1 129.0 L716.1 129.0" marker-end="url(#hld-arrow)"/>
+<path class="edge sync" data-edge="vite&gt;tickets" d="M632.1 370.8 L674.1 370.8 L674.1 285.0 L716.1 285.0" marker-end="url(#hld-arrow)"/>
+<path class="edge sync" data-edge="vite&gt;drafts" d="M632.1 370.8 L674.1 370.8 L674.1 448.8 L716.1 448.8" marker-end="url(#hld-arrow)"/>
+<path class="edge sync" data-edge="vite&gt;scheduling" d="M632.1 370.8 L674.1 370.8 L674.1 643.8 L716.1 643.8" marker-end="url(#hld-arrow)"/>
+<path class="edge sync" data-edge="search&gt;event-tables" d="M970.1 129.0 L1181.1 129.0 L1181.1 363.0 L1392.1 363.0" marker-end="url(#hld-arrow)"/>
+<path class="edge sync" data-edge="tickets&gt;event-tables" d="M970.1 285.0 L1181.1 285.0 L1181.1 363.0 L1392.1 363.0" marker-end="url(#hld-arrow)"/>
+<path class="edge sync" data-edge="drafts&gt;check" d="M970.1 448.8 L1012.1 448.8 L1012.1 575.2 L1054.1 575.2" marker-end="url(#hld-arrow)"/>
+<path class="edge sync" data-edge="drafts&gt;event-tables" d="M970.1 448.8 L1012.1 448.8 L1012.1 363.0 L1392.1 363.0" marker-end="url(#hld-arrow)"/>
+<path class="edge sync" data-edge="drafts&gt;scheduling" d="M843.1 492.8 L843.1 591.8" marker-end="url(#hld-arrow)"/>
+<path class="edge sync" data-edge="scheduling&gt;booking-tables" d="M970.1 643.8 L1392.1 643.8" marker-end="url(#hld-arrow)"/>
+<path class="edge optional" data-edge="expiry&gt;booking-tables" d="M1519.1 787.0 L1519.1 702.8" marker-end="url(#hld-arrow)"/>
+<g class="node" id="n-calendar" style="--k:var(--k-client)">
+<rect class="shape dashed" x="40.1" y="139.8" width="254" height="72" rx="10"/>
+<text class="eyebrow" x="167.1" y="155.5" text-anchor="middle">new: O-3</text>
+<text class="label" x="167.1" y="171.9" text-anchor="middle">Calendar and popover</text>
+<text class="sub" x="167.1" y="186.5" text-anchor="middle">click a time, then name,</text>
+<text class="sub" x="167.1" y="201.8" text-anchor="middle">start, end and guests</text>
+</g>
+<g class="node" id="n-panel" style="--k:var(--k-client)">
+<rect class="shape dashed" x="40.1" y="326.8" width="254" height="88" rx="10"/>
+<text class="eyebrow" x="167.1" y="342.9" text-anchor="middle">new: O-3, P-1, P-2, P-3</text>
+<text class="label" x="167.1" y="359.3" text-anchor="middle">Panel and review</text>
+<text class="sub" x="167.1" y="373.9" text-anchor="middle">When, About, Where,</text>
+<text class="sub" x="167.1" y="389.2" text-anchor="middle">Artists and services,</text>
+<text class="sub" x="167.1" y="404.5" text-anchor="middle">Tickets, then publish</text>
+</g>
+<g class="node" id="n-guest" style="--k:var(--k-client)">
+<rect class="shape dashed" x="40.1" y="553.2" width="254" height="72" rx="10"/>
+<text class="eyebrow" x="167.1" y="568.9" text-anchor="middle">new: P-4</text>
+<text class="label" x="167.1" y="585.3" text-anchor="middle">Guest page</text>
+<text class="sub" x="167.1" y="599.9" text-anchor="middle">Reserve a ticket,</text>
+<text class="sub" x="167.1" y="615.2" text-anchor="middle">no payment step</text>
+</g>
+<g class="node" id="n-vite" style="--k:var(--k-edge)">
+<rect class="shape" x="378.1" y="326.8" width="254" height="88" rx="10"/>
+<rect class="badge" x="388.1" y="356.8" width="28" height="28" rx="6"/>
+<svg x="392.1" y="360.8" width="20" height="20" viewBox="0 0 24 24" role="img" aria-label="Vite logo"><path fill="#646CFF" d="m8.286 10.578.512-8.657a.306.306 0 0 1 .247-.282L17.377.006a.306.306 0 0 1 .353.385l-1.558 5.403a.306.306 0 0 0 .352.385l2.388-.46a.306.306 0 0 1 .332.438l-6.79 13.55-.123.19a.294.294 0 0 1-.252.14c-.177 0-.35-.152-.305-.369l1.095-5.301a.306.306 0 0 0-.388-.355l-1.433.435a.306.306 0 0 1-.389-.354l.69-3.375a.306.306 0 0 0-.37-.36l-2.32.536a.306.306 0 0 1-.374-.316zm14.976-7.926L17.284 3.74l-.544 1.887 2.077-.4a.8.8 0 0 1 .84.369.8.8 0 0 1 .034.783L12.9 19.93l-.013.025-.015.023-.122.19a.801.801 0 0 1-.672.37.826.826 0 0 1-.634-.302.8.8 0 0 1-.16-.67l1.029-4.981-1.12.34a.81.81 0 0 1-.86-.262.802.802 0 0 1-.165-.67l.63-3.08-2.027.468a.808.808 0 0 1-.768-.233.81.81 0 0 1-.217-.6l.389-6.57-7.44-1.33a.612.612 0 0 0-.64.906L11.58 23.691a.612.612 0 0 0 1.066-.004l11.26-20.135a.612.612 0 0 0-.644-.9z"/></svg>
+<text class="eyebrow" x="426.1" y="350.5" text-anchor="start">exists today</text>
+<text class="label" x="426.1" y="366.9" text-anchor="start">Vite proxy</text>
+<text class="sub" x="426.1" y="381.5" text-anchor="start">localhost:5173</text>
+<text class="sub" x="426.1" y="396.8" text-anchor="start">forwards /api</text>
+</g>
+<g class="node" id="n-search" style="--k:var(--k-service)">
+<rect class="shape" x="716.1" y="93.0" width="254" height="72" rx="10"/>
+<text class="eyebrow" x="843.1" y="108.7" text-anchor="middle">exists today</text>
+<text class="label" x="843.1" y="125.1" text-anchor="middle">Address search</text>
+<text class="sub" x="843.1" y="139.7" text-anchor="middle">GET /api/locations/search/</text>
+<text class="sub" x="843.1" y="155.0" text-anchor="middle">listed venues only</text>
+</g>
+<g class="node" id="n-tickets" style="--k:var(--k-service)">
+<rect class="shape" x="716.1" y="241.0" width="254" height="88" rx="10"/>
+<text class="eyebrow" x="843.1" y="264.7" text-anchor="middle">exists today</text>
+<text class="label" x="843.1" y="281.1" text-anchor="middle">Ticket API</text>
+<text class="sub" x="843.1" y="295.7" text-anchor="middle">POST /api/tickets/tickets/</text>
+<text class="sub" x="843.1" y="311.0" text-anchor="middle">saved as reserved</text>
+</g>
+<g class="node" id="n-drafts" style="--k:var(--k-service)">
+<rect class="shape" x="716.1" y="404.8" width="254" height="88" rx="10"/>
+<text class="eyebrow" x="843.1" y="420.9" text-anchor="middle">exists today</text>
+<text class="label" x="843.1" y="437.3" text-anchor="middle">Draft API</text>
+<text class="sub" x="843.1" y="451.9" text-anchor="middle">POST, PATCH /api/events/event-drafts/</text>
+<text class="sub" x="843.1" y="467.2" text-anchor="middle">POST event-drafts/&lt;id&gt;/publish/</text>
+<text class="sub" x="843.1" y="482.5" text-anchor="middle">refuses past start, negative price</text>
+</g>
+<g class="node" id="n-scheduling" style="--k:var(--k-service)">
+<rect class="shape" x="716.1" y="591.8" width="254" height="104" rx="10"/>
+<text class="eyebrow" x="843.1" y="608.2" text-anchor="middle">exists today</text>
+<text class="label" x="843.1" y="624.6" text-anchor="middle">Scheduling API</text>
+<text class="sub" x="843.1" y="639.2" text-anchor="middle">POST /api/scheduling/requests/create/</text>
+<text class="sub" x="843.1" y="654.5" text-anchor="middle">POST checkout-sessions/start/ (id list)</text>
+<text class="sub" x="843.1" y="669.8" text-anchor="middle">requests/&lt;id&gt;/withdraw/</text>
+<text class="sub" x="843.1" y="685.1" text-anchor="middle">accept-counter/, reject-counter/</text>
+</g>
+<g class="node" id="n-check" style="--k:var(--k-service)">
+<rect class="shape dashed" x="1054.1" y="539.2" width="254" height="72" rx="10"/>
+<text class="eyebrow" x="1181.1" y="554.9" text-anchor="middle">new: O-3</text>
+<text class="label" x="1181.1" y="571.3" text-anchor="middle">Six required values</text>
+<text class="sub" x="1181.1" y="585.9" text-anchor="middle">name, guests, end after start,</text>
+<text class="sub" x="1181.1" y="601.2" text-anchor="middle">description, province, address</text>
+</g>
+<g class="node" id="n-expiry" style="--k:var(--k-worker)">
+<rect class="shape" x="1392.1" y="787.0" width="254" height="88" rx="10"/>
+<text class="eyebrow" x="1519.1" y="810.7" text-anchor="middle">exists, nothing schedules it</text>
+<text class="label" x="1519.1" y="827.1" text-anchor="middle">48-hour expiry</text>
+<text class="sub" x="1519.1" y="841.7" text-anchor="middle">management command,</text>
+<text class="sub" x="1519.1" y="857.0" text-anchor="middle">no schedule in the repo</text>
+</g>
+<g class="node" id="n-event-tables" style="--k:var(--k-store)">
+<path class="shape" d="M1392.1 318.0 A127.0 7 0 0 1 1646.1 318.0 V408.0 A127.0 7 0 0 1 1392.1 408.0 Z"/>
+<path class="rim" d="M1392.1 318.0 A127.0 7 0 0 0 1646.1 318.0"/>
+<rect class="badge" x="1402.1" y="352.5" width="28" height="28" rx="6"/>
+<svg x="1406.1" y="356.5" width="20" height="20" viewBox="0 0 24 24" role="img" aria-label="SQLite logo"><path fill="#003B57" d="M21.678.521c-1.032-.92-2.28-.55-3.513.544a8.71 8.71 0 0 0-.547.535c-2.109 2.237-4.066 6.38-4.674 9.544.237.48.422 1.093.544 1.561a13.044 13.044 0 0 1 .164.703s-.019-.071-.096-.296l-.05-.146a1.689 1.689 0 0 0-.033-.08c-.138-.32-.518-.995-.686-1.289-.143.423-.27.818-.376 1.176.484.884.778 2.4.778 2.4s-.025-.099-.147-.442c-.107-.303-.644-1.244-.772-1.464-.217.804-.304 1.346-.226 1.478.152.256.296.698.422 1.186.286 1.1.485 2.44.485 2.44l.017.224a22.41 22.41 0 0 0 .056 2.748c.095 1.146.273 2.13.5 2.657l.155-.084c-.334-1.038-.47-2.399-.41-3.967.09-2.398.642-5.29 1.661-8.304 1.723-4.55 4.113-8.201 6.3-9.945-1.993 1.8-4.692 7.63-5.5 9.788-.904 2.416-1.545 4.684-1.931 6.857.666-2.037 2.821-2.912 2.821-2.912s1.057-1.304 2.292-3.166c-.74.169-1.955.458-2.362.629-.6.251-.762.337-.762.337s1.945-1.184 3.613-1.72C21.695 7.9 24.195 2.767 21.678.521m-18.573.543A1.842 1.842 0 0 0 1.27 2.9v16.608a1.84 1.84 0 0 0 1.835 1.834h9.418a22.953 22.953 0 0 1-.052-2.707c-.006-.062-.011-.141-.016-.2a27.01 27.01 0 0 0-.473-2.378c-.121-.47-.275-.898-.369-1.057-.116-.197-.098-.31-.097-.432 0-.12.015-.245.037-.386a9.98 9.98 0 0 1 .234-1.045l.217-.028c-.017-.035-.014-.065-.031-.097l-.041-.381a32.8 32.8 0 0 1 .382-1.194l.2-.019c-.008-.016-.01-.038-.018-.053l-.043-.316c.63-3.28 2.587-7.443 4.8-9.791.066-.069.133-.128.198-.194Z"/></svg>
+<text class="eyebrow" x="1440.1" y="346.2" text-anchor="start">SQLite, exists today</text>
+<text class="label" x="1440.1" y="362.6" text-anchor="start">Event tables</text>
+<text class="sub" x="1440.1" y="377.2" text-anchor="start">EventDraft, Event,</text>
+<text class="sub" x="1440.1" y="392.5" text-anchor="start">Ticket, Location</text>
+</g>
+<g class="node" id="n-booking-tables" style="--k:var(--k-store)">
+<path class="shape" d="M1392.1 591.8 A127.0 7 0 0 1 1646.1 591.8 V695.8 A127.0 7 0 0 1 1392.1 695.8 Z"/>
+<path class="rim" d="M1392.1 591.8 A127.0 7 0 0 0 1646.1 591.8"/>
+<rect class="badge" x="1402.1" y="633.3" width="28" height="28" rx="6"/>
+<svg x="1406.1" y="637.3" width="20" height="20" viewBox="0 0 24 24" role="img" aria-label="SQLite logo"><path fill="#003B57" d="M21.678.521c-1.032-.92-2.28-.55-3.513.544a8.71 8.71 0 0 0-.547.535c-2.109 2.237-4.066 6.38-4.674 9.544.237.48.422 1.093.544 1.561a13.044 13.044 0 0 1 .164.703s-.019-.071-.096-.296l-.05-.146a1.689 1.689 0 0 0-.033-.08c-.138-.32-.518-.995-.686-1.289-.143.423-.27.818-.376 1.176.484.884.778 2.4.778 2.4s-.025-.099-.147-.442c-.107-.303-.644-1.244-.772-1.464-.217.804-.304 1.346-.226 1.478.152.256.296.698.422 1.186.286 1.1.485 2.44.485 2.44l.017.224a22.41 22.41 0 0 0 .056 2.748c.095 1.146.273 2.13.5 2.657l.155-.084c-.334-1.038-.47-2.399-.41-3.967.09-2.398.642-5.29 1.661-8.304 1.723-4.55 4.113-8.201 6.3-9.945-1.993 1.8-4.692 7.63-5.5 9.788-.904 2.416-1.545 4.684-1.931 6.857.666-2.037 2.821-2.912 2.821-2.912s1.057-1.304 2.292-3.166c-.74.169-1.955.458-2.362.629-.6.251-.762.337-.762.337s1.945-1.184 3.613-1.72C21.695 7.9 24.195 2.767 21.678.521m-18.573.543A1.842 1.842 0 0 0 1.27 2.9v16.608a1.84 1.84 0 0 0 1.835 1.834h9.418a22.953 22.953 0 0 1-.052-2.707c-.006-.062-.011-.141-.016-.2a27.01 27.01 0 0 0-.473-2.378c-.121-.47-.275-.898-.369-1.057-.116-.197-.098-.31-.097-.432 0-.12.015-.245.037-.386a9.98 9.98 0 0 1 .234-1.045l.217-.028c-.017-.035-.014-.065-.031-.097l-.041-.381a32.8 32.8 0 0 1 .382-1.194l.2-.019c-.008-.016-.01-.038-.018-.053l-.043-.316c.63-3.28 2.587-7.443 4.8-9.791.066-.069.133-.128.198-.194Z"/></svg>
+<text class="eyebrow" x="1440.1" y="619.4" text-anchor="start">SQLite, exists today</text>
+<text class="label" x="1440.1" y="635.8" text-anchor="start">Scheduling tables</text>
+<text class="sub" x="1440.1" y="650.4" text-anchor="start">BookingRequest,</text>
+<text class="sub" x="1440.1" y="665.7" text-anchor="start">CheckoutSession (the hold),</text>
+<text class="sub" x="1440.1" y="681.0" text-anchor="start">AvailabilitySlot, Booking</text>
+</g>
+<rect class="pill" x="1024.8" y="120.0" width="101.6" height="18" rx="9"/>
+<text class="edge-label" x="1030.8" y="132.8">reads Location</text>
+<rect class="pill" x="1028.0" y="276.0" width="95.2" height="18" rx="9"/>
+<text class="edge-label" x="1034.0" y="288.8">writes Ticket</text>
+<rect class="pill" x="974.1" y="501.3" width="76.0" height="34" rx="9"/>
+<text class="edge-label" x="980.1" y="514.1">must pass</text>
+<text class="edge-label" x="980.1" y="530.1">to publish</text>
+<rect class="pill" x="1043.7" y="346.0" width="88.8" height="34" rx="9"/>
+<text class="edge-label" x="1049.7" y="358.8">saves draft,</text>
+<text class="edge-label" x="1049.7" y="374.8">writes Event</text>
+<rect class="pill" x="766.7" y="525.3" width="152.8" height="34" rx="9"/>
+<text class="edge-label" x="772.7" y="538.1">eligible held requests</text>
+<text class="edge-label" x="772.7" y="554.1">become bookings</text>
+<rect class="pill" x="1155.9" y="634.8" width="50.4" height="18" rx="9"/>
+<text class="edge-label" x="1161.9" y="647.6">writes</text>
+<rect class="pill" x="1477.9" y="735.9" width="82.4" height="18" rx="9"/>
+<text class="edge-label" x="1483.9" y="748.7">no schedule</text>
+</svg>

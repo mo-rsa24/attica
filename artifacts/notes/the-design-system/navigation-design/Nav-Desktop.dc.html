@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Navigation on desktop</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./flow.css">
+<link rel="stylesheet" href="./nav.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="nav-app">
+  <sc-if value="{{hasOpen}}" hint-placeholder-val="{{ false }}"><button class="click-away" type="button" aria-label="Close menu" onClick="{{closeMenu}}"></button></sc-if>
+  <header class="navbar">
+    <button class="logo" type="button" aria-label="Attica home" onClick="{{goHome}}"><img src="/_blob/49ddd4652403449168ee88698956e687" alt=""><span>Attica</span></button>
+    <nav class="nav-links" aria-label="Main">
+      <sc-for list="{{links}}" as="l" hint-placeholder-count="3"><button class="nav-link {{l.cls}}" type="button" aria-current="{{l.current}}" onClick="{{l.go}}">{{l.label}}</button></sc-for>
+      <div class="menu-wrap">
+        <button class="nav-link {{artistsCls}}" type="button" aria-haspopup="menu" aria-expanded="{{artistsExpanded}}" onClick="{{toggleArtists}}">Artists <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></button>
+        <sc-if value="{{showArtists}}" hint-placeholder-val="{{ false }}"><div class="menu" role="menu"><sc-for list="{{artistItems}}" as="i" hint-placeholder-count="2"><button class="menu-item {{i.cls}}" type="button" role="menuitem" onClick="{{i.go}}">{{i.label}}</button></sc-for></div></sc-if>
+      </div>
+    </nav>
+    <label class="nav-search">
+      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input type="search" aria-label="Search artists and events" placeholder="Search artists, events">
+      <kbd>⌘K</kbd>
+    </label>
+    <div class="nav-actions">
+      <div class="menu-wrap">
+        <button class="nav-link {{workCls}}" type="button" aria-haspopup="menu" aria-expanded="{{workExpanded}}" onClick="{{toggleWork}}">{{workTitle}} <svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></button>
+        <sc-if value="{{showWork}}" hint-placeholder-val="{{ false }}"><div class="menu right" role="menu"><sc-for list="{{workItems}}" as="i" hint-placeholder-count="3"><button class="menu-item {{i.cls}}" type="button" role="menuitem" onClick="{{i.go}}">{{i.label}}</button></sc-for></div></sc-if>
+      </div>
+      <sc-if value="{{hasCreate}}" hint-placeholder-val="{{ true }}">
+        <button class="btn btn-primary nav-create" type="button" onClick="{{create}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>{{createLabel}}</button>
+      </sc-if>
+      <button class="icon-action" type="button" aria-label="Notifications" onClick="{{goNotifications}}"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"></path><path d="M10.5 20a2 2 0 0 0 3 0"></path></svg></button>
+      <div class="menu-wrap">
+        <button class="icon-action" type="button" aria-label="Your account" aria-haspopup="menu" aria-expanded="{{accountExpanded}}" onClick="{{toggleAccount}}"><span class="face" aria-hidden="true">{{initial}}</span></button>
+        <sc-if value="{{showAccount}}" hint-placeholder-val="{{ false }}">
+          <div class="menu right" role="menu">
+            <p class="menu-head">Signed in as {{roleLabel}}</p>
+            <button class="menu-item" type="button" role="menuitem" onClick="{{goProfile}}">Profile</button>
+            <div class="menu-line"></div>
+            <p class="menu-head">Switch role</p>
+            <sc-for list="{{roleItems}}" as="r" hint-placeholder-count="5"><button class="menu-item {{r.cls}}" type="button" role="menuitemradio" aria-checked="{{r.checked}}" onClick="{{r.pick}}"><span>{{r.label}}</span><span>{{r.mark}}</span></button></sc-for>
+            <div class="menu-line"></div>
+            <button class="menu-item" type="button" role="menuitem" onClick="{{goOps}}">Scheduling Ops (admins only)</button>
+            <button class="menu-item" type="button" role="menuitem" onClick="{{goLogout}}">Log out</button>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </header>
+  <main class="nav-body">
+    <div class="row between">
+      <h1 class="page-title">{{page}}</h1>
+      <label class="preview-role">Preview as
+        <select aria-label="Preview the navigation as a role" value="{{role}}" onChange="{{previewRole}}"><sc-for list="{{roleItems}}" as="r" hint-placeholder-count="5"><option value="{{r.id}}">{{r.label}}</option></sc-for></select>
+      </label>
+    </div>
+    <div class="placeholder-grid" aria-hidden="true">
+      <div class="card placeholder"><i></i><i style="width: 70%"></i><i style="width: 45%"></i></div>
+      <div class="card placeholder"><i></i><i style="width: 60%"></i><i style="width: 80%"></i></div>
+      <div class="card placeholder"><i></i><i style="width: 75%"></i><i style="width: 50%"></i></div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { role: 'EVENT_ORGANIZER', page: 'Explore', open: '' };
+    this.roles = {
+      EVENT_ORGANIZER: { label: 'Organizer', create: 'Create event', work: ['My Events', 'My Bookings', 'Calendar'] },
+      ARTIST: { label: 'Artist', create: 'Create tour guide', work: ['My Bookings', 'My Dashboard', 'Availability', 'Calendar'] },
+      SERVICE_PROVIDER: { label: 'Service provider', create: 'Create offering', work: ['My Offering', 'My Dashboard', 'Availability', 'Calendar'] },
+      VENUE_MANAGER: { label: 'Venue manager', create: 'Provide new venue', work: ['My Venues', 'My Dashboard', 'Availability', 'Calendar'] },
+      TICKET_BUYER: { label: 'Ticket buyer', create: '', work: ['My Tickets', 'Calendar'] },
+    };
+  }
+  go(page) { this.setState({ page, open: '' }); }
+  toggle(name) { this.setState({ open: this.state.open === name ? '' : name }); }
+  renderVals() {
+    const { role, page, open } = this.state;
+    const current = this.roles[role];
+    const item = (label) => ({ label, cls: page === label ? 'on' : '', go: () => this.go(label) });
+    const artistItems = ['Browse Artists', 'Tours'].map(item);
+    const workItems = current.work.map(item);
+    return {
+      page, role, hasOpen: Boolean(open), closeMenu: () => this.setState({ open: '' }), goHome: () => this.go('Explore'),
+      links: ['Explore', 'Events', 'Services'].map((label) => ({ label, cls: page === label ? 'on' : '', current: page === label ? 'page' : 'false', go: () => this.go(label) })),
+      artistItems, showArtists: open === 'artists', artistsExpanded: open === 'artists' ? 'true' : 'false',
+      artistsCls: ['Browse Artists', 'Tours'].includes(page) ? 'on' : '', toggleArtists: () => this.toggle('artists'),
+      workTitle: 'My work', workItems, showWork: open === 'work', workExpanded: open === 'work' ? 'true' : 'false',
+      workCls: current.work.includes(page) ? 'on' : '', toggleWork: () => this.toggle('work'),
+      hasCreate: Boolean(current.create), createLabel: current.create, create: () => this.go(current.create),
+      goNotifications: () => this.go('Notifications'),
+      initial: current.label[0], roleLabel: current.label, showAccount: open === 'account',
+      accountExpanded: open === 'account' ? 'true' : 'false', toggleAccount: () => this.toggle('account'),
+      goProfile: () => this.go('Profile'), goOps: () => this.go('Scheduling Ops'), goLogout: () => this.go('Logged out'),
+      roleItems: Object.keys(this.roles).map((id) => ({
+        id, label: this.roles[id].label, cls: id === role ? 'on' : '', checked: id === role ? 'true' : 'false', mark: id === role ? 'Active' : '',
+        pick: () => this.setState({ role: id, open: '', page: 'Explore' }),
+      })),
+      previewRole: (event) => this.setState({ role: event.target.value, open: '', page: 'Explore' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

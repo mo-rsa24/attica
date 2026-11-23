@@ -1,0 +1,59 @@
+fields read from the wizard source: 33
+source fields with no row: 0 []
+rows in the field map: 48
+labels missing from the workspace: 0 []
+PASS  every template value exists (230 read)
+PASS  every nested value exists
+PASS  it opens on the calendar with no panel
+PASS  clicking Saturday 18:00 opens the popover at 18:00 to 19:00
+PASS  continuing with no name is refused
+PASS  an end before the start is refused
+PASS  a negative guest count is refused
+PASS  Enter in a field saves and opens the panel
+PASS  with no guests the panel opens on When and guests
+PASS  4 details are left: guests, description, province, address
+PASS  the block sits on Saturday, 18:00 to 23:00
+PASS  the block spans 5 of the 14 hours
+PASS  Next moves to About
+PASS  Next moves to Where
+PASS  a request with no guests is refused
+PASS  the details-left button opens the first missing section
+PASS  entering guests leaves 3 details
+PASS  requesting a venue fills its address and province
+PASS  and marks it waiting
+PASS  only the description is left
+PASS  clearing the address shows all 3 venues again
+PASS  a typed address with no match keeps the requested venue only
+PASS  a typed address does not claim the province came from a venue
+PASS  the requested venue offers its address back
+PASS  Use this address restores it
+PASS  a withdrawn venue stays on the list
+PASS  a withdrawn request cannot ask again for 1 hour
+PASS  no match shows the own-address hint
+PASS  a new time offers accept, reject and withdraw
+PASS  reject a new time
+PASS  withdraw a new time
+PASS  no reply in 48 hours
+PASS  an expired request can ask again
+PASS  an instant listing goes straight to held
+PASS  two accepted providers offer one Hold all
+PASS  review warns about accepted providers with no hold
+PASS  publish is blocked until the description exists
+PASS  a missing item opens its section
+PASS  nothing is left
+PASS  Hold all holds both
+PASS  let go of a hold
+PASS  hold again
+PASS  the guest page shows the draft and cannot be reserved
+PASS  review lists what publishing does
+PASS  publish marks the event live
+PASS  the calendar block turns live
+PASS  a guest can reserve once live
+PASS  reserving takes no payment
+PASS  closing the panel gives the calendar the full width
+PASS  Save for later adds a draft and keeps the panel closed
+PASS  clicking an event reopens its panel
+PASS  publish is blocked with no event name
+all behaviour checks pass
+logic checks: 52 passed, 0 missed
+RESULT: PASS

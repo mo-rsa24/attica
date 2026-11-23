@@ -1,0 +1,317 @@
+{
+ "title": "Create event workspace: how it fits Attica",
+ "page_title": "Create Workspace Design",
+ "subtitle": "Approved design, not built yet. Solid boxes exist today, dashed boxes are added by rows O-3 and P-1 to P-4, and the dotted line is a job nothing schedules.",
+ "lede": "The new screen lives in the browser and reuses the draft, address, ticket and scheduling APIs Django already has. The one new server part is the publish check for the owner's six required values. The closed notes below list 11 places where the code and the build spec differ.",
+ "version_line": "Version 1, 2026-11-23: 12 boxes, 14 arrows. Read from the build spec and the application code at commit 970f84d.",
+ "look": "explainer",
+ "col_w": 338,
+ "row_h": 156,
+ "flow": "requests",
+ "how_to_read": "A solid line is a call, a read or a write. The dotted line is a command that exists in the code and that nothing schedules.",
+ "nodes": [
+  {
+   "id": "calendar",
+   "kind": "client",
+   "eyebrow": "new: O-3",
+   "label": "Calendar and popover",
+   "sub": "click a time, then name,\nstart, end and guests",
+   "dashed": true,
+   "col": 0,
+   "row": 0.3,
+   "does": "The week calendar. Clicking an empty time opens a four-field popover, and its Continue button opens the panel.",
+   "h": 72
+  },
+  {
+   "id": "panel",
+   "kind": "client",
+   "eyebrow": "new: O-3, P-1, P-2, P-3",
+   "label": "Panel and review",
+   "sub": "When, About, Where,\nArtists and services,\nTickets, then publish",
+   "dashed": true,
+   "col": 0,
+   "row": 1.55,
+   "does": "The five-section editor and the review inside it. O-3 builds the sections and the review, P-1 the venue rows, P-2 the artist rows and P-3 the service rows.",
+   "h": 88
+  },
+  {
+   "id": "guest",
+   "kind": "client",
+   "eyebrow": "new: P-4",
+   "label": "Guest page",
+   "sub": "Reserve a ticket,\nno payment step",
+   "dashed": true,
+   "col": 0,
+   "row": 2.95,
+   "does": "What a guest sees once the event is live. P-4 adds the Reserve a ticket button.",
+   "h": 72
+  },
+  {
+   "id": "vite",
+   "kind": "edge",
+   "eyebrow": "exists today",
+   "label": "Vite proxy",
+   "sub": "localhost:5173\nforwards /api",
+   "logo": "vite",
+   "col": 1,
+   "row": 1.55,
+   "does": "The dev server. It serves the React app and forwards every /api call to Django on port 8000.",
+   "h": 88
+  },
+  {
+   "id": "search",
+   "kind": "service",
+   "eyebrow": "exists today",
+   "label": "Address search",
+   "sub": "GET /api/locations/search/\nlisted venues only",
+   "col": 2,
+   "row": 0,
+   "does": "Searches Attica's own listed venues by name or address. A typed address that matches no venue gets no result, so the screen asks for its province.",
+   "h": 72
+  },
+  {
+   "id": "tickets",
+   "kind": "service",
+   "eyebrow": "exists today",
+   "label": "Ticket API",
+   "sub": "POST /api/tickets/tickets/\nsaved as reserved",
+   "col": 2,
+   "row": 1,
+   "does": "Creates a reserved ticket for a published event, up to the event's limit per buyer. No screen calls it yet.",
+   "h": 88
+  },
+  {
+   "id": "drafts",
+   "kind": "service",
+   "eyebrow": "exists today",
+   "label": "Draft API",
+   "sub": "POST, PATCH /api/events/event-drafts/\nPOST event-drafts/<id>/publish/\nrefuses past start, negative price",
+   "col": 2,
+   "row": 2.05,
+   "does": "Saves the draft and publishes it. Publishing refuses a negative price and a past start, unless an existing event is republished with its start unchanged.",
+   "h": 88
+  },
+  {
+   "id": "scheduling",
+   "kind": "service",
+   "eyebrow": "exists today",
+   "label": "Scheduling API",
+   "sub": "POST /api/scheduling/requests/create/\nPOST checkout-sessions/start/ (id list)\nrequests/<id>/withdraw/\naccept-counter/, reject-counter/",
+   "col": 2,
+   "row": 3.3,
+   "does": "Sends booking requests, holds accepted providers from a list of request ids, and answers withdraw and new-time replies.",
+   "h": 104
+  },
+  {
+   "id": "check",
+   "kind": "service",
+   "eyebrow": "new: O-3",
+   "label": "Six required values",
+   "sub": "name, guests, end after start,\ndescription, province, address",
+   "dashed": true,
+   "col": 3,
+   "row": 2.86,
+   "does": "The owner's publish rule, added on the server as well as in the review. Publishing with any of the six missing is refused.",
+   "h": 72
+  },
+  {
+   "id": "expiry",
+   "kind": "worker",
+   "eyebrow": "exists, nothing schedules it",
+   "label": "48-hour expiry",
+   "sub": "management command,\nno schedule in the repo",
+   "col": 4,
+   "row": 4.5,
+   "does": "The command that marks unanswered requests as expired. Nothing in the repo schedules it, so Expired, no reply will not appear by itself.",
+   "h": 88
+  },
+  {
+   "id": "event-tables",
+   "kind": "store",
+   "eyebrow": "SQLite, exists today",
+   "label": "Event tables",
+   "sub": "EventDraft, Event,\nTicket, Location",
+   "logo": "sqlite",
+   "col": 4,
+   "row": 1.5,
+   "does": "The draft, the published event, reserved tickets and listed venues, all in the one SQLite file.",
+   "h": 104
+  },
+  {
+   "id": "booking-tables",
+   "kind": "store",
+   "eyebrow": "SQLite, exists today",
+   "label": "Scheduling tables",
+   "sub": "BookingRequest,\nCheckoutSession (the hold),\nAvailabilitySlot, Booking",
+   "logo": "sqlite",
+   "col": 4,
+   "row": 3.3,
+   "does": "Requests, the timed holds on them, slot capacity and the final bookings.",
+   "h": 118
+  }
+ ],
+ "groups": [
+  {
+   "label": "BROWSER: ORGANIZER AND GUEST SCREENS",
+   "members": [
+    "calendar",
+    "panel",
+    "guest"
+   ]
+  },
+  {
+   "label": "DJANGO ON :8000",
+   "members": [
+    "search",
+    "tickets",
+    "drafts",
+    "scheduling",
+    "check"
+   ]
+  },
+  {
+   "label": "ONE SQLITE FILE",
+   "members": [
+    "event-tables",
+    "booking-tables"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "calendar",
+   "to": "vite",
+   "style": "sync"
+  },
+  {
+   "from": "panel",
+   "to": "vite",
+   "style": "sync"
+  },
+  {
+   "from": "guest",
+   "to": "vite",
+   "style": "sync"
+  },
+  {
+   "from": "vite",
+   "to": "search",
+   "style": "sync"
+  },
+  {
+   "from": "vite",
+   "to": "tickets",
+   "style": "sync"
+  },
+  {
+   "from": "vite",
+   "to": "drafts",
+   "style": "sync"
+  },
+  {
+   "from": "vite",
+   "to": "scheduling",
+   "style": "sync"
+  },
+  {
+   "from": "search",
+   "to": "event-tables",
+   "label": "reads Location",
+   "style": "sync",
+   "label_seg": "first"
+  },
+  {
+   "from": "tickets",
+   "to": "event-tables",
+   "label": "writes Ticket",
+   "style": "sync",
+   "label_seg": "first"
+  },
+  {
+   "from": "drafts",
+   "to": "check",
+   "label": "must pass\nto publish",
+   "style": "sync",
+   "sides": "rl",
+   "label_seg": 1,
+   "label_t": 0.55
+  },
+  {
+   "from": "drafts",
+   "to": "event-tables",
+   "label": "saves draft,\nwrites Event",
+   "style": "sync",
+   "sides": "rl",
+   "label_seg": 2,
+   "label_t": 0.2
+  },
+  {
+   "from": "drafts",
+   "to": "scheduling",
+   "label": "eligible held requests\nbecome bookings",
+   "style": "sync",
+   "sides": "bt"
+  },
+  {
+   "from": "scheduling",
+   "to": "booking-tables",
+   "label": "writes",
+   "style": "sync"
+  },
+  {
+   "from": "expiry",
+   "to": "booking-tables",
+   "label": "no schedule",
+   "style": "optional",
+   "sides": "tb",
+   "label_seg": "first"
+  }
+ ],
+ "details": [
+  {
+   "heading": "Where each box comes from",
+   "lines": [
+    "<strong>Workspace boxes and row split</strong>: <code>artifacts/notes/the-design-system/workspace-design/build-spec.md</code> and <code>Workspace.dc.html</code>.",
+    "<strong>Vite proxy</strong>: <code>frontend/vite.config.js</code>, proxy block.",
+    "<strong>Address search</strong>: <code>backend/main/locations/views.py:18</code>.",
+    "<strong>Ticket API</strong>: <code>backend/main/tickets/views.py:7</code> and <code>tickets/serializers.py</code>.",
+    "<strong>Draft API</strong>: <code>backend/main/events/views.py:295</code>, publish at <code>:582</code>, today's check at <code>:488</code>.",
+    "<strong>Scheduling API</strong>: <code>backend/main/scheduling/urls.py</code>, <code>views.py:463</code>, <code>:545</code>, <code>:802</code>, <code>:828</code> and <code>:997</code>.",
+    "<strong>Publish makes bookings</strong>: <code>events/views.py:615</code> calls <code>finalize_draft_bookings</code> at <code>scheduling/services.py:1866</code>.",
+    "<strong>48-hour expiry</strong>: set at <code>scheduling/services.py:523</code> in <code>create_request</code>; the commands are <code>expire_pending_booking_requests.py</code> and <code>expire_and_materialize.py</code>. The four processes in <code>environment/overview.md</code> do not include either, and no file in the repo schedules them."
+   ]
+  },
+  {
+   "heading": "How to read the lines",
+   "lines": [
+    "A dashed box is added by the row named on it. A solid box exists at commit 970f84d.",
+    "A solid line is a call, a read or a write. The dotted line is a command that exists in the code and that nothing schedules."
+   ]
+  },
+  {
+   "heading": "What is not drawn",
+   "lines": [
+    "<strong>Channels and Redis.</strong> The scheduling calls write notification rows with <code>Notification.objects.create</code> (<code>scheduling/services.py:2718</code>) and never call the channel layer, so a provider's reply reaches this screen only when it reads the requests again. Redis is used by scheduling only for the webhook retry counters in the outbox worker.",
+    "<strong>Payment and Stripe.</strong> The first ticket is reserved, so no payment path is drawn. The mock deposit code that exists is listed under the disagreements below.",
+    "<strong>The outbox worker and the provider's screens.</strong> They exist and sit outside this flow. Providers answer requests from their own dashboard, and the workspace reads the result.",
+    "<strong>The old wizard.</strong> <code>/createEvent</code> and <code>/listing/*</code> stay in place because <code>measure-create-event.spec.ts</code> still drives them."
+   ]
+  },
+  {
+   "heading": "Where the code disagrees with the build spec",
+   "lines": [
+    "<strong>Accepting a new time keeps the old time.</strong> On a draft, <code>accept_counter</code> (<code>scheduling/services.py:1153</code>) never copies the counter times to <code>requested_start_at</code>, and publish books <code>requested_start_at</code> (<code>:1889</code>).",
+    "<strong>Hold all cannot send every accepted id.</strong> If one accepted request is already held, a list that includes it and another is refused (<code>services.py:1369</code>). Send only accepted requests with no active hold.",
+    "<strong>Let go releases the whole hold.</strong> The release endpoint works per checkout session (<code>services.py:1702</code>), so one row's Let go also frees every provider held by the same Hold all.",
+    "<strong>Province has no home on the event.</strong> <code>Event</code> has no province column, <code>_build_event_payload</code> reads no region, and the wizard's saved step 1 has no region key (<code>ListingStep1.jsx:204</code>). A typed address's province is lost at publish unless the build adds a place for it.",
+    "<strong>A deposit policy blocks the booking.</strong> A held request whose provider requires a deposit is not booked at publish without a mock payment (<code>services.py:300</code>). Its hold is released instead, and the design has no deposit step.",
+    "<strong>Withdraw already has a screen.</strong> The build spec says it has none, but <code>BookingRequestPage.jsx:1121</code> shows it for a pending request at <code>/booking-request/:id</code>. The workspace row still has to add its own.",
+    "<strong>A partial save can erase steps.</strong> PATCH merges only the top level of <code>data</code> (<code>events/views.py:363</code>), so the workspace must send the whole <code>steps</code> object, as the wizard does.",
+    "<strong>Description is stored as notes.</strong> The event has no description column and publish reads <code>step1.notes</code> first (<code>events/views.py:469</code>). The wizard joins description and additional notes into it (<code>ListingStep1.jsx:214</code>).",
+    "<strong>Requests leave the draft at publish.</strong> Publish clears <code>event_draft</code> on every request except accepted ones it did not book (<code>services.py:1953</code>), so the workspace must read them by <code>?event=</code> afterwards.",
+    "<strong>Not named by the build spec.</strong> It gives no endpoint for the real provider lists. <code>GET /api/scheduling/resources/</code> and <code>availability/search/enriched/</code> both exist. The let-go row also needs <code>checkout-sessions/&lt;id&gt;/release/</code>.",
+    "<strong>Guests must sign in.</strong> <code>/events/:id</code> and the Ticket API both require an account (<code>App.jsx:101</code>, <code>tickets/views.py:8</code>), and the design's guest page shows no sign-in."
+   ]
+  }
+ ]
+}

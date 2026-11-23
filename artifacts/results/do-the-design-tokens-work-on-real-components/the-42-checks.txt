@@ -1,0 +1,55 @@
+
+1. Raw values inside the component folder
+PASS  Button.jsx uses tokens only
+PASS  Card.jsx uses tokens only
+PASS  Field.jsx uses tokens only
+PASS  Popover.jsx uses tokens only
+PASS  StateContent.jsx uses tokens only
+PASS  classes.js uses tokens only
+PASS  index.js uses tokens only
+
+2. Every component in each state
+PASS  Button shows its normal state  (44 px tall)
+PASS  Button shows its loading state  (44 px tall)
+PASS  Button shows its error state  (44 px tall)
+PASS  Field shows its normal state  (86 px tall)
+PASS  Field shows its loading state  (86 px tall)
+PASS  Field shows its error state  (86 px tall)
+PASS  Card shows its normal state  (193 px tall)
+PASS  Card shows its loading state  (193 px tall)
+PASS  Card shows its error state  (193 px tall)
+PASS  Popover shows its normal state  (214 px tall)
+PASS  Popover shows its loading state  (214 px tall)
+PASS  Popover shows its error state  (214 px tall)
+
+3. Behaviour
+PASS  A normal button responds to a click
+PASS  A loading button ignores a click
+PASS  A loading button shows words, not a spinner alone  (Saving)
+PASS  A field error is tied to its control  (Enter 1 guest or more.)
+PASS  Clicking a label focuses its control
+PASS  Every button is at least 44 px tall  (shortest 44.0 px)
+PASS  Popover stays on screen (desktop)  (64,613 352x236)
+PASS  Popover moves focus inside (desktop)
+PASS  Tab stays inside the popover (desktop)
+PASS  Escape closes it and returns focus (desktop)
+PASS  An outside click closes it (desktop)
+PASS  Popover stays on screen (phone)  (16,517 352x236)
+PASS  Popover moves focus inside (phone)
+PASS  Tab stays inside the popover (phone)
+PASS  Escape closes it and returns focus (phone)
+PASS  An outside click closes it (phone)
+PASS  No sideways scroll at phone width
+PASS  The spinner stops under reduced motion  (none)
+
+4. The real wizard beside the same fields rebuilt
+current wizard: 0 of 13 controls have a linked label, shortest 24.0 px, font ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"
+rebuilt:        13 of 13 controls have a linked label, shortest 44.0 px, font Inter, "Segoe UI", system-ui, sans-serif
+PASS  Every rebuilt control has a linked label  (13 of 13)
+PASS  Every rebuilt control is at least 44 px tall  (44.0 px)
+PASS  The rebuilt form holds every wizard control  (13 of 13)
+PASS  No component spills out of its column  (0 cells)
+PASS  No uncaught page errors
+
+42 of 42 checks pass
+exit=0

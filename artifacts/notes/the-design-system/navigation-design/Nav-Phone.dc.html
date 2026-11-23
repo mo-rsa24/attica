@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Navigation on a phone</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./flow.css">
+<link rel="stylesheet" href="./nav.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="phone">
+  <header class="phone-top">
+    <button class="logo" type="button" aria-label="Attica home" onClick="{{goHome}}"><img src="/_blob/49ddd4652403449168ee88698956e687" alt=""><span>Attica</span></button>
+    <div class="nav-actions" style="gap: 0">
+      <button class="icon-action" type="button" aria-label="Search" onClick="{{openSearch}}"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></button>
+      <button class="icon-action" type="button" aria-label="Notifications" onClick="{{goNotifications}}"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"></path><path d="M10.5 20a2 2 0 0 0 3 0"></path></svg></button>
+      <button class="icon-action" type="button" aria-label="Your account" onClick="{{openAccount}}"><span class="face" aria-hidden="true">{{initial}}</span></button>
+    </div>
+  </header>
+  <main class="phone-body">
+    <h1 class="page-title" style="font-size: 26px">{{page}}</h1>
+    <div class="stack" style="margin-top: 16px" aria-hidden="true">
+      <div class="card placeholder"><i></i><i style="width: 70%"></i><i style="width: 45%"></i></div>
+      <div class="card placeholder"><i></i><i style="width: 60%"></i><i style="width: 80%"></i></div>
+    </div>
+  </main>
+  <nav class="tabs" aria-label="Main">
+    <button class="tab {{exploreCls}}" type="button" aria-current="{{exploreCurrent}}" onClick="{{goExplore}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="m15.5 8.5-2 5-5 2 2-5z"></path></svg>Explore</button>
+    <button class="tab {{eventsCls}}" type="button" aria-current="{{eventsCurrent}}" onClick="{{goEvents}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg>Events</button>
+    <sc-if value="{{hasCreate}}" hint-placeholder-val="{{ true }}">
+      <button class="tab-create" type="button" aria-label="{{createLabel}}" onClick="{{create}}"><span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span></button>
+    </sc-if>
+    <sc-if value="{{noCreate}}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+    <button class="tab {{workCls}}" type="button" aria-haspopup="dialog" onClick="{{openWork}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"></path></svg>My work</button>
+    <button class="tab {{moreCls}}" type="button" aria-haspopup="dialog" onClick="{{openMore}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>More</button>
+  </nav>
+  <sc-if value="{{hasSheet}}" hint-placeholder-val="{{ false }}">
+    <button class="sheet-scrim" type="button" aria-label="Close" onClick="{{closeSheet}}"></button>
+    <section class="sheet" role="dialog" aria-label="{{sheetTitle}}">
+      <div class="sheet-grip"></div>
+      <h2 class="card-title" style="padding: 2px 12px 6px">{{sheetTitle}}</h2>
+      <sc-if value="{{isSearch}}" hint-placeholder-val="{{ false }}"><div style="padding: 4px 12px 8px"><input class="control" type="search" autoFocus="{{yes}}" aria-label="Search artists and events" placeholder="Search artists, events"></div></sc-if>
+      <sc-for list="{{sheetItems}}" as="i" hint-placeholder-count="3"><button class="menu-item {{i.cls}}" type="button" onClick="{{i.go}}"><span>{{i.label}}</span><span class="caption">{{i.mark}}</span></button></sc-for>
+      <sc-if value="{{isAccount}}" hint-placeholder-val="{{ false }}">
+        <div class="menu-line"></div>
+        <p class="menu-head">Switch role</p>
+        <sc-for list="{{roleItems}}" as="r" hint-placeholder-count="5"><button class="menu-item {{r.cls}}" type="button" onClick="{{r.pick}}"><span>{{r.label}}</span><span>{{r.mark}}</span></button></sc-for>
+        <div class="menu-line"></div>
+        <button class="menu-item" type="button" onClick="{{goOps}}">Scheduling Ops (admins only)</button>
+        <button class="menu-item" type="button" onClick="{{goLogout}}">Log out</button>
+      </sc-if>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { role: 'EVENT_ORGANIZER', page: 'Explore', sheet: '' };
+    this.roles = {
+      EVENT_ORGANIZER: { label: 'Organizer', create: 'Create event', work: ['My Events', 'My Bookings', 'Calendar'] },
+      ARTIST: { label: 'Artist', create: 'Create tour guide', work: ['My Bookings', 'My Dashboard', 'Availability', 'Calendar'] },
+      SERVICE_PROVIDER: { label: 'Service provider', create: 'Create offering', work: ['My Offering', 'My Dashboard', 'Availability', 'Calendar'] },
+      VENUE_MANAGER: { label: 'Venue manager', create: 'Provide new venue', work: ['My Venues', 'My Dashboard', 'Availability', 'Calendar'] },
+      TICKET_BUYER: { label: 'Ticket buyer', create: '', work: ['My Tickets', 'Calendar'] },
+    };
+    this.more = ['Services', 'Browse Artists', 'Tours'];
+  }
+  go(page) { this.setState({ page, sheet: '' }); }
+  renderVals() {
+    const { role, page, sheet } = this.state;
+    const current = this.roles[role];
+    const item = (label) => ({ label, mark: page === label ? 'Open' : '', cls: page === label ? 'on' : '', go: () => this.go(label) });
+    const lists = { work: current.work, more: this.more, account: ['Profile'], search: [] };
+    const titles = { work: 'My work', more: 'More', account: `Signed in as ${current.label}`, search: 'Search' };
+    const isOn = (label) => (page === label ? 'on' : '');
+    return {
+      yes: true, page, initial: current.label[0], goHome: () => this.go('Explore'), goNotifications: () => this.go('Notifications'),
+      openSearch: () => this.setState({ sheet: 'search' }), openAccount: () => this.setState({ sheet: 'account' }),
+      openWork: () => this.setState({ sheet: 'work' }), openMore: () => this.setState({ sheet: 'more' }), closeSheet: () => this.setState({ sheet: '' }),
+      exploreCls: isOn('Explore'), exploreCurrent: page === 'Explore' ? 'page' : 'false', goExplore: () => this.go('Explore'),
+      eventsCls: isOn('Events'), eventsCurrent: page === 'Events' ? 'page' : 'false', goEvents: () => this.go('Events'),
+      workCls: current.work.includes(page) ? 'on' : '', moreCls: this.more.includes(page) ? 'on' : '',
+      hasCreate: Boolean(current.create), noCreate: !current.create, createLabel: current.create, create: () => this.go(current.create),
+      hasSheet: Boolean(sheet), sheetTitle: titles[sheet] || '', isSearch: sheet === 'search', isAccount: sheet === 'account',
+      sheetItems: (lists[sheet] || []).map(item), goOps: () => this.go('Scheduling Ops'), goLogout: () => this.go('Logged out'),
+      roleItems: Object.keys(this.roles).map((id) => ({
+        id, label: this.roles[id].label, cls: id === role ? 'on' : '', mark: id === role ? 'Active' : '',
+        pick: () => this.setState({ role: id, sheet: '', page: 'Explore' }),
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>
