@@ -1,5 +1,6 @@
 import { test, expect, APIRequestContext } from '@playwright/test';
 import { E2E_ORGANIZER } from './global-setup';
+import { publishableSteps } from './publishable';
 
 const BACKEND = 'http://127.0.0.1:8000';
 
@@ -53,17 +54,15 @@ test('a published draft with an accepted request says why it cannot be deleted',
     data: {
       current_step: 'review',
       data: {
-        steps: {
-          step1: {
+        steps: publishableSteps(
+          {
             name: eventName,
             start_date: startAt,
             end_date: endAt,
-            guest_count: 50,
             description: 'An event that keeps its accepted request.',
-            province: 'Gauteng',
           },
-          step4: { location: { lat: -26.1, lon: 28.0, address: '1 Keep Road, Johannesburg' } },
-        },
+          { location: { lat: -26.1, lon: 28.0, address: '1 Keep Road, Johannesburg' } },
+        ),
       },
     },
   });
