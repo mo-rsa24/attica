@@ -1,9 +1,10 @@
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
 import {Calendar, CheckCircle2, MapPin, Sparkles, Users, X} from 'lucide-react';
 import {useEventCreation} from './context/reactContext.jsx';
 import {useAuth} from './AuthContext';
 import {schedulingApi} from './api/schedulingApi.js';
+import MockCheckoutSheet from './components/booking/MockCheckoutSheet.jsx';
 
 const SectionCard = ({title, icon, children, action}) => (
     <div className="rounded-2xl bg-white shadow-sm ring-1 ring-gray-100 p-6 space-y-4">
@@ -127,6 +128,42 @@ function ReadinessModal({requests, onConfirm, onClose, isPublishing}) {
     );
 }
 
+function NotBookedPanel({requests, onHold}) {
+    if (requests.length === 0) return null;
+    return (
+        <section
+            aria-labelledby="not-booked-title"
+            className="rounded-2xl border border-amber-200 bg-amber-50 p-6 space-y-3"
+        >
+            <h2 id="not-booked-title" className="text-lg font-semibold text-amber-900">Accepted but not booked</h2>
+            <p className="text-sm text-amber-800">
+                Publishing books only the providers you hold. Hold each one below, then publish again.
+            </p>
+            <ul className="space-y-2">
+                {requests.map((request) => {
+                    const name = request.resource_display_name || `Request #${request.id}`;
+                    return (
+                        <li key={request.id} className="flex items-center justify-between gap-3 rounded-lg bg-white px-3 py-2 text-sm">
+                            <span className="font-medium">{name}</span>
+                            {request.is_ready_for_publish ? (
+                                <span className="text-xs font-semibold text-green-700">Held. Publish again to book.</span>
+                            ) : (
+                                <button
+                                    onClick={() => onHold(request)}
+                                    aria-label={`Hold ${name}`}
+                                    className="rounded-lg bg-black px-3 py-1.5 text-xs font-semibold text-white hover:bg-gray-800"
+                                >
+                                    Hold
+                                </button>
+                            )}
+                        </li>
+                    );
+                })}
+            </ul>
+        </section>
+    );
+}
+
 export default function ListingReview() {
     const navigate = useNavigate();
     const {eventId} = useParams();
@@ -138,6 +175,8 @@ export default function ListingReview() {
     const [reviewDetails, setReviewDetails] = useState({});
     const [showReadinessModal, setShowReadinessModal] = useState(false);
     const [bookingRequests, setBookingRequests] = useState([]);
+    const [holdSelection, setHoldSelection] = useState([]);
+    const [holdOpen, setHoldOpen] = useState(false);
     const {
         selectedLocations = [],
         selectedArtists = [],
@@ -158,6 +197,22 @@ export default function ListingReview() {
     useEffect(() => {
         setReviewDetails(eventDetails || {});
     }, [eventDetails]);
+
+    const refreshBookingRequests = useCallback(async () => {
+        if (!eventId || !tokens?.access) return false;
+        try {
+            const payload = await schedulingApi.getRequests(tokens.access, {event_draft_id: eventId});
+            setBookingRequests(payload?.results || payload || []);
+            return true;
+        } catch {
+            setBookingRequests([]);
+            return false;
+        }
+    }, [eventId, tokens?.access]);
+
+    useEffect(() => {
+        refreshBookingRequests();
+    }, [refreshBookingRequests]);
 
     useEffect(() => {
         const hydrate = async () => {
@@ -228,12 +283,7 @@ export default function ListingReview() {
             return;
         }
         // Fetch current booking requests for readiness check
-        try {
-            const data = await schedulingApi.getRequests(tokens?.access, {event_draft_id: eventId});
-            setBookingRequests(data?.results || data || []);
-        } catch {
-            setBookingRequests([]);
-        }
+        await refreshBookingRequests();
         setShowReadinessModal(true);
     };
 
@@ -252,10 +302,25 @@ export default function ListingReview() {
                     created_at: refreshed.created_at,
                 });
             }
+            const loaded = await refreshBookingRequests();
+            if (!loaded) {
+                setError('Published, but the list of providers not booked could not be loaded. Refresh to see it.');
+            }
         } else {
             setError(result.message || 'Unable to publish right now.');
         }
         setIsPublishing(false);
+    };
+
+    const isPublished = statusLabel?.label === 'Published';
+    const notBookedRequests = useMemo(
+        () => (isPublished ? bookingRequests.filter((request) => request.status === 'approved') : []),
+        [bookingRequests, isPublished],
+    );
+
+    const openHold = (request) => {
+        setHoldSelection([request]);
+        setHoldOpen(true);
     };
 
         return (
@@ -298,7 +363,17 @@ export default function ListingReview() {
                     </div>
                 </header>
 
+                <MockCheckoutSheet
+                    open={holdOpen}
+                    eventDraftId={eventId}
+                    selectedRequests={holdSelection}
+                    onClose={() => setHoldOpen(false)}
+                    onRequestsUpdated={refreshBookingRequests}
+                />
+
                 <main className="max-w-6xl mx-auto px-4 py-10 space-y-8">
+                    <NotBookedPanel requests={notBookedRequests} onHold={openHold}/>
+
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                         {stats.map((stat) => (
                             <div key={stat.label}
