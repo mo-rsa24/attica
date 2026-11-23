@@ -1,0 +1,33 @@
+{
+  "title": "One new organizer, four requests: old code and current branch",
+  "subtitle": "Test rows from one scripted run on a throwaway in-memory database. Fixture user naledi.mokoena. Password hashes and tokens are hidden.",
+  "versions": [
+    {"key": "old", "file": "one-organizer-four-requests-old-code.json", "heading": "Old code"},
+    {"key": "new", "file": "one-organizer-four-requests-current-branch.json", "heading": "Current branch", "code": "loop/organizer, commit 34b5989 (same backend as the recorded run)"}
+  ],
+  "step_labels": ["Sign up", "Save the name", "Sign back in", "Open the profile"],
+  "row_text": {
+    "users_customuser": "id {id}, {username}, first name {first_name}, last name {last_name}",
+    "vendors_vendorprofile": "id {id}, user_id {user_id}",
+    "users_role": "id {id}, {name}",
+    "users_customuser_roles": "customuser_id {customuser_id}, role_id {role_id}",
+    "users_userprofile": "id {id}, user_id {user_id}, bio {bio}"
+  },
+  "repeat_update_text": "the same account row, saved again",
+  "no_change_text": "saved again, no value changed",
+  "missing_row_text": "this account has no profile row",
+  "missing_table": "users_userprofile",
+  "notes": {
+    "old": {
+      "0": "No users_userprofile row exists after sign-up, so steps 2 and 4 find nothing and return 404.",
+      "1": "0 writes. The name stays blank.",
+      "3": "Still no users_userprofile row, so the profile cannot open."
+    },
+    "new": {
+      "0": "Row 6 is created in RegisterAPIView, after the save signals. create_vendor_profile (vendors/models.py:194) skips any account that already has a profile, so creating it earlier would lose row 2.",
+      "1": "The page now calls a different route. It saves the name on the account row and does not need the profile row.",
+      "3": "Row 6 exists, so the profile opens."
+    }
+  },
+  "login_text": "Name returned at sign-in: {name}"
+}
