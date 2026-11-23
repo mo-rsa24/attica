@@ -2300,6 +2300,8 @@ def complete_booking(*, actor, booking: Booking):
         completable = {Booking.Status.CONFIRMED, Booking.Status.IN_PROGRESS}
         if locked_booking.status not in completable:
             raise TransitionError("Only confirmed or in-progress bookings can be marked complete.")
+        if locked_booking.start_at > timezone.now():
+            raise TransitionError("A booking can only be marked complete once it has started.")
 
         previous_status = locked_booking.status
         locked_booking.status = Booking.Status.COMPLETED
@@ -2542,7 +2544,9 @@ def materialize_availability_slots(
     end_date: date | None = None,
     horizon_days: int = 180,
     resource_id: int | None = None,
+    create_only: bool = False,
 ):
+    """Write a rule's slots for the range. With create_only, slots that already exist stay untouched."""
     if start_date is None:
         start_date = timezone.localdate()
     if end_date is None:
@@ -2585,6 +2589,8 @@ def materialize_availability_slots(
             )
             if was_created:
                 created += 1
+                continue
+            if create_only:
                 continue
 
             target_capacity = max(slot.capacity_reserved, desired_capacity)

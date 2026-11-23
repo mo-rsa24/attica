@@ -49,3 +49,66 @@ class SeedE2EFiveRolesTests(TestCase):
             5,
         )
         self.assertEqual(Role.objects.filter(name__in=self.EXPECTED_ROLES.values()).count(), 5)
+
+
+class RegisterRolesTests(TestCase):
+    PUBLIC_ROLES = [choice for choice, _label in Role.Names.choices]
+
+    def setUp(self):
+        self.client = APIClient()
+
+    def register(self, username, roles):
+        return self.client.post(
+            "/api/accounts/register/",
+            {
+                "username": username,
+                "email": f"{username}@example.com",
+                "password": "StrongPass!234",
+                "roles": roles,
+            },
+            format="json",
+        )
+
+    def assert_refused(self, username, roles):
+        roles_before = set(Role.objects.values_list("name", flat=True))
+
+        response = self.register(username, roles)
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("roles", response.data)
+        self.assertFalse(get_user_model().objects.filter(username=username).exists())
+        self.assertEqual(set(Role.objects.values_list("name", flat=True)), roles_before)
+
+    def test_admin_role_is_refused(self):
+        self.assert_refused("wants_admin", ["ADMIN"])
+
+    def test_every_name_outside_the_five_public_roles_is_refused(self):
+        for index, name in enumerate(["admin", "ORGANIZER", "VENDOR", "VENUE", "SUPERUSER", ""]):
+            with self.subTest(name=name):
+                self.assert_refused(f"wrong_role_{index}", [name])
+
+    def test_a_public_role_cannot_carry_admin_with_it(self):
+        self.assert_refused("mixed_roles", ["ARTIST", "ADMIN"])
+
+    def test_each_public_role_can_sign_up(self):
+        for index, role in enumerate(self.PUBLIC_ROLES):
+            with self.subTest(role=role):
+                response = self.register(f"public_role_{index}", [role])
+                self.assertEqual(response.status_code, 201)
+                self.assertEqual(response.data["user"]["roles"], [role])
+
+    def test_several_public_roles_can_sign_up_together(self):
+        response = self.register("many_hats", ["EVENT_ORGANIZER", "ARTIST", "TICKET_BUYER"])
+
+        self.assertEqual(response.status_code, 201)
+        self.assertCountEqual(response.data["user"]["roles"], ["EVENT_ORGANIZER", "ARTIST", "TICKET_BUYER"])
+
+    def test_sign_up_without_a_role_still_works(self):
+        response = self.client.post(
+            "/api/accounts/register/",
+            {"username": "no_role", "email": "no_role@example.com", "password": "StrongPass!234"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["user"]["roles"], [])

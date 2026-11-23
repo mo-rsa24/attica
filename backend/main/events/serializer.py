@@ -85,11 +85,18 @@ class EventSerializer(serializers.ModelSerializer):
             'features',
         ]
         read_only_fields = ['id', 'user', 'created_at', 'updated_at', 'status', 'published_at']
+        # is_draft follows status and changes only when an event is published.
+        extra_kwargs = {'is_draft': {'read_only': True}}
 
     def create(self, validated_data):
         # Set the user from the request context
         validated_data['user'] = self.context['request'].user
         return super().create(validated_data)
+
+    def validate_base_price(self, value):
+        if value < 0:
+            raise serializers.ValidationError("The ticket price cannot be negative.")
+        return value
 
     def validate_tiered_prices(self, value):
         """

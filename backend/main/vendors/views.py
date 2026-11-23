@@ -19,6 +19,7 @@ from rest_framework.views import APIView
 
 from events.models import Event
 from .models import Vendor, Category, VendorPost, Service, Region, Policy, Amenity, Booking, BookingRequest, Reservation
+from .permissions import OwnerCanChange
 import pdb
 
 from .serializers import ServiceSerializer, CategorySerializer, VendorSerializer, ServiceDetailSerializer, \
@@ -349,7 +350,9 @@ class ServiceViewSet(viewsets.ModelViewSet):
     }
 
     def get_permissions(self):
-        if self.action in ['create', 'update', 'partial_update', 'destroy']:
+        if self.action in ['update', 'partial_update', 'destroy']:
+            return [permissions.IsAuthenticated(), OwnerCanChange()]
+        if self.action == 'create':
             return [permissions.IsAuthenticated()]
         return [permissions.AllowAny()]
 
@@ -488,19 +491,13 @@ class ServiceViewSet(viewsets.ModelViewSet):
 class VendorViewSet(viewsets.ModelViewSet):
     """API for viewing and editing vendors."""
 
-    permission_classes = [IsAuthenticatedOrReadOnly]
+    permission_classes = [IsAuthenticatedOrReadOnly, OwnerCanChange]
     queryset = Vendor.objects.prefetch_related("vendorservices", "posts")
 
     def get_serializer_class(self):
         if self.action in ["list"]:
             return VendorSerializer
         return VendorDetailSerializer
-
-    def perform_update(self, serializer):
-        from users.models import Role
-        if not self.request.user.has_role(Role.SERVICE_PROVIDER):
-            raise permissions.PermissionDenied()
-        serializer.save(user=self.request.user)
 
     @action(detail=True, methods=["get", "post"], serializer_class=VendorPostSerializer)
     def posts(self, request, pk=None):
@@ -511,8 +508,6 @@ class VendorViewSet(viewsets.ModelViewSet):
             serializer = VendorPostSerializer(posts, many=True, context={"request": request})
             return Response(serializer.data)
         # POST
-        if request.user != vendor.user:
-            raise permissions.PermissionDenied()
         serializer = VendorPostSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         serializer.save(vendor=vendor)
@@ -523,25 +518,14 @@ class VendorPostViewSet(viewsets.ModelViewSet):
     """CRUD operations for individual vendor posts"""
 
     serializer_class = VendorPostSerializer
-    permission_classes = [IsAuthenticatedOrReadOnly]
+    permission_classes = [IsAuthenticatedOrReadOnly, OwnerCanChange]
 
     def get_queryset(self):
         return VendorPost.objects.all().select_related("vendor")
 
-    def perform_update(self, serializer):
-        post = self.get_object()
-        if self.request.user != post.vendor.user:
-            raise permissions.PermissionDenied()
-        serializer.save()
-
-    def perform_destroy(self, instance):
-        if self.request.user != instance.vendor.user:
-            raise permissions.PermissionDenied()
-        instance.delete()
-
 class BookingViewSet(viewsets.ModelViewSet):
     serializer_class = BookingSerializer
-    permission_classes = [IsAuthenticatedOrReadOnly]
+    permission_classes = [IsAuthenticated, OwnerCanChange]
 
     def get_queryset(self):
         return Booking.objects.select_related("user", "service")
@@ -551,7 +535,7 @@ class BookingViewSet(viewsets.ModelViewSet):
 
 class BookingRequestViewSet(viewsets.ModelViewSet):
     serializer_class = BookingRequestSerializer
-    permission_classes = [IsAuthenticatedOrReadOnly]
+    permission_classes = [IsAuthenticated, OwnerCanChange]
 
     def get_queryset(self):
         return BookingRequest.objects.select_related("user", "service")

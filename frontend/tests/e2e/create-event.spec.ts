@@ -54,8 +54,7 @@ test.describe('create-event happy path (should pass today)', () => {
 });
 
 test.describe('create-event invariants (known broken — recorded with test.fail)', () => {
-  // Defect: ListingStep1.jsx:153-164 + events/serializers.py have no past-date validation.
-  test.fail('rejects events with start_date in the past', async ({ request }) => {
+  test('rejects events with start_date in the past', async ({ request }) => {
     const headers = await authedHeaders(request);
     const draft = await request.post(`${BACKEND}/api/events/event-drafts/`, { headers });
     const { id } = await draft.json();
@@ -72,6 +71,29 @@ test.describe('create-event invariants (known broken — recorded with test.fail
     });
     expect(patch.ok()).toBeTruthy();
     expect(publish.status(), 'publish should reject past-dated events').toBe(400);
+  });
+
+  test('tells the organizer why a past-dated event cannot publish', async ({ page, request }) => {
+    await loginInBrowser(page);
+    const headers = await authedHeaders(request);
+    const draft = await request.post(`${BACKEND}/api/events/event-drafts/`, { headers });
+    const { id } = await draft.json();
+    const yesterday = new Date(Date.now() - 86_400_000).toISOString();
+    await request.patch(`${BACKEND}/api/events/event-drafts/${id}/`, {
+      headers,
+      data: {
+        current_step: 'step1',
+        data: { steps: { step1: { name: 'Past event', start_date: yesterday } } },
+      },
+    });
+
+    await page.goto(`/listing/${id}/review`);
+    await page.getByRole('button', { name: 'Publish listing' }).click();
+    await page.getByRole('button', { name: 'Publish now' }).click();
+
+    await expect(page.getByText(/start is in the past/i)).toBeVisible();
+    const reread = await request.get(`${BACKEND}/api/events/event-drafts/${id}/`, { headers });
+    expect((await reread.json()).status).toBe('draft');
   });
 
   // Defect: no autosave; reactContext.jsx requires explicit "Save & Continue".
@@ -115,10 +137,9 @@ test.describe('create-event invariants (known broken — recorded with test.fail
     expect(dialogShown, 'expected unsaved-changes confirm() before navigation').toBeTruthy();
   });
 
-  // Defect: events/serializers.py:99 has no range check on base_price.
-  test.fail('rejects negative base_price on event create', async ({ request }) => {
+  test('rejects negative base_price on event create', async ({ request }) => {
     const headers = await authedHeaders(request);
-    const res = await request.post(`${BACKEND}/api/events/`, {
+    const res = await request.post(`${BACKEND}/api/events/events/`, {
       headers,
       data: { name: 'Bad Price', base_price: '-10.00', currency: 'ZAR', date: '2030-01-01' },
     });
@@ -146,8 +167,7 @@ test.describe('create-event invariants (known broken — recorded with test.fail
     expect(errStr.toLowerCase()).toContain('too large');
   });
 
-  // Defect: events/views.py:503 — _upsert_event_from_draft is not idempotent.
-  test.fail('publishing the same draft twice does not create two events', async ({ request }) => {
+  test('publishing the same draft twice does not create two events', async ({ request }) => {
     const headers = await authedHeaders(request);
     const draft = await request.post(`${BACKEND}/api/events/event-drafts/`, { headers });
     const { id } = await draft.json();

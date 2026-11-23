@@ -135,3 +135,49 @@ class TicketTruthTests(TestCase):
         response = APIClient().post(TICKETS_URL, {"event": self.event.id, "quantity": 1}, format="json")
 
         self.assertEqual(response.status_code, 401)
+
+    def test_buyer_cannot_delete_a_paid_ticket(self):
+        ticket = Ticket.objects.create(event=self.event, buyer=self.buyer, quantity=1, payment_status="paid")
+
+        response = self.client.delete(f"{TICKETS_URL}{ticket.id}/")
+
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("paid", response.data["detail"])
+        self.assertTrue(Ticket.objects.filter(id=ticket.id).exists())
+
+    def test_buyer_can_still_delete_a_reserved_ticket(self):
+        ticket = Ticket.objects.create(event=self.event, buyer=self.buyer, quantity=1, payment_status="reserved")
+
+        response = self.client.delete(f"{TICKETS_URL}{ticket.id}/")
+
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(Ticket.objects.filter(id=ticket.id).exists())
+
+    def test_another_buyer_cannot_delete_someone_elses_ticket(self):
+        ticket = Ticket.objects.create(event=self.event, buyer=self.other, quantity=1, payment_status="reserved")
+
+        response = self.client.delete(f"{TICKETS_URL}{ticket.id}/")
+
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(Ticket.objects.filter(id=ticket.id).exists())
+
+    def test_a_ticket_for_quantity_zero_is_refused(self):
+        response = self.client.post(TICKETS_URL, {"event": self.event.id, "quantity": 0}, format="json")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("quantity", response.data)
+        self.assertFalse(Ticket.objects.filter(buyer=self.buyer).exists())
+
+    def test_a_reserved_ticket_cannot_drop_to_quantity_zero(self):
+        ticket = Ticket.objects.create(event=self.event, buyer=self.buyer, quantity=2, payment_status="reserved")
+
+        response = self.client.patch(f"{TICKETS_URL}{ticket.id}/", {"quantity": 0}, format="json")
+
+        self.assertEqual(response.status_code, 400)
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.quantity, 2)
+
+    def test_a_ticket_for_quantity_one_still_works(self):
+        response = self.client.post(TICKETS_URL, {"event": self.event.id, "quantity": 1}, format="json")
+
+        self.assertEqual(response.status_code, 201)

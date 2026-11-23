@@ -591,17 +591,17 @@ after you have clicked **Find Available Providers**.
 **Next** becomes clickable.
 
 ![The location screen with the address box filled and the pin dropped on the map](../images/wizard/04-step4-location-set.png)
-*Next stays disabled until a location is set, so this screen is a hard gate. The address box is
-also the thing that quietly changes underneath you, see the warning below.*
+*Next stays disabled until a location is set, so this screen is a hard gate.*
 
-⚠️ **Read the address box again immediately before you click Next.** Whatever it says at that
-instant is what gets saved, and the box rewrites itself without you touching it.
+**A picked address stays picked.** On arrival the screen asks the browser for your location and
+uses the answer only while you have not chosen anything. A saved address comes back when you return
+to this step.
 
-Two things write to it. On arrival the screen asks the browser for your location
-(`frontend/src/ListingStep4.jsx:43`) and, when that resolves, overwrites the address and the pin
-with wherever it thinks you are (`ListingStep4.jsx:51`). There is no check for a choice you have
-already made. It is a network round-trip, so it can land seconds after you have picked an address.
-Clicking on the map does the same thing through a different path.
+![The address box still holding the picked address after the location lookup finished](../images/wizard/step4-picked-address-kept.png)
+*The location lookup finished after this pick, and the box and the pin kept the pick.*
+
+⚠️ **Zooming or dragging the map yourself still replaces the address with the map's centre.** Read
+the box before you click Next. Board row F-24 tracks this.
 
 🗄️ **Check what was actually saved:**
 
@@ -623,13 +623,10 @@ sqlite3 backend/main/db.sqlite3 \
 }
 ```
 
-**What to notice in the pair.** The saved address matched the box exactly, and in an earlier run of
-this same recipe it saved an address 90 km away in Emfuleni while the pin still showed Sandton,
-because the geolocation callback landed between the pick and the click. The screen is truthful at
-the instant you read it and not a moment longer.
+**What to notice in the pair.** The saved address matches the box exactly.
 
-❌ **The address is somewhere you have never been.** That is the geolocation overwrite. Retype the
-address, wait a few seconds for the box to settle, then pick the suggestion and click Next promptly.
+❌ **The address is somewhere you did not pick.** You zoomed or dragged the map after choosing it.
+Pick the suggestion again and click Next without moving the map.
 
 **A `step4` key appears the moment you arrive, before you touch anything.** It is created empty, so
 the key existing tells you nothing about whether the screen was filled. Check the contents, not the
@@ -779,34 +776,10 @@ You want a real, published event row, and you want to know what survived the tri
 
 🌐 On `/listing/<draft-id>/review`, headed "Confirm your event details".
 
-**Ignore the empty Event basics block.** It reads "Pending details from Step 1", "Not provided" for
-Category and Capacity, and "Add schedule in earlier steps", even when step1 was filled in
-correctly and the values are sitting in the database.
+**Event basics shows what step 1 saved:** the title, date, category and capacity.
 
-![The Event basics card showing Pending and Not provided, with the Location card fully populated directly below it](../images/wizard/08-review-basics-missing.png)
-*Event basics is blank while Location, Features and Media right beside it are correct. The panel
-still says "Review complete". Publishing anyway produces an event with all the missing values
-present.*
-
-<details>
-<summary><b>Why the review screen cannot show your event basics</b></summary>
-
-**It reads the wrong object, and its fallback can never fire**
-
-The block renders from `eventDetails`, a top-level key on the draft. Step1 fills that in memory and
-then saves it as `{}`, so after any page reload the values are gone from it. They are never lost
-from `steps.step1`, which is where the publish endpoint reads them.
-
-`ListingReview.jsx:183` does try to fall back to `steps.step1`, but the guard above it returns
-`reviewDetails` whenever that is an object, and `reviewDetails` is initialised to `{}` at line 138.
-An empty object is truthy, so the guard always passes and the fallback on line 185 is unreachable.
-
-**Which is why publishing anyway is safe**
-
-The backend never looks at `eventDetails`. Confirm it by comparing the published event row against
-`steps.step1`, which is what the ✅ block below does.
-
-</details>
+![The review screen showing Review Title, 2030-12-31, Concert and 250 in Event basics](../images/wizard/review-shows-step1-basics.png)
+*These values come from `steps.step1` whenever the in-memory event details are empty.*
 
 ⚠️ **Publishing creates a real event row and re-parents your booking requests. Count first:**
 
@@ -851,17 +824,22 @@ published_at = 2026-08-28 12:29:56.143450
  banner_image = .../draft_45/media/28b668400f244e9db869fdac5eddd5a9.png
 ```
 
-**What to notice in the pair.** Every value the review screen called "Not provided" is on the event:
+**What to notice in the pair.** The values on the review screen are on the event:
 the name, the category, the capacity of 250, the theme. `image_url` is the first file you uploaded
 and `banner_image` is the second, so the upload order really does decide poster and banner. The
 pricing from step5 is carried across whole.
 
+❌ **Publish stops with "This event's start is in the past."** Go back to step 1 and choose a future
+date and time. A date with no time counts as past from the next day, and a negative ticket price is
+refused the same way. Republishing an event whose unchanged start has since passed still works.
+
 ❌ **`location_id` and `venue` are both empty on the event.** The address you set on route `step4`
 stays on the draft and does not reach the published event. Read it from
-`steps.step4.location` if you need it.
+`steps.step4.location` if you need it. Board row F-25 tracks this.
 
-❌ **Your request query returns nothing after publishing.** Publish clears `event_draft_id` and sets
-`event_id` instead, so search by the new event id:
+❌ **Your request query returns nothing after publishing.** Publish moves a pending or booked request
+from `event_draft_id` to `event_id`, so search by the new event id. An accepted request with no live
+hold keeps its draft link too, so it can be held and published again:
 
 ```bash
 sqlite3 -header -line backend/main/db.sqlite3 \
@@ -904,17 +882,18 @@ loaded. Clear that key and reload to see what the database actually holds.
 The refresh runs, but the draft fetch has already come back 401 and the wizard gives up. Navigate to
 the same URL a second time and it loads. Nothing is lost.
 
-**The review screen says your event has no title, category or capacity.** A display bug, not data
-[loss](../../../../Obsidian/Artificial%20Intelligence/Machine%20Learning/Loss%20Function.md#where-to-learn-this)<sub>[1](../../../../Obsidian/Mathematics/references/textbooks/machine-learning/understanding-deep-learning.pdf#page=33 "Understanding deep learning, section 2.2.2, Works the idea with numbers: each choice of intercept and slope for a line through twelve points gets one loss (7..."), [2](../../../../Obsidian/Mathematics/references/textbooks/machine-learning/pattern-recognition-and-machine-learning.pdf#page=60 "Pattern recognition and machine learning, section 1.5.2, A loss matrix for cancer diagnosis that charges 1000 for missing a cancer and 1 for a false alarm, a..."), [3](../../../../Obsidian/Mathematics/references/textbooks/machine-learning/understanding-deep-learning.pdf#page=70 "Understanding deep learning, sections 5.1 to 5.2, A recipe that builds a loss for any kind of output from maximum likelihood: choose a distribution over the ..."), [▶1](https://www.youtube.com/watch?v=pdqofxJeBN8&t=3230s "CS231n lecture 2, 53:50 to 57:30, Defines the loss as the average of per-example losses that optimisation will minimise, after showing data a line cannot sep..."), [▶2](https://www.youtube.com/watch?v=cmNIMjPYdgM&t=879s "CS229 lecture 2, 14:39 to 17:41, Chooses the line that minimises prediction errors on the training data, empirical risk minimisation, and contrasts it with a..."), [◆](../../../../goal-setting/learning/machine-learning/classical-ml-from-scratch/MASTER_PLAN.md "Classical ML from Scratch, machine-learning/classical-ml-from-scratch. Goal 1 derives linear and logistic regression from a loss function and gradient descen...")</sub>. Publish anyway and check the event row. See
+**The review screen says your event has no title, category or capacity.** Check `steps.step1` on the
+draft. The screen reads it whenever the in-memory details are empty, which was fixed on 2026-11-22,
+so a blank block now means step 1 really has no value. See
 [recipe 8](#8-publish-the-draft-and-check-what-the-event-got).
 
-**A booking request you could see a minute ago has vanished.** You published. Publishing clears
-`event_draft_id` and sets `event_id`, so query by the event id instead. See
+**A booking request you could see a minute ago has vanished.** You published. Publishing moves
+it from `event_draft_id` to `event_id`, so query by the event id instead. See
 [recipe 8](#8-publish-the-draft-and-check-what-the-event-got).
 
-**The address on route step4 is not the one you chose.** The screen asks the browser where you are
-and overwrites your pick when that answer arrives. See
-[recipe 5](#5-set-the-location-on-route-step4).
+**The address on route step4 is not the one you chose.** A late browser location lookup used to
+overwrite a pick, which was fixed on 2026-11-22. Zooming or dragging the map yourself still replaces
+it. See [recipe 5](#5-set-the-location-on-route-step4).
 
 ## Where this came from
 

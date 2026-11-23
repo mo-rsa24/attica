@@ -23,6 +23,8 @@ Back to [the index](00-INDEX.md) | [the overview](overview.md)
 | `MAX_UPLOAD_SIZE_BYTES` defaults to 50 MB | verified | Read `settings.py:230` 2026-08-22 |
 | The [outbox](../../../Obsidian/Information%20Technology/System%20Design/Messaging/Outbox%20Pattern.md#where-to-learn-this)<sub>[▶1](https://www.youtube.com/watch?v=5YLpjPmsPCA&t=23s "Confluent, What is the Transactional Outbox Pattern? ∣ Designing Event-Driven Microservices, What is the dual-write problem?, 0:23 to 0:51, The problem the p..."), [▶2](https://www.youtube.com/watch?v=5YLpjPmsPCA&t=51s "Confluent, What is the Transactional Outbox Pattern?, What is the transactional outbox pattern?, 0:51 to 1:33, The pattern itself, before how its events reac..."), [◆](../../../goal-setting/learning/system-design/foundations/plans/19-outbox-queue-and-worker.md "The outbox, the queue and the worker, system-design/foundations, plan 19. The corner shop's order and an 'order placed' event written in one transaction, a r...")</sub> dispatcher clears a backlog in one pass | verified | Ran `python manage.py dispatch_scheduling_outbox` 2026-08-22 against a 23-row backlog: `processed=23 failed=0 dead_lettered=0` |
 | The backend suite is 43 tests with 1 failure and 1 error | verified | Ran `python manage.py test` 2026-08-22 |
+| The backend suite is 86 tests with 0 failures on branch `loop/bugs` | verified | Ran `python manage.py test` on a database copy, 2026-11-22 |
+| A step 4 address does not reach the published event | verified | Published a draft holding a Sandton address on a test database: `location_id` and `venue` were empty, 2026-11-22 |
 | No working pytest exists in this project | verified | Checked `/home/molef/lobola/bin`, `backend/venv/bin`, `requirements.txt` and `which pytest` 2026-08-22; ran it and saw collection fail |
 | No Celery anywhere; the outbox worker is a management command | verified | Searched the tree for `celery*.py` 2026-08-22, no results; listed `scheduling/management/commands/` |
 | `.env.example` holds a live Sentry token and was never committed | verified | Read the file and ran `git log --all -- .env.example` 2026-08-22, empty |
@@ -43,7 +45,6 @@ websocket path is therefore dead in development. The rule has been in the file s
 seven months before that session. The claim is wrong rather than stale, and the flow map still
 carries it.
 
-**Whether the two failing backend tests are known and accepted, or regressions nobody has seen.**
-
-Both are in `events/tests.py` and both look like real defects rather than flaky tests. Nothing in
-the repository records them. Would settle it: the product owner.
+**The two backend tests that failed in August.** Both are resolved on branch `loop/bugs`. The asset
+was always saved and the response read a stale list. Another organizer's draft answers 404 on every
+path, so the API never confirms it exists.

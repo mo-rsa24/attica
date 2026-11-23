@@ -11,6 +11,7 @@ class TicketSerializer(serializers.ModelSerializer):
         model = Ticket
         fields = ['id', 'event', 'buyer', 'quantity', 'payment_status', 'created_at']
         read_only_fields = ['buyer', 'payment_status']
+        extra_kwargs = {'quantity': {'min_value': 1}}
 
     def validate(self, attrs):
         ticket = self.instance

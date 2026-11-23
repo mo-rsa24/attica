@@ -13,7 +13,7 @@ fixture; the backend suites do not.
 
 Navigation: 📋 [Contents](#contents) | [Next](#2-run-the-django-and-pytest-suites) ➡️
 
-`unverified`
+`ran 2026-11-22 on branch loop/bugs`
 
 The suite assumes the backend is already up on `:8000` and the deterministic fixture is seeded. It
 starts Vite itself, so do not start the frontend by hand first.
@@ -32,7 +32,7 @@ Creates `e2e-organizer` / `E2eOrganizerPass!23`.
 
 ```bash
 cd /home/molef/Work/attica/frontend
-npm run test:e2e          # headless
+npm run test:e2e -- --output=/tmp/attica-e2e   # headless, with results kept out of the repository
 npm run test:e2e:ui       # the interactive Playwright UI
 ```
 
@@ -49,7 +49,7 @@ than letting Vite pick another, since the suite expects the default.
 
 Navigation: ⬅️ [1. Run the Playwright suite](#1-run-the-playwright-suite) | 📋 [Contents](#contents) | [Next](#3-read-a-testfail-result-correctly) ➡️
 
-`ran 2026-08-22`
+`ran 2026-11-22 on branch loop/bugs`
 
 **Use the Django runner. There is no working pytest here**, whatever `CLAUDE.md` says; see the
 fold below.
@@ -60,30 +60,16 @@ cd /home/molef/Work/attica/backend/main
 python manage.py test
 ```
 
-✅ Real output, 2026-08-22, trimmed:
+✅ Real output, 2026-11-22, trimmed:
 
 ```
-Found 43 test(s).
-System check identified no issues (0 silenced).
-..F......E.................................
-Ran 43 tests in 23.652s
-FAILED (failures=1, errors=1)
+Found 86 test(s).
+Ran 86 tests in 42.362s
+OK
 ```
 
-**The suite is red, and these two are the reason.** They are not flaky and they are not
-environmental.
-
-```
-ERROR: test_upload_asset_persists_on_draft (events.tests.EventDraftAPITests)
-  events/tests.py:91  IndexError: list index out of range
-  response.data["assets"] came back empty: the uploaded asset did not persist.
-
-FAIL: test_cross_organizer_access_denied (events.tests.EventDraftAPITests)
-  events/tests.py:248  AssertionError: 404 != 403
-  Reading another organizer's draft returns 404, and the test expects 403.
-  Note the publish action DOES return 403 (events/views.py:499), so the two
-  paths disagree with each other about which is right.
-```
+❌ `staticfiles.W004` about `frontend/dist` is a warning from a checkout where the frontend has not
+been built. It does not fail the suite.
 
 ❌ `RuntimeWarning: DateTimeField Event.created_at received a naive datetime` appears several times
 and is noise, not a failure. `Event` sets naive defaults while `USE_TZ` is on.
@@ -124,8 +110,8 @@ Navigation: ⬅️ [2. Run the Django and pytest suites](#2-run-the-django-and-p
 
 `ran 2026-11-22 on branch loop/bugs`
 
-Some Playwright tests are marked `test.fail(...)`. They document **known broken invariants**:
-past-date validation, autosave, [idempotent](../../../../Obsidian/Information%20Technology/System%20Design/Reliability/Idempotency.md#where-to-learn-this)<sub>[1](../../../../Obsidian/Mathematics/references/textbooks/system-design/system-design-interview.pdf#page=160 "System design interview, chapter 10, Design a notification system, Reliability, Works the duplicate-notification case: delivery cannot be exactly once, so ea..."), [2](../../../../Obsidian/Mathematics/references/textbooks/system-design/system-design-big-archive.pdf#page=380 "System design big archive, How to Design Good APIs, Which HTTP methods are idempotent (GET, HEAD, PUT, DELETE) and which are not (POST, PATCH), then idempote..."), [3](../../../../Obsidian/Mathematics/references/textbooks/system-design/system-design-big-archive.pdf#page=143 "System design big archive, A Cheatsheet on REST API Design Best Practices, Idempotent endpoints for safe retries, especially for POST, and idempotency keys t..."), [▶1](https://www.youtube.com/watch?v=m6DtqSb1BDM&t=673s "Arpit Bhayani, Build a robust Payments service using Idempotency Keys, Flow, 11:13 to 16:36, The flow of a payment request carrying an idempotency key, after..."), [▶2](https://www.youtube.com/watch?v=4OuaONkZw1I&t=68s "Hussein Nasser, Why Idempotency is very critical in Backend Applications, What is Idempotency, 1:08 to 7:12, What idempotency means for a backend request. Ch..."), [◆](../../../../goal-setting/learning/system-design/foundations/textbook/02-the-api-contract-on-paper.md#23-the-idempotency-key-header "The API contract on paper, system-design/foundations, chapter 2, section 2.3. Works the three cases of 'POST /payments' with an 'Idempotency-Key': a new key ...")</sub> publish, and others.
+Two Playwright tests are marked `test.fail(...)`. They document **known missing behaviour**:
+autosave and the unsaved-changes prompt.
 
 **They pass today because they fail.** That is the point. Each one is a defect written down as an
 executable claim.
@@ -148,22 +134,31 @@ alone proves nothing. Read the mark together with the `failed` list at the botto
 | in the `failed` list with `Expected to fail, but passed` | the behaviour now works | change `test.fail` to `test` |
 | in the `failed` list with `Test timeout` | the test never reached its check, so it says nothing about the defect | fix the test first |
 
-**The suite's real results, with the login helper storing `tokens`**
+**The suite's real results**
 
-Run on 2026-11-22 from branch `loop/bugs`, against a copy of the database. The totals were 7 passed,
-1 failed and 1 skipped.
+Run on 2026-11-22 from branch `loop/bugs`, against a copy of the database. The totals were 21 passed,
+0 failed and 1 skipped, and the run exited 0.
 
-| Test | Result | What it means |
+| Tests | Result | What it means |
 |---|---|---|
-| login helper reaches the organizer dashboard | passed | the browser tests are logged in as `e2e-organizer` |
-| creates a draft and lands on step1 | passed | the wizard opens for a logged-in organizer |
-| rejects events with a past start date | failed as expected | still marked broken, and row F-3 re-checks the reason |
-| autosaves within 2 seconds of typing | failed as expected | no autosave exists: the draft's saved data is still `{}` 2.5 seconds after typing |
+| login helper and the create-draft happy path (2) | passed | the browser tests are logged in as `e2e-organizer` |
+| past start refused, and the reason shown on the review page (2) | passed | publish answers 400 and the draft stays a draft |
+| negative price, oversized upload, publishing twice (3) | passed | each is refused or reuses the same event |
+| autosaves within 2 seconds of typing | failed as expected | no autosave exists: both saved name fields are empty 2.5 seconds after typing |
 | prompts before discarding changes on step3 | failed as expected | no file in `frontend/src` registers a leave-page guard |
-| rejects a negative base price | failed as expected | still marked broken, and row F-3 re-checks the reason |
-| rejects an oversized upload | passed | a 60 MB upload gets a 4xx error |
-| publishing the same draft twice | **failed: `Expected to fail, but passed`** | a second publish no longer creates a second event, and row F-3 retires this stale marker |
+| provider dashboards survive a reload (4) | passed | no failed request, and a real provider's counts match the API |
+| each of the five roles reaches its dashboard (5) | passed | login through the form, with no failed request |
+| step 4 keeps the chosen address, and review shows step 1 (3) | passed | a late location lookup no longer replaces a pick |
 | create-event friction measurement | skipped | runs only when launched by `run-measurement.py` |
+
+**What this suite has caught**
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Every browser test behaves as logged out | the helper wrote `localStorage.authTokens`, and `AuthProvider` reads `tokens` | the helper writes `tokens`, 2026-11-22 |
+| `Expected to fail, but passed` on publishing twice | publish already reused the event, so the marker was stale | the marker became `test`, 2026-11-22 |
+| The negative-price test "failed as expected" whatever the code did | it posted to `/api/events/`, which answers 405 | it posts to `/api/events/events/`, 2026-11-22 |
+| The autosave test timed out before checking anything | the wizard's labels have no `htmlFor`, so `getByLabel` found nothing | it finds the field by its `name`, 2026-11-22 |
 
 <details>
 <summary><b>Why write a test that is expected to fail</b></summary>

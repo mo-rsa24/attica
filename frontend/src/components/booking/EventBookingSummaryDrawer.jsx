@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { FaChevronRight, FaSpinner, FaTimes } from 'react-icons/fa';
 
@@ -187,7 +188,14 @@ function SummaryDrawer({ open, onClose, eventDraftId }) {
 
   const hasAny = bookingRequests.length > 0;
 
-  return (
+  // The checkout sheet starts a hold whenever this callback changes, so it must stay the same between renders.
+  const handleRequestsUpdated = useCallback(
+    () => refreshBookingRequests(eventDraftId),
+    [eventDraftId, refreshBookingRequests],
+  );
+
+  // Rendered on the page body because the wizard footer would otherwise trap this fixed drawer inside it.
+  return createPortal(
     <>
       <div
         className={`fixed inset-0 z-40 bg-black/45 backdrop-blur-sm transition-opacity duration-300 ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
@@ -313,9 +321,10 @@ function SummaryDrawer({ open, onClose, eventDraftId }) {
         eventDraftId={eventDraftId}
         selectedRequests={checkoutSelection}
         onClose={() => setCheckoutOpen(false)}
-        onRequestsUpdated={() => refreshBookingRequests(eventDraftId)}
+        onRequestsUpdated={handleRequestsUpdated}
       />
-    </>
+    </>,
+    document.body,
   );
 }
 
