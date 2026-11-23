@@ -19,7 +19,7 @@ from rest_framework.views import APIView
 
 from events.models import Event
 from .models import Vendor, Category, VendorPost, Service, Region, Policy, Amenity, Booking, BookingRequest, Reservation
-from .permissions import OwnerCanChange
+from .permissions import OwnerCanChange, OwnerCanReadAndChange, visible_to
 import pdb
 
 from .serializers import ServiceSerializer, CategorySerializer, VendorSerializer, ServiceDetailSerializer, \
@@ -525,20 +525,23 @@ class VendorPostViewSet(viewsets.ModelViewSet):
 
 class BookingViewSet(viewsets.ModelViewSet):
     serializer_class = BookingSerializer
-    permission_classes = [IsAuthenticated, OwnerCanChange]
+    permission_classes = [IsAuthenticated, OwnerCanReadAndChange]
 
     def get_queryset(self):
-        return Booking.objects.select_related("user", "service")
+        bookings = Booking.objects.select_related("user", "service")
+        # One record stays findable so a stranger gets 403 from the permission check.
+        return visible_to(self.request.user, bookings) if self.action == "list" else bookings
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
 
 class BookingRequestViewSet(viewsets.ModelViewSet):
     serializer_class = BookingRequestSerializer
-    permission_classes = [IsAuthenticated, OwnerCanChange]
+    permission_classes = [IsAuthenticated, OwnerCanReadAndChange]
 
     def get_queryset(self):
-        return BookingRequest.objects.select_related("user", "service")
+        booking_requests = BookingRequest.objects.select_related("user", "service")
+        return visible_to(self.request.user, booking_requests) if self.action == "list" else booking_requests
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
