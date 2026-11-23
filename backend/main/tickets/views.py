@@ -1,5 +1,6 @@
 from django.db import transaction
-from rest_framework import viewsets, permissions
+from rest_framework import viewsets, permissions, status
+from rest_framework.response import Response
 from .models import Ticket
 from .serializers import TicketSerializer
 
@@ -22,3 +23,8 @@ class TicketViewSet(viewsets.ModelViewSet):
     def update(self, request, *args, **kwargs):
         with transaction.atomic():
             return super().update(request, *args, **kwargs)
+
+    def destroy(self, request, *args, **kwargs):
+        if self.get_object().payment_status == 'paid':
+            return Response({'detail': 'A paid ticket cannot be deleted.'}, status=status.HTTP_409_CONFLICT)
+        return super().destroy(request, *args, **kwargs)
