@@ -62,7 +62,7 @@ import OnboardingPage from "./OnboardingPage.jsx";
 
 function App() {
     const theme = createTheme()
-    const {user, logout, tokens} = useAuth();
+    const {user, logout, tokens, justRegistered} = useAuth();
     const profileImageUrl = user?.profile_picture;
     const location = useLocation();
     const isAuthenticated = Boolean(tokens);
@@ -75,7 +75,7 @@ function App() {
     );
 
     const guestOnly = (element) => (
-        isAuthenticated ? <Navigate to="/" replace/> : element
+        isAuthenticated ? <Navigate to={justRegistered ? "/onboarding" : "/"} replace/> : element
     );
 
     return (
