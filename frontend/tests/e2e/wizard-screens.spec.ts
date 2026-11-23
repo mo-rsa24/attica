@@ -1,7 +1,7 @@
 import { test, expect, Page, APIRequestContext, BrowserContext } from '@playwright/test';
 import { E2E_ORGANIZER } from './global-setup';
 
-const BACKEND = 'http://localhost:8000';
+const BACKEND = 'http://127.0.0.1:8000';
 const SHOT_DIR = process.env.WIZARD_SHOT_DIR;
 
 async function authHeaders(request: APIRequestContext) {

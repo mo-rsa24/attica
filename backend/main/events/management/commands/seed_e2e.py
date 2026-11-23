@@ -1,9 +1,16 @@
 from django.core.management.base import BaseCommand
 from django.contrib.auth import get_user_model
 
+from locations.models import Location
+from scheduling.models import MarketplaceResource, ResourcePolicy
 from users.models import Role
 
 E2E_PASSWORD = "E2eOrganizerPass!23"
+E2E_VENUES = (
+    ("E2E Venue Hall", "5 Test Avenue, Sandton, Gauteng", 500, False),
+    ("E2E Venue Annex", "7 Test Avenue, Sandton, Gauteng", 120, False),
+    ("E2E Deposit Hall", "9 Test Avenue, Sandton, Gauteng", 300, True),
+)
 E2E_ACCOUNTS = (
     ("e2e-organizer", "organizer", Role.Names.EVENT_ORGANIZER),
     ("e2e-artist", "artist", Role.Names.ARTIST),
@@ -37,3 +44,37 @@ class Command(BaseCommand):
                     f"E2E {role_name} ready: username={username} (created={created}, id={user.pk})"
                 )
             )
+            if username == "e2e-venue":
+                for venue in E2E_VENUES:
+                    self._seed_venue(user, *venue)
+
+    def _seed_venue(self, manager, name, address, capacity, requires_deposit):
+        """A venue the fixture manager owns, so a test can accept from that login."""
+        location, _ = Location.objects.get_or_create(
+            name=name,
+            owner=manager,
+            defaults={"address": address, "capacity": capacity, "is_approved": True},
+        )
+        resource, _ = MarketplaceResource.objects.get_or_create(
+            venue=location,
+            defaults={
+                "owner": manager,
+                "resource_type": MarketplaceResource.ResourceType.VENUE,
+                "display_name": name,
+                "timezone": "Africa/Johannesburg",
+                "city": "Johannesburg",
+                "is_active": True,
+            },
+        )
+        ResourcePolicy.objects.get_or_create(
+            resource=resource,
+            defaults={
+                "booking_mode": ResourcePolicy.BookingMode.APPROVAL_REQUIRED,
+                "min_notice_hours": 0,
+                "max_horizon_days": 730,
+                "requires_deposit": requires_deposit,
+                "deposit_type": ResourcePolicy.DepositType.FIXED_AMOUNT,
+                "deposit_value": "100.00" if requires_deposit else "0.00",
+                "publish_requires_mock_deposit": requires_deposit,
+            },
+        )

@@ -32,6 +32,7 @@ class MarketplaceResourceSerializer(serializers.ModelSerializer):
     average_rating = serializers.SerializerMethodField()
     review_count = serializers.SerializerMethodField()
     booking_mode = serializers.SerializerMethodField()
+    venue_details = serializers.SerializerMethodField()
 
     class Meta:
         model = MarketplaceResource
@@ -50,10 +51,22 @@ class MarketplaceResourceSerializer(serializers.ModelSerializer):
             "average_rating",
             "review_count",
             "booking_mode",
+            "venue_details",
             "created_at",
             "updated_at",
         ]
         read_only_fields = ["id", "owner", "created_at", "updated_at"]
+
+    def get_venue_details(self, obj):
+        venue = obj.venue
+        if venue is None:
+            return None
+        return {
+            "id": venue.id,
+            "address": venue.address,
+            "region": venue.region.name if venue.region else "",
+            "capacity": venue.capacity,
+        }
 
     def get_average_rating(self, obj):
         result = obj.reviews.aggregate(avg=Avg("rating"))
@@ -649,10 +662,12 @@ class BookingSerializer(serializers.ModelSerializer):
     organizer_username = serializers.CharField(source="organizer.username", read_only=True)
     organizer_first_name = serializers.CharField(source="organizer.first_name", read_only=True)
     organizer_last_name = serializers.CharField(source="organizer.last_name", read_only=True)
+    event_name = serializers.CharField(source="event.name", read_only=True)
 
     class Meta:
         model = Booking
         fields = [
+            "event_name",
             "id",
             "event",
             "organizer",

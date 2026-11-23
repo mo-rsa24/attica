@@ -4,7 +4,11 @@ import { Link } from 'react-router-dom';
 import { ChevronDown, X } from 'lucide-react';
 import { Button, Field } from '../ui';
 import { focusRing } from '../ui/classes';
+import ProviderRow, { StatusChip } from './ProviderRow';
 import useAutosave from './useAutosave';
+import { useEventRequests } from './useProviders';
+import { isLiveStatus, requestByResource, requestErrorMessage, statusOfRequest } from './providerStatus';
+import { clockOf, dateKey, toUtcMoment } from './weekDates';
 import {
   EVENT_TYPES, FEATURES, PROVINCES, endsAfterStart, formFromDraft, hasGuests, joinWords, missingBySection,
   missingFrom, provinceOfVenue, stepsFromForm, venueAddress,
@@ -14,6 +18,36 @@ const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 const SAVE_LABELS = { saved: 'Draft saved', saving: 'Saving', error: 'Not saved' };
 const REFUND_SHORT = { full: 'full refund', partial: 'partial refund', none: 'no refunds', custom: 'custom refund' };
 const SHORT_DATE = { weekday: 'short', day: 'numeric', month: 'short' };
+const ROW_NOTES = {
+  pending: 'The provider has 48 hours to reply.',
+  approved: 'Hold this slot before publishing, or it will not become a booking.',
+  held: 'This becomes a booking when you publish. Holds last 30 minutes unless the provider sets another length.',
+  deposit: 'This provider requires a deposit. There is no payment step yet, so publishing will not book them.',
+  ended: 'The slot is open again. Hold it again before publishing, if it is still free.',
+  expired: 'They did not reply within 48 hours.',
+  withdrawn: 'You can ask for this same time again after 1 hour.',
+};
+const REVIEW_OUTCOMES = {
+  booked: 'Stays booked.',
+  held: 'Becomes a booking when you publish.',
+  deposit: 'Will not be booked. A deposit is needed and there is no payment step yet.',
+  approved: 'Will not be booked. Hold the slot first.',
+  ended: 'Will not be booked. Hold the slot again first.',
+  pending: 'Still waiting. It can be booked after you publish.',
+  counter: 'Needs your reply to the new time.',
+  declined: 'Not taking part.',
+  expired: 'No reply. Not taking part unless you ask again.',
+  withdrawn: 'You withdrew this request.',
+};
+const money = (amount) => `R ${Number(amount).toLocaleString('en-ZA')}`;
+const clockAt = (moment) => clockOf(new Date(moment));
+
+function windowText(request, startDate) {
+  const start = new Date(request.counter_start_at);
+  const day = dateKey(start) === startDate ? '' : `${start.toLocaleDateString('en-GB', SHORT_DATE).replace(',', '')}, `;
+  return `${day}${clockAt(request.counter_start_at)} to ${clockAt(request.counter_end_at)}`;
+}
+
 const SAVE_LOOKS = {
   saved: 'bg-status-neutral-surface text-status-neutral-content',
   saving: 'bg-status-progress-surface text-status-progress-content',
@@ -62,7 +96,7 @@ function CheckRow({ label, checked, onChange }) {
 }
 
 /** One draft's details. Every change saves itself, and nothing here waits for a save button. */
-export default function EventPanel({ api, draft, initialSection, onSaved, onClose }) {
+export default function EventPanel({ api, draft, venueResources, initialSection, onSaved, onClose }) {
   const [form, setForm] = useState(() => formFromDraft(draft));
   const [section, setSection] = useState(initialSection);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -78,6 +112,11 @@ export default function EventPanel({ api, draft, initialSection, onSaved, onClos
   const reviewRef = useRef(null);
   const published = draft.status === 'published';
   const liveEventId = draft?.data?.published_event_id;
+  const { requests, refresh } = useEventRequests(api, draft.id, liveEventId);
+  const [requestError, setRequestError] = useState('');
+  const [busyProvider, setBusyProvider] = useState(null);
+  const [holding, setHolding] = useState(false);
+  const [bookingHeld, setBookingHeld] = useState(false);
   const stepsRef = useRef(draft?.data?.steps || {});
 
   const persist = useCallback(async (values) => {
@@ -176,9 +215,26 @@ export default function EventPanel({ api, draft, initialSection, onSaved, onClos
     }
   };
 
+  // An accepted provider held after going live becomes a booking on a second publish.
+  const bookHeld = async () => {
+    setRequestError('');
+    setBookingHeld(true);
+    try {
+      const { data } = await api.post(`/api/events/event-drafts/${draft.id}/publish/`);
+      onSaved(data);
+      await refresh();
+      const skipped = data.booking_publish_summary?.skipped_request_ids?.length || 0;
+      if (skipped) setRequestError(`${skipped} held ${skipped === 1 ? 'provider was' : 'providers were'} not booked.`);
+    } catch (error) {
+      setRequestError(requestErrorMessage(error));
+    } finally {
+      setBookingHeld(false);
+    }
+  };
+
   const onAddress = (event) => {
     const { value } = event.target;
-    setForm((current) => ({ ...current, address: value }));
+    setForm((current) => ({ ...current, address: value, venueId: null }));
     setRegionFilled(false);
     const turn = searchTurn.current + 1;
     searchTurn.current = turn;
@@ -190,7 +246,11 @@ export default function EventPanel({ api, draft, initialSection, onSaved, onClos
       if (searchTurn.current !== turn) return;
       try {
         const { data } = await api.get('/api/locations/search/', { params: { q: value.trim() } });
-        if (searchTurn.current === turn) setVenues(Array.isArray(data) ? data.slice(0, 5) : []);
+        // A venue that can be booked already has its own row below.
+        const bookable = new Set(venueResources.map((resource) => resource.venue));
+        if (searchTurn.current === turn) {
+          setVenues(Array.isArray(data) ? data.filter((venue) => !bookable.has(venue.id)).slice(0, 5) : []);
+        }
       } catch {
         if (searchTurn.current === turn) setVenues([]);
       }
@@ -200,9 +260,144 @@ export default function EventPanel({ api, draft, initialSection, onSaved, onClos
   const pickVenue = (venue) => {
     searchTurn.current += 1;
     const province = provinceOfVenue(venue);
-    setForm((current) => ({ ...current, address: venueAddress(venue), region: province || current.region }));
+    setForm((current) => ({ ...current, address: venueAddress(venue), venueId: null, region: province || current.region }));
     setRegionFilled(Boolean(province));
     setVenues([]);
+  };
+
+  const venuePlace = (resource) => {
+    const details = resource.venue_details;
+    if (!details) return null;
+    return {
+      id: details.id,
+      address: venueAddress({ name: resource.display_name, address: details.address }),
+      province: provinceOfVenue({ address: details.address, region: { name: details.region } }),
+    };
+  };
+
+  const applyVenuePlace = (resource) => {
+    const place = venuePlace(resource);
+    if (!place) return;
+    searchTurn.current += 1;
+    setForm((current) => ({
+      ...current,
+      address: place.address,
+      venueId: place.id,
+      region: place.province || current.region,
+    }));
+    setRegionFilled(Boolean(place.province));
+    setVenues([]);
+  };
+
+  const requestProvider = async (resource) => {
+    setRequestError('');
+    if (!hasGuests(form)) {
+      setRequestError('Add the expected guests in When and guests before sending a request.');
+      return;
+    }
+    if (!endsAfterStart(form)) {
+      setRequestError('Set an end after the start in When and guests before sending a request.');
+      return;
+    }
+    setBusyProvider(resource.id);
+    try {
+      await flush();
+      await api.post('/api/scheduling/requests/create/', {
+        ...(published ? { event_id: liveEventId } : { event_draft_id: draft.id }),
+        resource_id: resource.id,
+        start_at: toUtcMoment(form.startDate, form.startTime),
+        end_at: toUtcMoment(form.endDate, form.endTime),
+        attendee_count: Number(form.guests),
+      });
+      if (!published && !form.address.trim()) applyVenuePlace(resource);
+      await refresh();
+    } catch (error) {
+      setRequestError(requestErrorMessage(error));
+    } finally {
+      setBusyProvider(null);
+    }
+  };
+
+  const answerRequest = async (request, path) => {
+    setRequestError('');
+    setBusyProvider(request.resource);
+    try {
+      await api.post(path, {});
+      await refresh();
+    } catch (error) {
+      setRequestError(requestErrorMessage(error));
+      await refresh();
+    } finally {
+      setBusyProvider(null);
+    }
+  };
+
+  const withdrawRequest = (request) => answerRequest(request, `/api/scheduling/requests/${request.id}/withdraw/`);
+  const acceptNewTime = (request) => answerRequest(request, `/api/scheduling/requests/${request.id}/accept-counter/`);
+  const rejectNewTime = (request) => answerRequest(request, `/api/scheduling/requests/${request.id}/reject-counter/`);
+  const letGo = (request) => answerRequest(request, `/api/scheduling/checkout-sessions/${request.checkout_session}/release/`);
+
+  // One checkout session per request, so letting go of one row leaves the others held.
+  const holdRequests = async (toHold) => {
+    setRequestError('');
+    setHolding(true);
+    const failed = [];
+    for (const request of toHold) {
+      try {
+        await api.post('/api/scheduling/checkout-sessions/start/', {
+          event_draft_id: request.event_draft,
+          request_ids: [request.id],
+        });
+      } catch (error) {
+        failed.push(`${request.resource_display_name}: ${requestErrorMessage(error)}`);
+      }
+    }
+    await refresh();
+    setHolding(false);
+    if (failed.length) setRequestError(failed.join(' '));
+  };
+
+  const venueRow = (resource, request) => {
+    const status = statusOfRequest(request);
+    const busy = busyProvider === resource.id;
+    const place = venuePlace(resource);
+    const actionsByStatus = {
+      none: [{ label: 'Request', onClick: () => requestProvider(resource), busy }],
+      pending: [{ label: 'Withdraw', onClick: () => withdrawRequest(request), busy }],
+      declined: [{ label: 'Request again', onClick: () => requestProvider(resource), busy }],
+      expired: [{ label: 'Request again', onClick: () => requestProvider(resource), busy }],
+      withdrawn: [{ label: 'Request again', onClick: () => requestProvider(resource), disabled: true }],
+      counter: [
+        { label: 'Accept new time', onClick: () => acceptNewTime(request), busy },
+        { label: 'Reject', onClick: () => rejectNewTime(request), disabled: busy },
+        { label: 'Withdraw', variant: 'quiet', onClick: () => withdrawRequest(request), disabled: busy },
+      ],
+      approved: request?.event_draft ? [{ label: 'Hold slot', onClick: () => holdRequests([request]), busy: holding }] : [],
+      held: request?.checkout_session ? [{ label: 'Let go', onClick: () => letGo(request), busy }] : [],
+      deposit: request?.checkout_session ? [{ label: 'Let go', onClick: () => letGo(request), busy }] : [],
+      ended: request?.event_draft ? [{ label: 'Hold again', onClick: () => holdRequests([request]), busy: holding }] : [],
+    };
+    const actions = [...(actionsByStatus[status] || [])];
+    if (!published && place && isLiveStatus(status) && form.address.trim() !== place.address) {
+      actions.push({ label: 'Use this address', variant: 'quiet', onClick: () => applyVenuePlace(resource) });
+    }
+    const facts = [place?.province, resource.venue_details?.capacity ? `holds ${resource.venue_details.capacity}` : ''];
+    const rate = request?.counter_rate ? ` for ${money(request.counter_rate)}` : '';
+    const note = status === 'counter'
+      ? `Proposes ${windowText(request, form.startDate)}${rate}.`
+      : (published && status === 'held' && request.event_draft
+        ? 'Held. Book it with the button at the top before the hold ends.'
+        : ROW_NOTES[status]);
+    const agreed = request?.counter_start_at && ['approved', 'held', 'deposit', 'ended', 'booked'].includes(status)
+      ? `Agreed ${windowText(request, form.startDate)}${rate}`
+      : '';
+    return {
+      name: resource.display_name,
+      status,
+      detail: agreed || facts.filter(Boolean).join(', '),
+      note,
+      actions,
+    };
   };
 
   useEffect(() => () => { searchTurn.current += 1; }, []);
@@ -237,6 +432,35 @@ export default function EventPanel({ api, draft, initialSection, onSaved, onClos
   const aboutDone = Boolean(form.description.trim());
   const whereDone = Boolean(form.region && form.address.trim());
   const priceWrong = Number(form.price) < 0;
+  const requestsByResource = requestByResource(requests);
+  const unheld = [...requestsByResource.values()].filter((request) => (
+    request.event_draft && ['approved', 'ended'].includes(statusOfRequest(request))
+  ));
+  // An address filled in from a venue is not a search, so the other venues stay listed.
+  const liveRequests = [...requestsByResource.values()];
+  const heldToBook = published
+    ? liveRequests.filter((request) => request.event_draft && statusOfRequest(request) === 'held')
+    : [];
+  const depositHeld = liveRequests.filter((request) => statusOfRequest(request) === 'deposit').length;
+  const reviewRows = liveRequests
+    .map((request) => {
+      const status = statusOfRequest(request);
+      const rate = request.counter_rate ? ` for ${money(request.counter_rate)}` : '';
+      const outcome = status === 'held' && request.counter_start_at
+        ? `Becomes a booking at ${windowText(request, form.startDate)}${rate}.`
+        : REVIEW_OUTCOMES[status];
+      return { id: request.id, name: request.resource_display_name, status, outcome };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const addressQuery = form.venueId ? '' : form.address.trim().toLowerCase();
+  const shownVenues = venueResources.filter((resource) => {
+    const haystack = `${resource.display_name} ${resource.venue_details?.address || ''}`.toLowerCase();
+    return !addressQuery || haystack.includes(addressQuery)
+      || isLiveStatus(statusOfRequest(requestsByResource.get(resource.id)));
+  }).sort((a, b) => (
+    Number(isLiveStatus(statusOfRequest(requestsByResource.get(b.id))))
+    - Number(isLiveStatus(statusOfRequest(requestsByResource.get(a.id))))
+  ));
   const revenue = hasGuests(form)
     ? `R ${(Number(form.guests) * Number(form.price || 0)).toLocaleString('en-ZA')}`
     : 'Add the expected guests';
@@ -300,6 +524,22 @@ export default function EventPanel({ api, draft, initialSection, onSaved, onClos
             )}
           </div>
         )}
+        {heldToBook.length > 0 && (
+          <div className="flex flex-none items-center justify-between gap-2.5 rounded-[10px] bg-status-progress-surface py-[7px] pl-3 pr-2 font-medium text-status-progress-content">
+            <span>{`${heldToBook.length} held. Book ${heldToBook.length === 1 ? 'it' : 'them'} on your live event.`}</span>
+            <Button state={bookingHeld ? 'loading' : 'idle'} loadingLabel="Booking" onClick={bookHeld}>
+              {heldToBook.length === 1 ? 'Book held provider' : `Book ${heldToBook.length} held providers`}
+            </Button>
+          </div>
+        )}
+        {unheld.length > 0 && (
+          <div className="flex flex-none items-center justify-between gap-2.5 rounded-[10px] bg-status-progress-surface py-[7px] pl-3 pr-2 font-medium text-status-progress-content">
+            <span>{`${unheld.length} accepted. Hold ${unheld.length === 1 ? 'the slot' : 'their slots'} so ${unheld.length === 1 ? 'it becomes a booking' : 'they become bookings'}.`}</span>
+            <Button state={holding ? 'loading' : 'idle'} loadingLabel="Holding" onClick={() => holdRequests(unheld)}>
+              {unheld.length === 1 ? 'Hold slot' : `Hold all ${unheld.length}`}
+            </Button>
+          </div>
+        )}
         <Section title="When and guests" summary={whenSummary(form)} done={whenDone} needed={!whenDone} open={section === 'when'} locked={published} onToggle={toggle('when')}>
           <div className="grid grid-cols-4 gap-2 max-[860px]:grid-cols-2">
             <Field label="Start date" type="date" value={form.startDate} onChange={set('startDate')} style={{ padding: '8px 6px' }} />
@@ -361,7 +601,8 @@ export default function EventPanel({ api, draft, initialSection, onSaved, onClos
           {!published && <div className="flex justify-end"><Button variant="secondary" onClick={() => setSection('where')}>Next: Where</Button></div>}
         </Section>
 
-        <Section title="Where" summary={whereDone ? form.address : 'Needed to publish'} done={whereDone} needed={!whereDone} open={section === 'where'} locked={published} onToggle={toggle('where')}>
+        <Section title="Where" summary={whereDone ? form.address : 'Needed to publish'} done={whereDone} needed={!whereDone} open={section === 'where'} onToggle={toggle('where')}>
+          <fieldset disabled={published} className="min-w-0">
           <div className="grid grid-cols-2 gap-field max-[420px]:grid-cols-1">
             <Field label="Address" autoFocus placeholder="Type a venue or address" autoComplete="off" value={form.address} onChange={onAddress} />
             <Field as="select" label="Province" hint={regionFilled ? 'Filled in from the venue.' : undefined} value={form.region} onChange={(event) => { setRegionFilled(false); set('region')(event); }}>
@@ -369,6 +610,7 @@ export default function EventPanel({ api, draft, initialSection, onSaved, onClos
               {PROVINCES.map((name) => <option key={name} value={name}>{name}</option>)}
             </Field>
           </div>
+          </fieldset>
           {venues.length > 0 && (
             <div role="group" aria-label="Listed venues" className="flex flex-col gap-1">
               {venues.map((venue) => (
@@ -384,6 +626,14 @@ export default function EventPanel({ api, draft, initialSection, onSaved, onClos
               <span className="absolute left-1/2 top-1/2 max-w-[92%] -translate-x-1/2 -translate-y-1/2 truncate rounded-pill bg-surface-inverse px-3 py-1 text-caption font-semibold text-content-inverse shadow-floating">{form.address}</span>
             </div>
           )}
+          {requestError && <p role="alert" className="rounded-control bg-status-danger-surface px-3 py-2.5 text-status-danger-content">{requestError}</p>}
+          <div>
+            <p className="mb-1 text-caption font-semibold text-content-muted">Venue</p>
+            {shownVenues.map((resource) => (
+              <ProviderRow key={resource.id} {...venueRow(resource, requestsByResource.get(resource.id))} />
+            ))}
+            {shownVenues.length === 0 && <p className="text-caption text-content-muted">No listed venue matches. Your own address works, so pick its province.</p>}
+          </div>
           {!published && <div className="flex justify-end"><Button variant="secondary" onClick={() => setSection('tickets')}>Next: Tickets</Button></div>}
         </Section>
 
@@ -436,6 +686,29 @@ export default function EventPanel({ api, draft, initialSection, onSaved, onClos
             </div>
           )}
           {publishError && <p role="alert" className="rounded-control bg-status-danger-surface px-3 py-2.5 text-status-danger-content">{publishError}</p>}
+          {unheld.length > 0 && (
+            <div role="alert" className="rounded-control bg-status-waiting-surface px-3 py-2.5 text-status-waiting-content">
+              <p>{`${unheld.length} accepted ${unheld.length === 1 ? 'provider has' : 'providers have'} no hold and will not be booked if you publish now.`}</p>
+              <Button variant="secondary" className="mt-2" state={holding ? 'loading' : 'idle'} loadingLabel="Holding" onClick={() => holdRequests(unheld)}>
+                {unheld.length === 1 ? 'Hold slot' : `Hold all ${unheld.length}`}
+              </Button>
+            </div>
+          )}
+          {depositHeld > 0 && (
+            <p role="alert" className="rounded-control bg-status-waiting-surface px-3 py-2.5 text-status-waiting-content">
+              {`${depositHeld} held ${depositHeld === 1 ? 'provider requires' : 'providers require'} a deposit and will not be booked if you publish now.`}
+            </p>
+          )}
+          {reviewRows.map((row) => (
+            <div key={row.id} data-review-provider={row.name} className="flex flex-wrap items-center justify-between gap-1.5 border-t border-line-subtle py-2">
+              <div>
+                <div className="font-medium text-content-primary">{row.name}</div>
+                <div className="text-caption text-content-muted">{row.outcome}</div>
+              </div>
+              <StatusChip status={row.status} />
+            </div>
+          ))}
+          {reviewRows.length === 0 && <p className="rounded-control bg-surface-muted px-3 py-2.5 text-content-body">No provider has been requested yet.</p>}
           <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-line-subtle py-2">
             <div>
               <div className="font-medium text-content-primary">Tickets</div>

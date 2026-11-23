@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { E2E_ORGANIZER } from './global-setup';
 
-const BACKEND = 'http://localhost:8000';
+const BACKEND = 'http://127.0.0.1:8000';
 
 test('the service request form says why it cannot book and sends nothing', async ({ page, request }) => {
   const login = await request.post(`${BACKEND}/api/accounts/login/`, {

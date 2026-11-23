@@ -103,7 +103,7 @@ class BaseSchedulingAPIView(APIView):
 class MarketplaceResourceViewSet(viewsets.ModelViewSet):
     serializer_class = MarketplaceResourceSerializer
     permission_classes = [permissions.IsAuthenticated]
-    queryset = MarketplaceResource.objects.all().select_related("owner")
+    queryset = MarketplaceResource.objects.all().select_related("owner", "venue", "venue__region")
 
     def get_queryset(self):
         qs = self.queryset

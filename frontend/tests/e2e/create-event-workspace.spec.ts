@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type APIRequestContext, type Page } from '@playwright/test';
 import { E2E_ORGANIZER } from './global-setup';
 
 const SHOT_DIR = process.env.WORKSPACE_SHOT_DIR;
@@ -179,7 +179,7 @@ test('the panel saves its fields, keeps other sections and survives a reload', a
   const headers = {
     Authorization: `Bearer ${await page.evaluate(() => JSON.parse(localStorage.getItem('tokens') || '{}').access)}`,
   };
-  const url = `http://localhost:8000/api/events/event-drafts/${draft.id}/`;
+  const url = `http://127.0.0.1:8000/api/events/event-drafts/${draft.id}/`;
   const seeded = { ...draft.data.steps, step5: { base_price: '275.00' } };
   expect((await page.request.patch(url, { headers, data: { data: { steps: seeded } } })).ok()).toBeTruthy();
   await page.reload();
@@ -273,7 +273,7 @@ async function newDraftInPanel(page: Page, day: number, dayName: string, hour: n
   const draft = await (await created).json();
   const token = await page.evaluate(() => JSON.parse(localStorage.getItem('tokens') || '{}').access);
   const headers = { Authorization: `Bearer ${token}` };
-  const url = `http://localhost:8000/api/events/event-drafts/${draft.id}/`;
+  const url = `http://127.0.0.1:8000/api/events/event-drafts/${draft.id}/`;
   const readSteps = async () => (await (await page.request.get(url, { headers })).json()).data.steps;
   return { draft, readSteps, panel: page.getByRole('complementary', { name: 'Event details' }) };
 }
@@ -282,7 +282,7 @@ test('a typed address keeps its province in the published text', async ({ page }
   await openWorkspace(page, 1280, 800);
   const { panel, readSteps } = await newDraftInPanel(page, 0, 'Monday', 12);
   await panel.getByRole('button', { name: /^Where/ }).click();
-  await panel.getByLabel('Address').fill('12 Long Street, Observatory');
+  await panel.getByLabel('Address', { exact: true }).fill('12 Long Street, Observatory');
   await panel.getByLabel('Province').selectOption('Western Cape');
   await expect.poll(async () => (await readSteps()).step1.region).toBe('Western Cape');
   const { step4 } = await readSteps();
@@ -298,7 +298,7 @@ test('a listed venue fills the address and its real province', async ({ page }) 
   await openWorkspace(page, 1280, 800);
   const { panel, readSteps } = await newDraftInPanel(page, 1, 'Tuesday', 13);
   await panel.getByRole('button', { name: /^Where/ }).click();
-  await panel.getByLabel('Address').fill('Somtseu');
+  await panel.getByLabel('Address', { exact: true }).fill('Somtseu');
   await panel.getByRole('group', { name: 'Listed venues' }).getByRole('button', { name: /Durban July/ }).click();
   await expect(panel.getByLabel('Province')).toHaveValue('KwaZulu-Natal');
   await expect(panel.getByText('Filled in from the venue.')).toBeVisible();
@@ -329,7 +329,7 @@ test('tickets start at R 150 and save their changes', async ({ page }) => {
 async function fillToPublishable(panel: ReturnType<Page['getByRole']>) {
   await panel.getByLabel('Description').fill('An evening of live music.');
   await panel.getByRole('button', { name: 'Next: Where' }).click();
-  await panel.getByLabel('Address').fill('12 Main Road, Sandton');
+  await panel.getByLabel('Address', { exact: true }).fill('12 Main Road, Sandton');
   await panel.getByLabel('Province').selectOption('Gauteng');
   await expect(panel.getByRole('button', { name: 'Ready to publish' })).toBeVisible();
 }
@@ -376,7 +376,7 @@ for (const screen of WIDTHS) {
     if (SHOT_DIR) await page.screenshot({ path: `${SHOT_DIR}/${screen.name}-published.png` });
 
     const token = await page.evaluate(() => JSON.parse(localStorage.getItem('tokens') || '{}').access);
-    const event = await (await page.request.get(`http://localhost:8000/api/events/events/${eventId}/`, {
+    const event = await (await page.request.get(`http://127.0.0.1:8000/api/events/events/${eventId}/`, {
       headers: { Authorization: `Bearer ${token}` },
     })).json();
     expect(event.status).toBe('published');
@@ -398,7 +398,7 @@ test('the review names what is missing and opens its section', async ({ page }) 
   await expect(review.getByRole('button', { name: 'Publish now' })).toBeDisabled();
   await review.getByRole('button', { name: 'Add a province and an address in Where' }).click();
   await expect(review).toHaveCount(0);
-  await expect(panel.getByLabel('Address')).toBeFocused();
+  await expect(panel.getByLabel('Address', { exact: true })).toBeFocused();
 });
 
 test('a server refusal stays on the review and publishes nothing', async ({ page }) => {
@@ -503,7 +503,7 @@ test('the whole flow is completed by keyboard alone', async ({ page }) => {
   await page.keyboard.type('Typed without a mouse.');
   await tabTo(page, panel.getByRole('button', { name: 'Next: Where' }));
   await page.keyboard.press('Enter');
-  await expect(panel.getByLabel('Address')).toBeFocused();
+  await expect(panel.getByLabel('Address', { exact: true })).toBeFocused();
   await page.keyboard.type('5 Keyboard Street, Rosebank');
   await tabTo(page, panel.getByLabel('Province'));
   await page.keyboard.type('Gauteng');
@@ -537,6 +537,7 @@ for (const width of [1000, 1280]) {
     await openWorkspace(page, width, 800);
     const { panel } = await newDraftInPanel(page, 1, 'Tuesday', 16);
     const clickNow = async (target: ReturnType<Page['getByRole']>) => {
+      await target.scrollIntoViewIfNeeded();
       const box = (await target.boundingBox())!;
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     };
@@ -576,6 +577,305 @@ test('a double click creates one draft and publishes once', async ({ page }) => 
   await expect(panel.getByText('Your event is live')).toBeVisible();
   await page.waitForTimeout(300);
   expect(calls).toEqual({ drafts: 1, publishes: 1 });
+});
+
+const VENUE = 'E2E Venue Hall';
+
+test('a venue request sends the real guests and fills an empty address', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  const { draft, panel } = await newDraftInPanel(page, 0, 'Monday', 14, '200');
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  const row = panel.locator(`[data-provider="${VENUE}"]`);
+  await expect(row).toContainText('Not requested');
+  await expect(row).toContainText('Gauteng, holds 500');
+
+  const sent = page.waitForRequest((r) => r.url().endsWith('/api/scheduling/requests/create/'));
+  await row.getByRole('button', { name: `Request, ${VENUE}` }).click();
+  const body = (await sent).postDataJSON();
+  expect(body.attendee_count).toBe(200);
+  expect(body.event_draft_id).toBe(draft.id);
+  expect(new Date(body.end_at).getTime() - new Date(body.start_at).getTime()).toBe(60 * 60 * 1000);
+
+  await expect(row).toContainText('Waiting for reply');
+  await expect(panel.getByLabel('Address', { exact: true })).toHaveValue(`${VENUE}, 5 Test Avenue, Sandton, Gauteng`);
+  await expect(panel.getByLabel('Province')).toHaveValue('Gauteng');
+
+  await row.getByRole('button', { name: `Withdraw, ${VENUE}` }).click();
+  await expect(row).toContainText('Withdrawn');
+  await expect(row.getByRole('button', { name: `Request again, ${VENUE}` })).toBeDisabled();
+});
+
+test('a typed address stays, and the row offers to use the venue address', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  const { panel, readSteps } = await newDraftInPanel(page, 1, 'Tuesday', 15);
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  await panel.getByLabel('Address', { exact: true }).fill('Sandton');
+  const row = panel.locator(`[data-provider="${VENUE}"]`);
+  await row.getByRole('button', { name: `Request, ${VENUE}` }).click();
+  await expect(row).toContainText('Waiting for reply');
+  await expect(panel.getByLabel('Address', { exact: true })).toHaveValue('Sandton');
+  await expect(panel.getByLabel('Province')).toHaveValue('');
+
+  await row.getByRole('button', { name: `Use this address, ${VENUE}` }).click();
+  await expect(panel.getByLabel('Address', { exact: true })).toHaveValue(`${VENUE}, 5 Test Avenue, Sandton, Gauteng`);
+  await expect(panel.getByLabel('Province')).toHaveValue('Gauteng');
+  await expect(row.getByRole('button', { name: `Use this address, ${VENUE}` })).toHaveCount(0);
+  await expect.poll(async () => (await readSteps()).step4.location.id).toBeGreaterThan(0);
+});
+
+test('a venue cannot be requested before the guests are known', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  await goToFreeWeek(page, 2, 16);
+  await page.getByRole('button', { name: 'Add an event on Wednesday at 16:00' }).click();
+  const popover = page.getByRole('dialog', { name: /New event/ });
+  await popover.getByLabel('Event name').fill(`No guests ${Date.now()}`);
+  await popover.getByRole('button', { name: 'Continue' }).click();
+  const panel = page.getByRole('complementary', { name: 'Event details' });
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  let sent = 0;
+  page.on('request', (r) => { if (r.url().endsWith('/api/scheduling/requests/create/')) sent += 1; });
+  await panel.locator(`[data-provider="${VENUE}"]`).getByRole('button', { name: `Request, ${VENUE}` }).click();
+  await expect(panel.getByRole('alert')).toHaveText('Add the expected guests in When and guests before sending a request.');
+  expect(sent).toBe(0);
+});
+
+test('the row shows the manager accepting from their own login', async ({ page, request }) => {
+  test.setTimeout(45_000);
+  await openWorkspace(page, 1280, 800);
+  const { panel } = await newDraftInPanel(page, 3, 'Thursday', 13);
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  const row = panel.locator(`[data-provider="${VENUE}"]`);
+  const created = page.waitForResponse((r) => r.url().endsWith('/api/scheduling/requests/create/'));
+  await row.getByRole('button', { name: `Request, ${VENUE}` }).click();
+  const requestId = (await (await created).json()).id;
+  await expect(row).toContainText('Waiting for reply');
+
+  const login = await request.post('http://127.0.0.1:8000/api/accounts/login/', {
+    data: { username: 'e2e-venue', password: E2E_ORGANIZER.password },
+  });
+  const { access } = await login.json();
+  const approved = await request.post(`http://127.0.0.1:8000/api/scheduling/requests/${requestId}/approve/`, {
+    headers: { Authorization: `Bearer ${access}` }, data: {},
+  });
+  expect(approved.status()).toBe(200);
+  await expect(row).toContainText('Accepted, hold needed', { timeout: 15_000 });
+});
+
+async function managerApi(request: APIRequestContext) {
+  const login = await request.post('http://127.0.0.1:8000/api/accounts/login/', {
+    data: { username: 'e2e-venue', password: E2E_ORGANIZER.password },
+  });
+  const { access } = await login.json();
+  const headers = { Authorization: `Bearer ${access}` };
+  return (path: string, data: Record<string, unknown> = {}) => request.post(
+    `http://127.0.0.1:8000/api/scheduling/requests/${path}`, { headers, data },
+  );
+}
+
+async function requestVenue(page: Page, panel: ReturnType<Page['getByRole']>, name: string) {
+  const row = panel.locator(`[data-provider="${name}"]`);
+  const created = page.waitForResponse((r) => r.url().endsWith('/api/scheduling/requests/create/'));
+  await row.getByRole('button', { name: `Request, ${name}` }).click();
+  const answer = await created;
+  expect(answer.status()).toBe(201);
+  await expect(row).toContainText('Waiting for reply');
+  return { row, id: (await answer.json()).id as number };
+}
+
+const wake = (page: Page) => page.evaluate(() => window.dispatchEvent(new Event('focus')));
+
+test('a new time is shown first, then accepted, held, let go and held again', async ({ page, request }) => {
+  test.setTimeout(60_000);
+  await openWorkspace(page, 1280, 800);
+  const { panel } = await newDraftInPanel(page, 4, 'Friday', 15, '200');
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  const { row, id } = await requestVenue(page, panel, VENUE);
+  const manager = await managerApi(request);
+  const asked = await (await page.request.get(`http://127.0.0.1:8000/api/scheduling/requests/${id}/`, {
+    headers: { Authorization: `Bearer ${await page.evaluate(() => JSON.parse(localStorage.getItem('tokens') || '{}').access)}` },
+  })).json();
+  const newStart = new Date(new Date(asked.requested_start_at).getTime() + 60 * 60 * 1000);
+  const newEnd = new Date(newStart.getTime() + 2 * 60 * 60 * 1000);
+  const countered = await manager(`${id}/counter/`, {
+    counter_start_at: newStart.toISOString(), counter_end_at: newEnd.toISOString(), counter_rate: '6500.00',
+  });
+  expect(countered.status()).toBe(200);
+  await wake(page);
+  await expect(row).toContainText('New time proposed');
+  await expect(row).toContainText(/Proposes 16:00 to 18:00 for R\s6\s500\./);
+
+  await row.getByRole('button', { name: `Accept new time, ${VENUE}` }).click();
+  await expect(row).toContainText('Accepted, hold needed');
+  await expect(row).toContainText(/Agreed 16:00 to 18:00 for R\s6\s500/);
+  await expect(panel.getByText('1 accepted. Hold the slot so it becomes a booking.')).toBeVisible();
+
+  await row.getByRole('button', { name: `Hold slot, ${VENUE}` }).click();
+  await expect(row).toContainText('Slot held');
+  await expect(panel.getByText('1 accepted.')).toHaveCount(0);
+
+  await row.getByRole('button', { name: `Let go, ${VENUE}` }).click();
+  await expect(row).toContainText('Hold ended');
+  await row.getByRole('button', { name: `Hold again, ${VENUE}` }).click();
+  await expect(row).toContainText('Slot held');
+});
+
+test('rejecting a new time declines the request', async ({ page, request }) => {
+  await openWorkspace(page, 1280, 800);
+  const { panel } = await newDraftInPanel(page, 5, 'Saturday', 15);
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  const { row, id } = await requestVenue(page, panel, VENUE);
+  const manager = await managerApi(request);
+  const start = new Date(Date.now() + 40 * 24 * 60 * 60 * 1000);
+  const end = new Date(start.getTime() + 60 * 60 * 1000);
+  expect((await manager(`${id}/counter/`, { counter_start_at: start.toISOString(), counter_end_at: end.toISOString() })).status()).toBe(200);
+  await wake(page);
+  await row.getByRole('button', { name: `Reject, ${VENUE}` }).click();
+  await expect(row).toContainText('Declined');
+  await expect(row.getByRole('button', { name: `Request again, ${VENUE}` })).toBeEnabled();
+});
+
+test('Hold all holds each accepted venue on its own, and letting go frees only one', async ({ page, request }) => {
+  test.setTimeout(60_000);
+  await openWorkspace(page, 1280, 800);
+  const { panel } = await newDraftInPanel(page, 6, 'Sunday', 15);
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  const first = await requestVenue(page, panel, VENUE);
+  const second = await requestVenue(page, panel, 'E2E Venue Annex');
+  const manager = await managerApi(request);
+  expect((await manager(`${first.id}/approve/`)).status()).toBe(200);
+  expect((await manager(`${second.id}/approve/`)).status()).toBe(200);
+  await wake(page);
+  await panel.getByRole('button', { name: 'Hold all 2' }).click();
+  await expect(first.row).toContainText('Slot held');
+  await expect(second.row).toContainText('Slot held');
+
+  await first.row.getByRole('button', { name: `Let go, ${VENUE}` }).click();
+  await expect(first.row).toContainText('Hold ended');
+  await expect(second.row).toContainText('Slot held');
+});
+
+test('a held venue that requires a deposit says it will not be booked', async ({ page, request }) => {
+  await openWorkspace(page, 1280, 800);
+  const { panel } = await newDraftInPanel(page, 0, 'Monday', 16);
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  const { row, id } = await requestVenue(page, panel, 'E2E Deposit Hall');
+  const manager = await managerApi(request);
+  expect((await manager(`${id}/approve/`)).status()).toBe(200);
+  await wake(page);
+  await row.getByRole('button', { name: 'Hold slot, E2E Deposit Hall' }).click();
+  await expect(row).toContainText('Held, deposit needed');
+  await expect(row).toContainText('publishing will not book them');
+  if (SHOT_DIR) await page.screenshot({ path: `${SHOT_DIR}/desktop-deposit.png` });
+});
+
+async function publishFromReview(page: Page, panel: ReturnType<Page['getByRole']>) {
+  await panel.getByRole('button', { name: 'Review and publish' }).click();
+  const review = panel.getByRole('dialog', { name: 'Ready to publish?' });
+  return { review, publish: async () => {
+    const answer = page.waitForResponse((r) => r.url().endsWith('/publish/'));
+    await review.getByRole('button', { name: 'Publish now' }).click();
+    const response = await answer;
+    expect(response.status()).toBe(200);
+    await expect(panel.getByText('Your event is live')).toBeVisible();
+    return (await response.json()).published_event_id as number;
+  } };
+}
+
+async function bookingsFor(page: Page, eventId: number) {
+  const token = await page.evaluate(() => JSON.parse(localStorage.getItem('tokens') || '{}').access);
+  const response = await page.request.get(`http://127.0.0.1:8000/api/scheduling/bookings/?event=${eventId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const body = await response.json();
+  return (Array.isArray(body) ? body : body.results) as { status: string; attendee_count: number; event: number }[];
+}
+
+test('a held venue becomes one confirmed booking for 200 guests', async ({ page, request }) => {
+  test.setTimeout(60_000);
+  await openWorkspace(page, 1280, 800);
+  const { panel } = await newDraftInPanel(page, 1, 'Tuesday', 18, '200');
+  await panel.getByLabel('Description').fill('A full house.');
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  const { row, id } = await requestVenue(page, panel, VENUE);
+  expect((await (await managerApi(request))(`${id}/approve/`)).status()).toBe(200);
+  await wake(page);
+  await row.getByRole('button', { name: `Hold slot, ${VENUE}` }).click();
+  await expect(row).toContainText('Slot held');
+
+  const { review, publish } = await publishFromReview(page, panel);
+  await expect(review.locator(`[data-review-provider="${VENUE}"]`)).toContainText('Becomes a booking when you publish.');
+  if (SHOT_DIR) await page.screenshot({ path: `${SHOT_DIR}/desktop-review-venue.png` });
+  const eventId = await publish();
+
+  await expect(row).toContainText('Booked');
+  const bookings = await bookingsFor(page, eventId);
+  expect(bookings).toHaveLength(1);
+  expect(bookings[0]).toMatchObject({ status: 'confirmed', attendee_count: 200, event: eventId });
+  if (SHOT_DIR) await page.screenshot({ path: `${SHOT_DIR}/desktop-venue-booked.png` });
+});
+
+test('an accepted venue with no hold is warned about, then booked after going live', async ({ page, request }) => {
+  test.setTimeout(60_000);
+  await openWorkspace(page, 1280, 800);
+  const { panel } = await newDraftInPanel(page, 2, 'Wednesday', 19);
+  await panel.getByLabel('Description').fill('Held after publishing.');
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  const { row, id } = await requestVenue(page, panel, VENUE);
+  expect((await (await managerApi(request))(`${id}/approve/`)).status()).toBe(200);
+  await wake(page);
+  await expect(row).toContainText('Accepted, hold needed');
+
+  const { review, publish } = await publishFromReview(page, panel);
+  await expect(review.getByText('1 accepted provider has no hold and will not be booked if you publish now.')).toBeVisible();
+  await expect(review.locator(`[data-review-provider="${VENUE}"]`)).toContainText('Will not be booked. Hold the slot first.');
+  const eventId = await publish();
+  await expect(row).toContainText('Accepted, hold needed');
+  expect(await bookingsFor(page, eventId)).toHaveLength(0);
+
+  await row.getByRole('button', { name: `Hold slot, ${VENUE}` }).click();
+  await expect(row).toContainText('Slot held');
+  await panel.getByRole('button', { name: 'Book held provider' }).click();
+  await expect(row).toContainText('Booked');
+  const bookings = await bookingsFor(page, eventId);
+  expect(bookings).toHaveLength(1);
+  expect(bookings[0].status).toBe('confirmed');
+});
+
+test('a held venue needing a deposit is not booked at publish', async ({ page, request }) => {
+  test.setTimeout(60_000);
+  await openWorkspace(page, 1280, 800);
+  const { panel } = await newDraftInPanel(page, 3, 'Thursday', 19);
+  await panel.getByLabel('Description').fill('Deposit venue.');
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  const { row, id } = await requestVenue(page, panel, 'E2E Deposit Hall');
+  expect((await (await managerApi(request))(`${id}/approve/`)).status()).toBe(200);
+  await wake(page);
+  await row.getByRole('button', { name: 'Hold slot, E2E Deposit Hall' }).click();
+  await expect(row).toContainText('Held, deposit needed');
+
+  const { review, publish } = await publishFromReview(page, panel);
+  await expect(review.getByText('1 held provider requires a deposit and will not be booked if you publish now.')).toBeVisible();
+  const eventId = await publish();
+  expect(await bookingsFor(page, eventId)).toHaveLength(0);
+  await expect(row).not.toContainText('Booked');
+});
+
+test('a venue still waiting at publish is booked when its manager accepts', async ({ page, request }) => {
+  test.setTimeout(60_000);
+  await openWorkspace(page, 1280, 800);
+  const { panel } = await newDraftInPanel(page, 4, 'Friday', 19);
+  await panel.getByLabel('Description').fill('Accepted after going live.');
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  const { row, id } = await requestVenue(page, panel, VENUE);
+  const { review, publish } = await publishFromReview(page, panel);
+  await expect(review.locator(`[data-review-provider="${VENUE}"]`)).toContainText('Still waiting. It can be booked after you publish.');
+  const eventId = await publish();
+  await expect(row).toContainText('Waiting for reply');
+
+  expect((await (await managerApi(request))(`${id}/approve/`)).status()).toBe(200);
+  await wake(page);
+  await expect(row).toContainText('Booked');
+  expect(await bookingsFor(page, eventId)).toHaveLength(1);
 });
 
 test('a past hour cannot be picked', async ({ page }) => {

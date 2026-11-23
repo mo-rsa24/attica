@@ -1,7 +1,7 @@
 import { test, expect, Page, APIRequestContext } from '@playwright/test';
 import { E2E_ORGANIZER } from './global-setup';
 
-const BACKEND = 'http://localhost:8000';
+const BACKEND = 'http://127.0.0.1:8000';
 
 async function login(request: APIRequestContext, username: string) {
   const res = await request.post(`${BACKEND}/api/accounts/login/`, {

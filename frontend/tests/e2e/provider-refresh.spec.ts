@@ -36,7 +36,7 @@ function cardValue(page: Page, label: string) {
 
 async function providerList(page: Page, path: string) {
   const tokens = await page.evaluate(() => JSON.parse(localStorage.getItem('tokens') ?? '{}'));
-  const res = await page.request.get(`http://localhost:8000${path}`, {
+  const res = await page.request.get(`http://127.0.0.1:8000${path}`, {
     headers: { Authorization: `Bearer ${tokens.access}` },
   });
   expect(res.ok()).toBeTruthy();

@@ -75,6 +75,7 @@ export function formFromDraft(draft) {
     features: Array.isArray(steps.step7?.features) ? steps.step7.features : [],
     region: step1.region || '',
     address: location?.entered ?? location?.address ?? '',
+    venueId: location?.id ?? null,
     price: String(step5.base_price ?? (draft?.status === 'published' ? 0 : DEFAULT_PRICE)),
     maxTickets: String(step5.max_tickets_per_buyer ?? DEFAULT_MAX_TICKETS),
     refund: isCustom ? 'custom' : step5.refund_policy || 'full',
@@ -118,7 +119,12 @@ export function stepsFromForm(form, steps = {}) {
     step4: {
       ...steps.step4,
       location: address
-        ? { ...(sameAddress ? before : {}), entered: address, address: withProvince(address, form.region) }
+        ? {
+          ...(sameAddress ? before : {}),
+          ...(form.venueId ? { id: form.venueId } : {}),
+          entered: address,
+          address: withProvince(address, form.region),
+        }
         : null,
     },
     step5: {

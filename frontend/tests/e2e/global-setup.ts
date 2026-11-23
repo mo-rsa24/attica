@@ -7,7 +7,7 @@ export const E2E_ORGANIZER = {
 };
 
 async function globalSetup(_config: FullConfig) {
-  const ctx = await request.newContext({ baseURL: 'http://localhost:8000' });
+  const ctx = await request.newContext({ baseURL: 'http://127.0.0.1:8000' });
   const res = await ctx.post('/api/accounts/login/', {
     data: { username: E2E_ORGANIZER.username, password: E2E_ORGANIZER.password },
   });

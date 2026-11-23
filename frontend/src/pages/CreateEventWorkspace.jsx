@@ -6,6 +6,7 @@ import EventPanel from '../components/workspace/EventPanel';
 import EventPopover from '../components/workspace/EventPopover';
 import WeekCalendar from '../components/workspace/WeekCalendar';
 import { focusBlock, focusSlot } from '../components/workspace/focus';
+import { useResources } from '../components/workspace/useProviders';
 import { defaultTickets, missingFrom, formFromDraft } from '../components/workspace/draftForm';
 import {
   DAY_NAMES, addDays, blockFromDraft, dateKey, firstOpenSlot, mondayOf, slotIsPast, step1FromPopover, withLanes,
@@ -35,6 +36,8 @@ function popoverPosition({ day, hour }) {
 export default function CreateEventWorkspace() {
   const api = useAxios();
   const isPhone = useIsPhone();
+  // Loaded with the page, so venue rows never push a button down as someone reaches for it.
+  const venueResources = useResources(api, 'venue');
   const thisWeek = useMemo(() => mondayOf(new Date()), []);
   const [weekStart, setWeekStart] = useState(thisWeek);
   const [cursor, setCursor] = useState(() => firstOpenSlot(thisWeek));
@@ -189,6 +192,7 @@ export default function CreateEventWorkspace() {
             key={selectedDraft.id}
             api={api}
             draft={selectedDraft}
+            venueResources={venueResources}
             initialSection={panelSection}
             onSaved={onDraftSaved}
             onClose={closePanel}

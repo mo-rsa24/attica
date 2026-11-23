@@ -108,6 +108,7 @@ function RequestCard({ request, tokens, onRefresh }) {
         <FaCalendarAlt className="text-gray-400 flex-shrink-0" />
         <span>{formatDT(request.requested_start_at)} — {formatDT(request.requested_end_at)}</span>
       </div>
+      <p className="text-sm font-medium text-gray-700">{request.attendee_count} guests</p>
 
       {/* Expiry warning */}
       {expiry && (

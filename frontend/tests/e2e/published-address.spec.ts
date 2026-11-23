@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { E2E_ORGANIZER } from './global-setup';
 import { publishableSteps } from './publishable';
 
-const BACKEND = 'http://localhost:8000';
+const BACKEND = 'http://127.0.0.1:8000';
 
 test('a published event shows the address chosen at step 4', async ({ page, request }) => {
   const login = await request.post(`${BACKEND}/api/accounts/login/`, {
