@@ -10,6 +10,7 @@ import {
   FaTools,
 } from 'react-icons/fa';
 import { useAuth } from './AuthContext';
+import { getActiveRole } from './utils/roleWorkspace';
 import BookingStatusBadge from './components/booking/BookingStatusBadge';
 import ProviderCounterModal from './components/booking/ProviderCounterModal';
 
@@ -36,9 +37,18 @@ function timeUntilExpiry(expiresAt) {
   return `Expires in ${m}m`;
 }
 
-function roleLabel(userType) {
-  const map = { artist: 'Artist', vendor: 'Vendor', venue: 'Venue Manager' };
-  return map[userType] || 'Provider';
+const PROVIDER_ROLE_LABELS = {
+  ARTIST: 'Artist',
+  SERVICE_PROVIDER: 'Service Provider',
+  VENUE_MANAGER: 'Venue Manager',
+};
+
+function roleLabel(user, currentRole) {
+  const activeRole = getActiveRole(user, currentRole);
+  const providerRole = PROVIDER_ROLE_LABELS[activeRole]
+    ? activeRole
+    : (user?.roles || []).find((role) => PROVIDER_ROLE_LABELS[role]);
+  return PROVIDER_ROLE_LABELS[providerRole] || 'Provider';
 }
 
 // ---------------------------------------------------------------------------
@@ -273,15 +283,14 @@ function CalendarView({ resourceId, tokens }) {
 // Main dashboard
 // ---------------------------------------------------------------------------
 export default function ProviderDashboard() {
-  const { tokens, user } = useAuth();
+  const { tokens, user, currentRole } = useAuth();
   const [resource, setResource] = useState(null);
   const [requests, setRequests] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('requests');
 
-  const userType = user?.user_type;
-  const label = roleLabel(userType);
+  const label = roleLabel(user, currentRole);
 
   const load = useCallback(async () => {
     if (!tokens?.access || !user?.id) return;

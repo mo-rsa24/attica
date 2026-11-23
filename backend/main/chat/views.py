@@ -19,9 +19,23 @@ from .serializers import (
 )
 from .utils import broadcast_room_event
 from notifications.utils import notify_new_message, notify_new_bid, notify_bid_response
+from scheduling.permissions import ORGANIZER_ROLE_NAMES, PROVIDER_ROLE_NAMES
 
 
 User = get_user_model()
+
+
+def _is_provider(user):
+    """Roles decide the side. An account with no role yet keeps its old user_type."""
+    role_names = set(user.roles.values_list('name', flat=True))
+    return bool(role_names & PROVIDER_ROLE_NAMES) if role_names else user.user_type == 'vendor'
+
+
+def _is_organizer_only(user):
+    role_names = set(user.roles.values_list('name', flat=True))
+    if role_names:
+        return bool(role_names & ORGANIZER_ROLE_NAMES) and not role_names & PROVIDER_ROLE_NAMES
+    return user.user_type == 'organizer'
 
 
 class IsAuthenticatedUser(permissions.IsAuthenticated):
@@ -44,7 +58,7 @@ class ChatRoomCreateView(APIView):
         if str(request.user.id) not in {str(organizer_id), str(vendor_id)}:
             return Response({"detail": "You must be a participant to create a room."}, status=status.HTTP_403_FORBIDDEN)
 
-        if request.user.user_type == 'organizer' and str(request.user.id) != str(organizer_id):
+        if _is_organizer_only(request.user) and str(request.user.id) != str(organizer_id):
             return Response({"detail": "Organizers may only initiate their own rooms."}, status=status.HTTP_403_FORBIDDEN)
 
         # Validate event ownership if event_id provided
@@ -84,9 +98,11 @@ class ChatRoomWithUserView(APIView):
     @staticmethod
     def _resolve_participants(request_user: User, target: User):
         """Return an (organizer_id, vendor_id) tuple for the room."""
-        if request_user.user_type == 'vendor' and target.user_type != 'vendor':
+        requester_provides = _is_provider(request_user)
+        target_provides = _is_provider(target)
+        if requester_provides and not target_provides:
             return target.id, request_user.id
-        if target.user_type == 'vendor' and request_user.user_type != 'vendor':
+        if target_provides and not requester_provides:
             return request_user.id, target.id
         # fallback: use the requesting user as organizer for deterministic pairing
         return request_user.id, target.id
