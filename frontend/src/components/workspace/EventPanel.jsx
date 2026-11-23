@@ -27,6 +27,14 @@ const ROW_NOTES = {
   expired: 'They did not reply within 48 hours.',
   withdrawn: 'You can ask for this same time again after 1 hour.',
 };
+// A live event has no publish step left, so its rows say what to do now.
+const LIVE_ROW_NOTES = {
+  approved: 'Hold this slot so it becomes a booking.',
+  held: 'Held. Book it with the button at the top before the hold ends.',
+  deposit: 'This provider requires a deposit. There is no payment step yet, so they cannot be booked.',
+  ended: 'The slot is open again. Hold it again if it is still free.',
+};
+const ACCEPTED_STATUSES = ['approved', 'held', 'deposit', 'ended', 'booked'];
 const REVIEW_OUTCOMES = {
   booked: 'Stays booked.',
   held: 'Becomes a booking when you publish.',
@@ -46,6 +54,17 @@ function windowText(request, startDate) {
   const start = new Date(request.counter_start_at);
   const day = dateKey(start) === startDate ? '' : `${start.toLocaleDateString('en-GB', SHORT_DATE).replace(',', '')}, `;
   return `${day}${clockAt(request.counter_start_at)} to ${clockAt(request.counter_end_at)}`;
+}
+
+function priceText(resource, request, status, startDate) {
+  const accepted = ACCEPTED_STATUSES.includes(status);
+  const listed = resource.listed_price ? money(resource.listed_price) : '';
+  if (accepted && request.counter_start_at) {
+    const price = request.counter_rate ? money(request.counter_rate) : listed;
+    return `Agreed ${price ? `${price}, ` : ''}${windowText(request, startDate)}`;
+  }
+  if (!listed) return '';
+  return accepted ? `Agreed ${listed}` : `Listed at ${listed}`;
 }
 
 const SAVE_LOOKS = {
@@ -96,7 +115,7 @@ function CheckRow({ label, checked, onChange }) {
 }
 
 /** One draft's details. Every change saves itself, and nothing here waits for a save button. */
-export default function EventPanel({ api, draft, venueResources, initialSection, onSaved, onClose }) {
+export default function EventPanel({ api, draft, venueResources, artistResources, initialSection, onSaved, onClose }) {
   const [form, setForm] = useState(() => formFromDraft(draft));
   const [section, setSection] = useState(initialSection);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -249,7 +268,9 @@ export default function EventPanel({ api, draft, venueResources, initialSection,
         // A venue that can be booked already has its own row below.
         const bookable = new Set(venueResources.map((resource) => resource.venue));
         if (searchTurn.current === turn) {
-          setVenues(Array.isArray(data) ? data.filter((venue) => !bookable.has(venue.id)).slice(0, 5) : []);
+          setVenues(Array.isArray(data)
+            ? data.filter((venue) => venue.is_approved && !bookable.has(venue.id)).slice(0, 5)
+            : []);
         }
       } catch {
         if (searchTurn.current === turn) setVenues([]);
@@ -357,7 +378,7 @@ export default function EventPanel({ api, draft, venueResources, initialSection,
     if (failed.length) setRequestError(failed.join(' '));
   };
 
-  const venueRow = (resource, request) => {
+  const providerRow = (resource, request) => {
     const status = statusOfRequest(request);
     const busy = busyProvider === resource.id;
     const place = venuePlace(resource);
@@ -372,10 +393,14 @@ export default function EventPanel({ api, draft, venueResources, initialSection,
         { label: 'Reject', onClick: () => rejectNewTime(request), disabled: busy },
         { label: 'Withdraw', variant: 'quiet', onClick: () => withdrawRequest(request), disabled: busy },
       ],
-      approved: request?.event_draft ? [{ label: 'Hold slot', onClick: () => holdRequests([request]), busy: holding }] : [],
+      approved: request?.event_draft && !(published && resource.requires_deposit)
+        ? [{ label: 'Hold slot', onClick: () => holdRequests([request]), busy: holding }]
+        : [],
       held: request?.checkout_session ? [{ label: 'Let go', onClick: () => letGo(request), busy }] : [],
       deposit: request?.checkout_session ? [{ label: 'Let go', onClick: () => letGo(request), busy }] : [],
-      ended: request?.event_draft ? [{ label: 'Hold again', onClick: () => holdRequests([request]), busy: holding }] : [],
+      ended: request?.event_draft && !(published && resource.requires_deposit)
+        ? [{ label: 'Hold again', onClick: () => holdRequests([request]), busy: holding }]
+        : [],
     };
     const actions = [...(actionsByStatus[status] || [])];
     if (!published && place && isLiveStatus(status) && form.address.trim() !== place.address) {
@@ -383,18 +408,15 @@ export default function EventPanel({ api, draft, venueResources, initialSection,
     }
     const facts = [place?.province, resource.venue_details?.capacity ? `holds ${resource.venue_details.capacity}` : ''];
     const rate = request?.counter_rate ? ` for ${money(request.counter_rate)}` : '';
+    const noteKey = resource.requires_deposit && ['approved', 'ended'].includes(status) ? 'deposit' : status;
     const note = status === 'counter'
       ? `Proposes ${windowText(request, form.startDate)}${rate}.`
-      : (published && status === 'held' && request.event_draft
-        ? 'Held. Book it with the button at the top before the hold ends.'
-        : ROW_NOTES[status]);
-    const agreed = request?.counter_start_at && ['approved', 'held', 'deposit', 'ended', 'booked'].includes(status)
-      ? `Agreed ${windowText(request, form.startDate)}${rate}`
-      : '';
+      : (published && LIVE_ROW_NOTES[noteKey]) || ROW_NOTES[noteKey];
     return {
       name: resource.display_name,
+      photo: resource.resource_type === 'artist' ? resource.photo_url : undefined,
       status,
-      detail: agreed || facts.filter(Boolean).join(', '),
+      detail: [...facts, priceText(resource, request, status, form.startDate)].filter(Boolean).join(', '),
       note,
       actions,
     };
@@ -433,8 +455,12 @@ export default function EventPanel({ api, draft, venueResources, initialSection,
   const whereDone = Boolean(form.region && form.address.trim());
   const priceWrong = Number(form.price) < 0;
   const requestsByResource = requestByResource(requests);
+  const resourceById = new Map([...venueResources, ...artistResources].map((resource) => [resource.id, resource]));
+  // Holding a provider that requires a deposit cannot produce a booking until a payment step exists.
   const unheld = [...requestsByResource.values()].filter((request) => (
-    request.event_draft && ['approved', 'ended'].includes(statusOfRequest(request))
+    request.event_draft
+    && ['approved', 'ended'].includes(statusOfRequest(request))
+    && !resourceById.get(request.resource)?.requires_deposit
   ));
   // An address filled in from a venue is not a search, so the other venues stay listed.
   const liveRequests = [...requestsByResource.values()];
@@ -446,21 +472,31 @@ export default function EventPanel({ api, draft, venueResources, initialSection,
     .map((request) => {
       const status = statusOfRequest(request);
       const rate = request.counter_rate ? ` for ${money(request.counter_rate)}` : '';
+      const needsDeposit = resourceById.get(request.resource)?.requires_deposit && ['approved', 'ended'].includes(status);
       const outcome = status === 'held' && request.counter_start_at
         ? `Becomes a booking at ${windowText(request, form.startDate)}${rate}.`
-        : REVIEW_OUTCOMES[status];
+        : REVIEW_OUTCOMES[needsDeposit ? 'deposit' : status];
       return { id: request.id, name: request.resource_display_name, status, outcome };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
   const addressQuery = form.venueId ? '' : form.address.trim().toLowerCase();
+  const isLive = (resource) => isLiveStatus(statusOfRequest(requestsByResource.get(resource.id)));
+  const liveFirst = (a, b) => Number(isLive(b)) - Number(isLive(a));
   const shownVenues = venueResources.filter((resource) => {
     const haystack = `${resource.display_name} ${resource.venue_details?.address || ''}`.toLowerCase();
-    return !addressQuery || haystack.includes(addressQuery)
-      || isLiveStatus(statusOfRequest(requestsByResource.get(resource.id)));
-  }).sort((a, b) => (
-    Number(isLiveStatus(statusOfRequest(requestsByResource.get(b.id))))
-    - Number(isLiveStatus(statusOfRequest(requestsByResource.get(a.id))))
-  ));
+    return !addressQuery || haystack.includes(addressQuery) || isLive(resource);
+  }).sort(liveFirst);
+  const shownArtists = [...artistResources].sort(liveFirst);
+  const artistStatuses = artistResources.map((resource) => statusOfRequest(requestsByResource.get(resource.id)));
+  const peopleLive = artistStatuses.filter(isLiveStatus).length;
+  const peopleWaiting = artistStatuses.filter((item) => ['pending', 'counter'].includes(item)).length;
+  const peopleAccepted = artistStatuses.filter((item) => ACCEPTED_STATUSES.includes(item)).length;
+  const peopleSummary = peopleLive
+    ? [peopleAccepted ? `${peopleAccepted} accepted` : '', peopleWaiting ? `${peopleWaiting} waiting` : ''].filter(Boolean).join(', ')
+    : 'Optional';
+  const requestAlert = requestError
+    ? <p role="alert" className="rounded-control bg-status-danger-surface px-3 py-2.5 text-status-danger-content">{requestError}</p>
+    : null;
   const revenue = hasGuests(form)
     ? `R ${(Number(form.guests) * Number(form.price || 0)).toLocaleString('en-ZA')}`
     : 'Add the expected guests';
@@ -626,13 +662,26 @@ export default function EventPanel({ api, draft, venueResources, initialSection,
               <span className="absolute left-1/2 top-1/2 max-w-[92%] -translate-x-1/2 -translate-y-1/2 truncate rounded-pill bg-surface-inverse px-3 py-1 text-caption font-semibold text-content-inverse shadow-floating">{form.address}</span>
             </div>
           )}
-          {requestError && <p role="alert" className="rounded-control bg-status-danger-surface px-3 py-2.5 text-status-danger-content">{requestError}</p>}
+          {requestAlert}
           <div>
             <p className="mb-1 text-caption font-semibold text-content-muted">Venue</p>
             {shownVenues.map((resource) => (
-              <ProviderRow key={resource.id} {...venueRow(resource, requestsByResource.get(resource.id))} />
+              <ProviderRow key={resource.id} {...providerRow(resource, requestsByResource.get(resource.id))} />
             ))}
             {shownVenues.length === 0 && <p className="text-caption text-content-muted">No listed venue matches. Your own address works, so pick its province.</p>}
+          </div>
+          {!published && <div className="flex justify-end"><Button variant="secondary" onClick={() => setSection('people')}>Next: Artists and services</Button></div>}
+        </Section>
+
+        <Section title="Artists and Services" summary={peopleSummary} done={peopleLive > 0} needed={false} open={section === 'people'} onToggle={toggle('people')}>
+          {requestAlert}
+          <p className="text-caption text-content-muted">{`Each request asks for ${hasGuests(form) ? `${form.guests} guests` : 'the guest count'} in this event's time window.`}</p>
+          <div>
+            <p className="mb-1 text-caption font-semibold text-content-muted">Artists</p>
+            {shownArtists.map((resource) => (
+              <ProviderRow key={resource.id} {...providerRow(resource, requestsByResource.get(resource.id))} />
+            ))}
+            {shownArtists.length === 0 && <p className="text-caption text-content-muted">No artists are listed yet.</p>}
           </div>
           {!published && <div className="flex justify-end"><Button variant="secondary" onClick={() => setSection('tickets')}>Next: Tickets</Button></div>}
         </Section>

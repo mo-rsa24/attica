@@ -103,7 +103,9 @@ class BaseSchedulingAPIView(APIView):
 class MarketplaceResourceViewSet(viewsets.ModelViewSet):
     serializer_class = MarketplaceResourceSerializer
     permission_classes = [permissions.IsAuthenticated]
-    queryset = MarketplaceResource.objects.all().select_related("owner", "venue", "venue__region")
+    queryset = MarketplaceResource.objects.all().select_related(
+        "owner", "venue", "venue__region", "artist", "artist__user", "vendor",
+    )
 
     def get_queryset(self):
         qs = self.queryset
@@ -287,7 +289,16 @@ class BookingRequestViewSet(viewsets.ReadOnlyModelViewSet):
 class BookingViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = BookingSerializer
     permission_classes = [permissions.IsAuthenticated]
-    queryset = Booking.objects.all().select_related("resource", "resource__owner", "event", "organizer")
+    queryset = Booking.objects.all().select_related(
+        "resource",
+        "resource__owner",
+        "resource__artist",
+        "resource__vendor",
+        "resource__venue",
+        "event",
+        "organizer",
+        "source_request",
+    )
 
     def get_queryset(self):
         user = self.request.user

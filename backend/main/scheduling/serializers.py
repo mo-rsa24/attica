@@ -6,6 +6,8 @@ from django.db.models import Avg, Count
 from django.utils import timezone
 from rest_framework import serializers
 
+from artists.serializers import _is_placeholder_profile_image, _to_media_url
+
 from .models import (
     AvailabilityException,
     AvailabilityRule,
@@ -28,11 +30,25 @@ from .services import (
 )
 
 
+def listed_price(resource):
+    """The price a provider lists, read from whichever profile the resource points at."""
+    if resource.artist_id and resource.artist and resource.artist.booking_fee:
+        return resource.artist.booking_fee
+    if resource.vendor_id and resource.vendor and resource.vendor.price_range:
+        return resource.vendor.price_range
+    if resource.venue_id and resource.venue and resource.venue.price:
+        return resource.venue.price
+    return None
+
+
 class MarketplaceResourceSerializer(serializers.ModelSerializer):
     average_rating = serializers.SerializerMethodField()
     review_count = serializers.SerializerMethodField()
     booking_mode = serializers.SerializerMethodField()
     venue_details = serializers.SerializerMethodField()
+    listed_price = serializers.SerializerMethodField()
+    requires_deposit = serializers.SerializerMethodField()
+    photo_url = serializers.SerializerMethodField()
 
     class Meta:
         model = MarketplaceResource
@@ -52,10 +68,32 @@ class MarketplaceResourceSerializer(serializers.ModelSerializer):
             "review_count",
             "booking_mode",
             "venue_details",
+            "listed_price",
+            "requires_deposit",
+            "photo_url",
             "created_at",
             "updated_at",
         ]
         read_only_fields = ["id", "owner", "created_at", "updated_at"]
+
+    def get_photo_url(self, obj):
+        """A real picture of the artist or nothing, so a default image never counts as a photo."""
+        artist = obj.artist if obj.artist_id else None
+        if artist is None:
+            return None
+        request = self.context.get("request")
+        for image in (getattr(artist.user, "profile_picture", None), artist.profile_image):
+            if not _is_placeholder_profile_image(image):
+                return _to_media_url(image, request)
+        return None
+
+    def get_requires_deposit(self, obj):
+        policy = getattr(obj, "policy", None)
+        return bool(policy and (policy.requires_deposit or policy.publish_requires_mock_deposit))
+
+    def get_listed_price(self, obj):
+        price = listed_price(obj)
+        return str(price) if price else None
 
     def get_venue_details(self, obj):
         venue = obj.venue
@@ -663,11 +701,13 @@ class BookingSerializer(serializers.ModelSerializer):
     organizer_first_name = serializers.CharField(source="organizer.first_name", read_only=True)
     organizer_last_name = serializers.CharField(source="organizer.last_name", read_only=True)
     event_name = serializers.CharField(source="event.name", read_only=True)
+    agreed_price = serializers.SerializerMethodField()
 
     class Meta:
         model = Booking
         fields = [
             "event_name",
+            "agreed_price",
             "id",
             "event",
             "organizer",
@@ -717,6 +757,14 @@ class BookingSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+
+    def get_agreed_price(self, obj):
+        """A booking has no price column. A price the provider offered wins over the listed one."""
+        request = obj.source_request
+        if request is None:
+            return None
+        price = request.counter_rate or listed_price(obj.resource)
+        return str(price) if price else None
 
 
 class AvailabilitySearchQuerySerializer(serializers.Serializer):

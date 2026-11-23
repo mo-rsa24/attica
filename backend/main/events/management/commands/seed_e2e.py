@@ -1,6 +1,7 @@
 from django.core.management.base import BaseCommand
 from django.contrib.auth import get_user_model
 
+from artists.models import Artist
 from locations.models import Location
 from scheduling.models import MarketplaceResource, ResourcePolicy
 from users.models import Role
@@ -11,6 +12,7 @@ E2E_VENUES = (
     ("E2E Venue Annex", "7 Test Avenue, Sandton, Gauteng", 120, False),
     ("E2E Deposit Hall", "9 Test Avenue, Sandton, Gauteng", 300, True),
 )
+E2E_ARTIST_NAME = "E2E Artist"
 E2E_ACCOUNTS = (
     ("e2e-organizer", "organizer", Role.Names.EVENT_ORGANIZER),
     ("e2e-artist", "artist", Role.Names.ARTIST),
@@ -44,9 +46,39 @@ class Command(BaseCommand):
                     f"E2E {role_name} ready: username={username} (created={created}, id={user.pk})"
                 )
             )
+            if username == "e2e-artist":
+                self._seed_artist(user)
             if username == "e2e-venue":
                 for venue in E2E_VENUES:
                     self._seed_venue(user, *venue)
+
+    def _seed_artist(self, owner):
+        """An artist the fixture login owns, so a test can accept from that login."""
+        artist, _ = Artist.objects.get_or_create(
+            name=E2E_ARTIST_NAME,
+            owner=owner,
+            defaults={"user": owner, "booking_fee": "8500.00"},
+        )
+        resource, _ = MarketplaceResource.objects.get_or_create(
+            artist=artist,
+            defaults={
+                "owner": owner,
+                "resource_type": MarketplaceResource.ResourceType.ARTIST,
+                "display_name": E2E_ARTIST_NAME,
+                "timezone": "Africa/Johannesburg",
+                "city": "Johannesburg",
+                "is_active": True,
+            },
+        )
+        ResourcePolicy.objects.get_or_create(
+            resource=resource,
+            defaults={
+                "booking_mode": ResourcePolicy.BookingMode.APPROVAL_REQUIRED,
+                "min_notice_hours": 0,
+                "max_horizon_days": 730,
+                "requires_deposit": False,
+            },
+        )
 
     def _seed_venue(self, manager, name, address, capacity, requires_deposit):
         """A venue the fixture manager owns, so a test can accept from that login."""

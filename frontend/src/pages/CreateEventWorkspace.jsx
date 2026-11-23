@@ -38,6 +38,7 @@ export default function CreateEventWorkspace() {
   const isPhone = useIsPhone();
   // Loaded with the page, so venue rows never push a button down as someone reaches for it.
   const venueResources = useResources(api, 'venue');
+  const artistResources = useResources(api, 'artist');
   const thisWeek = useMemo(() => mondayOf(new Date()), []);
   const [weekStart, setWeekStart] = useState(thisWeek);
   const [cursor, setCursor] = useState(() => firstOpenSlot(thisWeek));
@@ -193,6 +194,7 @@ export default function CreateEventWorkspace() {
             api={api}
             draft={selectedDraft}
             venueResources={venueResources}
+            artistResources={artistResources}
             initialSection={panelSection}
             onSaved={onDraftSaved}
             onClose={closePanel}

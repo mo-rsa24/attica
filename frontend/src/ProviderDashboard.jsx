@@ -219,6 +219,11 @@ function BookingRow({ booking }) {
           {booking.event_name || `Booking #${booking.id}`}
         </p>
         <p className="text-sm text-gray-500 mt-0.5">{formatDT(booking.start_at)}</p>
+        {booking.agreed_price && (
+          <p className="text-sm font-medium text-gray-700 mt-0.5">
+            Agreed R {Number(booking.agreed_price).toLocaleString('en-ZA')}
+          </p>
+        )}
       </div>
       <BookingStatusBadge status={booking.status} />
     </Link>

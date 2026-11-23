@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Button } from '../ui';
 import { PROVIDER_STATUS, STATUS_LOOKS } from './providerStatus';
 
@@ -12,12 +13,49 @@ export function StatusChip({ status }) {
   );
 }
 
-/** One provider: its name, what it can do next, and where its request stands. */
-export default function ProviderRow({ name, status, detail, note, actions }) {
+function initialsOf(name) {
+  return name
+    .split(/\s+/)
+    .map((word) => word.match(/[\p{L}\p{N}]/u)?.[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+}
+
+/** A real photo, or the provider's initials when there is none or it fails to load. */
+function Face({ name, photo }) {
+  const [failed, setFailed] = useState(false);
+  if (photo && !failed) {
+    return (
+      <img
+        src={photo}
+        alt=""
+        loading="lazy"
+        onError={() => setFailed(true)}
+        className="h-10 w-10 flex-none rounded-pill object-cover"
+      />
+    );
+  }
   return (
-    <div data-provider={name} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 border-t border-line-subtle py-[7px]">
-      <span className="font-medium text-content-primary [overflow-wrap:anywhere]">{name}</span>
-      <span className="flex flex-wrap justify-end gap-1.5">
+    <span aria-hidden="true" className="inline-flex h-10 w-10 flex-none items-center justify-center rounded-pill bg-surface-inverse text-caption font-semibold text-content-inverse">
+      {initialsOf(name)}
+    </span>
+  );
+}
+
+/**
+ * One provider: its name, what it can do next, and where its request stands.
+ * `photo` is a URL or null for a provider that shows a face, and left out for one that does not.
+ */
+export default function ProviderRow({ name, photo, status, detail, note, actions }) {
+  return (
+    <div data-provider={name} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 border-t border-line-subtle py-[7px] max-[520px]:grid-cols-1">
+      <span className="flex min-w-0 items-center gap-2.5">
+        {photo !== undefined && <Face key={photo || 'none'} name={name} photo={photo} />}
+        <span className="min-w-0 font-medium text-content-primary [overflow-wrap:anywhere]">{name}</span>
+      </span>
+      <span className="flex flex-wrap justify-end gap-1.5 max-[520px]:order-last max-[520px]:justify-start">
         {actions.map((action) => (
           <Button
             key={action.label}
@@ -32,11 +70,11 @@ export default function ProviderRow({ name, status, detail, note, actions }) {
           </Button>
         ))}
       </span>
-      <span className="col-span-2 flex flex-wrap items-center gap-1.5">
+      <span className="col-span-full flex flex-wrap items-center gap-1.5">
         <StatusChip status={status} />
         {detail && <span className="text-caption text-content-muted">{detail}</span>}
       </span>
-      {note && <span className="col-span-2 text-caption text-content-muted">{note}</span>}
+      {note && <span className="col-span-full text-caption text-content-muted">{note}</span>}
     </div>
   );
 }

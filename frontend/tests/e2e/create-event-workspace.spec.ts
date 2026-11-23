@@ -661,9 +661,9 @@ test('the row shows the manager accepting from their own login', async ({ page, 
   await expect(row).toContainText('Accepted, hold needed', { timeout: 15_000 });
 });
 
-async function managerApi(request: APIRequestContext) {
+async function managerApi(request: APIRequestContext, username = 'e2e-venue') {
   const login = await request.post('http://127.0.0.1:8000/api/accounts/login/', {
-    data: { username: 'e2e-venue', password: E2E_ORGANIZER.password },
+    data: { username, password: E2E_ORGANIZER.password },
   });
   const { access } = await login.json();
   const headers = { Authorization: `Bearer ${access}` };
@@ -706,7 +706,7 @@ test('a new time is shown first, then accepted, held, let go and held again', as
 
   await row.getByRole('button', { name: `Accept new time, ${VENUE}` }).click();
   await expect(row).toContainText('Accepted, hold needed');
-  await expect(row).toContainText(/Agreed 16:00 to 18:00 for R\s6\s500/);
+  await expect(row).toContainText(/Agreed R\s6\s500, 16:00 to 18:00/);
   await expect(panel.getByText('1 accepted. Hold the slot so it becomes a booking.')).toBeVisible();
 
   await row.getByRole('button', { name: `Hold slot, ${VENUE}` }).click();
@@ -876,6 +876,121 @@ test('a venue still waiting at publish is booked when its manager accepts', asyn
   await wake(page);
   await expect(row).toContainText('Booked');
   expect(await bookingsFor(page, eventId)).toHaveLength(1);
+});
+
+const ARTIST = 'E2E Artist';
+
+test('an artist row reads Listed at until the artist accepts, then Agreed', async ({ page, request }) => {
+  test.setTimeout(60_000);
+  await openWorkspace(page, 1280, 800);
+  const { panel } = await newDraftInPanel(page, 0, 'Monday', 17, '120');
+  await panel.getByRole('button', { name: /^Artists and Services/ }).click();
+  await expect(panel.getByText('Each request asks for 120 guests')).toBeVisible();
+  const row = panel.locator(`[data-provider="${ARTIST}"]`);
+  await expect(row).toContainText(/Listed at R\s8\s500/);
+
+  const sent = page.waitForRequest((r) => r.url().endsWith('/api/scheduling/requests/create/'));
+  const { id } = await requestVenue(page, panel, ARTIST);
+  expect((await sent).postDataJSON().attendee_count).toBe(120);
+  await expect(panel.getByLabel('Address', { exact: true })).toHaveCount(0);
+
+  expect((await (await managerApi(request, 'e2e-artist'))(`${id}/approve/`)).status()).toBe(200);
+  await wake(page);
+  await expect(row).toContainText(/Agreed R\s8\s500/);
+  await expect(row).not.toContainText('Listed at');
+  await expect(panel.getByRole('button', { name: /^Artists and Services/ })).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('a phone row keeps the provider name readable with three buttons', async ({ page, request }) => {
+  test.setTimeout(60_000);
+  await openWorkspace(page, 390, 844);
+  const { panel } = await newDraftInPanel(page, 5, 'Saturday', 17);
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  const { row, id } = await requestVenue(page, panel, VENUE);
+  const start = new Date(Date.now() + 50 * 24 * 60 * 60 * 1000);
+  const end = new Date(start.getTime() + 60 * 60 * 1000);
+  expect((await (await managerApi(request))(`${id}/counter/`, {
+    counter_start_at: start.toISOString(), counter_end_at: end.toISOString(),
+  })).status()).toBe(200);
+  await wake(page);
+  await expect(row.getByRole('button', { name: `Accept new time, ${VENUE}` })).toBeVisible();
+  const name = await row.getByText(VENUE, { exact: true }).boundingBox();
+  expect(name!.height, 'the name stays on one line').toBeLessThan(30);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  if (SHOT_DIR) await page.screenshot({ path: `${SHOT_DIR}/phone-row-three-buttons.png` });
+});
+
+test('a live event never says before publishing, and a deposit venue leaves the Hold count', async ({ page, request }) => {
+  test.setTimeout(60_000);
+  await openWorkspace(page, 1280, 800);
+  const { panel } = await newDraftInPanel(page, 6, 'Sunday', 17);
+  await panel.getByLabel('Description').fill('Wording after going live.');
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  const plain = await requestVenue(page, panel, VENUE);
+  const deposit = await requestVenue(page, panel, 'E2E Deposit Hall');
+  const manager = await managerApi(request);
+  expect((await manager(`${plain.id}/approve/`)).status()).toBe(200);
+  expect((await manager(`${deposit.id}/approve/`)).status()).toBe(200);
+  await wake(page);
+  await expect(plain.row).toContainText('Accepted, hold needed');
+  await expect(deposit.row).toContainText('publishing will not book them');
+  await expect(panel.getByText('1 accepted. Hold the slot so it becomes a booking.')).toBeVisible();
+
+  const { publish } = await publishFromReview(page, panel);
+  await publish();
+  await expect(plain.row).toContainText('Hold this slot so it becomes a booking.');
+  await expect(deposit.row).toContainText('so they cannot be booked');
+  await expect(deposit.row.getByRole('button', { name: /Hold/ })).toHaveCount(0);
+  await expect(panel.getByText(/before publishing/)).toHaveCount(0);
+});
+
+test('address suggestions leave out unapproved locations', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  const { panel } = await newDraftInPanel(page, 2, 'Wednesday', 17);
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  await panel.getByLabel('Address', { exact: true }).fill('Metro Gardens');
+  const listed = panel.getByRole('group', { name: 'Listed venues' }).getByRole('button', { name: /Metro Gardens/ });
+  await expect(listed).toHaveCount(1);
+});
+
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+
+for (const screen of WIDTHS) {
+  test(`an artist row shows a real photo or initials on ${screen.name}`, async ({ page }) => {
+    await page.route('**/media/**', (route) => route.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
+    await openWorkspace(page, screen.width, screen.height);
+    const { panel } = await newDraftInPanel(page, 1, 'Tuesday', 20);
+    await panel.getByRole('button', { name: /^Artists and Services/ }).click();
+
+    const noPhoto = panel.locator(`[data-provider="${ARTIST}"]`);
+    await expect(noPhoto.locator('img')).toHaveCount(0);
+    await expect(noPhoto.getByText('EA', { exact: true })).toBeVisible();
+
+    const withPhoto = panel.locator('[data-provider="Blxckie"]').filter({ has: page.locator('img') }).first();
+    await withPhoto.scrollIntoViewIfNeeded();
+    const image = withPhoto.locator('img');
+    await expect(image).toHaveAttribute('alt', '');
+    await expect(image).toHaveAttribute('loading', 'lazy');
+    await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+    const look = await image.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return { width: box.width, height: box.height, fit: getComputedStyle(el).objectFit };
+    });
+    expect(look).toEqual({ width: 40, height: 40, fit: 'cover' });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    if (SHOT_DIR) await page.screenshot({ path: `${SHOT_DIR}/${screen.name}-artist-faces.png` });
+  });
+}
+
+test('a photo that fails to load falls back to initials', async ({ page }) => {
+  await page.route('**/media/**', (route) => route.fulfill({ status: 404, body: '' }));
+  await openWorkspace(page, 1280, 800);
+  const { panel } = await newDraftInPanel(page, 3, 'Thursday', 20);
+  await panel.getByRole('button', { name: /^Artists and Services/ }).click();
+  const rows = panel.locator('[data-provider="Blxckie"]');
+  await rows.first().scrollIntoViewIfNeeded();
+  await expect(rows.first().locator('img')).toHaveCount(0);
+  await expect(rows.first().getByText('B', { exact: true })).toBeVisible();
 });
 
 test('a past hour cannot be picked', async ({ page }) => {
