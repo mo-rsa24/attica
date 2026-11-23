@@ -148,6 +148,12 @@ another checkout's code while reporting a normal result.
 **Every Playwright run passes `--output` with a folder outside the repository.** The default run
 clears 8 tracked files in `frontend/test-results`.
 
+**A full Django or browser suite runs inside the app lock**, so two heavy runs never overlap.
+
+**`/tmp` does not survive a restart of the machine.** Keep nothing there that must last. After a
+restart, a loop keeps its worktree's uncommitted files, rebuilds its database copy with the recipe
+above, reruns the check it was on, and schedules its next wake, because scheduled wakes are lost too.
+
 ## Rules that never bend
 
 - **Never delete anything.** That covers files, branches, worktrees, database rows and calendar
