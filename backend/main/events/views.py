@@ -450,6 +450,9 @@ class EventDraftViewSet(viewsets.ModelViewSet):
         seating_chart_asset = self._draft_assets(draft, draft_asset_model.AssetType.SEATING_CHART).last()
         is_seated = bool(self._first_truthy(step5.get("is_seated"), payload.get("is_seated"), False))
         seating_chart_name = seating_chart_asset.file.name if is_seated and seating_chart_asset and seating_chart_asset.file else None
+        # A location picked on the step 4 map has an address and no name.
+        chosen_place = step4.get("location") if isinstance(step4.get("location"), dict) else {}
+        venue = self._first_truthy(chosen_place.get("name"), chosen_place.get("address"), payload.get("venue"))
 
         event_payload = {
             "location": location,
@@ -459,7 +462,7 @@ class EventDraftViewSet(viewsets.ModelViewSet):
             "end_date": end_dt.date() if end_dt else None,
             "start_time": start_dt or timezone.now(),
             "end_time": parsed_end_time,
-            "venue": self._first_truthy((step4.get("location") or {}).get("name") if isinstance(step4.get("location"), dict) else None, payload.get("venue")),
+            "venue": venue[:255] if isinstance(venue, str) else venue,
             "budget": self._first_truthy(step5.get("budget"), payload.get("budget")),
             "guest_count": self._first_truthy(step1.get("guest_count"), step1.get("capacity"), payload.get("guest_count")),
             "theme": self._first_truthy(step1.get("theme"), payload.get("theme")),

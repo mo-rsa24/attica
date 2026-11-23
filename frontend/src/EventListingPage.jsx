@@ -99,7 +99,7 @@ export default function EventListingPage() {
                     <h1 className="text-6xl font-extrabold mt-2 leading-tight">{event.name}</h1>
                     <div className="flex items-center space-x-6 mt-4 text-lg">
                         <div className="flex items-center"><FaCalendarAlt className="mr-2"/> {eventDate}</div>
-                        <div className="flex items-center"><FaMapMarkerAlt className="mr-2"/> {event.location?.name || 'Venue TBD'}</div>
+                        <div className="flex items-center"><FaMapMarkerAlt className="mr-2"/> {event.location?.name || event.venue || 'Venue TBD'}</div>
                     </div>
                 </div>
             </div>
@@ -190,7 +190,7 @@ export default function EventListingPage() {
                         <div className="flex items-start space-x-3 mb-2">
                             <FaMapMarkerAlt className="text-pink-500 text-xl mt-1" />
                             <div>
-                                <span className="font-semibold">{event.location?.name || 'Venue TBD'}</span>
+                                <span className="font-semibold">{event.location?.name || event.venue || 'Venue TBD'}</span>
                                 <p className="text-sm text-gray-500">{event.location?.address}</p>
                             </div>
                         </div>
