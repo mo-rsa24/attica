@@ -171,3 +171,73 @@ class OwnersChangeVendorRecordsTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.data["liked"])
+
+    def _listed_ids(self, path):
+        response = self.client.get(f"/api/vendors/vendors/{self.vendor.id}/{path}/")
+        self.assertEqual(response.status_code, 200)
+        return {row["id"] for row in response.data}
+
+    def _records_on_another_vendor(self):
+        other_owner = get_user_model().objects.create_user(username="listing_other_owner", password="pw12345!")
+        other_service = self._service(self._vendor("Other Vendor", other_owner))
+        day = self.booking.start_date
+        booking = Booking.objects.create(
+            event=self.booking.event, user=self.stranger, service=other_service, start_date=day, end_date=day,
+        )
+        booking_request = BookingRequest.objects.create(
+            user=self.stranger, service=other_service, start_date=day, end_date=day, guests=1,
+        )
+        return other_owner, booking, booking_request
+
+    def test_a_stranger_lists_no_vendor_bookings(self):
+        self.client.force_authenticate(self.stranger)
+
+        self.assertEqual(self._listed_ids("bookings"), set())
+        self.assertEqual(self._listed_ids("booking-requests"), set())
+
+    def test_the_person_who_booked_lists_only_their_own(self):
+        _other_owner, other_booking, other_request = self._records_on_another_vendor()
+
+        self.client.force_authenticate(self.booker)
+        self.assertEqual(self._listed_ids("bookings"), {self.booking.id})
+        self.assertEqual(self._listed_ids("booking-requests"), {self.booking_request.id})
+
+        self.client.force_authenticate(self.stranger)
+        self.assertEqual(self._listed_ids("bookings"), {other_booking.id})
+        self.assertEqual(self._listed_ids("booking-requests"), {other_request.id})
+
+    def test_a_vendor_owner_lists_only_bookings_on_their_services(self):
+        other_owner, other_booking, other_request = self._records_on_another_vendor()
+
+        self.client.force_authenticate(self.owner)
+        self.assertEqual(self._listed_ids("bookings"), {self.booking.id})
+        self.assertEqual(self._listed_ids("booking-requests"), {self.booking_request.id})
+
+        self.client.force_authenticate(other_owner)
+        self.assertEqual(self._listed_ids("bookings"), {other_booking.id})
+        self.assertEqual(self._listed_ids("booking-requests"), {other_request.id})
+
+    def test_an_admin_lists_every_vendor_booking(self):
+        _other_owner, other_booking, other_request = self._records_on_another_vendor()
+
+        self.client.force_authenticate(self.admin)
+
+        self.assertEqual(self._listed_ids("bookings"), {self.booking.id, other_booking.id})
+        self.assertEqual(self._listed_ids("booking-requests"), {self.booking_request.id, other_request.id})
+
+    def test_a_stranger_cannot_read_one_booking_or_request(self):
+        targets = self._targets()
+        self.client.force_authenticate(self.stranger)
+
+        for kind in ["booking", "booking request"]:
+            with self.subTest(kind=kind):
+                self.assertEqual(self.client.get(targets[kind][0]).status_code, 403)
+
+    def test_the_booker_owner_and_admin_can_read_one_booking_or_request(self):
+        targets = self._targets()
+
+        for user in [self.booker, self.owner, self.admin]:
+            self.client.force_authenticate(user)
+            for kind in ["booking", "booking request"]:
+                with self.subTest(user=user.username, kind=kind):
+                    self.assertEqual(self.client.get(targets[kind][0]).status_code, 200)
