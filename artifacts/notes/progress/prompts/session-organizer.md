@@ -45,10 +45,10 @@ When something is missing
 
 Rules
 - Before each row, write its plan of 4 to 6 pieces beside its board page.
-- Build only the current row. A new bug goes to the board as a new row.
+- Build only the current row. A new bug goes in `artifacts/notes/progress/backlog.md`, unless it stops the whole event, as the shared rules say.
 - Take no payment and add no Stripe code.
 - Run the app only on the worktree's own database copy, while holding the app lock.
-- Stop for a yes at the end of each row, with screenshots and its passing test.
+- Finish each row as step 5 of the shared rules says, with screenshots and its passing test: commit it once its proof is true and record the call in the decisions list, unless something on the stop list applies.
 
 What to hand back
 - Each row's outcomes ticked on its page, with screenshots and test output linked.

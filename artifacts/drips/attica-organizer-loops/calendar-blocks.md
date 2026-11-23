@@ -11,7 +11,7 @@ the calendar agent updates them and never creates a second copy.
 | 2 | 2026-11-23 | ✅ 🐛 Attica: Review Test Login And Party Logins | F-2, F-4 | `47kp5uu94luk8cmfp70pnneq34` |
 | 3 | 2026-11-24 | ✅ 🐛 Attica: Review Dashboards And Bookable Dates | F-5, F-6 | `dem7arf0dj1o9fjaqvg2j0heks` |
 | 4 | 2026-11-25 | 🏛️ Attica: Review Known Bugs And State Machines | F-3, A-1 | `fgnqjv8sqlk0ob99m9l7l9red4` |
-| 18 | 2026-11-26 | 🐛 Attica: Review Required Bug Fixes | F-11, F-12, F-15, F-19 | `8f74i00h3n027li3702spevb4g` |
+| 18 | 2026-11-26 | 🐛 Attica: Review Required Bug Fixes | F-12, F-13, F-15, F-17, F-19, F-20, F-21, F-25, F-26, F-28 | `8f74i00h3n027li3702spevb4g` |
 | 5 | 2026-11-27 | ✅ 🎨 Attica: Approve The Design Foundation | D-1 | `1vmhlop42ln1o39gqvneqg762k` |
 | 6 | 2026-11-28 | 🎨 Attica: Approve Calendar Flow And Merge | D-2 | `k61amm8gnucd8q4le7f8odkkjc` |
 | 7 | 2026-11-29 | 🎟️ Attica: Review Sign Up And Navigation | O-1, O-2 | `k3k7c18ak5pcr4n1mqum2gpc04` |

@@ -41,13 +41,14 @@
    "needs": [
     "F-2"
    ],
-   "state": "todo",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
    "objective": "A truthful, working base",
    "started": "2026-11-22T18:44:01+02:00",
-   "updated": "2026-11-22T20:30:16+02:00",
-   "built": "2026-11-22T20:30:16+02:00",
-   "note": "built and proved, waiting for the owner's yes"
+   "updated": "2026-11-22T21:00:10+02:00",
+   "note": "owner said yes; commit 77394b4; Django 86 of 86 on F-3 alone; browser 21 passed and 1 skipped; open gaps are rows F-24, F-25 and F-26",
+   "finished": "2026-11-22T20:30:16+02:00",
+   "approved": "2026-11-22T21:00:10+02:00"
   },
   {
    "id": "F-4",
@@ -167,11 +168,14 @@
    "needs": [
     "F-1"
    ],
-   "state": "doing",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
    "objective": "A truthful, working base",
    "started": "2026-11-22T20:51:21+02:00",
-   "updated": "2026-11-22T20:51:21+02:00"
+   "updated": "2026-11-22T21:00:15+02:00",
+   "note": "owner said yes; commit 37fb640; 8 API tests pass; the transition row was not rerun; open requests on a deleted event are row F-29",
+   "finished": "2026-11-22T20:55:39+02:00",
+   "approved": "2026-11-22T21:00:15+02:00"
   },
   {
    "id": "F-12",
@@ -181,9 +185,14 @@
    "needs": [
     "F-1"
    ],
-   "state": "todo",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
-   "objective": "A truthful, working base"
+   "objective": "A truthful, working base",
+   "started": "2026-11-22T21:16:14+02:00",
+   "updated": "2026-11-23T02:33:36+02:00",
+   "note": "owner's yes on 2026-11-23, commit d8a4463 on loop/bugs",
+   "finished": "2026-11-22T21:19:18+02:00",
+   "approved": "2026-11-23T02:33:36+02:00"
   },
   {
    "id": "F-20",
@@ -193,9 +202,14 @@
    "needs": [
     "F-1"
    ],
-   "state": "todo",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
-   "objective": "A truthful, working base"
+   "objective": "A truthful, working base",
+   "started": "2026-11-22T22:34:15+02:00",
+   "updated": "2026-11-23T02:34:14+02:00",
+   "note": "owner's yes on 2026-11-23, commit 06dc675 on loop/bugs",
+   "finished": "2026-11-22T22:37:58+02:00",
+   "approved": "2026-11-23T02:34:14+02:00"
   },
   {
    "id": "F-21",
@@ -205,9 +219,14 @@
    "needs": [
     "F-1"
    ],
-   "state": "todo",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
-   "objective": "A truthful, working base"
+   "objective": "A truthful, working base",
+   "started": "2026-11-22T22:59:17+02:00",
+   "updated": "2026-11-23T02:34:20+02:00",
+   "note": "owner's yes on 2026-11-23, commit 9638d29 on loop/bugs",
+   "finished": "2026-11-22T23:10:23+02:00",
+   "approved": "2026-11-23T02:34:20+02:00"
   },
   {
    "id": "F-23",
@@ -217,9 +236,31 @@
    "needs": [
     "F-1"
    ],
-   "state": "todo",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
-   "objective": "A truthful, working base"
+   "objective": "A truthful, working base",
+   "started": "2026-11-22T23:41:20+02:00",
+   "updated": "2026-11-23T02:34:27+02:00",
+   "note": "owner's yes on 2026-11-23, commit a8e4f4c on loop/bugs",
+   "finished": "2026-11-22T23:47:03+02:00",
+   "approved": "2026-11-23T02:34:27+02:00"
+  },
+  {
+   "id": "F-38",
+   "label": "F-38 Total Bookings leaves out dead requests",
+   "owner": "bug",
+   "proof": "check passed: the organizer dashboard's Total Bookings card leaves out declined and withdrawn requests, reading 5 for test_organizer where F-26's build reads 7; check passed: Pending Responses and Confirmed still read as F-26 built them; check passed: a browser test fails before the change and passes after it",
+   "needs": [
+    "F-26"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "started": "2026-11-23T03:37:21+02:00",
+   "updated": "2026-11-23T03:43:18+02:00",
+   "note": "owner's yes on 2026-11-23, commit c3c275a on loop/bugs",
+   "finished": "2026-11-23T03:40:45+02:00",
+   "approved": "2026-11-23T03:43:18+02:00"
   },
   {
    "id": "A-1",
@@ -264,12 +305,14 @@
     "D-1",
     "A-1"
    ],
-   "state": "doing",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
    "objective": "An approved calendar design",
    "started": "2026-11-22T19:01:24+02:00",
-   "updated": "2026-11-22T20:22:34+02:00",
-   "note": "adding the six missing provider status paths to the clickable flow"
+   "updated": "2026-11-23T02:17:52+02:00",
+   "note": "owner said yes; private design version 1795373743-1f36; field map shows 0 unplaced of 33 fields",
+   "finished": "2026-11-22T20:56:17+02:00",
+   "approved": "2026-11-23T02:17:52+02:00"
   },
   {
    "id": "O-1",
@@ -279,14 +322,17 @@
    "needs": [
     "F-2",
     "F-4",
-    "D-1"
+    "D-1",
+    "F-28"
    ],
-   "state": "doing",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
    "objective": "The whole event working",
    "started": "2026-11-22T20:50:18+02:00",
-   "updated": "2026-11-22T20:50:18+02:00",
-   "note": "worktree created at 897a938 from loop/bugs and loop/design on the owner's say-so; writing the row's plan"
+   "updated": "2026-11-23T02:49:59+02:00",
+   "note": "owner said yes; commit 970f84d; browser tests 3 of 3; ADMIN refused; Django 144 of 144",
+   "finished": "2026-11-23T02:46:48+02:00",
+   "approved": "2026-11-23T02:49:59+02:00"
   },
   {
    "id": "O-2",
@@ -296,9 +342,12 @@
    "needs": [
     "O-1"
    ],
-   "state": "todo",
+   "state": "doing",
    "serves": "One organizer runs a whole event with all five parties",
-   "objective": "The whole event working"
+   "objective": "The whole event working",
+   "started": "2026-11-23T02:50:05+02:00",
+   "updated": "2026-11-23T02:50:05+02:00",
+   "note": "writing the row's plan from HomePage.jsx and NavBar.jsx"
   },
   {
    "id": "O-3",
@@ -309,7 +358,8 @@
     "O-2",
     "F-3",
     "F-7",
-    "D-2"
+    "D-2",
+    "F-25"
    ],
    "state": "todo",
    "serves": "One organizer runs a whole event with all five parties",
@@ -327,7 +377,10 @@
     "F-6",
     "F-8",
     "F-15",
-    "F-19"
+    "F-19",
+    "F-17",
+    "F-21",
+    "F-37"
    ],
    "state": "todo",
    "serves": "One organizer runs a whole event with all five parties",
@@ -339,7 +392,8 @@
    "owner": "org",
    "proof": "UI screenshots: the organizer requests an artist and they agree a price, then the artist accepts from their own login; check passed: the agreed price is on the confirmed booking",
    "needs": [
-    "P-1"
+    "P-1",
+    "F-13"
    ],
    "state": "todo",
    "serves": "One organizer runs a whole event with all five parties",
@@ -351,7 +405,8 @@
    "owner": "org",
    "proof": "UI screenshots: the organizer requests a caterer, then the caterer accepts from their own login; check passed: the event shows venue, artist and caterer with each one's status",
    "needs": [
-    "P-2"
+    "P-2",
+    "F-20"
    ],
    "state": "todo",
    "serves": "One organizer runs a whole event with all five parties",
@@ -378,7 +433,8 @@
    "needs": [
     "P-4",
     "F-11",
-    "F-12"
+    "F-12",
+    "F-26"
    ],
    "state": "todo",
    "serves": "One organizer runs a whole event with all five parties",
@@ -405,9 +461,14 @@
    "needs": [
     "F-4"
    ],
-   "state": "todo",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
-   "objective": "A truthful, working base"
+   "objective": "A truthful, working base",
+   "started": "2026-11-23T03:09:08+02:00",
+   "updated": "2026-11-23T03:18:57+02:00",
+   "note": "owner's yes on 2026-11-23, commit 7fdd242 on loop/bugs; Request Booking stays hidden by the owner's decision, F-39 covers it",
+   "finished": "2026-11-23T03:15:29+02:00",
+   "approved": "2026-11-23T03:18:57+02:00"
   },
   {
    "id": "F-14",
@@ -417,9 +478,14 @@
    "needs": [
     "F-6"
    ],
-   "state": "todo",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
-   "objective": "A truthful, working base"
+   "objective": "A truthful, working base",
+   "started": "2026-11-23T00:40:18+02:00",
+   "updated": "2026-11-23T02:33:42+02:00",
+   "note": "owner's yes on 2026-11-23, commit 2b2a6a7 on loop/bugs",
+   "finished": "2026-11-23T00:44:38+02:00",
+   "approved": "2026-11-23T02:33:42+02:00"
   },
   {
    "id": "F-15",
@@ -429,9 +495,14 @@
    "needs": [
     "F-8"
    ],
-   "state": "todo",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
-   "objective": "A truthful, working base"
+   "objective": "A truthful, working base",
+   "started": "2026-11-22T21:40:20+02:00",
+   "updated": "2026-11-23T02:33:48+02:00",
+   "note": "owner's yes on 2026-11-23, commit a925114 on loop/bugs",
+   "finished": "2026-11-22T21:46:26+02:00",
+   "approved": "2026-11-23T02:33:48+02:00"
   },
   {
    "id": "F-16",
@@ -441,9 +512,14 @@
    "needs": [
     "F-9"
    ],
-   "state": "todo",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
-   "objective": "A truthful, working base"
+   "objective": "A truthful, working base",
+   "started": "2026-11-23T01:15:16+02:00",
+   "updated": "2026-11-23T02:33:55+02:00",
+   "note": "owner's yes on 2026-11-23, commit b564d69 on loop/bugs",
+   "finished": "2026-11-23T01:18:35+02:00",
+   "approved": "2026-11-23T02:33:55+02:00"
   },
   {
    "id": "F-17",
@@ -453,21 +529,14 @@
    "needs": [
     "F-8"
    ],
-   "state": "todo",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
-   "objective": "A truthful, working base"
-  },
-  {
-   "id": "F-18",
-   "label": "F-18 Run-out holds keep a true record",
-   "owner": "bug",
-   "proof": "check passed: a released run-out hold still shows the time it actually ran out on its session and request, which today are overwritten with the release time; check passed: a hold released early still stops counting at once; check passed: the checkout.expired audit row names the system as actor, which today names the organizer; check passed: neither hold-released notification names a person as sender, which today each names the other party",
-   "needs": [
-    "F-10"
-   ],
-   "state": "todo",
-   "serves": "One organizer runs a whole event with all five parties",
-   "objective": "A truthful, working base"
+   "objective": "A truthful, working base",
+   "started": "2026-11-23T01:49:34+02:00",
+   "updated": "2026-11-23T02:34:01+02:00",
+   "note": "owner's yes on 2026-11-23, commit 76075a0 on loop/bugs",
+   "finished": "2026-11-23T01:53:52+02:00",
+   "approved": "2026-11-23T02:34:01+02:00"
   },
   {
    "id": "F-19",
@@ -477,33 +546,14 @@
    "needs": [
     "F-1"
    ],
-   "state": "todo",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
-   "objective": "A truthful, working base"
-  },
-  {
-   "id": "F-22",
-   "label": "F-22 Sentry token out of template",
-   "owner": "bug",
-   "proof": "instruction done: the owner rotates the Sentry token in the Sentry account; check passed: .env.example holds only placeholders for SENTRY_DSN and SENTRY_AUTH_TOKEN, and no value beginning sntryu_ remains",
-   "needs": [
-    "F-1"
-   ],
-   "state": "todo",
-   "serves": "One organizer runs a whole event with all five parties",
-   "objective": "A truthful, working base"
-  },
-  {
-   "id": "F-24",
-   "label": "F-24 Zooming keeps the chosen address",
-   "owner": "bug",
-   "proof": "check passed: on step 4, a user zoom or map drag after an address is chosen leaves that address unchanged, while a map click or marker drag still changes it, proved in a browser test",
-   "needs": [
-    "F-3"
-   ],
-   "state": "todo",
-   "serves": "One organizer runs a whole event with all five parties",
-   "objective": "A truthful, working base"
+   "objective": "A truthful, working base",
+   "started": "2026-11-22T22:07:21+02:00",
+   "updated": "2026-11-23T02:34:08+02:00",
+   "note": "owner's yes on 2026-11-23, commit 31161a6 on loop/bugs",
+   "finished": "2026-11-22T22:12:42+02:00",
+   "approved": "2026-11-23T02:34:08+02:00"
   },
   {
    "id": "F-25",
@@ -513,9 +563,14 @@
    "needs": [
     "F-3"
    ],
-   "state": "todo",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
-   "objective": "A truthful, working base"
+   "objective": "A truthful, working base",
+   "started": "2026-11-23T02:35:24+02:00",
+   "updated": "2026-11-23T02:42:36+02:00",
+   "note": "owner's yes on 2026-11-23, commit d36f1ac on loop/bugs",
+   "finished": "2026-11-23T02:39:35+02:00",
+   "approved": "2026-11-23T02:42:36+02:00"
   },
   {
    "id": "F-26",
@@ -525,9 +580,30 @@
    "needs": [
     "F-3"
    ],
-   "state": "todo",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
-   "objective": "A truthful, working base"
+   "objective": "A truthful, working base",
+   "started": "2026-11-23T03:00:10+02:00",
+   "updated": "2026-11-23T03:08:22+02:00",
+   "note": "owner's yes on 2026-11-23, commit daa519d on loop/bugs",
+   "finished": "2026-11-23T03:06:01+02:00",
+   "approved": "2026-11-23T03:08:22+02:00"
+  },
+  {
+   "id": "F-22",
+   "label": "F-22 Sentry token out of template",
+   "owner": "bug",
+   "proof": "instruction done: the owner rotates the Sentry token in the Sentry account; check passed: .env.example holds only placeholders for SENTRY_DSN and SENTRY_AUTH_TOKEN, and no value beginning sntryu_ remains",
+   "needs": [
+    "F-1"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "started": "2026-11-23T04:43:07+02:00",
+   "finished": "2026-11-23T04:43:07+02:00",
+   "updated": "2026-11-23T04:43:07+02:00",
+   "note": "owner revoked the token on 2026-11-23; .env.example holds empty values and no sntry value remains"
   },
   {
    "id": "F-27",
@@ -535,7 +611,8 @@
    "owner": "bug",
    "proof": "check passed: deleting a published draft leaves every accepted request that F-8 kept linked to it, which commit 4ffe455 made the delete remove; check passed: a request with a live hold on that draft keeps a true slot count after the delete",
    "needs": [
-    "F-8"
+    "F-8",
+    "E-1"
    ],
    "state": "todo",
    "serves": "One organizer runs a whole event with all five parties",
@@ -549,9 +626,79 @@
    "needs": [
     "F-1"
    ],
-   "state": "todo",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
-   "objective": "A truthful, working base"
+   "objective": "A truthful, working base",
+   "started": "2026-11-22T21:00:21+02:00",
+   "updated": "2026-11-23T02:34:33+02:00",
+   "note": "owner's yes on 2026-11-23, commit 8211d99 on loop/bugs",
+   "finished": "2026-11-22T21:02:49+02:00",
+   "approved": "2026-11-23T02:34:33+02:00"
+  },
+  {
+   "id": "F-31",
+   "label": "F-31 Vendor bookings stay private",
+   "owner": "bug",
+   "proof": "check passed: a logged-in user sees only vendor bookings and booking requests they made or that belong to a service they own, and an admin still sees all, proved by tests that fail before the change",
+   "needs": [
+    "F-1"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Any logged-in account can read every vendor booking and booking request, because vendors/views.py returns all rows to any login. A ticket buyer with none of their own read 5 of 5 bookings and 3 of 3 requests on the database copy.",
+   "started": "2026-11-23T03:43:25+02:00",
+   "updated": "2026-11-23T03:50:05+02:00",
+   "note": "owner's yes on 2026-11-23, commit 67584d8 on loop/bugs",
+   "finished": "2026-11-23T03:48:02+02:00",
+   "approved": "2026-11-23T03:50:05+02:00"
+  },
+  {
+   "id": "D-3",
+   "label": "D-3 Start-to-finish storyboard",
+   "owner": "design",
+   "proof": "page published: every screen of creating an event from empty calendar to live page, laid out in order and linked; check passed: your written yes on the storyboard",
+   "needs": [
+    "D-2"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "An approved calendar design",
+   "started": "2026-11-23T02:38:43+02:00",
+   "updated": "2026-11-23T03:50:41+02:00",
+   "note": "owner said yes; workspace version 1795398261-03e8; row O-3 builds it",
+   "finished": "2026-11-23T03:46:46+02:00",
+   "approved": "2026-11-23T03:50:41+02:00"
+  },
+  {
+   "id": "D-4",
+   "label": "D-4 New navigation bar",
+   "owner": "design",
+   "proof": "page published: a clickable navigation bar at desktop and phone widths for all five roles, keeping every current destination; check passed: create event is at most 2 clicks from home; check passed: your written yes on the design",
+   "needs": [
+    "D-1"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "An approved calendar design",
+   "started": "2026-11-23T03:04:38+02:00",
+   "updated": "2026-11-23T03:11:26+02:00",
+   "note": "owner said yes; design version 1795395860-f990; row O-2 builds it from the navigation build spec",
+   "finished": "2026-11-23T03:09:28+02:00",
+   "approved": "2026-11-23T03:11:26+02:00"
+  },
+  {
+   "id": "F-37",
+   "label": "F-37 Booking notifications open the booking",
+   "owner": "bug",
+   "proof": "check passed: a notification about a confirmed booking opens that booking even when a booking request has the same number, proved by a test that fails before the change",
+   "needs": [
+    "F-1"
+   ],
+   "state": "doing",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Six notification sites in backend/main/scheduling/services.py (lines 1245, 2791, 2878, 2906, 2935, 2953) send a Booking id with link_type booking, and /bookings/:id looks that number up as a booking request first, so the link can open a different record. Read from the code and not yet reproduced in a browser.",
+   "started": "2026-11-23T04:42:06+02:00",
+   "updated": "2026-11-23T04:42:06+02:00"
   }
  ],
  "blocks": [
@@ -634,7 +781,8 @@
    "end": "2026-11-25T22:00:00+02:00",
    "color": "3",
    "description": "BEFORE: rows F-3 and A-1 are ready for your review.\n\n1. OPEN \"🐛 Attica Loop 1: Bugs\" (claude attach e0506187) and read the F-3 fixes and their tests.\n\n2. OPEN \"🏛️ Attica Loop 2: Architecture\" (claude attach 80057208) and trace one whole event through the swimlane in artifacts/results/how-the-whole-event-moves/.\n\n3. CHECK \"🎨 Attica Loop 3: Design\" (claude attach 3ae8cf95). It starts by itself once F-4 is done. If it is still parked, say: go\n\nOUTCOME: the known bugs are fixed, and you trust the state machines.\nDONE WHEN: rows F-3 and A-1 are ticked, Django passes every test, and the design loop is running.\n\nMAP: /home/molef/Work/attica/artifacts/notes/progress/map.png\nPLAN: /home/molef/Work/attica/plans/route-organizer-loops.md\nattica-block: 4\nprogress-board: block-4",
-   "synced": "136396d008da"
+   "synced": "136396d008da",
+   "finished": true
   },
   {
    "id": "block-18",
@@ -642,22 +790,32 @@
    "kind": "you",
    "minutes": 90,
    "steps": [
-    "F-11",
     "F-12",
+    "F-13",
     "F-15",
-    "F-19"
+    "F-17",
+    "F-19",
+    "F-20",
+    "F-21",
+    "F-25",
+    "F-26",
+    "F-28"
    ],
    "needs": [
     "F-1",
-    "F-8"
+    "F-3",
+    "F-4",
+    "F-8",
+    "F-9"
    ],
    "tentative": false,
    "event_id": "8f74i00h3n027li3702spevb4g",
-   "start": "2026-11-26T20:30:00+02:00",
-   "end": "2026-11-26T22:00:00+02:00",
+   "start": "2026-11-23T17:30:00+02:00",
+   "end": "2026-11-23T18:15:00+02:00",
    "color": "11",
-   "description": "BEFORE: the bug loop has reached rows F-11, F-12, F-15 and F-19.\n\n1. OPEN \"🐛 Attica Loop 1: Bugs\", or run:\nclaude attach e0506187\nRead each row's diff and proof.\n\n2. CHECK F-19: as a ticket buyer, you cannot change or delete another account's vendor, service or booking. With no login, vendor bookings return 401.\n\n3. CHECK F-15: after publish, the organizer sees any accepted request that did not become a booking, and can hold it and publish again.\n\n4. CHECK F-11 and F-12: deleting a published event no longer silently removes its bookings or tickets, and a booking cannot be completed before it starts.\n\nOUTCOME: the rows that must land before booking a venue and before the final test are approved.\nDONE WHEN: rows F-11, F-12, F-15 and F-19 are ticked.\n\nMAP: /home/molef/Work/attica/artifacts/notes/progress/map.png\nPLAN: /home/molef/Work/attica/plans/route-organizer-loops.md\nattica-block: 18",
-   "synced": "923737a87729"
+   "description": "BEFORE: the bug loop has reached the rows the finish line requires.\n\n1. OPEN \"🐛 Attica Loop 1: Bugs\", or run:\nclaude attach e0506187\nRead each row's diff and proof.\n\n2. BEFORE SIGN-UP: F-28, a sign-up cannot claim the role ADMIN.\n\n3. BEFORE CREATE EVENT: F-25, a published event keeps its address.\n\n4. BEFORE BOOKING: F-15 and F-17, publish tells the truth about skipped bookings. F-19, only owners change listings. F-21, request links open the request. F-13, chat follows roles. F-20, the service request form saves.\n\n5. BEFORE THE FINAL TEST: F-12, a booking cannot complete before it starts. F-26, dashboard totals count real bookings.\n\nOUTCOME: every bug row the finish line requires is approved.\nDONE WHEN: F-12, F-13, F-15, F-17, F-19, F-20, F-21, F-25, F-26 and F-28 are ticked.\n\nMAP: /home/molef/Work/attica/artifacts/notes/progress/map.png\nPLAN: /home/molef/Work/attica/plans/route-organizer-loops.md\nattica-block: 18",
+   "synced": "66899ea107d3",
+   "finished": true
   },
   {
    "id": "block-5",
@@ -697,7 +855,8 @@
    "end": "2026-11-28T22:00:00+02:00",
    "color": "5",
    "description": "BEFORE: the design loop's clickable flow is ready, and rows F-2 to F-7 are done.\n\n1. YOU DO: click through the flow: empty slot, quick popover, More options, full editor. Compare it with your drawing, then say yes or name what to change.\n\n2. MERGE, from /home/molef/Work/attica:\ngit worktree add -b loop/organizer /home/molef/Work/attica-loop-organizer loop/bugs\ngit -C /home/molef/Work/attica-loop-organizer merge loop/design\n\n3. THEN START THE ORGANIZER LOOP. It is already open and parked. Open \"🎟️ Attica Loop 4: Organizer\", or run:\nclaude attach dadfd68e\nThen say: go\n\nOUTCOME: an approved calendar flow, and the organizer loop running.\nDONE WHEN: row D-2 has your written yes, and the merge shows no conflicts.\n\nMAP: /home/molef/Work/attica/artifacts/notes/progress/map.png\nPLAN: /home/molef/Work/attica/plans/route-organizer-loops.md\nattica-block: 6\nprogress-board: block-6",
-   "synced": "216b0bc71201"
+   "synced": "216b0bc71201",
+   "finished": true
   },
   {
    "id": "block-7",
@@ -715,8 +874,8 @@
    ],
    "tentative": false,
    "event_id": "k3k7c18ak5pcr4n1mqum2gpc04",
-   "start": "2026-11-29T20:30:00+02:00",
-   "end": "2026-11-29T22:00:00+02:00",
+   "start": "2026-11-23T18:15:00+02:00",
+   "end": "2026-11-23T19:00:00+02:00",
    "color": "2",
    "description": "BEFORE: the organizer loop has finished rows O-1 and O-2.\n\n1. APP CLICKS: open http://localhost:5173, sign up as a brand new organizer, finish onboarding, log out and sign back in.\n\n2. YOU SHOULD SEE: home leads to create event in at most 2 clicks, at desktop and phone widths.\n\n3. YOU DO: say yes in the organizer loop, or name what is wrong.\n\nOUTCOME: a new organizer gets in and finds their work.\nDONE WHEN: rows O-1 and O-2 are ticked.\n\nMAP: /home/molef/Work/attica/artifacts/notes/progress/map.png\nPLAN: /home/molef/Work/attica/plans/route-organizer-loops.md\nattica-block: 7\nprogress-board: block-7",
    "synced": "10a1ff7aaba0"
@@ -737,8 +896,8 @@
    ],
    "tentative": false,
    "event_id": "l71p01dvoua5sao2bblpsqdh20",
-   "start": "2026-11-30T20:30:00+02:00",
-   "end": "2026-11-30T22:00:00+02:00",
+   "start": "2026-11-25T17:30:00+02:00",
+   "end": "2026-11-25T18:15:00+02:00",
    "color": "2",
    "description": "BEFORE: the organizer loop has finished row O-3.\n\n1. APP CLICKS: as an organizer, click an empty calendar slot, fill the popover, choose More options and complete the editor.\n\n2. CHECK: compare clicks and seconds with the old wizard's numbers in artifacts/results/how-much-friction-event-creation-has/README.md.\n\n3. YOU DO: say yes in the organizer loop, or name what is wrong.\n\nOUTCOME: an event is created from the calendar.\nDONE WHEN: row O-3 is ticked.\n\nMAP: /home/molef/Work/attica/artifacts/notes/progress/map.png\nPLAN: /home/molef/Work/attica/plans/route-organizer-loops.md\nattica-block: 8\nprogress-board: block-8",
    "synced": "18159771a61e"
@@ -760,8 +919,8 @@
    ],
    "tentative": false,
    "event_id": "vsfmmqo8s11qv0gdmul27usu2c",
-   "start": "2026-12-01T20:30:00+02:00",
-   "end": "2026-12-01T22:00:00+02:00",
+   "start": "2026-11-25T18:15:00+02:00",
+   "end": "2026-11-25T19:00:00+02:00",
    "color": "2",
    "description": "BEFORE: the organizer loop has finished rows P-1 and P-2.\n\n1. APP CLICKS: as the organizer, request a venue and an artist for 200 guests. Then, in a second Chrome profile, log in as each provider and accept.\n\n2. YOU SHOULD SEE: each provider sees the real guest count, and the organizer sees each request become confirmed.\n\n3. YOU DO: say yes in the organizer loop, or name what is wrong.\n\nOUTCOME: a venue and an artist are booked from their own logins.\nDONE WHEN: rows P-1 and P-2 are ticked.\n\nMAP: /home/molef/Work/attica/artifacts/notes/progress/map.png\nPLAN: /home/molef/Work/attica/plans/route-organizer-loops.md\nattica-block: 9\nprogress-board: block-9",
    "synced": "0e76f3562615"
@@ -780,8 +939,8 @@
    ],
    "tentative": false,
    "event_id": "l2dvm8rqk8jc9b6dpqh39al264",
-   "start": "2026-12-02T20:30:00+02:00",
-   "end": "2026-12-02T22:00:00+02:00",
+   "start": "2026-11-27T17:30:00+02:00",
+   "end": "2026-11-27T19:00:00+02:00",
    "color": "2",
    "description": "BEFORE: the organizer loop has finished rows P-3 and P-4.\n\n1. APP CLICKS: book a service provider and accept from their login. Publish the event. Then log in as a ticket buyer, open the event and reserve a ticket.\n\n2. YOU SHOULD SEE: the ticket on the buyer's dashboard, and the reserved count on the organizer's event. No payment is taken.\n\n3. YOU DO: say yes in the organizer loop, or name what is wrong.\n\nOUTCOME: all the event's parties are connected.\nDONE WHEN: rows P-3 and P-4 are ticked.\n\nMAP: /home/molef/Work/attica/artifacts/notes/progress/map.png\nPLAN: /home/molef/Work/attica/plans/route-organizer-loops.md\nattica-block: 10\nprogress-board: block-10",
    "synced": "fcac8125c78e"
@@ -799,8 +958,8 @@
    ],
    "tentative": false,
    "event_id": "2iidcva47fahn189dklkl9pp9s",
-   "start": "2026-12-03T20:30:00+02:00",
-   "end": "2026-12-03T22:00:00+02:00",
+   "start": "2026-11-30T17:30:00+02:00",
+   "end": "2026-11-30T19:00:00+02:00",
    "color": "10",
    "description": "BEFORE: the organizer loop has finished row E-1.\n\n1. YOU DO: watch the whole-event test pass, then run the same event once by hand as all five parties.\n\n2. THEN START THE FRICTION LOOP. It is already open and parked. Open \"✨ Attica Loop 5: Friction\", or run:\nclaude attach 61d8c70d\nThen say: go\n\nOUTCOME: one organizer's whole event works, proved by test and by hand.\nDONE WHEN: row E-1 is ticked, and the ranked friction list exists.\n\nMAP: /home/molef/Work/attica/artifacts/notes/progress/map.png\nPLAN: /home/molef/Work/attica/plans/route-organizer-loops.md\nattica-block: 11\nprogress-board: block-11",
    "synced": "43ef1fa4ac21"
@@ -819,8 +978,8 @@
    ],
    "tentative": false,
    "event_id": "fjkhpn3af4gepd2mojko64vm64",
-   "start": "2026-12-04T20:30:00+02:00",
-   "end": "2026-12-04T22:00:00+02:00",
+   "start": "2026-12-02T17:30:00+02:00",
+   "end": "2026-12-02T18:15:00+02:00",
    "color": "6",
    "description": "BEFORE: the friction loop has offered 2 or 3 simpler versions of the worst moment.\n\n1. OPEN the friction loop's session.\n\n2. YOU DO: create one event with each version as if you were busy. Pick the one that needs the least thought.\n\n3. AFTER IT BUILDS: compare screens, clicks, questions and seconds, then keep the round or set it aside.\n\nOUTCOME: one moment of friction removed, with the numbers to show it.\nDONE WHEN: the round is recorded in artifacts/results/how-much-friction-event-creation-has/rounds.md.\n\nMAP: /home/molef/Work/attica/artifacts/notes/progress/map.png\nPLAN: /home/molef/Work/attica/plans/route-organizer-loops.md\nattica-block: 12\nprogress-board: block-12",
    "synced": "07ea5ba8d3af"
@@ -839,8 +998,8 @@
    ],
    "tentative": false,
    "event_id": "9ski6f554m3158t7to0b69kq3g",
-   "start": "2026-12-05T20:30:00+02:00",
-   "end": "2026-12-05T22:00:00+02:00",
+   "start": "2026-12-02T18:15:00+02:00",
+   "end": "2026-12-02T19:00:00+02:00",
    "color": "6",
    "description": "BEFORE: the friction loop has offered this round's simpler versions.\n\n1. OPEN the friction loop's session.\n\n2. YOU DO: try each version as if you were busy, and pick the one that needs the least thought.\n\n3. AFTER IT BUILDS: compare the four measures, then keep the round or set it aside.\n\nOUTCOME: the next worst moment of friction is removed.\nDONE WHEN: the round is recorded in artifacts/results/how-much-friction-event-creation-has/rounds.md.\n\nMAP: /home/molef/Work/attica/artifacts/notes/progress/map.png\nPLAN: /home/molef/Work/attica/plans/route-organizer-loops.md\nattica-block: 13\nprogress-board: block-13",
    "synced": "8c2df85f7c94"
@@ -859,8 +1018,8 @@
    ],
    "tentative": false,
    "event_id": "tdvmn45ek6k8d1htmloobnook8",
-   "start": "2026-12-06T20:30:00+02:00",
-   "end": "2026-12-06T22:00:00+02:00",
+   "start": "2026-12-04T17:30:00+02:00",
+   "end": "2026-12-04T18:15:00+02:00",
    "color": "6",
    "description": "BEFORE: the friction loop has offered this round's simpler versions. If its stop rule has already been met, skip this block.\n\n1. OPEN the friction loop's session.\n\n2. YOU DO: try each version as if you were busy, and pick the one that needs the least thought.\n\n3. AFTER IT BUILDS: compare the four measures, then keep the round or set it aside.\n\nOUTCOME: the next worst moment of friction is removed.\nDONE WHEN: the round is recorded in artifacts/results/how-much-friction-event-creation-has/rounds.md.\n\nMAP: /home/molef/Work/attica/artifacts/notes/progress/map.png\nPLAN: /home/molef/Work/attica/plans/route-organizer-loops.md\nattica-block: 14\nprogress-board: block-14",
    "synced": "68fea973f669"
@@ -879,8 +1038,8 @@
    ],
    "tentative": false,
    "event_id": "b8n6gl5kseun9fud06lub3l9ks",
-   "start": "2026-12-07T20:30:00+02:00",
-   "end": "2026-12-07T22:00:00+02:00",
+   "start": "2026-12-04T18:15:00+02:00",
+   "end": "2026-12-04T19:00:00+02:00",
    "color": "6",
    "description": "BEFORE: the friction loop has offered this round's simpler versions. If its stop rule has already been met, skip this block.\n\n1. OPEN the friction loop's session.\n\n2. YOU DO: try each version as if you were busy, and pick the one that needs the least thought.\n\n3. AFTER IT BUILDS: compare the four measures, then keep the round or set it aside.\n\nOUTCOME: the next worst moment of friction is removed.\nDONE WHEN: the round is recorded in artifacts/results/how-much-friction-event-creation-has/rounds.md.\n\nMAP: /home/molef/Work/attica/artifacts/notes/progress/map.png\nPLAN: /home/molef/Work/attica/plans/route-organizer-loops.md\nattica-block: 15\nprogress-board: block-15",
    "synced": "7153274b45eb"
@@ -899,8 +1058,8 @@
    ],
    "tentative": false,
    "event_id": "o7m0024j8dqg76ptpvau42m1q4",
-   "start": "2026-12-08T20:30:00+02:00",
-   "end": "2026-12-08T22:00:00+02:00",
+   "start": "2026-12-07T17:30:00+02:00",
+   "end": "2026-12-07T19:00:00+02:00",
    "color": "6",
    "description": "BEFORE: the friction loop has offered this round's simpler versions. If its stop rule has already been met, skip this block.\n\n1. OPEN the friction loop's session.\n\n2. YOU DO: try each version as if you were busy, and pick the one that needs the least thought.\n\n3. AFTER IT BUILDS: compare the four measures, then keep the round or set it aside. This is the last round.\n\nOUTCOME: the create-event flow is measurably simpler than the old wizard.\nDONE WHEN: the loop's stop rule is met and row R-1 is ticked.\n\nMAP: /home/molef/Work/attica/artifacts/notes/progress/map.png\nPLAN: /home/molef/Work/attica/plans/route-organizer-loops.md\nattica-block: 16\nprogress-board: block-16",
    "synced": "f8e5d00141f4"
@@ -916,8 +1075,8 @@
    ],
    "tentative": false,
    "event_id": "spvp3uedqe04gab1l2hlg9p450",
-   "start": "2026-12-09T20:30:00+02:00",
-   "end": "2026-12-09T22:00:00+02:00",
+   "start": "2026-12-09T17:30:00+02:00",
+   "end": "2026-12-09T19:00:00+02:00",
    "color": "7",
    "description": "BEFORE: all 18 finish-line rows and row R-1 are done.\n\n1. PASTE into a new Claude Code session opened at /home/molef/Work/attica:\n/drip-execute-plan --request Follow step 7 of /home/molef/Work/attica/plans/route-organizer-loops.md to its end, exactly as written there.\n\n2. IT DOES: writes the retrospective and the prompt for the next route: tours, profile, posts, your harness and Stripe test payment.\n\n3. YOU DO: walk the retrospective with /drip-retro, then explain the whole event without notes.\n\nOUTCOME: you can defend what was built, and the next stretch is planned.\nDONE WHEN: you have explained it without notes and the next route's prompt exists.\n\nMAP: /home/molef/Work/attica/artifacts/notes/progress/map.png\nPLAN: /home/molef/Work/attica/plans/route-organizer-loops.md\nattica-block: 17\nprogress-board: block-17",
    "synced": "d6c2969d9f7a",
@@ -979,7 +1138,8 @@
       "F-12",
       "F-20",
       "F-21",
-      "F-23"
+      "F-23",
+      "F-38"
      ]
     },
     {
@@ -1023,14 +1183,16 @@
     "F-15",
     "F-16",
     "F-17",
-    "F-18",
     "F-19",
-    "F-22",
-    "F-24",
     "F-25",
+    "F-22",
     "F-26",
     "F-27",
-    "F-28"
+    "F-28",
+    "F-31",
+    "D-3",
+    "D-4",
+    "F-37"
    ]
   }
  ],
@@ -1040,13 +1202,20 @@
   "The whole event drawn from the code",
   "An approved calendar design",
   "The whole event working",
-  "Create-event measurably simpler"
+  "Create-event measurably simpler",
+  "Any logged-in account can read every vendor booking and booking request, because vendors/views.py returns all rows to any login. A ticket buyer with none of their own read 5 of 5 bookings and 3 of 3 requests on the database copy.",
+  "A logged-in account without the service provider role that posts a valid new service gets a 500, because ServiceViewSet.perform_create in vendors/views.py raises permissions.PermissionDenied, a name that does not exist. No service is saved.",
+  "The screen at /profile/update sends its save to /api/vendors/<id>/, which has no route, and its catch hides the failure. The working route is /api/vendors/vendors/<id>/. See frontend/src/VendorProfileEdit.jsx:24.",
+  "The Send Request box on a service page posts to /api/services/<id>/request-book/ at frontend/src/RequestToBook2.jsx:7, which has no route, with no login header, and shows nothing when it fails. The nearest real route, /api/vendors/services/<id>/request-book/, answers 201 without saving anything (vendors/views.py RequestToBookAPIView).",
+  "The site navigation covers the wizard header, so the Booking Summary button cannot be clicked on steps 3, 4, 5, 6 and 8, measured at 1280x720 and 1920x1080 with elementFromPoint. Step 7 is the only step where it works.",
+  "Six notification sites in backend/main/scheduling/services.py (lines 1245, 2791, 2878, 2906, 2935, 2953) send a Booking id with link_type booking, and /bookings/:id looks that number up as a booking request first, so the link can open a different record. Read from the code and not yet reproduced in a browser.",
+  "The Request Booking button on a vendor profile (frontend/src/VendorProfile.jsx:231) stays hidden by the owner's decision on 2026-11-23, because it creates chat bookings and scheduling is the booking system that survives. Only 4 of the 7 vendors with an owner have a bookable listing on the database copy."
  ],
  "brief": {
   "outcome": "One organizer runs a whole event with all five parties",
   "bars": "The E-1 test passes by 2 December, and the friction loop meets its stop rule by 7 December",
-  "may_decide": "Reversible choices with a recommended default, inside artifacts/notes/progress/prompts/shared-rules.md",
-  "must_ask": "Any commit, merge or push; anything deleted; a migration or write on the main database; a permission change that could lock out a real role; a step whose proof cannot be met",
+  "may_decide": "Reversible choices with a recommended default: take the recommended option, commit a proved row on the loop's own branch, and record it in artifacts/notes/progress/decisions.md",
+  "must_ask": "Any merge or push; anything deleted; a migration or write on the main database; a permission change that could lock out a real role; a contradiction of the owner's three decisions; two sources disagreeing on a result; a secret or private data; a step whose proof cannot be met; a new row on the board; a design the owner judges by using it",
   "stop_when": "All of a session's steps are done, or every remaining step is waiting on the owner"
  },
  "questions": [
@@ -1232,8 +1401,10 @@
    "holds": "F-22",
    "default": "leave .env.example unchanged",
    "by": "bug",
-   "state": "open",
-   "asked": "2026-11-22T19:15:24+02:00"
+   "state": "answered",
+   "asked": "2026-11-22T19:15:24+02:00",
+   "answer": "Rotated. The owner revoked the Sentry token ending 9ea1 in the Sentry account and cleared SENTRY_DSN and SENTRY_AUTH_TOKEN in .env.example on 2026-11-23. No replacement token is needed, because nothing in Attica reads it.",
+   "answered": "2026-11-23T04:42:49+02:00"
   },
   {
    "id": 18,
@@ -1241,8 +1412,477 @@
    "holds": "F-3",
    "default": "wait for the owner",
    "by": "bug",
-   "state": "open",
-   "asked": "2026-11-22T20:30:16+02:00"
+   "state": "answered",
+   "asked": "2026-11-22T20:30:16+02:00",
+   "answer": "Yes to F-3's diff and proof, including the test for another organizer's draft changing from 403 to 404. This yes covers F-3 only. Given by the owner in the Loop 5 session.",
+   "answered": "2026-11-22T20:56:20+02:00"
+  },
+  {
+   "id": 19,
+   "question": "F-11: yes to this diff and proof? Deleting an event that has any ticket or booking now returns 409 and removes nothing; an event with neither still deletes. 8 tests pass, Django 94 of 94, browser 21 passed and 1 skipped. transitions.md is unedited and its script was not rerun. Open requests on a deleted event are new row F-28.",
+   "holds": "F-11",
+   "default": "wait for the owner",
+   "by": "bug",
+   "state": "answered",
+   "asked": "2026-11-22T20:55:38+02:00",
+   "answer": "Yes to F-11's diff and proof. The question names F-28 for open requests on a deleted event, but the row that covers them is F-29, and F-28 is the sign-up admin row. This yes covers F-11 only. Given by the owner in the Loop 5 session.",
+   "answered": "2026-11-22T20:57:12+02:00"
+  },
+  {
+   "id": 20,
+   "question": "D-2: yes to the clickable calendar flow with all provider paths? https://claude.ai/artifact/AuXqcBhFSgK2DM9kWtUaxB . Field map: artifacts/notes/the-design-system/where-every-wizard-field-goes.md, 33 fields, 0 unplaced, 37 logic checks.",
+   "holds": "D-2",
+   "default": "wait for the owner",
+   "by": "design",
+   "state": "answered",
+   "asked": "2026-11-22T20:56:17+02:00",
+   "answer": "Yes to the clickable calendar flow with all provider paths, version 1795373743-1f36. The owner wrote Yes in the design session on 2026-11-23.",
+   "answered": "2026-11-23T02:17:52+02:00"
+  },
+  {
+   "id": 21,
+   "question": "F-28: yes to this diff and proof? Sign-up now accepts only the five public roles: ADMIN and every other name return 400 and create no user or role. One, several or no public roles still work. Django 100 of 100, browser 21 passed and 1 skipped, and the main database has 0 users holding a role outside the five.",
+   "holds": "F-28",
+   "default": "wait for the owner",
+   "by": "bug",
+   "state": "answered",
+   "asked": "2026-11-22T21:02:49+02:00",
+   "answer": "Yes to F-28's diff and proof. Given by the owner in the Loop 1 session on 2026-11-23, choosing all ten built rows and then F-27. This yes covers F-28 only.",
+   "answered": "2026-11-23T02:28:40+02:00"
+  },
+  {
+   "id": 22,
+   "question": "F-12: yes to this diff and proof? A provider marking a booking complete before its start now gets 400 and the booking stays as it was; a started or ended booking still completes. 5 tests pass, Django 105 of 105, browser 21 passed and 1 skipped. The Mark as Complete button still shows early and displays that error. transitions.md is unedited and its script was not rerun.",
+   "holds": "F-12",
+   "default": "wait for the owner",
+   "by": "bug",
+   "state": "answered",
+   "asked": "2026-11-22T21:19:18+02:00",
+   "answer": "Yes to F-12's diff and proof. Given by the owner in the Loop 1 session on 2026-11-23, choosing all ten built rows and then F-27. This yes covers F-12 only.",
+   "answered": "2026-11-23T02:28:40+02:00"
+  },
+  {
+   "id": 23,
+   "question": "F-15: yes to this diff and proof? The review screen now lists accepted requests that publish did not book, with a Hold button, and publishing again books them. Paths: frontend/src/ListingReview.jsx frontend/tests/e2e/publish-skipped-requests.spec.ts. Proof: the new browser test failed before the change and passes after it, browser suite 22 passed and 1 skipped, Django 105 of 105.",
+   "holds": "F-15",
+   "default": "wait for the owner",
+   "by": "bug",
+   "state": "answered",
+   "asked": "2026-11-22T21:46:26+02:00",
+   "answer": "Yes to F-15's diff and proof. Given by the owner in the Loop 1 session on 2026-11-23, choosing all ten built rows and then F-27. This yes covers F-15 only.",
+   "answered": "2026-11-23T02:28:40+02:00"
+  },
+  {
+   "id": 24,
+   "question": "F-19: yes to this diff and proof? A stranger now gets 403 changing or deleting a vendor, service, post, vendor booking or booking request, the owner and admins still can, and a no-login bookings list returns 401. Before this, a logged-in stranger could delete a whole vendor. Paths: backend/main/vendors/permissions.py backend/main/vendors/views.py backend/main/vendors/tests.py. Proof: 10 new tests failed before and pass after, Django 115 of 115, browser 22 passed and 1 skipped. Named gap: 132 of 139 vendors and 9 of 12 services have no owner on the copy, so only staff can change those. Logged-in reads of all vendor bookings stay open as F-31.",
+   "holds": "F-19",
+   "default": "wait for the owner",
+   "by": "bug",
+   "state": "answered",
+   "asked": "2026-11-22T22:12:42+02:00",
+   "answer": "Yes to F-19's diff and proof. Given by the owner in the Loop 1 session on 2026-11-23, choosing all ten built rows and then F-27. This yes covers F-19 only.",
+   "answered": "2026-11-23T02:28:40+02:00"
+  },
+  {
+   "id": 25,
+   "question": "F-20: yes to this diff and proof? The form at /services/:id/request no longer posts to the missing route. It now says it cannot send booking requests, that nothing was sent, and links to booking inside an event. It takes the row's 'told why it cannot' path because 0 of 12 services belong to a vendor with a scheduling listing. Paths: frontend/src/RequestToBook.jsx frontend/tests/e2e/service-request-form.spec.ts. Proof: the new browser test failed before and passes after, browser 23 passed and 1 skipped, Django 115 of 115. Named gap: no screen links to this form today, and the Send Request box people can reach is F-34.",
+   "holds": "F-20",
+   "default": "wait for the owner",
+   "by": "bug",
+   "state": "answered",
+   "asked": "2026-11-22T22:37:57+02:00",
+   "answer": "Yes to F-20's diff and proof. Given by the owner in the Loop 1 session on 2026-11-23, choosing all ten built rows and then F-27. This yes covers F-20 only.",
+   "answered": "2026-11-23T02:28:40+02:00"
+  },
+  {
+   "id": 26,
+   "question": "F-21: yes to this diff and proof? Notification and Booking Summary links now open the request instead of the home page, and someone with no access is told so. The row grew by two fixes it needed: the drawer was trapped inside the step 7 footer so its links could not be clicked, and reaching it exposed a checkout loop of 319 hold requests in 6 seconds, now 1. Paths: frontend/src/App.jsx frontend/src/BookingRequestPage.jsx frontend/src/components/booking/EventBookingSummaryDrawer.jsx frontend/tests/e2e/request-links.spec.ts. Proof: the 4 link tests failed before and pass after, browser 28 passed and 1 skipped, Django 115 of 115. Named gap: the Booking Summary button is still covered on steps 3, 4, 5, 6 and 8 (F-36).",
+   "holds": "F-21",
+   "default": "wait for the owner",
+   "by": "bug",
+   "state": "answered",
+   "asked": "2026-11-22T23:10:23+02:00",
+   "answer": "Yes to F-21's diff and proof. Given by the owner in the Loop 1 session on 2026-11-23, choosing all ten built rows and then F-27. This yes covers F-21 only.",
+   "answered": "2026-11-23T02:28:40+02:00"
+  },
+  {
+   "id": 27,
+   "question": "F-23: yes to this diff and proof? is_draft can no longer be set through the event API, so it only changes when an event is published. Paths: backend/main/events/serializer.py backend/main/events/test_draft_flag.py. Proof: 4 of 5 new tests failed before and all 5 pass after, Django 120 of 120, browser 28 passed and 1 skipped. A rerun of prove-every-transition.py on a private copy reads works for 'published → published with is_draft true'. transitions.md is unchanged because it belongs to the architecture loop. That rerun also shows two false alarms the architecture loop should fix in its script: direct publish clones event 37, dated 2026-04-14, which F-3 now refuses, and 'completed → cancelled' tries to finish a future booking, which F-12 now refuses. Checked by hand on the copy, a finished booking still refuses cancel with 400.",
+   "holds": "F-23",
+   "default": "wait for the owner",
+   "by": "bug",
+   "state": "answered",
+   "asked": "2026-11-22T23:47:03+02:00",
+   "answer": "Yes to F-23's diff and proof. Given by the owner in the Loop 1 session on 2026-11-23, choosing all ten built rows and then F-27. This yes covers F-23 only.",
+   "answered": "2026-11-23T02:28:40+02:00"
+  },
+  {
+   "id": 28,
+   "question": "F-13: which way should chat choose the vendor side? Only that side can accept, decline or counter a bid (chat/views.py:201-205). Moving straight to roles takes 14 of 16 vendor accounts off it, because they hold no role. Recommended: any provider role puts an account on the vendor side, and an account with no role keeps using user_type until the 52 role-less accounts are backfilled. That loses 0 vendor accounts, adds 26, and leaves both existing rooms unchanged. Other choice: backfill the 52 accounts in the main database first, then read roles only.",
+   "holds": "F-13",
+   "default": "leave chat on user_type and change nothing",
+   "by": "bug",
+   "state": "answered",
+   "asked": "2026-11-23T00:19:13+02:00",
+   "answer": "Roles first. Any provider role puts an account on the vendor side, and an account with no role keeps using user_type until the role-less accounts are backfilled. Given by the owner in the Loop 1 session on 2026-11-23.",
+   "answered": "2026-11-23T03:09:07+02:00"
+  },
+  {
+   "id": 29,
+   "question": "F-14: yes to this diff and proof? The worker expire_and_materialize now adds missing availability slots 90 days ahead on each cycle and leaves existing slots alone, so a slot a provider closed stays closed. Paths: backend/main/scheduling/management/commands/expire_and_materialize.py backend/main/scheduling/services.py (F-14 hunks only, because F-12 is uncommitted in the same file) backend/main/scheduling/test_maintenance_worker.py runbook/preparing-the-data/seeding-and-resetting-data.md. Proof: 4 of 5 new tests failed or errored before and all 5 pass after, Django 125 of 125, browser 28 passed and 1 skipped, the real worker added 32 slots on the database copy and stopped cleanly, and an idle cycle takes 0.67 seconds. Named gap: nothing starts this worker, so slots extend only while someone runs it.",
+   "holds": "F-14",
+   "default": "wait for the owner",
+   "by": "bug",
+   "state": "answered",
+   "asked": "2026-11-23T00:44:38+02:00",
+   "answer": "Yes to F-14's diff and proof. Given by the owner in the Loop 1 session on 2026-11-23, choosing all ten built rows and then F-27. This yes covers F-14 only.",
+   "answered": "2026-11-23T02:28:40+02:00"
+  },
+  {
+   "id": 30,
+   "question": "F-16: yes to this diff and proof? A buyer deleting a paid ticket now gets 409 and the ticket stays. A ticket for quantity 0 now gets 400, on create and on edit. A reserved ticket can still be deleted. Paths: backend/main/tickets/serializers.py backend/main/tickets/views.py backend/main/tickets/tests.py. Proof: 3 of 6 new tests failed before and all 6 pass after (the other 3 guard behaviour that must not change), Django 131 of 131, browser 28 passed and 1 skipped. Named gap: the check is in the ticket API only, so the Django admin or deleting the buyer's account can still remove a paid ticket.",
+   "holds": "F-16",
+   "default": "wait for the owner",
+   "by": "bug",
+   "state": "answered",
+   "asked": "2026-11-23T01:18:35+02:00",
+   "answer": "Yes to F-16's diff and proof. Given by the owner in the Loop 1 session on 2026-11-23, choosing all ten built rows and then F-27. This yes covers F-16 only.",
+   "answered": "2026-11-23T02:28:40+02:00"
+  },
+  {
+   "id": 31,
+   "question": "O-1: pieces 1 to 5 are built on loop/organizer and its browser tests pass. After your yes on F-28 in Loop 1, may I have your merge of loop/bugs into loop/organizer, so I can prove ADMIN is refused and bring the row for your yes?",
+   "holds": "O-1",
+   "default": "wait for F-28 and the owner's merge",
+   "by": "org",
+   "state": "answered",
+   "asked": "2026-11-23T01:26:27+02:00",
+   "answer": "Commit O-1's work so far on loop/organizer now, by named paths only, so the owner's merge of loop/bugs is not refused over frontend/src/App.jsx. This is not a yes to row O-1: keep O-1 not done and do not tick its outcomes. The owner runs the merge after F-28 is committed on loop/bugs. If it conflicts in App.jsx, resolve it and show the owner the result. Then prove ADMIN is refused and bring O-1 for the owner's yes. Given by the owner in the Loop 5 session.",
+   "answered": "2026-11-23T02:30:57+02:00"
+  },
+  {
+   "id": 32,
+   "question": "F-17: yes to this diff and proof? The publish box now labels an accepted provider with no live hold, or with a deposit still owed, as 'Will not be booked' and says why. A provider with a live hold stays Confirmed. Paths: frontend/src/ListingReview.jsx (F-17 hunks only, because F-15 is uncommitted in the same file) frontend/tests/e2e/review-booking-state.spec.ts. Proof: the no-hold test failed before and passes after, the held test passes both ways, browser 30 passed and 1 skipped, Django 131 of 131. Named gap: the deposit-owed case uses the same check and has no browser test of its own.",
+   "holds": "F-17",
+   "default": "wait for the owner",
+   "by": "bug",
+   "state": "answered",
+   "asked": "2026-11-23T01:53:51+02:00",
+   "answer": "Yes to F-17's diff and proof. Given by the owner in the Loop 1 session on 2026-11-23, choosing all ten built rows and then F-27. This yes covers F-17 only.",
+   "answered": "2026-11-23T02:28:40+02:00"
+  },
+  {
+   "id": 33,
+   "question": "F-25: yes to this diff and proof? Publishing now saves the step 4 address on the event, and the event page and event card show it in place of Venue TBD. Paths: backend/main/events/views.py backend/main/events/test_publish_address.py frontend/src/EventCard.jsx frontend/src/EventListingPage.jsx frontend/tests/e2e/published-address.spec.ts. Proof: 4 of 7 new Django tests and the browser test failed before and all pass after, Django 138 of 138, browser 31 passed and 1 skipped. Named gaps: 5 published events on the database copy lost their address before this fix and stay empty until republished or backfilled in the main database; the map coordinates are still not saved on the event; the Events page search does not match this address.",
+   "holds": "F-25",
+   "default": "wait for the owner",
+   "by": "bug",
+   "state": "answered",
+   "asked": "2026-11-23T02:39:35+02:00",
+   "answer": "Yes to F-25's diff and proof. Given by the owner in the Loop 1 session on 2026-11-23. This yes covers F-25 only.",
+   "answered": "2026-11-23T02:42:29+02:00"
+  },
+  {
+   "id": 34,
+   "question": "O-1: yes to this diff and proof? A new organizer signs up, finishes onboarding with their name saved, and signs back in, on the new design, with the unsourced quote removed. At merge 4db8403: Django 144 of 144, 3 sign-up browser tests in 3 of 3 runs, ADMIN sign-up returns 400 with no account, 18 other browser tests pass. Screens: artifacts/results/can-a-new-organizer-sign-up/README.md. Commit 34b5989 holds the work, and one test file change is uncommitted until your yes.",
+   "holds": "O-1",
+   "default": "wait for the owner",
+   "by": "org",
+   "state": "answered",
+   "asked": "2026-11-23T02:46:48+02:00",
+   "answer": "Yes to O-1's diff and proof at merge 4db8403. Given by the owner in the Loop 4 session on 2026-11-23.",
+   "answered": "2026-11-23T02:49:28+02:00"
+  },
+  {
+   "id": 35,
+   "question": "D-3: yes to the start-to-finish storyboard? 17 linked screens on the Start to finish page of https://claude.ai/artifact/AuXqcBhFSgK2DM9kWtUaxB , version 1795395210-ae59.",
+   "holds": "D-3",
+   "default": "wait for the owner",
+   "by": "design",
+   "state": "answered",
+   "asked": "2026-11-23T02:54:15+02:00",
+   "answer": "Change first: replace the 17-screen storyboard with one clickable workspace. The owner wrote Yes to the recommended workspace-now option in the design session on 2026-11-23.",
+   "answered": "2026-11-23T03:11:34+02:00"
+  },
+  {
+   "id": 36,
+   "question": "F-26: yes to this diff and proof? The organizer dashboard's Pending Responses, Confirmed and Total Bookings cards now count marketplace requests and bookings, and clicking a card opens the tab that lists them. For test_organizer the cards read 2, 2 and 7, where they read 0, 0 and 0. Paths: frontend/src/EventOrganizerDashboard.jsx frontend/tests/e2e/dashboard-totals.spec.ts. Proof: the new browser test failed before and passes after, browser 32 passed and 1 skipped, Django 138 of 138. Definitions to check: Total counts every request or booking once, so its 7 includes 1 declined and 1 withdrawn request. Pending counts requests waiting on the provider, so 1 counter-proposal waiting on the organizer is not in it.",
+   "holds": "F-26",
+   "default": "wait for the owner",
+   "by": "bug",
+   "state": "answered",
+   "asked": "2026-11-23T03:06:00+02:00",
+   "answer": "Yes to F-26's diff and proof, including the card definitions shown. Given by the owner in the Loop 1 session on 2026-11-23. This yes covers F-26 only.",
+   "answered": "2026-11-23T03:08:14+02:00"
+  },
+  {
+   "id": 37,
+   "question": "D-4: yes to the new navigation bar? Navigation page of https://claude.ai/artifact/AuXqcBhFSgK2DM9kWtUaxB , version 1795395860-f990. Yes sends it to Loop 4 to build in O-2.",
+   "holds": "D-4",
+   "default": "wait for the owner",
+   "by": "design",
+   "state": "answered",
+   "asked": "2026-11-23T03:09:28+02:00",
+   "answer": "Yes to the new navigation bar, version 1795395860-f990, and to replacing the gradient mark and coral before launch. The owner wrote Yes in the design session on 2026-11-23.",
+   "answered": "2026-11-23T03:11:26+02:00"
+  },
+  {
+   "id": 38,
+   "question": "F-13: yes to this diff and proof? Chat now picks the vendor side from roles, and an account with no role keeps using user_type. The provider dashboard label comes from roles. Paths: backend/main/chat/views.py backend/main/chat/test_role_sides.py frontend/src/ProviderDashboard.jsx frontend/tests/e2e/provider-role-label.spec.ts. Proof: 7 of 10 new chat tests and all 3 label tests failed before and pass after, Django 148 of 148, browser 35 passed and 1 skipped. On the database copy the vendor side goes from 16 to 42 accounts, 0 lost and 26 gained, and both existing rooms are unchanged. The proof line for the Request Booking button is not met, by the owner's decision on 2026-11-23 to keep it hidden because it creates chat bookings; F-39 covers rebuilding it on scheduling.",
+   "holds": "F-13",
+   "default": "wait for the owner",
+   "by": "bug",
+   "state": "answered",
+   "asked": "2026-11-23T03:15:28+02:00",
+   "answer": "Yes to F-13's diff and proof, with the Request Booking proof line left unmet by the owner's decision to keep that button hidden. Given by the owner in the Loop 1 session on 2026-11-23. This yes covers F-13 only.",
+   "answered": "2026-11-23T03:18:49+02:00"
+  },
+  {
+   "id": 39,
+   "question": "F-38: yes to this diff and proof? Total Bookings now leaves out declined and withdrawn requests, reading 5 for test_organizer where F-26 read 7. Pending Responses and Confirmed still read 2 and 2. Paths: frontend/src/EventOrganizerDashboard.jsx frontend/tests/e2e/dashboard-totals.spec.ts. Proof: the new browser test failed before and passes after, browser 36 passed and 1 skipped, Django 148 of 148. Open definition: expired requests still count in the total, because the row names only declined and withdrawn. The database copy holds 21 expired requests across 3 organizers.",
+   "holds": "F-38",
+   "default": "wait for the owner",
+   "by": "bug",
+   "state": "answered",
+   "asked": "2026-11-23T03:40:44+02:00",
+   "answer": "Yes to F-38's diff and proof, with expired requests still counted in the total. Then build F-31. Given by the owner in the Loop 1 session on 2026-11-23. This yes covers F-38 only.",
+   "answered": "2026-11-23T03:43:12+02:00"
+  },
+  {
+   "id": 40,
+   "question": "D-3: yes to the one-panel create event workspace at canvas version 1795398261-03e8?",
+   "holds": "D-3",
+   "default": "wait for the owner",
+   "by": "design",
+   "state": "answered",
+   "asked": "2026-11-23T03:46:46+02:00",
+   "answer": "Yes to the one-panel create event workspace at canvas version 1795398261-03e8. The owner wrote yes in the design session on 2026-11-23; tablet and keyboard get checked during the build.",
+   "answered": "2026-11-23T03:50:41+02:00"
+  },
+  {
+   "id": 41,
+   "question": "F-31: yes to this diff and proof? A logged-in account now sees only the vendor bookings and booking requests it made or that sit on a service it owns, and admins still see all. Opening someone else's record returns 403. Paths: backend/main/vendors/permissions.py backend/main/vendors/views.py backend/main/vendors/tests.py. Proof: 4 of 6 new tests failed before and all 6 pass after, Django 154 of 154, browser 36 passed and 1 skipped, and the ticket buyer that read 5 of 5 bookings and 3 of 3 requests on the database copy now reads 0 of each. No screen calls these two endpoints, so no real role loses a page.",
+   "holds": "F-31",
+   "default": "wait for the owner",
+   "by": "bug",
+   "state": "answered",
+   "asked": "2026-11-23T03:48:02+02:00",
+   "answer": "Yes to F-31's diff and proof. The owner also told this loop on 2026-11-23 to make its own judgement calls in place of asking. Given in the Loop 1 session.",
+   "answered": "2026-11-23T03:50:01+02:00"
+  },
+  {
+   "id": 42,
+   "question": "F-27: fix it now or park it? Deleting a published draft deletes the accepted requests still linked to it. The backlog says to fix it before merging loop/bugs or loop/organizer, which both contain commit 4ffe455.",
+   "holds": "F-27",
+   "default": "wait for the owner; do not start F-27",
+   "by": "bug",
+   "state": "answered",
+   "asked": "2026-11-23T04:10:00+02:00",
+   "answer": "After E-1 and before either branch merges, as the board already orders it. The owner wrote 'all recommended' in the Loop 3 session on 2026-11-23.",
+   "answered": "2026-11-23T04:36:05+02:00"
+  },
+  {
+   "id": 43,
+   "question": "P-1: on a draft, Accept new time keeps the old time, so publishing books the time the provider declined (scheduling/services.py:1153 and :1889, read and not run). It breaks the provider-reply part of P-1 to P-3 only when a provider proposes a new time. Fix it inside P-1, or leave it in the backlog and do not offer the button on drafts?",
+   "holds": "P-1",
+   "default": "leave it in the backlog and do not offer Accept new time on a draft",
+   "by": "design",
+   "state": "answered",
+   "asked": "2026-11-23T04:17:38+02:00",
+   "answer": "Fix it inside P-1, so accepting a new time on a draft books that new time. The owner wrote 'all recommended' in the Loop 3 session on 2026-11-23.",
+   "answered": "2026-11-23T04:36:05+02:00"
+  }
+ ],
+ "parked": [
+  {
+   "id": "F-18",
+   "label": "F-18 Run-out holds keep a true record",
+   "owner": "bug",
+   "proof": "check passed: a released run-out hold still shows the time it actually ran out on its session and request, which today are overwritten with the release time; check passed: a hold released early still stops counting at once; check passed: the checkout.expired audit row names the system as actor, which today names the organizer; check passed: neither hold-released notification names a person as sender, which today each names the other party",
+   "needs": [
+    "F-10",
+    "E-1"
+   ],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-11-23T04:09:32+02:00",
+   "parked_why": "Owner's triage on 2026-11-23: an organizer can finish one whole event without this fix. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 34,
+   "parked_place": "FRICTION",
+   "parked_position": 6
+  },
+  {
+   "id": "F-24",
+   "label": "F-24 Zooming keeps the chosen address",
+   "owner": "bug",
+   "proof": "check passed: on step 4, a user zoom or map drag after an address is chosen leaves that address unchanged, while a map click or marker drag still changes it, proved in a browser test",
+   "needs": [
+    "F-3",
+    "E-1"
+   ],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-11-23T04:09:32+02:00",
+   "parked_why": "Owner's triage on 2026-11-23: an organizer can finish one whole event without this fix. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 37,
+   "parked_place": "FRICTION",
+   "parked_position": 9
+  },
+  {
+   "id": "F-29",
+   "label": "F-29 Deleting an event keeps open requests",
+   "owner": "bug",
+   "proof": "check passed: deleting an event that holds a pending or accepted booking request is refused or keeps that request, which today the delete removes along with the event",
+   "needs": [
+    "F-11",
+    "E-1"
+   ],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-11-23T04:09:32+02:00",
+   "parked_why": "Owner's triage on 2026-11-23: an organizer can finish one whole event without this fix. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 42,
+   "parked_place": "FRICTION",
+   "parked_position": 14
+  },
+  {
+   "id": "F-30",
+   "label": "F-30 Every account has a profile row",
+   "owner": "bug",
+   "proof": "check passed: a read-only count of the main database shows 0 accounts with no profile row, after the owner has said yes to that write; check passed: GET /api/accounts/profile/ returns 200 for an account that had no row, where today it returns 404",
+   "needs": [
+    "F-1"
+   ],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-11-23T04:09:32+02:00",
+   "parked_why": "Owner's triage on 2026-11-23: an organizer can finish one whole event without this fix. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 43,
+   "parked_place": "FRICTION",
+   "parked_position": 15
+  },
+  {
+   "id": "F-32",
+   "label": "F-32 Non-providers get a clear refusal",
+   "owner": "bug",
+   "proof": "check passed: a valid POST to /api/vendors/services/ from an account without the service provider role returns 403 and saves nothing, and a service provider can still create one, proved by a test that fails before the change",
+   "needs": [
+    "F-1"
+   ],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A logged-in account without the service provider role that posts a valid new service gets a 500, because ServiceViewSet.perform_create in vendors/views.py raises permissions.PermissionDenied, a name that does not exist. No service is saved.",
+   "parked_at": "2026-11-23T04:09:32+02:00",
+   "parked_why": "Owner's triage on 2026-11-23: an organizer can finish one whole event without this fix. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 45,
+   "parked_place": "FRICTION",
+   "parked_position": 17
+  },
+  {
+   "id": "F-33",
+   "label": "F-33 Vendor profile edit saves",
+   "owner": "bug",
+   "proof": "check passed: a vendor owner changes their name at /profile/update, sees the save succeed, and the new name is still there after a refresh, proved in a browser test that fails before the change",
+   "needs": [
+    "F-1"
+   ],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "The screen at /profile/update sends its save to /api/vendors/<id>/, which has no route, and its catch hides the failure. The working route is /api/vendors/vendors/<id>/. See frontend/src/VendorProfileEdit.jsx:24.",
+   "parked_at": "2026-11-23T04:09:32+02:00",
+   "parked_why": "Owner's triage on 2026-11-23: an organizer can finish one whole event without this fix. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 46,
+   "parked_place": "FRICTION",
+   "parked_position": 18
+  },
+  {
+   "id": "F-34",
+   "label": "F-34 Listing page request is really sent",
+   "owner": "bug",
+   "proof": "check passed: Send Request on a service page either saves a request the provider can see or tells the organizer why it cannot, and no route reports success without saving, proved by a browser test that fails before the change",
+   "needs": [
+    "F-1"
+   ],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "The Send Request box on a service page posts to /api/services/<id>/request-book/ at frontend/src/RequestToBook2.jsx:7, which has no route, with no login header, and shows nothing when it fails. The nearest real route, /api/vendors/services/<id>/request-book/, answers 201 without saving anything (vendors/views.py RequestToBookAPIView).",
+   "parked_at": "2026-11-23T04:09:32+02:00",
+   "parked_why": "Owner's triage on 2026-11-23: an organizer can finish one whole event without this fix. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 47,
+   "parked_place": "FRICTION",
+   "parked_position": 19
+  },
+  {
+   "id": "F-35",
+   "label": "F-35 Provider onboarding keeps its answers",
+   "owner": "bug",
+   "proof": "check passed: an artist, service provider and venue manager each finish onboarding and their bio is saved, where today it is never sent; check passed: no onboarding step renders empty, where today Availability, Pricing and Capacity show nothing",
+   "needs": [
+    "F-1"
+   ],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-11-23T04:09:32+02:00",
+   "parked_why": "Owner's triage on 2026-11-23: an organizer can finish one whole event without this fix. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 48,
+   "parked_place": "FRICTION",
+   "parked_position": 20
+  },
+  {
+   "id": "F-36",
+   "label": "F-36 Booking Summary button can be clicked",
+   "owner": "bug",
+   "proof": "check passed: on every wizard step from 3 to 8, at 1280x720 and 1920x1080, a real click opens the Booking Summary, proved in a browser test that fails before the change",
+   "needs": [
+    "F-1"
+   ],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "The site navigation covers the wizard header, so the Booking Summary button cannot be clicked on steps 3, 4, 5, 6 and 8, measured at 1280x720 and 1920x1080 with elementFromPoint. Step 7 is the only step where it works.",
+   "parked_at": "2026-11-23T04:09:32+02:00",
+   "parked_why": "Owner's triage on 2026-11-23: an organizer can finish one whole event without this fix. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 49,
+   "parked_place": "FRICTION",
+   "parked_position": 21
+  },
+  {
+   "id": "F-39",
+   "label": "F-39 Request Booking uses scheduling",
+   "owner": "bug",
+   "proof": "check passed: an organizer sees Request Booking on a vendor with a bookable listing, and it creates a scheduling request for a chosen event and time, with no chat booking created, proved in a browser test that fails before the change; check passed: a vendor with no bookable listing shows why it cannot be booked",
+   "needs": [
+    "F-1"
+   ],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "The Request Booking button on a vendor profile (frontend/src/VendorProfile.jsx:231) stays hidden by the owner's decision on 2026-11-23, because it creates chat bookings and scheduling is the booking system that survives. Only 4 of the 7 vendors with an owner have a bookable listing on the database copy.",
+   "parked_at": "2026-11-23T04:09:32+02:00",
+   "parked_why": "Owner's triage on 2026-11-23: an organizer can finish one whole event without this fix. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 53,
+   "parked_place": "FRICTION",
+   "parked_position": 25
+  },
+  {
+   "id": "F-40",
+   "label": "F-40 Total Bookings leaves out expired requests",
+   "owner": "bug",
+   "proof": "check passed: the organizer dashboard's Total Bookings card leaves out expired requests as well as declined and withdrawn ones, for an organizer who holds an expired request; check passed: Pending Responses and Confirmed still read as F-26 built them; check passed: a browser test fails before the change and passes after it",
+   "needs": [
+    "F-38"
+   ],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-11-23T04:09:32+02:00",
+   "parked_why": "Owner's triage on 2026-11-23: an organizer can finish one whole event without this fix. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 16,
+   "parked_place": "BUGS",
+   "parked_position": 15
   }
  ]
 }

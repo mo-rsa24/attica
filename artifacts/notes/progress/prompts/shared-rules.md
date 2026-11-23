@@ -50,13 +50,19 @@ the row added a dependency.
    python3 -c "import json; [print(q['id'], q['holds'], q['state'], q.get('answer', '')) for q in json.load(open('/home/molef/Work/attica/artifacts/notes/progress/board.json'))['questions'] if q['by'] == '<code>']"
    ```
 
-2. If the owner answered yes to a row, commit that row's named paths on your branch, tick its
-   outcomes on its page in `report/organizer-loops/`, and run `set <row> done`. If the answer asks for
-   a change, make it, prove the row again and ask again.
+2. If the owner answered a question of yours, act on the answer first. A yes to a held row finishes
+   that row as step 5 describes. An answer that asks for a change means make it and prove the row
+   again.
 3. If a step of yours is `doing`, continue it. Otherwise set the first ready step with no open
    question to `doing`.
 4. Do one piece of work that can be checked.
-5. When the step's proof is true, show the owner the diff and the proof, then hold the row for a yes:
+5. When the step's proof is true and nothing in "When to stop and ask the owner" applies, the loop
+   decides. Take the option you would have recommended, commit the row's named paths on your branch,
+   tick its outcomes on its page in `report/organizer-loops/`, add one table row to
+   `/home/molef/Work/attica/artifacts/notes/progress/decisions.md`, and run `set <row> done`.
+
+   When something in that section does apply, show the owner the diff and the proof, then hold the
+   row:
 
    ```bash
    python3 /home/molef/Work/attica/scripts/progress_board.py ask "<row>: yes to this diff and proof?" --holds <row> --default "wait for the owner" --by <code>
@@ -65,7 +71,7 @@ the row added a dependency.
 
    The board allows one `doing` step per owner, so this frees the loop to build its next ready row.
    `--hold` keeps the row's start time and records when the work ended, so the owner's review time
-   never counts as work in the ETAs. A row is `done` only after the owner's yes.
+   never counts as work in the ETAs.
 6. Run `blocks --todo`. **The calendar agent stays off until the owner turns it on**, so a loop names
    any listed block in chat and changes nothing on the calendar.
 7. Say in chat what landed, then print `line` and the live view:
@@ -80,8 +86,14 @@ the row added a dependency.
 8. Schedule the next wake: 1,200 seconds while work is running, and 1,800 seconds while waiting on the
    owner or another loop. Stop the loop when all your steps are done.
 
-A new bug goes on the board as a new row with `add`, naming `--serves` and `--objective`, and the loop
-that found it does not fix it inside the current row. When the last step behind a line in
+**The finish line is frozen.** A new bug goes in `artifacts/notes/progress/backlog.md` as one table row:
+the date, what breaks, its `file:line` and the loop that found it. The loop that found it does not fix
+it inside the current row. A bug joins the board only when an organizer cannot finish one whole event
+without the fix: sign up, create the event, book a venue, an artist and a service provider, publish,
+and have a buyer reserve a ticket. To propose one, file a question with `ask` that names the step it
+breaks. Add the row with `add`, naming `--serves` and `--objective`, only after the owner's yes.
+
+When the last step behind a line in
 `priority.mmd` finishes, remove that line and redraw the chart, because the board tool only recognises
 step ids without a hyphen.
 
@@ -141,7 +153,7 @@ clears 8 tracked files in `frontend/test-results`.
 - **Never delete anything.** That covers files, branches, worktrees, database rows and calendar
   events. A loop may overwrite only its own folder under `/tmp/attica-loop-<name>/`.
 - **Never merge and never push.** The owner merges every branch.
-- **Commit only after the owner says yes to that row, only on your own branch, and only named paths:**
+- **Commit only once the row's proof is true, only on your own branch, and only named paths:**
   `git -C <worktree> commit -m "<message>" -- <paths>`. Never use `git add -A` or `git add .`.
 - **Commit messages carry no attribution line.**
 - **The architecture loop makes no commits.** Files that loops write in the main checkout stay
@@ -157,6 +169,11 @@ clears 8 tracked files in `frontend/test-results`.
 
 ## When to stop and ask the owner
 
+Loops make every other call themselves and record it in
+`/home/molef/Work/attica/artifacts/notes/progress/decisions.md`, which the owner reads before merging
+a branch. This section decides wherever the route or a loop prompt says to stop for a yes at the end
+of a row.
+
 Stop that step, file one question, and carry on with any other ready step, when:
 
 - anything would be deleted;
@@ -166,7 +183,10 @@ Stop that step, file one question, and carry on with any other ready step, when:
   `artifacts/drips/attica-organizer-loops/YOUR_DECISIONS.md`;
 - two sources disagree on what a result was;
 - a file looks like a secret or a real person's private data;
-- a step's proof cannot be met.
+- a step's proof cannot be met;
+- a new row would join the board;
+- the work is a design the owner judges by using it: the design loop's tokens and clickable flows,
+  and each friction round's pick and whether to keep it.
 
 File each with `ask "<question>" --holds <step> --default "<default>" --by <owner code>`, so it
 appears on the waiting picture. When the owner answers in your session, record it with
@@ -178,7 +198,6 @@ The owner may be away from the computer. Load `PushNotification` with `ToolSearc
 notification in each of these moments:
 
 - when this session stops to ask anything, naming the session and what it needs;
-- when a row is built and proved and waits for a yes;
 - when a failure stops this session's work;
 - when all this session's steps are done.
 

@@ -13,6 +13,9 @@ overwrite each other. The progress map (map.mmd, map.png) is drawn from that fil
                                                          park a built row; its wait never counts as work
     python3 scripts/progress_board.py add R1 "R1 Label" --owner s1 --proof "..." --needs B2 --lane L1 --holds B3
                                                          add a step to a lane; --holds makes another step wait on it
+    python3 scripts/progress_board.py park F-18 F-22 --why "not needed to finish"
+                                                         take todo rows off the path, keeping them whole
+    python3 scripts/progress_board.py unpark F-18        put a parked row back where it was, as todo
     python3 scripts/progress_board.py line               the one-line status
     python3 scripts/progress_board.py render             redraw the map
     python3 scripts/progress_board.py blocks             calendar blocks and what each needs
@@ -83,8 +86,9 @@ def status_line(board):
     done = sum(s["state"] == "done" for s in steps)
     doing = [s["id"] for s in steps if s["state"] == "doing"]
     where = ", ".join(doing) if doing else "none"
+    resting = f"{len(board['parked'])} parked, " if board.get("parked") else ""
     return (f"Map: {done} of {len(steps)} steps done, {len(doing)} in progress ({where}), "
-            f"{len(board['detours'])} detours, finish line: {board['outcome']}")
+            f"{len(board['detours'])} detours, {resting}finish line: {board['outcome']}")
 
 
 def cmd_show(args):
@@ -97,6 +101,9 @@ def cmd_show(args):
         print(f"{s['id']:3} {s['state']:5} {s['owner']:5} {gate:5} {s['label']}")
         if s["state"] == "doing":
             print(f"    done when: {s['proof']}")
+    for s in board.get("parked", []):
+        if not args.owner or s["owner"] == args.owner:
+            print(f"{s['id']:3} parked {s['owner']:5}       {s['label']}")
     print(status_line(board))
 
 
@@ -115,6 +122,8 @@ def cmd_set(args):
         sys.exit("--hold only goes with the state todo")
     with locked() as board:
         steps = by_id(board)
+        if any(p["id"] == args.id for p in board.get("parked", [])):
+            sys.exit(f"{args.id} is parked; run unpark first")
         if args.id not in steps:
             sys.exit(f"no step {args.id}")
         step = steps[args.id]
@@ -158,7 +167,7 @@ def cmd_set(args):
 def cmd_add(args):
     with locked() as board:
         steps = by_id(board)
-        if args.id in steps:
+        if args.id in steps or any(p["id"] == args.id for p in board.get("parked", [])):
             sys.exit(f"step {args.id} already exists")
         missing = [n for n in args.needs + args.holds if n not in steps]
         if missing:
@@ -220,6 +229,7 @@ def render():
            "  classDef doing fill:#ffd8a8,stroke:#e8590c,stroke-width:3px,color:#111111",
            "  classDef todo fill:#e9ecef,stroke:#868e96,color:#111111",
            "  classDef detour fill:#ffffff,stroke:#868e96,stroke-dasharray:5 5,color:#111111",
+           "  classDef parked fill:#f8f9fa,stroke:#adb5bd,stroke-dasharray:3 3,color:#495057",
            "  classDef goal fill:#ffffff,stroke:#222222,stroke-width:3px,color:#111111"]
 
     def nodes(ids, joiner):
@@ -241,6 +251,11 @@ def render():
             out.append(nodes(group["steps"], group.get("joiner", "-->")))
         out.append("  end")
     out.append(f'  GOAL["FINISH: {board["outcome"]}"]:::goal')
+    resting = [p["id"] for p in board.get("parked", [])]
+    if resting:
+        rows = "<br/>".join(", ".join(resting[n:n + 7]) for n in range(0, len(resting), 7))
+        out.append(f'  PARKED["{len(resting)} parked, off the path to the finish<br/>{rows}"]:::parked')
+        out.append("  GOAL ~~~ PARKED")
     first = board["detours_join"]
     for n, text in enumerate(board["detours"]):
         out.append(f'  X{n}["{text}"]:::detour -.-> {first}')
@@ -375,6 +390,84 @@ def cmd_init(args):
     print(f"board created at {folder / 'board.json'}")
 
 
+def step_place(board, step_id):
+    """The group or lane that lists a step, and the step's position in it."""
+    for group in board["groups"]:
+        for holder in [group] + group.get("lanes", []):
+            if step_id in holder.get("steps", []):
+                return holder, holder["steps"].index(step_id)
+    return None, None
+
+
+def cmd_park(args):
+    """Take todo rows off the path to the finish line without deleting them. All of them move, or none do."""
+    with locked() as board:
+        steps = by_id(board)
+        parked = board.setdefault("parked", [])
+        already = {p["id"] for p in parked}
+        wanted = list(dict.fromkeys(args.ids))
+        problems = []
+        for i in wanted:
+            if i in already:
+                problems.append(f"{i} is already parked")
+            elif i not in steps:
+                problems.append(f"no step {i}")
+            elif steps[i]["state"] != "todo" or steps[i].get("built"):
+                problems.append(f"{i} is {'built and waiting' if steps[i].get('built') else steps[i]['state']}; "
+                                "only an unstarted todo step can be parked")
+            else:
+                users = [s["id"] for s in board["steps"] if i in s.get("needs", []) and s["id"] not in wanted]
+                blocks = [b["id"] for b in board["blocks"] if i in b.get("steps", []) + b.get("needs", [])]
+                if users or blocks:
+                    problems.append(f"{i} is still needed by {', '.join(users + blocks)}")
+        if problems:
+            sys.exit("nothing parked: " + "; ".join(problems))
+        moment = now().isoformat()
+        places = {i: (step_place(board, i), board["steps"].index(steps[i])) for i in wanted}
+        for i in wanted:
+            (holder, position), index = places[i]
+            step = steps[i]
+            step.update(state="parked", parked_at=moment, parked_why=args.why, parked_index=index,
+                        parked_place=holder["id"] if holder else None, parked_position=position)
+            if holder:
+                holder["steps"].remove(i)
+            board["steps"].remove(step)
+            parked.append(step)
+        line = status_line(board)
+    render()
+    print(line)
+
+
+def cmd_unpark(args):
+    """Put parked rows back where they were, as todo."""
+    with locked() as board:
+        parked = {p["id"]: p for p in board.get("parked", [])}
+        wanted = list(dict.fromkeys(args.ids))
+        steps = by_id(board)
+        problems = [f"{i} is not parked" for i in wanted if i not in parked]
+        for i in wanted:
+            if i in parked:
+                missing = [n for n in parked[i].get("needs", []) if n not in steps and n not in wanted]
+                if missing:
+                    problems.append(f"{i} needs {', '.join(missing)}, which is parked too")
+        if problems:
+            sys.exit("nothing unparked: " + "; ".join(problems))
+        holders = {h["id"]: h for g in board["groups"] for h in [g] + g.get("lanes", [])}
+        for i in sorted(wanted, key=lambda n: parked[n]["parked_index"]):
+            step = parked[i]
+            holder = holders.get(step.get("parked_place"))
+            if holder is not None:
+                holder["steps"].insert(min(step["parked_position"], len(holder["steps"])), i)
+            board["steps"].insert(min(step["parked_index"], len(board["steps"])), step)
+            step["state"] = "todo"
+            for key in ("parked_at", "parked_why", "parked_index", "parked_place", "parked_position"):
+                step.pop(key, None)
+        board["parked"] = [p for p in board["parked"] if p["id"] not in wanted]
+        line = status_line(board)
+    render()
+    print(line)
+
+
 def cmd_serve(args):
     with locked() as board:
         step = by_id(board).get(args.id)
@@ -464,6 +557,13 @@ def main():
     init.add_argument("--repo", default=".")
     init.add_argument("--outcome", required=True)
     init.set_defaults(run=cmd_init)
+    park = sub.add_parser("park")
+    park.add_argument("ids", nargs="+")
+    park.add_argument("--why", required=True, help="why these rows leave the path to the finish line")
+    park.set_defaults(run=cmd_park)
+    unpark = sub.add_parser("unpark")
+    unpark.add_argument("ids", nargs="+")
+    unpark.set_defaults(run=cmd_unpark)
     serve = sub.add_parser("serve")
     serve.add_argument("id")
     serve.add_argument("--serves")

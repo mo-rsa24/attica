@@ -14,6 +14,10 @@ Objectives
 3. Fix F-5 so a provider dashboard survives a refresh, and a bad owner id returns 400.
 4. Fix F-6 with one documented command that extends bookable dates at least 60 days.
 5. Fix the rest of F-3 by walking the three plans in fixing-create-event.
+6. Take F-28 before any other open row, because sign-up (O-1) cannot finish until it is done.
+7. Take the rows the finish line requires in this order: F-28, F-25, F-19, F-15, F-17, F-21, F-13, F-20, F-12, F-26.
+8. Rows F-18, F-24, F-27 and F-29 wait until E-1 is done. Do not start them before then.
+9. Take F-37 next, because the venue booking (P-1) cannot finish until a booking notification opens that booking.
 
 What to read
 - plans/create-event-end-to-end/plans/fixing-create-event/MASTER_PLAN.md and its three plans.
@@ -44,11 +48,11 @@ When something is missing
 - If the app lock is held, work on a row that needs no running app.
 
 Rules
-- Change only what the row needs. A new bug goes to the board as a new row, and is not fixed here.
+- Change only what the row needs. A new bug goes in `artifacts/notes/progress/backlog.md`, unless it stops the whole event, as the shared rules say. It is not fixed here.
 - Write a test that fails before each fix and passes after it.
 - Run the app only on the worktree's own database copy, while holding the app lock.
 - Give the user the slot-extending command. Run it on the main database only after a yes.
-- Stop for a yes at the end of each row, showing the diff and the proof.
+- Finish each row as step 5 of the shared rules says: commit it once its proof is true and record the call in the decisions list, unless something on the stop list applies.
 
 What to hand back
 - Each row's outcomes ticked on its page, with commit, test output or screenshot links.

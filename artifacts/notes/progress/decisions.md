@@ -1,0 +1,14 @@
+# Decisions the loops made
+
+These are the calls a loop made without stopping for the owner, oldest first. Read them before merging
+a loop's branch. To reverse one, tell that loop the row and what you want instead.
+
+| Date | Loop | Row | What it decided | Why | Commit |
+|---|---|---|---|---|---|
+| 2026-11-23 | Loop 3, on the owner's "all recommended" | F-27 | Fix it after E-1 and before `loop/bugs` or `loop/organizer` is merged (board question 42) | Deleting a published draft deletes its accepted booking requests, and the whole event can finish without the fix | none yet, Loop 1 builds it |
+| 2026-11-23 | Loop 3, on the owner's "all recommended" | P-1 | Fix Accept new time inside P-1, so publishing books the time the organizer accepted (board question 43) | Offering it unfixed books the time the provider declined | none yet, Loop 4 builds it in P-1 |
+| 2026-11-23 | Route session, on the owner's "decide autonomously" | F-37 | Bring it back to the board, required before P-1 | Booking 1 came from request 14 and booking 2 from request 15, and the notification link looks the booking number up as a request | none |
+| 2026-11-23 | Route session, on the owner's "decide autonomously" | F-34, F-39 | Keep both in the backlog | The scheduling planner at `/scheduling` creates service requests, and the Request Booking button stays hidden | none |
+| 2026-11-23 | Route session, on the owner's "decide autonomously" | F-30, F-32, F-33, F-35, F-36 | Keep all five in the backlog | An organizer can finish one whole event without them | none |
+| 2026-11-23 | Loop 0, on the owner's "all recommended" | F-6 | Keep the 1,376 availability slots added to the main database at 18:26 on 2026-11-22, and leave the database out of every commit | Bookable dates otherwise end on 2026-11-26, before P-1 can be tested. The write came after the owner's recorded "do not", and no session log shows who ran it or an approval for it | none |
+| 2026-11-23 | Loop 0, on the owner's "all recommended" | E-1 | Merge the 4 `loop/bugs` commits up to `67584d8` into `loop/organizer`, after O-2 is committed and before O-3 starts | E-1 must prove the code that carries these fixes, and a trial merge shows no conflicts | none yet, Loop 4 runs it |

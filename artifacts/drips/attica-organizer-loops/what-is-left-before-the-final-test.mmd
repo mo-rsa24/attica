@@ -1,0 +1,27 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart TD
+  classDef done fill:#d3f9d8,stroke:#222222,stroke-width:2px,color:#111111
+  classDef doing fill:#ffd8a8,stroke:#222222,stroke-width:2px,color:#111111
+  classDef todo fill:#e9ecef,stroke:#222222,stroke-width:2px,color:#111111
+  classDef changed fill:#eaf1ff,stroke:#4a7fd6,stroke-width:3px,color:#111111
+  classDef rest fill:#ffffff,stroke:#868e96,stroke-width:2px,stroke-dasharray:4 3,color:#495057
+
+  DONE["32 of 42 steps marked done<br/>8 have every proof ticked, 24 still owe ticks or a page"]:::done
+  O2["O-2: in progress<br/>Home reaches create event"]:::doing
+  O3["O-3<br/>Event created from the calendar"]:::todo
+  F37["F-37: back on the board, ready now<br/>A booking notification opens that booking"]:::changed
+  P1["P-1<br/>Venue booked, manager accepts"]:::todo
+  P2["P-2<br/>Artist booked and accepts"]:::todo
+  P3["P-3<br/>Service provider booked and accepts"]:::todo
+  P4["P-4<br/>Ticket buyer reserves a ticket"]:::todo
+  E1{{"E-1: the final test<br/>One test runs the whole event"}}:::todo
+  F27["F-27: before either branch merges<br/>Deleting a draft keeps its requests"]:::todo
+  R1["R-1<br/>Friction rounds on create event"]:::todo
+  LATER["12 parked bugs, then Stripe test payment<br/>Picked up after E-1 passes"]:::rest
+
+  DONE --> O2 --> O3 --> P1
+  F37 --> P1
+  P1 --> P2 --> P3 --> P4 --> E1
+  E1 --> F27
+  E1 --> R1
+  E1 -.-> LATER
