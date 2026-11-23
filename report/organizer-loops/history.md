@@ -11,6 +11,9 @@
 | 2026-11-22 | 2 | 0 | 24 | 5 | 5 | 0 | [board](board-2026-11-22-step-2.png) |
 | 2026-11-22 | 2 | 0 | 26 | 5 | 5 | 0 | [board](board-2026-11-22-step-2.png) |
 | 2026-11-22 | 2 | 0 | 26 | 4 | 6 | 0 | [board](board-2026-11-22-step-2.png) |
+| 2026-11-22 | 2 | 0 | 27 | 4 | 6 | 0 | [board](board-2026-11-22-step-2.png) |
+| 2026-11-23 | 2 | 0 | 38 | 4 | 6 | 0 | [board](board-2026-11-23-step-2.png) |
+| 2026-11-23 | 2 | 0 | 38 | 4 | 7 | 0 | [board](board-2026-11-23-step-2.png) |
 
 ## Row changes
 
@@ -32,3 +35,9 @@
 | 2026-11-22 | schedule | one evening added | a bug review on 26 November covers F-11, F-12, F-15 and F-19, and blocks after it moved back one day |
 | 2026-11-22 | F-6, F-8, F-9, F-10 | kept done with named gaps | the owner chose this, because moving F-8 back would block it and P-1 for good |
 | 2026-11-22 | P-1 | outcome added | its capacity fix must prove a 200-guest hold, which closes F-8's open check |
+| 2026-11-22 | F-28 | required before O-1 | a sign-up asking for ADMIN was accepted with that role on a database copy |
+| 2026-11-23 | F-13, F-17, F-20, F-21, F-25, F-26 | required | an organizer would hit each one while running one whole event |
+| 2026-11-23 | F-18, F-24, F-27, F-29 | wait for E-1 | not on the whole-event path and not yet built |
+| 2026-11-23 | the finish line | frozen | new bugs go to the backlog unless they stop the whole event, and joining the board takes the owner's yes |
+| 2026-11-23 | F-37 | required before P-1 | both bookings in the main database carry a different number from their request, so a booking notification opens the wrong record |
+| 2026-11-23 | F-30, F-32, F-33, F-34, F-35, F-36, F-39 | stay in the backlog | an organizer can finish one whole event without them, and services are booked through the scheduling planner |

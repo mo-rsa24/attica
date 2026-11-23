@@ -14,7 +14,7 @@ This row is done when a browser test creates a fresh organizer, takes them throu
 | Sign-up fails | Every failure says "Registration failed", including a username already taken | `frontend/src/AuthProvider.jsx:137` |
 | All three screens | They use hand-written styles and none of the new design components | `Register.jsx`, `Login.jsx`, `OnboardingPage.jsx` |
 
-The public sign-up also accepts a role named `ADMIN`. That is row [F-28](f-28-sign-up-cannot-grant-admin.md), and this row does not fix it.
+The public sign-up also accepts a role named `ADMIN`. Loop 1 fixes that in row [F-28](f-28-sign-up-cannot-grant-admin.md) on `loop/bugs`, and O-1 cannot be marked done until it lands. This branch leaves `backend/main/users/serializers.py` alone so the two loops never edit it twice.
 
 ## The pieces
 
@@ -23,8 +23,10 @@ The public sign-up also accepts a role named `ADMIN`. That is row [F-28](f-28-si
 3. **Make onboarding save.** The name reaches the account and a new user gets a profile row, with a Django test for each. The test reaches the done screen.
 4. **Show the real sign-up errors.** A taken username, a bad email and a missing role each say what to fix, beside the field they belong to.
 5. **Rebuild the three screens on the design components.** `Button`, `Field` and `Card` replace the hand-written controls, and the test keeps passing.
-6. **Prove it and ask for a yes.** Run the browser test three times, run the Django suite against its known failures, take the three screenshots, and hold the row for the owner.
+6. **Prove it and ask for a yes.** Once the owner has merged F-28 from `loop/bugs` into `loop/organizer`, confirm a sign-up asking for `ADMIN` is refused on this branch. Run the browser test three times, run the Django suite against its known failures, take the three screenshots, and hold the row for the owner.
 
 ## Still open
 
-The onboarding step that asks for event types stores nothing. Keeping it needs a new field and a migration, so the default is to leave it out of the flow until something reads the answer. The owner decides this at piece 3.
+The onboarding step that asks for event types stores nothing, so it is out of the organizer's flow. Its component stays in `OnboardingPage.jsx`, and bringing it back needs a new field and a migration.
+
+Existing accounts with no profile row are row [F-30](f-30-every-account-has-a-profile-row.md), because fixing them writes to the main database.
