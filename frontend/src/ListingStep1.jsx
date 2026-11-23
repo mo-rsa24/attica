@@ -1,3 +1,4 @@
+import atticaTemple from './assets/attica-temple.png';
 import React, {useState, useEffect, useCallback, useMemo, useRef} from 'react';
 import {useNavigate, Link, useParams} from 'react-router-dom';
 import {motion, AnimatePresence} from 'framer-motion';
@@ -248,9 +249,7 @@ export default function ListingStep1() {
                 <div className="max-w-screen-2xl mx-auto px-6">
                     <div className="flex items-center justify-between h-20">
                         <Link to="/">
-                            <div className="h-8 w-8 text-pink-600 flex items-center justify-center font-bold text-2xl"
-                                 style={{color: '#FF5A5F'}}>A
-                            </div>
+                            <img src={atticaTemple} alt="Attica" className="h-[25px] w-[45px] object-contain" />
                         </Link>
                         <div className="flex items-center space-x-2">
                             <button
@@ -273,7 +272,7 @@ export default function ListingStep1() {
                         </div>
                     </div>
                     <div className="w-full bg-gray-200 h-1">
-                        <motion.div className="bg-pink-600 h-1" style={{background: '#FF5A5F'}} initial={{width: 0}}
+                        <motion.div className="bg-action-primary h-1" initial={{width: 0}}
                                     animate={{width: `${getStepProgress('step1')}%`}} transition={{duration: 1, ease: 'easeInOut'}}/>
                     </div>
                 </div>
@@ -285,7 +284,7 @@ export default function ListingStep1() {
                         <motion.div className="w-full lg:w-2/5 space-y-6" initial={{opacity: 0, x: -50}}
                                     animate={{opacity: 1, x: 0}}
                                     transition={{duration: 0.8, delay: 0.2, ease: 'easeOut'}}>
-                            <p className="font-semibold text-pink-600" style={{color: '#FF5A5F'}}>Step 1 of 8</p>
+                            <p className="font-semibold text-action-primary">Step 1 of 8</p>
                             <h1 className="text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">Tell us about
                                 your event</h1>
                             <p className="text-xl text-gray-600 leading-relaxed">Let's get the basics down. The more

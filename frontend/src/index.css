@@ -49,8 +49,11 @@
   position: sticky;
   overflow: visible;
   isolation: isolate;
-  background: linear-gradient(110deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.98));
-  backdrop-filter: blur(8px);
+}
+
+/* Keeps page content clear of the phone's fixed bottom bar. */
+body.has-phone-tabs {
+  padding-bottom: 4rem;
 }
 
 .navbar-bg-layer {

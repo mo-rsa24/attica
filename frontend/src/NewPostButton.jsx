@@ -19,15 +19,9 @@ const NewPostButton = () => {
     const workspace = getRoleWorkspace(activeRole);
     const ctaLabel = OFFERINGS_LABEL_BY_ROLE[activeRole] || workspace?.createLabel || 'Create offering';
 
-    const handleNewPost = () => {
-        if (workspace?.createRoute) {
-            navigate(workspace.createRoute);
-            return;
-        }
+    if (!workspace?.createRoute) return null;
 
-        // Keep a fallback for legacy routes/configs without a create route.
-        alert(`Open "${ctaLabel}" modal here!`);
-    };
+    const handleNewPost = () => navigate(workspace.createRoute);
 
     return (
         <button
