@@ -38,9 +38,9 @@ const STATUS_CONFIG = {
 
 function ReadinessModal({requests, onConfirm, onClose, isPublishing}) {
     const byStatus = useMemo(() => {
-        const groups = {approved: [], pending: [], counter_proposed: [], other: []};
+        const groups = {approved: [], notBooked: [], pending: [], counter_proposed: [], other: []};
         (requests || []).forEach((r) => {
-            if (r.status === 'approved') groups.approved.push(r);
+            if (r.status === 'approved') (r.is_ready_for_publish ? groups.approved : groups.notBooked).push(r);
             else if (r.status === 'pending') groups.pending.push(r);
             else if (r.status === 'counter_proposed') groups.counter_proposed.push(r);
             else groups.other.push(r);
@@ -74,6 +74,21 @@ function ReadinessModal({requests, onConfirm, onClose, isPublishing}) {
                                     <li key={r.id} className="flex items-center justify-between text-sm bg-green-50 rounded-lg px-3 py-2">
                                         <span className="font-medium">{r.resource_display_name || `Request #${r.id}`}</span>
                                         <span className="text-xs font-semibold text-green-700 bg-green-100 rounded-full px-2 py-0.5">Confirmed</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+
+                    {byStatus.notBooked.length > 0 && (
+                        <div>
+                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Accepted, not ready</p>
+                            <p className="text-xs text-orange-700 mb-2">Publishing will not book these until each has a live hold and any deposit is paid.</p>
+                            <ul className="space-y-1">
+                                {byStatus.notBooked.map((r) => (
+                                    <li key={r.id} className="flex items-center justify-between text-sm bg-orange-50 rounded-lg px-3 py-2">
+                                        <span className="font-medium">{r.resource_display_name || `Request #${r.id}`}</span>
+                                        <span className="text-xs font-semibold text-orange-700 bg-orange-100 rounded-full px-2 py-0.5">Will not be booked</span>
                                     </li>
                                 ))}
                             </ul>
