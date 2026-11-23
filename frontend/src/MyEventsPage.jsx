@@ -443,7 +443,8 @@ export default function MyEventsPage() {
                 headers: tokens?.access ? {Authorization: `Bearer ${tokens.access}`} : {},
             });
             if (!response.ok) {
-                throw new Error('Failed to delete draft.');
+                const body = await response.json().catch(() => ({}));
+                throw new Error(body.detail || 'Failed to delete draft.');
             }
             setDrafts(prev => prev.filter((item) => item.id !== eventId));
             localStorage.removeItem('eventCreationStore');
