@@ -450,7 +450,8 @@ A single hat, stored on the user row.
 
 **Watch out** this is one of **two** role systems and it is singular, so it cannot express a user who
 is both an artist and an organizer, which is the case the product is built around. `scheduling`
-gates on this field; `artists` and `vendors` gate on `roles` instead ✅
+reads it only in two helpers that nothing calls, chat reads it only for an account with no role, and
+`artists` and `vendors` gate on `roles` ✅
 
 ---
 
@@ -465,7 +466,7 @@ Many hats, through a join table to `users_role`.
 **Example** a user holding both `EVENT_ORGANIZER` and `ARTIST` (values: `EVENT_ORGANIZER`,
 `ARTIST`, `SERVICE_PROVIDER`, `VENUE_MANAGER`, `TICKET_BUYER`)
 
-**Watch out** the value list overlaps `user_type` without matching it. Eleven call sites read these
+**Watch out** the value list overlaps `user_type` without matching it. Ten call sites read these
 through `Role.<NAME>`, which does not exist; the values are on `Role.Names` ✅
 
 ---

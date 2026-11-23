@@ -140,6 +140,20 @@ runs the same 50 state changes on each loop branch's committed code and lists wh
 ~/.claude/venvs/figures/bin/python /home/molef/Work/attica/artifacts/results/how-the-whole-event-moves/check-branches.py
 ```
 
+## What is not built yet
+
+<a href="what-is-not-built-yet.png"><img src="what-is-not-built-yet.png" width="200" alt="The 12 state changes not built on loop/organizer at 0572660: 4 real users will hit, 2 that leave no user stuck, and 6 statuses no code writes"></a>
+
+**What it shows.** The 12 state changes marked missing on `loop/organizer` at `0572660`, grouped by whether
+a real user would run into them.
+
+## What clears itself when no worker runs
+
+**What it shows.** [The expiry probe](probe-expiry.py) ran on `loop/organizer` at `0572660` with no worker
+or command running, and [its output](probe-expiry-output.txt) has the four lines. A lapsed hold stays
+active until the next availability search, which expires it and frees its slot. A pending request and a
+countered request both stay as they are past their expiry.
+
 ## How it was made
 
 **The run.** `prove-every-transition.py` drove each change through the real HTTP endpoints on a copy of

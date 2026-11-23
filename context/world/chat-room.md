@@ -117,3 +117,7 @@ Navigation: ⬅️ [What people get wrong](#what-people-get-wrong) | 📋 [TOC](
 | `ChatBid.currency` defaults to `USD`, `Event.currency` to `ZAR` | Read `chat/models.py:76` and `events/models.py:54` | 2026-08-22 |
 | `ChatBid.vendor` is a `CustomUser`, not a `Vendor` | Read `chat/models.py:60` | 2026-08-22 |
 | Chat is database-first with live updates layered on | Recorded in the repository's own `Chat.md`; not driven live in this session | 2026-08-22 |
+
+## Cross-references
+
+- The mention of **chat room** in the [organizer page](organizer.md#what-people-get-wrong).

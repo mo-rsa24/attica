@@ -29,12 +29,11 @@ Both rows take the shortest path that publishes an event.
 | | Screens | Clicks | Answers given |
 |---|---|---|---|
 | Old wizard, [scripted on the real app](../../artifacts/results/how-much-friction-event-creation-has/README.md) | 9 | 19 | 6 |
-| Workspace, picking a listed venue, clicked by hand on the canvas | 1 | 6 | 4 |
-| Workspace, typing your own address, clicked by hand on the canvas | 1 | 6 | 5 |
+| Built workspace, [scripted by row O-3](o-3-create-event.md) | 1 | 8 | 6 |
+| Built workspace, picking a listed venue, walked at 1440, 1000 and 390 pixels at commit `4f58152` | 1 | 6 | 4 |
 
-The workspace rows measure a prototype, so they are estimates until the built screen is measured with
-the same script. The typed-address path picks its province with the keyboard, and picking it with the
-mouse adds 1 click.
+The picture of [the built workspace](../../artifacts/notes/the-design-system/built-workspace-review.png)
+shows Where and the live event at desktop width, and Where on a phone.
 
 ## What was checked
 
@@ -42,12 +41,14 @@ All 33 wizard fields have a home in [the field map](../../artifacts/notes/the-de
 and the design's logic passes [52 checks](../../artifacts/notes/the-design-system/workspace-logic-checks.txt).
 The map lists what was clicked on the real canvas at desktop and phone widths.
 
+The build at commit `4f58152` [was opened and clicked](../../artifacts/results/can-an-organizer-create-an-event-from-the-calendar/README.md)
+at 861, 1000 and 1160 pixels wide, where the panel slides over the calendar, and was completed by
+keyboard alone. A click sent straight after another action reached its own button at 1000 and 1280
+pixels.
+
 ## What has not been checked
 
-The layout between 861 and 1160 pixels wide, where the panel slides over the calendar, has not been
-opened. Moving through the workspace by keyboard alone has not been tested.
-
-Twice, an automated click sent straight after another action missed its button, and one of those
+Twice on the prototype, an automated click sent straight after another action missed its button, and one of those
 opened the calendar slot behind the panel. The panel now sits above the calendar and that sequence
 passed on its one rerun, but the cause is not proven.
 

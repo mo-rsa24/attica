@@ -82,17 +82,18 @@ and the product depends on one person wearing several hats. Permission work read
 
 **`user_type` is still read in a few live places.** ✅
 
-`chat/views.py:47`, `:87` and `:89` use it to decide who is the organizer in a chat room.
-`VendorProfile.jsx:231` and `ProviderDashboard.jsx:283` read it in the browser, where it is always
-missing because the login and `/me` responses do not carry it. Board row F-13 moves these to
-`roles`. `scheduling/permissions.py:28` and `:35` also read it, inside `is_organizer` and
-`is_provider`, which nothing calls. `artists/views.py:48` and `vendors/views.py` gate on
-`has_role()`, which reads the many-to-many.
+`chat/views.py:31` and `:38` choose the side in a [chat room](chat-room.md#what-a-chat-room-is) from
+`roles`, and read `user_type` only for an account with no role. `VendorProfile.jsx:231` reads it in
+the browser, and `ProviderAvailabilityPage.jsx:13` reads it after checking `roles`. It is always
+missing there because the login and `/me` responses do not carry it. `scheduling/permissions.py:28`
+and `:35` also read it, inside `is_organizer` and `is_provider`, which nothing calls.
+`artists/views.py:48` and `vendors/views.py` gate on `has_role()`, which reads the many-to-many.
 
-**53 of the 82 development users hold no role yet.** ✅
+**All 82 development users hold a role.** ✅
 
-Each of them needs the role matching their `user_type`. That is a write to the main database, so it
-waits for the product owner's yes.
+Each account's role matches its `user_type`: `organizer` is `EVENT_ORGANIZER`, `artist` is `ARTIST`,
+`vendor` is `SERVICE_PROVIDER`, `venue` and `venue_manager` are `VENUE_MANAGER`, and `attendee` is
+`TICKET_BUYER`.
 
 **`CLAUDE.md` describes a third list that matches neither.** ✅
 
@@ -100,9 +101,9 @@ It names "organizer, vendor, artist, service_provider". `user_type` has no `serv
 `Role` has no `vendor`. Anyone orienting from that document starts with a list that exists nowhere
 in the schema.
 
-**Eleven permission checks reference role constants that do not exist.** ✅
+**Ten permission checks reference role constants that do not exist.** ✅
 
-Code in `vendors/views.py` (8 call sites) and `common/permissions.py` (3) writes
+Code in `vendors/views.py` (7 call sites) and `common/permissions.py` (3) writes
 `Role.SERVICE_PROVIDER`, `Role.EVENT_ORGANIZER` and `Role.ARTIST`. Those attributes are on the
 nested `Role.Names` class, not on `Role`. Checked live: `hasattr(Role, "SERVICE_PROVIDER")` returns
 `False`, so each of those lines raises `AttributeError` when reached. The three in
@@ -126,10 +127,10 @@ Navigation: ⬅️ [What people get wrong](#what-people-get-wrong) | 📋 [TOC](
 |---|---|---|
 | Everyone is both buyer and seller; that is the premise | Stated by the product owner in conversation | 2026-08-22 |
 | Two role systems exist with different value lists | Read `backend/main/users/models.py:9-40` | 2026-08-22 |
-| `is_organizer` and `is_provider` have no callers; chat and two pages still read `user_type` | Searched `backend/main` and `frontend/src` for every caller and read | 2026-11-22 |
-| Artists and vendors gate on `has_role()` | Read `artists/views.py:48`, `vendors/views.py:67` | 2026-08-22 |
-| 53 of 82 development users hold no role | Counted on a copy of `backend/main/db.sqlite3` | 2026-11-22 |
-| `Role.SERVICE_PROVIDER` does not exist | Ran `hasattr(Role, "SERVICE_PROVIDER")` in the project's Django shell; returned `False` | 2026-08-22 |
+| `is_organizer` and `is_provider` have no callers; chat falls back on `user_type` and two pages read it | Searched `backend/main` and `frontend/src` for every caller and read | 2026-11-23 |
+| Artists and vendors gate on `has_role()` | Read `artists/views.py:48`, `vendors/views.py:68` | 2026-11-23 |
+| All 82 development users hold a role | Counted on `backend/main/db.sqlite3` | 2026-11-23 |
+| `Role.SERVICE_PROVIDER` does not exist | Ran `hasattr(Role, "SERVICE_PROVIDER")` in the project's Django shell; returned `False` | 2026-11-23 |
 | `common/permissions.py` is imported nowhere | Grepped the tree for importers; no results | 2026-08-22 |
-| Two profile picture fields exist on different models | Read `backend/main/users/models.py:31,49`; both media directories exist on disk | 2026-08-22 |
+| Two profile picture fields exist on different models | Read `backend/main/users/models.py:34,51`; both media directories exist on disk | 2026-08-22 |
 | The many-to-many `roles` is the role system that survives | Decided by the product owner, recorded in [the organizer loop decisions](../../artifacts/drips/attica-organizer-loops/YOUR_DECISIONS.md) | 2026-11-22 |

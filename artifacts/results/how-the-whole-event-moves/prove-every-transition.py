@@ -108,8 +108,18 @@ def reserved(res, day=DAY):
 
 
 def new_draft():
+    # Holds every field the publish rule requires, so a refusal in a scenario comes from the state under test.
+    start = timezone.make_aware(dt.datetime.combine(DAY, dt.time(18)))
+    step1 = {
+        "name": "Transition proof",
+        "guest_count": 200,
+        "description": "A draft that drives the state changes.",
+        "region": "Gauteng",
+        "start_date": start.isoformat(),
+        "end_date": (start + dt.timedelta(hours=4)).isoformat(),
+    }
     return EventDraft.objects.create(
-        organizer=organizer, current_step="step3", data={"step1": {"name": "Transition proof", "guest_count": 200}}
+        organizer=organizer, current_step="step3", data={"step1": step1, "venue": "Transition proof venue"}
     )
 
 
@@ -217,6 +227,8 @@ def event_publish_twice():
 
 def event_direct_publish():
     e = new_event("draft")
+    start = timezone.now() + dt.timedelta(days=30)
+    Event.objects.filter(id=e.id).update(date=start.date(), start_date=start, end_date=start.date())
     r = post(organizer, f"/api/events/events/{e.id}/publish/")
     e.refresh_from_db()
     return ("working" if e.status == "published" and not e.is_draft else "broken"), f"HTTP {r.status_code}, event {e.status}."
@@ -288,11 +300,18 @@ def request_approve_event():
 
 
 def request_approve_200():
-    req = new_request(resource("venue"), event=new_event(), attendees=200)
+    res = resource("venue")
+    req = new_request(res, event=new_event(), attendees=200)
     r = approve(req)
     req.refresh_from_db()
-    return ("broken" if r.status_code == 409 and req.status == "pending" else "working"), (
-        f"HTTP {r.status_code}, stays {req.status}: 200 guests compared with a slot capacity of 1."
+    if r.status_code == 409 and req.status == "pending":
+        return "broken", f"HTTP {r.status_code}, stays {req.status}: 200 guests compared with a slot capacity of 1."
+    booking = Booking.objects.filter(source_request=req).first()
+    guests = booking.attendee_count if booking else None
+    ok = r.status_code == 200 and req.status == "approved" and guests == 200 and reserved(res) == 1
+    return ("working" if ok else "broken"), (
+        f"HTTP {r.status_code}, {req.status}, booking {booking.status if booking else None} "
+        f"with {guests} guests, slot {reserved(res)} of 1."
     )
 
 
@@ -342,15 +361,14 @@ def failed_hold_publish():
     approve(req)
     held = hold(draft, req)
     published = publish(draft)
-    summary = published.json().get("booking_publish_summary")
+    summary = published.json().get("booking_publish_summary") or {}
     req.refresh_from_db()
     has = Booking.objects.filter(source_request=req).exists()
     retry = hold(draft, req)
     readers = screens(r"booking_publish_summary")
-    stuck = req.status == "approved" and not has and retry.status_code >= 400
-    return ("broken" if stuck else "working"), (
-        f"Hold HTTP {held.status_code}, publish HTTP {published.status_code}, skipped {summary['skipped_request_ids'] == [req.id]}, "
-        f"request {req.status} with no booking, retry HTTP {retry.status_code}, screens reading the summary: {len(readers)}."
+    return ("working" if has else "broken"), (
+        f"Hold HTTP {held.status_code}, publish HTTP {published.status_code}, skipped {summary.get('skipped_request_ids') == [req.id]}, "
+        f"request {req.status} with {'a booking' if has else 'no booking'}, retry HTTP {retry.status_code}, screens reading the summary: {len(readers)}."
     )
 
 
@@ -358,7 +376,8 @@ S = "scheduling/services.py"
 prove("request", "none", "pending", "organizer", line(S, "status=BookingRequest.Status.PENDING,"), request_create, r"\bcreateRequest\b")
 prove("request", "pending", "approved (draft path)", "provider", line(S, "locked_request.status = BookingRequest.Status.APPROVED", 1), request_approve_draft, r"\bapproveRequest\b")
 prove("request", "pending", "approved + booking (event path)", "provider", line(S, "locked_request.status = BookingRequest.Status.APPROVED", 2), request_approve_event, r"\bapproveRequest\b")
-prove("request", "pending", "approved, 200 guests", "provider", line(S, "if slot.capacity_remaining < attendee_count:"), request_approve_200, r"\bapproveRequest\b")
+CAPACITY_CHECK = next(n for n in ("if slot.capacity_remaining < attendee_count:", "if slot.capacity_remaining < BOOKING_CAPACITY_UNITS:") if n in (BACKEND / S).read_text())
+prove("request", "pending", "approved, 200 guests", "provider", line(S, CAPACITY_CHECK), request_approve_200, r"\bapproveRequest\b")
 prove("request", "pending", "declined", "provider", line(S, "locked_request.status = BookingRequest.Status.DECLINED", 1), request_simple("decline", "declined"), r"\bdeclineRequest\b")
 prove("request", "pending", "counter_proposed", "provider", line(S, "locked_request.status = BookingRequest.Status.COUNTER_PROPOSED"), request_simple("counter", "counter_proposed"), r"\bcounterPropose\b")
 prove("request", "counter_proposed", "approved", "organizer", line(S, "locked_request.status = BookingRequest.Status.APPROVED", 3), request_simple("accept-counter", "approved", True, False), r"\bacceptCounter\b")
@@ -557,10 +576,16 @@ def booking_complete_early():
 
 def booking_terminal():
     booking, res = held_booking()
-    post(res.owner, f"{API}/bookings/{booking.id}/complete/")
+    planned = {"start_at": booking.start_at, "end_at": booking.end_at}
+    started = timezone.now() - dt.timedelta(hours=2)
+    Booking.objects.filter(id=booking.id).update(start_at=started, end_at=started + dt.timedelta(hours=1))
+    done = post(res.owner, f"{API}/bookings/{booking.id}/complete/")
+    # The planned future time puts the cancel past the 24-hour rule, so only the completed state can refuse it.
+    Booking.objects.filter(id=booking.id).update(**planned)
     r = post(organizer, f"{API}/bookings/{booking.id}/cancel/")
     booking.refresh_from_db()
-    return ("working" if r.status_code == 400 and booking.status == "completed" else "broken"), f"HTTP {r.status_code}, stays {booking.status}."
+    ok = done.status_code == 200 and r.status_code == 400 and booking.status == "completed"
+    return ("working" if ok else "broken"), f"Complete HTTP {done.status_code}, cancel HTTP {r.status_code}, stays {booking.status}."
 
 
 prove("booking", "none", "confirmed (at publish)", "organizer", line(S, "status=Booking.Status.CONFIRMED,"), booking_from_publish, r"event-drafts/\$\{[^}]+\}/publish")

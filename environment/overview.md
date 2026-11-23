@@ -146,15 +146,22 @@ On 2026-08-22 the table held 23 `pending` and 8 `sent`. Running
 `processed=23 failed=0 dead_lettered=0`, leaving 31 `sent` and nothing pending. So when rows pile
 up, the dispatch path is fine and the worker was simply never run.
 
-**`python manage.py test` passes 86 of 86 on branch `loop/bugs`.**
+**`python manage.py test` passes 221 of 221 on `main`.**
 
-The main branch keeps its two old failures in `events/tests.py` until that branch is merged. On
-`loop/bugs`, a red run means a change broke something.
+A red run means a change broke something.
 
-**A step 4 address does not reach the published event.**
+**A published event keeps its address as text, with no map position.**
 
-Publishing leaves the event's `location` and `venue` empty while the draft keeps the address, and
-`events_event` has no latitude or longitude column. Board row F-25 tracks it.
+Publishing writes the draft's step 4 address or place name to the event's `venue`, cut to 255
+characters. `events_event` has no latitude or longitude column, so the draft alone holds the map
+position.
+
+**Ten role checks name constants that do not exist.**
+
+`vendors/views.py` (7 uses, first at line 68) and `common/permissions.py` (3) write `Role.SERVICE_PROVIDER`,
+`Role.EVENT_ORGANIZER` and `Role.ARTIST`. Those values are on `Role.Names`, so
+`hasattr(Role, "SERVICE_PROVIDER")` is `False` and each line raises `AttributeError` when reached.
+Nothing imports `common/permissions.py`, so its three are never reached.
 
 **There is no working pytest here.**
 

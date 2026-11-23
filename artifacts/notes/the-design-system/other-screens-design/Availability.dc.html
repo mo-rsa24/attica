@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Provider Availability</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./screens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+</helmet>
+<div class="app">
+  <header class="site" aria-hidden="true">
+    <span class="logo"><img src="/_blob/49ddd4652403449168ee88698956e687" alt=""><span>Attica</span></span>
+    <span class="links"><span class="link">Explore</span><span class="link">Events</span><span class="link">Services</span><span class="link">Artists</span><span class="link on">My work</span></span>
+    <span class="site-search">Search artists, events</span>
+    
+    <span class="face bell" style="background: var(--muted); color: var(--soft)">N</span>
+    <span class="face">O</span>
+  </header>
+  <main class="wrap" style="max-width: 1040px">
+    <header class="page-head">
+      <div><h1 class="page-title">Availability</h1><p class="sub">Everything organizers need to book you, on one page.</p></div>
+      <span class="chip" style="background: {{ready.surface}}; color: {{ready.content}}"><span class="dot" style="background: {{ready.mark}}"></span>{{ready.label}}</span>
+    </header>
+    <sc-if value="{{showNotice}}" hint-placeholder-val="{{ true }}"><p class="notice notice-warn" style="margin-bottom: 10px">{{readyLine}}</p></sc-if>
+    <div class="stack" style="gap: 8px">
+      <section class="sec {{sProfile.cls}}"><button class="sec-head" type="button" aria-expanded="{{sProfile.expanded}}" onClick="{{sProfile.toggle}}"><span class="mark {{sProfile.markCls}}">{{sProfile.mark}}</span><span class="sec-title">Your profile</span><span class="sec-sum">{{sProfile.summary}}</span></button>
+        <sc-if value="{{sProfile.open}}" hint-placeholder-val="{{ true }}"><div class="sec-body"><div class="two"><div><label class="field-label" for="a-name">Display name</label><input id="a-name" class="control" type="text" value="{{displayName}}" onChange="{{onName}}"></div><div><label class="field-label" for="a-city">City</label><input id="a-city" class="control" type="text" value="{{city}}" onChange="{{onCity}}"></div><div><label class="field-label" for="a-country">Country</label><input id="a-country" class="control" type="text" value="{{country}}" onChange="{{onCountry}}"></div><div><label class="field-label" for="a-zone">Timezone</label><select id="a-zone" class="control" value="{{timezone}}" onChange="{{onZone}}"><option value="Africa/Johannesburg">Africa/Johannesburg (SAST)</option><option value="UTC">UTC</option><option value="Africa/Nairobi">Africa/Nairobi (EAT)</option><option value="Africa/Lagos">Africa/Lagos (WAT)</option></select></div></div></div></sc-if>
+      </section>
+      <section class="sec {{sPolicy.cls}}"><button class="sec-head" type="button" aria-expanded="{{sPolicy.expanded}}" onClick="{{sPolicy.toggle}}"><span class="mark {{sPolicy.markCls}}">{{sPolicy.mark}}</span><span class="sec-title">How you take bookings</span><span class="sec-sum">{{sPolicy.summary}}</span></button>
+        <sc-if value="{{sPolicy.open}}" hint-placeholder-val="{{ false }}"><div class="sec-body stack"><div><label class="field-label" for="a-mode">Booking mode</label><select id="a-mode" class="control" value="{{mode}}" onChange="{{onMode}}"><option value="approval_required">Approval required: you review each request</option><option value="instant">Instant: bookings confirm automatically</option><option value="hybrid">Hybrid: instant for short, approval for long bookings</option></select></div><div class="three"><div><label class="field-label" for="a-notice">Minimum notice (hours)</label><input id="a-notice" class="control" type="number" min="0" value="{{notice}}" onChange="{{onNotice}}"></div><div><label class="field-label" for="a-horizon">Book up to (days ahead)</label><input id="a-horizon" class="control" type="number" min="1" value="{{horizon}}" onChange="{{onHorizon}}"></div><div><label class="field-label" for="a-cancel">Cancellation window (hours)</label><input id="a-cancel" class="control" type="number" min="0" value="{{cancelWindow}}" onChange="{{onCancel}}"></div></div><div class="two"><label class="check"><input type="checkbox" checked="{{allowReschedule}}" onChange="{{onReschedule}}"><span>Allow rescheduling</span></label><label class="check"><input type="checkbox" checked="{{requireMessage}}" onChange="{{onRequire}}"><span>Require a message with each request</span></label></div></div></sc-if>
+      </section>
+      <section class="sec {{sWeek.cls}}"><button class="sec-head" type="button" aria-expanded="{{sWeek.expanded}}" onClick="{{sWeek.toggle}}"><span class="mark {{sWeek.markCls}}">{{sWeek.mark}}</span><span class="sec-title">Weekly availability</span><span class="sec-sum">{{sWeek.summary}}</span></button>
+        <sc-if value="{{sWeek.open}}" hint-placeholder-val="{{ false }}"><div class="sec-body stack"><div class="week"><sc-for list="{{week}}" as="d" hint-placeholder-count="7"><div class="dayc"><h3>{{d.name}}</h3><sc-for list="{{d.windows}}" as="w" hint-placeholder-count="1"><span class="win">{{w.label}}<button type="button" aria-label="{{w.aria}}" onClick="{{w.remove}}">x</button></span></sc-for></div></sc-for></div><div class="row-line" style="align-items: flex-end"><div><label class="field-label" for="a-day">Day</label><select id="a-day" class="control" value="{{newDay}}" onChange="{{onNewDay}}"><sc-for list="{{days}}" as="n" hint-placeholder-count="7"><option value="{{n}}">{{n}}</option></sc-for></select></div><div><label class="field-label" for="a-from">From</label><input id="a-from" class="control" type="time" value="{{newFrom}}" onChange="{{onNewFrom}}"></div><div><label class="field-label" for="a-to">To</label><input id="a-to" class="control" type="time" value="{{newTo}}" onChange="{{onNewTo}}"></div><button class="btn btn-secondary" type="button" onClick="{{addWindow}}">Add window</button></div><sc-if value="{{hasWindowError}}" hint-placeholder-val="{{ false }}"><p class="notice notice-error" role="alert">{{windowError}}</p></sc-if></div></sc-if>
+      </section>
+      <section class="sec {{sBlack.cls}}"><button class="sec-head" type="button" aria-expanded="{{sBlack.expanded}}" onClick="{{sBlack.toggle}}"><span class="mark {{sBlack.markCls}}">{{sBlack.mark}}</span><span class="sec-title">Blackout dates</span><span class="sec-sum">{{sBlack.summary}}</span></button>
+        <sc-if value="{{sBlack.open}}" hint-placeholder-val="{{ false }}"><div class="sec-body stack"><sc-for list="{{blackouts}}" as="b" hint-placeholder-count="1"><div class="row-line between" style="border-top: 1px solid var(--line); padding-top: 6px"><span><b style="color: var(--ink); font-weight: 500">{{b.range}}</b><br><span class="hint">{{b.reason}}</span></span><button class="btn btn-quiet" type="button" aria-label="{{b.aria}}" onClick="{{b.remove}}">Remove</button></div></sc-for><sc-if value="{{noBlackouts}}" hint-placeholder-val="{{ false }}"><p class="hint">No blackout dates. You are open on every weekly window.</p></sc-if><div class="three"><div><label class="field-label" for="a-bfrom">From</label><input id="a-bfrom" class="control" type="date" value="{{bFrom}}" onChange="{{onBFrom}}"></div><div><label class="field-label" for="a-bto">To</label><input id="a-bto" class="control" type="date" value="{{bTo}}" onChange="{{onBTo}}"></div><div><label class="field-label" for="a-breason">Reason</label><input id="a-breason" class="control" type="text" placeholder="e.g., Family holiday" value="{{bReason}}" onChange="{{onBReason}}"></div></div><sc-if value="{{hasBlackError}}" hint-placeholder-val="{{ false }}"><p class="notice notice-error" role="alert">The end date must be on or after the start date.</p></sc-if><div><button class="btn btn-secondary" type="button" onClick="{{addBlackout}}">Add blackout</button></div></div></sc-if>
+      </section>
+    </div>
+    <div class="row-line" style="justify-content: flex-end; margin-top: 12px"><button class="btn btn-primary" type="button" disabled="{{cannotFinish}}" onClick="{{finish}}">Save and go to my work</button></div>
+  </main>
+  <div class="previewbar"><select class="try" aria-label="Preview starting state" value="{{preset}}" onChange="{{pickPreset}}"><option value="set">Preview: set up</option><option value="new">Preview: new provider</option></select></div>
+  <nav class="tabsbar" aria-hidden="true"><span class="tab">Explore</span><span class="tab">Events</span><span></span><span class="tab on">My work</span><span class="tab">More</span></nav>
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span>{{toast}}</span><button type="button" onClick="{{clearToast}}">Dismiss</button></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    this.state = Object.assign({ open: 'week', toast: '', newDay: 'Fri', newFrom: '17:00', newTo: '23:00', windowError: '', bFrom: '', bTo: '', bReason: '', blackError: false, nextId: 10 }, this.preset('set'));
+  }
+  preset(name) {
+    if (name === 'new') return { preset: 'new', displayName: '', city: '', country: 'South Africa', timezone: 'Africa/Johannesburg', mode: 'approval_required', notice: '24', horizon: '180', cancelWindow: '48', allowReschedule: true, requireMessage: false, windows: [], blackouts: [] };
+    return { preset: 'set', displayName: 'Sample DJ', city: 'Johannesburg', country: 'South Africa', timezone: 'Africa/Johannesburg', mode: 'approval_required', notice: '48', horizon: '180', cancelWindow: '72', allowReschedule: true, requireMessage: false,
+      windows: [{ id: 1, day: 'Fri', from: '18:00', to: '23:59' }, { id: 2, day: 'Sat', from: '14:00', to: '23:59' }, { id: 3, day: 'Sun', from: '12:00', to: '20:00' }],
+      blackouts: [{ id: 4, from: '2026-12-24', to: '2026-12-26', reason: 'Family holiday' }] };
+  }
+  renderVals() {
+    const s = this.state;
+    const field = (key) => (event) => this.setState({ [key]: event.target.type === 'checkbox' ? event.target.checked : event.target.value });
+    const hasName = Boolean(s.displayName.trim());
+    const hasWindow = s.windows.length > 0;
+    const findable = hasName && hasWindow;
+    const section = (id, done, need, summary) => {
+      const isOpen = s.open === id;
+      return { open: isOpen, cls: isOpen ? 'open' : '', expanded: isOpen ? 'true' : 'false', summary, markCls: done ? 'done' : (need ? 'need' : 'done'), mark: done ? '✓' : '', toggle: () => this.setState({ open: isOpen ? '' : id }) };
+    };
+    const modes = { approval_required: 'Approval required', instant: 'Instant', hybrid: 'Hybrid' };
+    return {
+      ready: findable ? { label: 'Organizers can find you', surface: '#dcfce7', content: '#166534', mark: '#22c55e' } : { label: 'Not bookable yet', surface: '#fef3c7', content: '#92400e', mark: '#f59e0b' },
+      showNotice: !findable, readyLine: !hasName ? 'Add a display name and at least one weekly window so organizers can find you.' : 'Add at least one weekly window so organizers can find you.',
+      sProfile: section('profile', hasName, !hasName, hasName ? `${s.displayName}, ${s.city || 'city not set'}` : 'Needed'),
+      sPolicy: section('policy', true, false, `${modes[s.mode]}, ${s.notice} hours' notice`),
+      sWeek: section('week', hasWindow, !hasWindow, hasWindow ? `${s.windows.length} weekly ${s.windows.length === 1 ? 'window' : 'windows'}` : 'Needed'),
+      sBlack: section('black', true, false, s.blackouts.length ? `${s.blackouts.length} blocked` : 'None'),
+      displayName: s.displayName, city: s.city, country: s.country, timezone: s.timezone, onName: field('displayName'), onCity: field('city'), onCountry: field('country'), onZone: field('timezone'),
+      mode: s.mode, notice: s.notice, horizon: s.horizon, cancelWindow: s.cancelWindow, allowReschedule: s.allowReschedule, requireMessage: s.requireMessage,
+      onMode: field('mode'), onNotice: field('notice'), onHorizon: field('horizon'), onCancel: field('cancelWindow'), onReschedule: field('allowReschedule'), onRequire: field('requireMessage'),
+      days: this.days, week: this.days.map((name) => ({ name, windows: s.windows.filter((w) => w.day === name).map((w) => ({ label: `${w.from} to ${w.to}`, aria: `Remove ${name} ${w.from} to ${w.to}`, remove: () => this.setState({ windows: s.windows.filter((x) => x.id !== w.id) }) })) })),
+      newDay: s.newDay, newFrom: s.newFrom, newTo: s.newTo, onNewDay: field('newDay'), onNewFrom: field('newFrom'), onNewTo: field('newTo'),
+      windowError: s.windowError, hasWindowError: Boolean(s.windowError),
+      addWindow: () => {
+        if (!(s.newTo > s.newFrom)) { this.setState({ windowError: 'The window must end after it starts.' }); return; }
+        if (s.windows.some((w) => w.day === s.newDay && s.newFrom < w.to && s.newTo > w.from)) { this.setState({ windowError: 'This overlaps a window you already have on that day.' }); return; }
+        this.setState({ windowError: '', nextId: s.nextId + 1, windows: s.windows.concat({ id: s.nextId, day: s.newDay, from: s.newFrom, to: s.newTo }) });
+      },
+      blackouts: s.blackouts.map((b) => ({ range: b.from === b.to ? b.from : `${b.from} to ${b.to}`, reason: b.reason || 'No reason given', aria: `Remove blackout ${b.from}`, remove: () => this.setState({ blackouts: s.blackouts.filter((x) => x.id !== b.id) }) })),
+      noBlackouts: s.blackouts.length === 0, bFrom: s.bFrom, bTo: s.bTo, bReason: s.bReason, onBFrom: field('bFrom'), onBTo: field('bTo'), onBReason: field('bReason'), hasBlackError: s.blackError,
+      addBlackout: () => {
+        if (!s.bFrom || !s.bTo || s.bTo < s.bFrom) { this.setState({ blackError: true }); return; }
+        this.setState({ blackError: false, nextId: s.nextId + 1, bFrom: '', bTo: '', bReason: '', blackouts: s.blackouts.concat({ id: s.nextId, from: s.bFrom, to: s.bTo, reason: s.bReason }) });
+      },
+      preset: s.preset, pickPreset: (event) => this.setState(Object.assign({ windowError: '', blackError: false }, this.preset(event.target.value))),
+      cannotFinish: !hasName, finish: () => this.setState({ toast: findable ? 'Saved. Organizers can now find you.' : 'Saved. You are not bookable until you add a weekly window.' }),
+      hasToast: Boolean(s.toast), toast: s.toast, clearToast: () => this.setState({ toast: '' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

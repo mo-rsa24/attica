@@ -1,0 +1,5 @@
+desktop states checked 48 with a fault 0
+desktop clicks 15/15 clean []
+tablet states checked 48 with a fault 0
+phone states checked 48 with a fault 0
+phone clicks 6/6 clean []

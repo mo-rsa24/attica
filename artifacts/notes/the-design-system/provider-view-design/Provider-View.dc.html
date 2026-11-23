@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Artist, venue or service</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./screens.css">
+<link rel="stylesheet" href="./provider.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+</helmet>
+<div class="app pv-app">
+  <header class="site" aria-hidden="true">
+    <span class="logo"><img src="/_blob/49ddd4652403449168ee88698956e687" alt=""><span>Attica</span></span>
+    <span class="links"><span class="link">Explore</span><span class="link">Events</span><span class="link">Services</span><span class="link on">Artists</span><span class="link">My work</span></span>
+    <span class="site-search">Search artists, events</span>
+    <span class="site-create">Create event</span>
+    <span class="face bell" style="background: var(--muted); color: var(--soft)">N</span>
+    <span class="face">O</span>
+  </header>
+  <div class="pv-shell {{shellCls}}">
+    <main class="pv-main">
+      <sc-if value="{{isLoading}}" hint-placeholder-val="{{ false }}">
+        <div class="pv-skeleton-hero" aria-label="Loading"></div>
+        <div class="pv-column" style="padding-top: 20px"><i class="skeleton" style="width: 40%; height: 22px"></i><i class="skeleton" style="width: 60%"></i><i class="skeleton" style="width: 100%; height: 220px; border-radius: 10px"></i></div>
+      </sc-if>
+      <sc-if value="{{isReady}}" hint-placeholder-val="{{ true }}">
+        <div class="pv-hero {{p.heroCls}}">
+          <sc-if value="{{p.hasHero}}" hint-placeholder-val="{{ true }}"><img src="{{p.hero}}" alt=""></sc-if>
+          <button class="btn btn-secondary pv-back" type="button" onClick="{{goBack}}">{{backLabel}}</button>
+          <sc-if value="{{isOwner}}" hint-placeholder-val="{{ false }}"><button class="btn btn-secondary pv-change" type="button" onClick="{{changeBanner}}">Change banner</button></sc-if>
+        </div>
+        <div class="pv-column">
+          <div class="pv-head">
+            <span class="pv-face big {{p.faceCls}}">
+              <sc-if value="{{p.hasFace}}" hint-placeholder-val="{{ true }}"><img src="{{p.face}}" alt=""></sc-if>
+              <sc-if value="{{p.noFace}}" hint-placeholder-val="{{ false }}"><span>{{p.initials}}</span></sc-if>
+              <sc-if value="{{isOwner}}" hint-placeholder-val="{{ false }}"><button class="pv-face-edit" type="button" aria-label="Change {{p.faceWord}}" onClick="{{changeFace}}">Change</button></sc-if>
+            </span>
+            <div class="pv-title">
+              <h1>{{p.name}}</h1>
+              <div class="pv-facts"><sc-for list="{{p.facts}}" as="f" hint-placeholder-count="4"><span>{{f.before}}<b>{{f.value}}</b>{{f.after}}</span></sc-for></div>
+            </div>
+            <div class="pv-cta">
+              <sc-if value="{{hasStatus}}" hint-placeholder-val="{{ false }}"><span class="chip" style="background: {{status.surface}}; color: {{status.content}}"><span class="dot" style="background: {{status.mark}}"></span>{{status.label}}</span></sc-if>
+              <sc-for list="{{cta}}" as="b" hint-placeholder-count="2"><button class="btn {{b.cls}}" type="button" aria-label="{{b.aria}}" onClick="{{b.act}}">{{b.label}}</button></sc-for>
+            </div>
+          </div>
+          <div class="pv-body">
+            <div class="filters" role="tablist" aria-label="About {{p.name}}">
+              <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button class="filter {{t.cls}}" type="button" role="tab" aria-selected="{{t.selected}}" onClick="{{t.pick}}">{{t.label}}</button></sc-for>
+            </div>
+            <sc-if value="{{isPhotos}}" hint-placeholder-val="{{ true }}">
+              <sc-if value="{{hasTiles}}" hint-placeholder-val="{{ true }}">
+                <section class="pv-grid {{gridCls}}" aria-label="Photos and video">
+                  <sc-for list="{{tiles}}" as="m" hint-placeholder-count="5">
+                    <div class="pv-tile">
+                      <button class="pv-open" type="button" data-tile="{{m.index}}" aria-label="{{m.aria}}" onClick="{{m.open}}">
+                        <sc-if value="{{m.ok}}" hint-placeholder-val="{{ true }}"><img src="{{m.src}}" alt=""></sc-if>
+                        <sc-if value="{{m.failed}}" hint-placeholder-val="{{ false }}"><span class="pv-broken">Image unavailable</span></sc-if>
+                        <sc-if value="{{m.isVideo}}" hint-placeholder-val="{{ false }}"><span class="pv-play" aria-hidden="true">&#9654;</span><span class="pv-length">{{m.length}}</span></sc-if>
+                        <sc-if value="{{m.hasMore}}" hint-placeholder-val="{{ false }}"><span class="pv-more">{{m.more}}</span></sc-if>
+                      </button>
+                      <sc-if value="{{m.showTools}}" hint-placeholder-val="{{ false }}"><span class="pv-tools"><button type="button" aria-label="Use photo {{m.number}} as the banner" onClick="{{m.asBanner}}">Banner</button><button type="button" aria-label="Remove photo {{m.number}}" onClick="{{m.remove}}">Remove</button></span></sc-if>
+                    </div>
+                  </sc-for>
+                </section>
+                <sc-if value="{{isOwner}}" hint-placeholder-val="{{ false }}"><div class="pv-owner-row"><button class="btn btn-secondary" type="button" onClick="{{addPhotos}}">Add photos or a video link</button></div></sc-if>
+              </sc-if>
+              <sc-if value="{{noTiles}}" hint-placeholder-val="{{ false }}">
+                <div class="card empty"><h2 class="section-title">{{emptyTitle}}</h2><p class="sub">{{emptyLine}}</p><sc-if value="{{isOwner}}" hint-placeholder-val="{{ false }}"><button class="btn btn-primary" type="button" onClick="{{addPhotos}}">Add photos</button></sc-if></div>
+              </sc-if>
+            </sc-if>
+            <sc-if value="{{isList}}" hint-placeholder-val="{{ false }}">
+              <section class="pv-list" aria-label="{{listLabel}}">
+                <sc-for list="{{lines}}" as="l" hint-placeholder-count="3"><div class="pv-line"><b>{{l.title}}</b><span class="sub">{{l.text}}</span></div></sc-for>
+              </section>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+      <div class="pv-bar">
+        <span><b>{{p.barPrice}}</b><sc-if value="{{hasStatus}}" hint-placeholder-val="{{ false }}"><span class="chip" style="background: {{status.surface}}; color: {{status.content}}"><span class="dot" style="background: {{status.mark}}"></span>{{status.label}}</span></sc-if><sc-if value="{{noStatus}}" hint-placeholder-val="{{ true }}"><span class="hint">{{barLine}}</span></sc-if></span>
+        <sc-for list="{{barCta}}" as="b" hint-placeholder-count="1"><button class="btn {{b.cls}}" type="button" aria-label="{{b.aria}}" onClick="{{b.act}}">{{b.label}}</button></sc-for>
+      </div>
+    </main>
+    <aside class="pv-side" aria-label="Your event">
+      <h2>Afrobeat Summer Fest</h2>
+      <p class="sub">Fri 27 Nov, 18:00 to 23:00, 200 guests</p>
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+        <h3 class="pv-group">{{g.title}}</h3>
+        <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="2">
+          <button class="pv-row {{r.cls}}" type="button" aria-pressed="{{r.pressed}}" aria-label="View {{r.name}}" onClick="{{r.pick}}">
+            <span class="pv-face small {{r.faceCls}}"><sc-if value="{{r.hasFace}}" hint-placeholder-val="{{ true }}"><img src="{{r.face}}" alt=""></sc-if><sc-if value="{{r.noFace}}" hint-placeholder-val="{{ false }}"><span>{{r.initials}}</span></sc-if></span>
+            <span><b>{{r.name}}</b><span class="hint">{{r.line}}</span></span>
+            <sc-if value="{{r.hasStatus}}" hint-placeholder-val="{{ false }}"><span class="chip" style="background: {{r.surface}}; color: {{r.content}}"><span class="dot" style="background: {{r.mark}}"></span>{{r.label}}</span></sc-if>
+          </button>
+        </sc-for>
+      </sc-for>
+    </aside>
+  </div>
+  <sc-if value="{{lightOpen}}" hint-placeholder-val="{{ false }}">
+    <div class="pv-light" role="dialog" aria-modal="true" aria-label="Photos of {{p.name}}" onKeyDown="{{lightKeys}}">
+      <div class="pv-light-top"><span>{{light.count}}</span><button class="pv-light-btn" type="button" autoFocus="{{yes}}" aria-label="Close photos" onClick="{{closeLight}}">&#10005;</button></div>
+      <div class="pv-stage">
+        <sc-if value="{{light.isImage}}" hint-placeholder-val="{{ true }}"><img src="{{light.src}}" alt="{{light.caption}}"></sc-if>
+        <sc-if value="{{light.isVideo}}" hint-placeholder-val="{{ false }}"><div class="pv-video"><img src="{{light.src}}" alt=""><span class="pv-play" aria-hidden="true">&#9654;</span><span class="pv-length">{{light.length}}</span></div></sc-if>
+        <sc-if value="{{light.isBroken}}" hint-placeholder-val="{{ false }}"><span>Image unavailable</span></sc-if>
+        <sc-if value="{{light.many}}" hint-placeholder-val="{{ true }}">
+          <button class="pv-light-btn pv-nav-l" type="button" aria-label="Previous photo" onClick="{{lightPrev}}">&#8249;</button>
+          <button class="pv-light-btn pv-nav-r" type="button" aria-label="Next photo" onClick="{{lightNext}}">&#8250;</button>
+        </sc-if>
+      </div>
+      <p class="pv-caption">{{light.caption}}</p>
+      <div class="pv-strip"><sc-for list="{{light.thumbs}}" as="x" hint-placeholder-count="6"><button class="pv-thumb {{x.cls}}" type="button" aria-label="{{x.aria}}" aria-current="{{x.current}}" onClick="{{x.go}}"><sc-if value="{{x.ok}}" hint-placeholder-val="{{ true }}"><img src="{{x.src}}" alt=""></sc-if></button></sc-for></div>
+    </div>
+  </sc-if>
+  <div class="previewbar">
+    <select class="try" aria-label="Preview where this view opens" value="{{mode}}" onChange="{{pickMode}}"><option value="event">Preview: inside an event</option><option value="page">Preview: full profile</option><option value="owner">Preview: my own profile</option></select>
+    <select class="try" aria-label="Preview how much media this provider has" value="{{media}}" onChange="{{pickMedia}}"><option value="full">Preview: all media</option><option value="nobanner">Preview: no banner</option><option value="none">Preview: no media</option><option value="failed">Preview: image failed</option><option value="loading">Preview: loading</option></select>
+  </div>
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span>{{toast}}</span><button type="button" onClick="{{clearToast}}">Dismiss</button></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.statuses = {
+      pending: { label: 'Waiting for reply', surface: '#fef3c7', content: '#92400e', mark: '#f59e0b' },
+    };
+    this.state = { id: 'dj', mode: 'event', media: 'full', tab: 'photos', requested: {}, following: {}, removed: {}, banners: {}, light: null, listOpen: false, toast: '' };
+    const posts = [{ title: 'Sold out in Durban', text: 'Thank you to everyone who came through on Saturday.' }, { title: 'New set this month', text: 'Two hours of new music, live from Johannesburg.' }];
+    const reviews = [{ title: '5 of 5, Sample Organizer', text: 'Arrived early, read the room and kept the floor full.' }, { title: '4 of 5, Sample Organizer', text: 'Great set, and easy to work with on the day.' }];
+    const events = [{ title: 'Jazz on the Terrace', text: 'Fri 11 Dec, 19:00 to 22:00, Sample Terrace' }, { title: 'Comedy Night', text: 'Sat 19 Dec, 20:00 to 22:30, Sample Hall' }];
+    this.providers = [
+      { id: 'hall', kind: 'venue', name: 'Sample Hall, Rosebank', short: 'Holds 500, from R 12 000', price: 'From R 12 000', facts: [['Holds ', '500', ''], ['', 'Gauteng', ''], ['From ', 'R 12 000', ''], ['', '4.6', ' rating']], photos: 7, seed: 1, about: [{ title: 'Address', text: '14 Sample Street, Rosebank, Johannesburg, Gauteng' }, { title: 'Parking', text: 'Secure parking for 80 cars' }, { title: 'Access', text: 'Wheelchair accessible' }, { title: 'Virtual tour and floor plan', text: 'Opens the venue’s tour link and its floor plan images' }], reviews },
+      { id: 'terrace', kind: 'venue', name: 'Sample Terrace, Parktown', short: 'Holds 120, from R 6 500', price: 'From R 6 500', facts: [['Holds ', '120', ''], ['', 'Gauteng', ''], ['From ', 'R 6 500', '']], photos: 1, seed: 4, noFace: true, about: [{ title: 'Address', text: '7 Sample Road, Parktown, Johannesburg, Gauteng' }, { title: 'Access', text: 'Step-free entrance' }], reviews },
+      { id: 'dj', kind: 'artist', name: 'Sample DJ', short: 'Amapiano, from R 12 000', price: 'From R 12 000', facts: [['', 'Amapiano', ''], ['', '4.8', ' rating'], ['', '24', ' bookings'], ['From ', 'R 12 000', '']], photos: 9, seed: 0, video: '1:24', about: [{ title: 'About', text: 'A Johannesburg DJ known for long, warm Amapiano sets.' }, { title: 'Based in', text: 'Johannesburg, and tours nationally' }, { title: 'Instagram', text: '@sampledj' }], posts, reviews, events },
+      { id: 'band', kind: 'artist', name: 'Sample Live Band', short: 'Afro-soul, from R 18 000', price: 'From R 18 000', facts: [['', 'Afro-soul', ''], ['', '4.5', ' rating'], ['', '9', ' bookings'], ['From ', 'R 18 000', '']], photos: 2, seed: 2, noFace: true, about: [{ title: 'About', text: 'A six-piece band playing Afro-soul and township jazz.' }, { title: 'Based in', text: 'Cape Town' }], posts: posts.slice(0, 1), reviews: reviews.slice(0, 1), events: events.slice(0, 1) },
+      { id: 'caterer', kind: 'service', name: 'Sample Caterer', short: 'Catering, from R 8 500', price: 'From R 8 500', facts: [['', 'Catering', ''], ['Up to ', '300', ' guests'], ['From ', 'R 8 500', ''], ['', '4.7', ' rating']], photos: 5, seed: 3, about: [{ title: 'What is included', text: 'Plated or buffet service, staff and crockery' }, { title: 'Guests', text: 'Up to 300 guests' }], reviews },
+      { id: 'sound', kind: 'service', name: 'Sample Sound Hire', short: 'Sound and lighting, from R 4 000', price: 'From R 4 000', facts: [['', 'Sound and lighting', ''], ['Up to ', '500', ' guests'], ['From ', 'R 4 000', '']], photos: 0, seed: 5, noFace: true, about: [{ title: 'What is included', text: 'PA system, lighting rig and one technician' }], reviews: reviews.slice(1) },
+    ];
+    this.captions = { artist: ['Main stage, Saturday night', 'Sound check', 'Behind the decks', 'Festival set', 'With the crowd', 'Late set', 'Club residency', 'Rooftop session', 'Album launch'], venue: ['The main hall', 'Set up for a gala', 'Evening lights', 'The stage end', 'Entrance', 'Terrace', 'Bar area'], service: ['Plated dinner', 'Buffet table', 'Dessert service', 'Drinks station', 'Team on the day'] };
+  }
+  paint(kind, n, width, height) {
+    const sets = [['#1e1b4b', '#db2777', '#f59e0b'], ['#0f172a', '#0ea5e9', '#f472b6'], ['#111827', '#f59e0b', '#db2777'], ['#134e4a', '#14b8a6', '#fde68a'], ['#3b0764', '#a855f7', '#fb7185'], ['#172554', '#60a5fa', '#facc15']];
+    const [deep, glow, warm] = sets[n % sets.length];
+    const w = width || 1200; const h = height || 800; const x = (w * (0.28 + ((n * 37) % 45) / 100));
+    let art = '';
+    if (kind === 'artist') {
+      for (let i = 0; i < 5; i += 1) { const top = w * (0.1 + i * 0.2); const foot = x + (i - 2) * w * 0.16; art += `<polygon points="${top - 8},0 ${top + 8},0 ${foot + 90},${h * 0.8} ${foot - 90},${h * 0.8}" fill="${i % 2 ? glow : warm}" opacity=".2"/>`; }
+      art += `<rect y="${h * 0.76}" width="${w}" height="${h * 0.24}" fill="#05070f"/><circle cx="${x}" cy="${h * 0.34}" r="${h * 0.075}" fill="#05070f"/><path d="M${x - h * 0.15} ${h * 0.78} Q${x - h * 0.14} ${h * 0.44} ${x} ${h * 0.43} Q${x + h * 0.14} ${h * 0.44} ${x + h * 0.15} ${h * 0.78}Z" fill="#05070f"/><path d="M${x + h * 0.08} ${h * 0.5} L${x + h * 0.25} ${h * 0.26}" stroke="#05070f" stroke-width="${h * 0.035}" stroke-linecap="round"/>`;
+      for (let i = 0; i < 18; i += 1) art += `<circle cx="${(i + 0.5) * (w / 18)}" cy="${h * (0.9 + (i % 3) * 0.018)}" r="${h * 0.052}" fill="#0b0f1c"/>`;
+    } else if (kind === 'venue') {
+      for (let i = 0; i < 6; i += 1) { const ax = i * (w / 6) + w * 0.018; art += `<path d="M${ax} ${h * 0.72} V${h * 0.32} a${w * 0.065} ${w * 0.065} 0 0 1 ${w * 0.13} 0 V${h * 0.72}Z" fill="${glow}" opacity=".26"/>`; }
+      for (let i = 0; i < 26; i += 1) art += `<circle cx="${(i + 0.5) * (w / 26)}" cy="${h * (0.14 + 0.05 * Math.sin(i / 2 + n))}" r="${h * 0.009}" fill="${warm}"/>`;
+      art += `<rect y="${h * 0.72}" width="${w}" height="${h * 0.28}" fill="#0b0f1c"/>`;
+      for (let i = 0; i < 5; i += 1) art += `<ellipse cx="${(i + 0.5) * (w / 5)}" cy="${h * 0.83}" rx="${w * 0.07}" ry="${h * 0.04}" fill="${warm}" opacity=".78"/>`;
+    } else {
+      art += `<rect y="${h * 0.58}" width="${w}" height="${h * 0.42}" fill="#0b0f1c"/>`;
+      for (let i = 0; i < 4; i += 1) { const cx = (i + 0.5) * (w / 4); art += `<ellipse cx="${cx}" cy="${h * 0.72}" rx="${w * 0.1}" ry="${h * 0.1}" fill="#f9fafb"/><ellipse cx="${cx}" cy="${h * 0.72}" rx="${w * 0.062}" ry="${h * 0.058}" fill="${i % 2 ? warm : glow}"/><rect x="${cx + w * 0.095}" y="${h * 0.34}" width="${w * 0.016}" height="${h * 0.3}" rx="3" fill="${warm}" opacity=".8"/>`; }
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${deep}"/><stop offset="1" stop-color="${glow}" stop-opacity=".62"/></linearGradient></defs><rect width="${w}" height="${h}" fill="${deep}"/><rect width="${w}" height="${h}" fill="url(#b)"/>${art}</svg>`;
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  }
+  faceOf(p) {
+    if (p.kind !== 'artist') return this.paint(p.kind, p.seed, 320, 320);
+    const [deep, glow] = [['#312e81', '#db2777'], ['#0f172a', '#0ea5e9'], ['#451a03', '#f59e0b']][p.seed % 3];
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320"><defs><linearGradient id="f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${glow}"/><stop offset="1" stop-color="${deep}"/></linearGradient></defs><rect width="320" height="320" fill="url(#f)"/><circle cx="160" cy="128" r="62" fill="#0b0f1c"/><path d="M42 320 C48 214 112 202 160 202 C208 202 272 214 278 320Z" fill="#0b0f1c"/></svg>`;
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  }
+  provider() { return this.providers.find((p) => p.id === this.state.id); }
+  gallery(p) {
+    if (this.state.media === 'none' || !p.photos) return [];
+    const removed = this.state.removed[p.id] || [];
+    const words = this.captions[p.kind];
+    const items = [];
+    if (p.video) items.push({ key: 'video', video: true, length: p.video, caption: 'Live set, video', src: this.paint(p.kind, p.seed + 3) });
+    for (let i = 0; i < p.photos; i += 1) items.push({ key: `photo-${i}`, caption: words[i % words.length], src: this.paint(p.kind, p.seed + i) });
+    return items.filter((item) => !removed.includes(item.key)).map((item, i) => Object.assign(item, { broken: this.state.media === 'failed' && i === 1 }));
+  }
+  heroOf(p, items) {
+    if (this.state.media === 'nobanner' || this.state.media === 'none') return '';
+    const chosen = this.state.banners[p.id];
+    const found = items.find((item) => item.key === chosen);
+    if (found) return found.src;
+    const first = items.find((item) => !item.video && !item.broken);
+    return first ? first.src : '';
+  }
+  hasFace(p) { return !p.noFace && this.state.media !== 'none' && this.state.media !== 'failed'; }
+  initials(p) { return p.name.replace(/^Sample /, '').split(/[ ,]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase(); }
+  say(toast) { this.setState({ toast }); }
+  openLight(index) { this.setState({ light: index }); }
+  moveLight(step) { const n = this.gallery(this.provider()).length; this.setState({ light: (this.state.light + step + n) % n }); }
+  closeLight() {
+    const at = Math.min(this.state.light, 4);
+    this.setState({ light: null });
+    setTimeout(() => { const tile = document.querySelector(`[data-tile="${at}"]`); if (tile) tile.focus(); }, 0);
+  }
+  pick(id) { this.setState({ id, tab: 'photos', listOpen: false, light: null, toast: '' }); }
+  request(p) { this.setState({ requested: Object.assign({}, this.state.requested, { [p.id]: 'pending' }), toast: '' }); }
+  withdraw(p) { const requested = Object.assign({}, this.state.requested); delete requested[p.id]; this.setState({ requested, toast: '' }); }
+  actionsFor(p) {
+    const s = this.state;
+    if (s.mode === 'owner') return [{ label: 'Edit details', cls: 'btn-primary', aria: 'Edit your details', act: () => this.say('In the app this opens your details.') }];
+    if (s.mode === 'page') {
+      const list = [{ label: 'Request booking', cls: 'btn-primary', aria: `Request ${p.name}`, act: () => this.say('In the app this asks which event, then sends the request.') }, { label: 'Message', cls: 'btn-secondary', aria: `Message ${p.name}`, act: () => this.say('In the app this opens a chat.') }];
+      if (p.kind === 'artist') list.splice(1, 0, { label: s.following[p.id] ? 'Following' : 'Follow', cls: 'btn-secondary', aria: `${s.following[p.id] ? 'Following' : 'Follow'} ${p.name}`, act: () => this.setState({ following: Object.assign({}, s.following, { [p.id]: !s.following[p.id] }) }) });
+      return list;
+    }
+    if (s.requested[p.id]) return [{ label: 'Withdraw', cls: 'btn-secondary', aria: `Withdraw request to ${p.name}`, act: () => this.withdraw(p) }];
+    return [{ label: 'Request for Fri 18:00', cls: 'btn-primary', aria: `Request ${p.name} for Fri 18:00`, act: () => this.request(p) }];
+  }
+  renderVals() {
+    const s = this.state;
+    const source = this.provider();
+    const items = this.gallery(source);
+    const hero = this.heroOf(source, items);
+    const person = source.kind === 'artist';
+    const face = this.hasFace(source);
+    const p = {
+      name: source.name, hero, hasHero: Boolean(hero), heroCls: hero ? '' : 'is-plain',
+      face: face ? this.faceOf(source) : '', hasFace: face, noFace: !face, initials: this.initials(source), faceCls: person ? 'is-person' : 'is-place', faceWord: person ? 'profile photo' : 'logo',
+      facts: source.facts.map(([before, value, after]) => ({ before, value, after })), barPrice: source.price,
+    };
+    const tabNames = person ? [['photos', 'Photos'], ['about', 'About'], ['posts', 'Posts'], ['reviews', 'Reviews'], ['events', 'Events']] : [['photos', 'Photos'], ['about', 'About'], ['reviews', 'Reviews']];
+    const tabs = tabNames.map(([id, label]) => ({ label, cls: s.tab === id ? 'on' : '', selected: s.tab === id ? 'true' : 'false', pick: () => this.setState({ tab: id }) }));
+    const shown = items.slice(0, 5);
+    const tiles = shown.map((item, i) => ({
+      index: i, number: i + 1, src: item.src, ok: !item.broken, failed: Boolean(item.broken), isVideo: Boolean(item.video), length: item.length || '',
+      aria: i === 4 && items.length > 5 ? `See all ${items.length} photos and videos` : `Open ${item.caption}`,
+      hasMore: i === 4 && items.length > 5, more: `+${items.length - 4}`, open: () => this.openLight(i),
+      showTools: s.mode === 'owner' && !item.video && !(i === 4 && items.length > 5),
+      asBanner: () => this.setState({ banners: Object.assign({}, s.banners, { [source.id]: item.key }), toast: 'This photo is now the banner.' }),
+      remove: () => this.setState({ removed: Object.assign({}, s.removed, { [source.id]: [...(s.removed[source.id] || []), item.key] }), toast: 'Photo removed.' }),
+    }));
+    const listByTab = { about: source.about, posts: source.posts, reviews: source.reviews, events: source.events };
+    const lines = listByTab[s.tab] || [];
+    const groups = [['venue', 'Venues'], ['artist', 'Artists'], ['service', 'Services']].map(([kind, title]) => ({
+      title,
+      rows: this.providers.filter((row) => row.kind === kind).map((row) => {
+        const rowFace = this.hasFace(row);
+        const status = s.requested[row.id] ? this.statuses[s.requested[row.id]] : null;
+        return Object.assign({ name: row.name, line: row.short, cls: row.id === s.id ? 'on' : '', pressed: row.id === s.id ? 'true' : 'false', face: rowFace ? this.faceOf(row) : '', hasFace: rowFace, noFace: !rowFace, initials: this.initials(row), faceCls: row.kind === 'artist' ? 'is-person' : 'is-place', hasStatus: Boolean(status), pick: () => this.pick(row.id) }, status || { label: '', surface: '', content: '', mark: '' });
+      }),
+    }));
+    const lightItem = s.light === null ? null : items[Math.min(s.light, items.length - 1)];
+    const light = lightItem ? {
+      src: lightItem.broken ? '' : lightItem.src, caption: lightItem.caption, count: `${Math.min(s.light, items.length - 1) + 1} of ${items.length}`,
+      isImage: !lightItem.video && !lightItem.broken, isVideo: Boolean(lightItem.video), isBroken: Boolean(lightItem.broken), length: lightItem.length || '', many: items.length > 1,
+      thumbs: items.map((item, i) => ({ src: item.src, ok: !item.broken, cls: i === s.light ? 'on' : '', current: i === s.light ? 'true' : 'false', aria: `Show ${item.caption}`, go: () => this.setState({ light: i }) })),
+    } : { src: '', caption: '', count: '', isImage: false, isVideo: false, isBroken: false, length: '', many: false, thumbs: [] };
+    const cta = this.actionsFor(source);
+    const statusNow = s.mode === 'event' && s.requested[source.id] ? this.statuses[s.requested[source.id]] : null;
+    return {
+      yes: true, p, mode: s.mode, media: s.media, shellCls: `${s.mode === 'event' ? '' : 'is-page'} ${s.listOpen ? 'list-open' : ''}`.trim(),
+      isLoading: s.media === 'loading', isReady: s.media !== 'loading', isOwner: s.mode === 'owner',
+      backLabel: s.mode === 'event' ? 'Back to event' : (person ? 'All artists' : 'All listings'),
+      goBack: () => {
+        const wide = window.matchMedia && window.matchMedia('(min-width: 1161px)').matches;
+        if (s.mode === 'event' && !wide) this.setState({ listOpen: true });
+        else this.say(s.mode === 'event' ? 'In the app this closes the view and shows the calendar.' : 'In the app this opens the full list.');
+      },
+      changeBanner: () => this.say('In the app this picks a wide photo and lets you drag to crop it.'),
+      changeFace: () => this.say(`In the app this picks a square photo for your ${p.faceWord}.`),
+      addPhotos: () => this.say('In the app this uploads photos, or adds a video link.'),
+      hasStatus: Boolean(statusNow), noStatus: !statusNow, status: statusNow || { label: '', surface: '', content: '', mark: '' }, cta, barCta: cta.slice(0, 1),
+      barLine: s.mode === 'event' ? 'Fri 27 Nov, 18:00' : source.name,
+      tabs, isPhotos: s.tab === 'photos', isList: s.tab !== 'photos', lines, listLabel: (tabNames.find(([id]) => id === s.tab) || [])[1] || '',
+      tiles, hasTiles: tiles.length > 0, noTiles: tiles.length === 0, gridCls: `count-${Math.min(tiles.length, 5)}`,
+      emptyTitle: s.mode === 'owner' ? 'Add your first photo' : 'No photos yet',
+      emptyLine: s.mode === 'owner' ? 'Your best wide photo becomes your banner.' : `${source.name} has not added any photos.`,
+      groups, lightOpen: Boolean(lightItem), light,
+      lightPrev: () => this.moveLight(-1), lightNext: () => this.moveLight(1), closeLight: () => this.closeLight(),
+      lightKeys: (event) => {
+        if (event.key === 'Escape') { event.stopPropagation(); this.closeLight(); }
+        else if (event.key === 'ArrowLeft') { event.preventDefault(); this.moveLight(-1); }
+        else if (event.key === 'ArrowRight') { event.preventDefault(); this.moveLight(1); }
+      },
+      pickMode: (event) => this.setState({ mode: event.target.value, listOpen: false, toast: '' }),
+      pickMedia: (event) => this.setState({ media: event.target.value, light: null, toast: '' }),
+      hasToast: Boolean(s.toast), toast: s.toast, clearToast: () => this.setState({ toast: '' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

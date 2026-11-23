@@ -1,7 +1,7 @@
 # 🌍 Context: Attica
 
 What Attica is about in the real world: the problem it solves, the people and things behind the
-data, where the data comes from, and what every field means. What the system *is* lives in [the
+data, [where the data comes from](data/01-where-it-comes-from.md), and what every field means. What the system *is* lives in [the
 environment overview](../environment/overview.md). This folder is only the meaning.
 
 Attica is a South African events platform. An organizer plans an event in one place instead of
@@ -66,7 +66,7 @@ The things nobody could say yet. Each carries who or what would settle it.
 - [ ] 📷 [Event draft § What it looks like](world/event-draft.md#what-it-looks-like): the
       event creation wizard mid-flow, showing the step indicator. Nine step screenshots already
       exist in the learning journey at
-      `/home/molef/goal-setting/learning/attica-event-creation/artifacts/figures/walking-the-event-creation-flow/` and one can be
+      `/home/molef/goal-setting/learning/projects/attica/event-creation/artifacts/figures/walking-the-event-creation-flow/` and one can be
       copied here. Save as `images/world/02-wizard-mid-flow.png`.
 - [ ] 📷 [Chat room § What a bid is](world/chat-room.md#what-a-bid-is): the chat panel
       with a bid card in the thread. Save as `images/world/03-bid-in-thread.png`.

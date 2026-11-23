@@ -27,15 +27,16 @@ flowchart TB
   end
   subgraph ORGANIZER["Organizer, one row at a time"]
     direction LR
-    O-1["O-1 Organizer signs up, signs in"]:::done --> O-2["O-2 Home reaches create event<br/>YOU ARE HERE"]:::doing --> O-3["O-3 Event created from calendar"]:::todo --> P-1["P-1 Venue booked and accepted"]:::todo --> P-2["P-2 Artist booked and accepted"]:::todo --> P-3["P-3 Service provider booked, accepted"]:::todo --> P-4["P-4 Ticket buyer reserves ticket"]:::todo --> E-1["E-1 One test proves whole event"]:::todo
+    O-1["O-1 Organizer signs up, signs in"]:::done --> O-2["O-2 Home reaches create event"]:::done --> O-3["O-3 Event created from calendar"]:::done --> P-1["P-1 Venue booked and accepted"]:::done --> P-2["P-2 Artist booked and accepted"]:::done --> P-3["P-3 Service provider booked, accepted"]:::done --> P-4["P-4 Ticket buyer reserves ticket"]:::done --> E-1["E-1 One test proves whole event"]:::done
   end
   subgraph FRICTION["Friction loop"]
     direction LR
-    R-1["R-1 Friction loop until it stops"]:::todo --> F-13["F-13 Chat and pages read roles"]:::done --> F-14["F-14 Maintenance worker writes slots"]:::done --> F-15["F-15 Publish tells organizer what it skipped"]:::done --> F-16["F-16 Paid tickets stay on record"]:::done --> F-17["F-17 Review screen shows real booking state"]:::done --> F-19["F-19 Only owners change listings"]:::done --> F-25["F-25 Published event keeps its address"]:::done --> F-22["F-22 Sentry token out of template"]:::done --> F-26["F-26 Dashboard totals count real bookings"]:::done --> F-27["F-27 Deleting a published draft keeps requests"]:::todo --> F-28["F-28 Sign-up cannot grant admin"]:::done --> F-31["F-31 Vendor bookings stay private"]:::done --> D-3["D-3 Start-to-finish storyboard"]:::done --> D-4["D-4 New navigation bar"]:::done --> F-37["F-37 Booking notifications open the booking<br/>YOU ARE HERE"]:::doing
+    R-1["R-1 Friction loop until it stops<br/>YOU ARE HERE"]:::doing --> F-13["F-13 Chat and pages read roles"]:::done --> F-14["F-14 Maintenance worker writes slots"]:::done --> F-15["F-15 Publish tells organizer what it skipped"]:::done --> F-16["F-16 Paid tickets stay on record"]:::done --> F-17["F-17 Review screen shows real booking state"]:::done --> F-19["F-19 Only owners change listings"]:::done --> F-25["F-25 Published event keeps its address"]:::done --> F-22["F-22 Sentry token out of template"]:::done --> F-26["F-26 Dashboard totals count real bookings"]:::done --> F-27["F-27 Deleting a published draft keeps requests"]:::done --> F-28["F-28 Sign-up cannot grant admin"]:::done --> F-31["F-31 Vendor bookings stay private"]:::done --> D-3["D-3 Start-to-finish storyboard"]:::done --> D-4["D-4 New navigation bar"]:::done --> F-37["F-37 Booking notifications open the booking"]:::done
   end
   GOAL["FINISH: One organizer runs a whole event with all five parties"]:::goal
   PARKED["11 parked, off the path to the finish<br/>F-18, F-24, F-29, F-30, F-32, F-33, F-34<br/>F-35, F-36, F-39, F-40"]:::parked
   GOAL ~~~ PARKED
+  X0["Machine restart 05:32: resume loops, about 20 min"]:::detour -.-> F-37
   BUGS ~~~ ARCH ~~~ DESIGN
   SETUP --> STANDING --> ORGANIZER --> FRICTION --> GOAL
   style SETUP fill:#fafafa,stroke:#adb5bd

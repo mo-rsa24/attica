@@ -42,7 +42,19 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+SETTINGS = """import os
+from main.settings import *
+DATABASES["default"]["NAME"] = os.environ["ARCH_DB"]
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
+MEDIA_ROOT = "/tmp/attica-loop-arch/media"
+ALLOWED_HOSTS = ["*"]
+"""
+
+
 def run_branch(name, commit, out):
+    (WORK.parent / "media").mkdir(parents=True, exist_ok=True)
+    (WORK.parent / "loop_settings.py").write_text(SETTINGS)
     slug = name.replace("/", "-")
     root = WORK / f"{slug}-{commit}"
     code = root / "code"

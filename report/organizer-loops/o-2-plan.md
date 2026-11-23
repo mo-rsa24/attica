@@ -22,7 +22,7 @@ The bar follows the [navigation build spec](../../artifacts/notes/the-design-sys
 3. **Build the phone bar.** A 56 px top bar, a fixed 64 px bottom bar and the four sheets, all inside the root `nav`. The bottom bar hides on `/createEvent` and `/listing/*`, and other pages get 64 px of bottom padding.
 4. **Make the [changes outside the bar](../../artifacts/notes/the-design-system/navigation-design/build-spec.md#changes-outside-the-bar).** Add the ticket buyer's workspace, guard `NewPostButton.jsx`, rename the organizer's label to Create event, and take the floating button off Home.
 5. **Replace the old mark and coral.** The temple logo and `action-primary` replace them in every file the spec lists, and the spec's search comes back empty.
-6. **Prove it and ask for a yes.** Run the two-click test, check every role's links, click the wizard's Next at 390 px, compare friction before and after, take the screenshots, and hold the row for the owner.
+6. **Prove it and close it.** Run the two-click test, check every role's links, click the wizard's Next at 390 px, compare friction before and after, take the screenshots, and close the row under the shared rules.
 
 ## Traps the spec names
 
@@ -32,4 +32,4 @@ The bar follows the [navigation build spec](../../artifacts/notes/the-design-sys
 
 ## Still open
 
-Row O-3 stays on hold until the owner approves the one-panel create workspace on row D-3.
+The bar still covers 15 wizard controls on phone (backlog bug F-36). Row O-3 replaces that wizard.

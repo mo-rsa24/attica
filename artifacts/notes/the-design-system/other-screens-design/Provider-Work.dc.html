@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Provider Work</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./screens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+</helmet>
+<div class="app">
+  <header class="site" aria-hidden="true">
+    <span class="logo"><img src="/_blob/49ddd4652403449168ee88698956e687" alt=""><span>Attica</span></span>
+    <span class="links"><span class="link">Explore</span><span class="link">Events</span><span class="link">Services</span><span class="link">Artists</span><span class="link on">My work</span></span>
+    <span class="site-search">Search artists, events</span>
+    <span class="site-create">{{createLabel}}</span>
+    <span class="face bell" style="background: var(--muted); color: var(--soft)">N</span>
+    <span class="face">O</span>
+  </header>
+  <main class="wrap">
+    <header class="page-head">
+      <div><h1 class="page-title">{{roleName}} work</h1><p class="sub">{{subline}}</p></div>
+      <div class="head-actions">
+        <button class="btn btn-secondary" type="button" onClick="{{goAvailability}}">Availability</button>
+      </div>
+    </header>
+    <sc-if value="{{isLoading}}" hint-placeholder-val="{{ false }}"><div class="card pad" aria-label="Loading"><i class="skeleton" style="width: 60%"></i><i class="skeleton"></i><i class="skeleton" style="width: 80%"></i><i class="skeleton" style="width: 45%"></i></div></sc-if>
+    <sc-if value="{{isError}}" hint-placeholder-val="{{ false }}"><div class="notice notice-error row-line between" role="alert"><span>Your requests could not be loaded. Your profile has not changed.</span><button class="btn btn-secondary" type="button" onClick="{{retry}}">Try again</button></div></sc-if>
+    <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}"><div class="card empty"><h2 class="section-title">Finish your setup to get booked</h2><p class="sub">Organizers can find you once you have a profile and at least one weekly time.</p><button class="btn btn-primary" type="button" onClick="{{goAvailability}}">Set your availability</button></div></sc-if>
+    <sc-if value="{{isNormal}}" hint-placeholder-val="{{ true }}">
+      <div class="filters" role="tablist" aria-label="Your work">
+        <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4"><button class="filter {{t.cls}}" type="button" role="tab" aria-selected="{{t.selected}}" onClick="{{t.pick}}">{{t.label}} <b>{{t.count}}</b></button></sc-for>
+      </div>
+      <sc-if value="{{onRequests}}" hint-placeholder-val="{{ true }}">
+        <div class="stack">
+          <sc-for list="{{requests}}" as="r" hint-placeholder-count="2">
+            <sc-if value="{{r.hasHeading}}" hint-placeholder-val="{{ false }}"><h2 class="section-title">{{r.heading}}</h2></sc-if>
+            <article class="card pad stack">
+              <div class="row-line between"><div><h2 class="card-title">{{r.event}}</h2><p class="hint">{{r.organizer}}, {{r.when}}, {{r.guests}}</p></div><div class="row-line"><span class="chip" style="background: {{r.surface}}; color: {{r.content}}"><span class="dot" style="background: {{r.mark}}"></span>{{r.label}}</span><span class="hint">{{r.expiry}}</span></div></div>
+              <sc-if value="{{r.hasMessage}}" hint-placeholder-val="{{ true }}"><p>{{r.message}}</p></sc-if>
+              <sc-if value="{{r.canAnswer}}" hint-placeholder-val="{{ true }}"><div class="row-line"><button class="btn btn-primary" type="button" aria-label="Accept, {{r.event}}" onClick="{{r.accept}}">Accept</button><button class="btn btn-secondary" type="button" aria-label="Propose a new time, {{r.event}}" onClick="{{r.openPropose}}">Propose new time</button><button class="btn btn-quiet" type="button" aria-label="Decline, {{r.event}}" onClick="{{r.openDecline}}">Decline</button></div></sc-if>
+              <sc-if value="{{r.done}}" hint-placeholder-val="{{ false }}"><div class="row-line"><button class="btn btn-secondary" type="button" onClick="{{r.open}}">View full details</button></div></sc-if>
+              <sc-if value="{{r.proposing}}" hint-placeholder-val="{{ false }}"><div class="stack" style="border-top: 1px solid var(--line); padding-top: 12px"><div class="three"><div><label class="field-label">New start</label><input class="control" type="datetime-local" value="{{draftStart}}" onChange="{{onStart}}"></div><div><label class="field-label">New end</label><input class="control" type="datetime-local" value="{{draftEnd}}" onChange="{{onEnd}}"></div><div><label class="field-label">Rate (ZAR, optional)</label><input class="control" type="number" min="0" value="{{draftRate}}" onChange="{{onRate}}"></div></div><div><label class="field-label">Message</label><input class="control" type="text" placeholder="Why this time works better" value="{{draftMessage}}" onChange="{{onMessage}}"></div><sc-if value="{{hasFormError}}" hint-placeholder-val="{{ false }}"><p class="notice notice-error" role="alert">The new end must be after the new start.</p></sc-if><div class="row-line"><button class="btn btn-primary" type="button" onClick="{{r.sendPropose}}">Send new time</button><button class="btn btn-quiet" type="button" onClick="{{closeForm}}">Cancel</button></div></div></sc-if>
+              <sc-if value="{{r.declining}}" hint-placeholder-val="{{ false }}"><div class="stack" style="border-top: 1px solid var(--line); padding-top: 12px"><div><label class="field-label">Reason for the organizer (optional)</label><input class="control" type="text" value="{{draftMessage}}" onChange="{{onMessage}}"></div><div class="row-line"><button class="btn btn-danger" type="button" onClick="{{r.sendDecline}}">Confirm decline</button><button class="btn btn-quiet" type="button" onClick="{{closeForm}}">Keep request</button></div></div></sc-if>
+            </article>
+          </sc-for>
+          <sc-if value="{{noRequests}}" hint-placeholder-val="{{ false }}"><div class="card empty"><p class="sub">No booking requests yet.</p></div></sc-if>
+        </div>
+      </sc-if>
+      <sc-if value="{{onBookings}}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{noBookings}}" hint-placeholder-val="{{ false }}"><div class="card empty"><p class="sub">No active bookings.</p></div></sc-if><section class="rows-plain stack"><sc-for list="{{bookings}}" as="b" hint-placeholder-count="3"><sc-if value="{{b.hasHeading}}" hint-placeholder-val="{{ false }}"><h2 class="section-title">{{b.heading}}</h2></sc-if><button class="item card" type="button" onClick="{{b.open}}"><span class="tile">{{b.month}}<b>{{b.day}}</b></span><span><span class="item-name">{{b.event}}</span><br><span class="hint">{{b.when}}</span></span><span class="item-side"><span class="chip" style="background: {{b.surface}}; color: {{b.content}}"><span class="dot" style="background: {{b.mark}}"></span>{{b.label}}</span></span></button></sc-for></section>
+      </sc-if>
+      <sc-if value="{{onCalendar}}" hint-placeholder-val="{{ false }}">
+        <section class="card pad"><h2 class="card-title" style="margin-bottom: 6px">Next 30 days</h2><sc-for list="{{calendar}}" as="c" hint-placeholder-count="3"><div class="fact"><span>{{c.when}}</span><span>{{c.title}}</span></div></sc-for><sc-if value="{{noCalendar}}" hint-placeholder-val="{{ false }}"><p class="sub">No calendar events in the next 30 days.</p></sc-if></section>
+      </sc-if>
+      <sc-if value="{{onListing}}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{noListing}}" hint-placeholder-val="{{ false }}"><div class="card empty"><p class="sub">{{listingEmpty}}</p><button class="btn btn-primary" type="button" onClick="{{goCreate}}">{{createLabel}}</button></div></sc-if><section class="card rows"><sc-for list="{{listing}}" as="l" hint-placeholder-count="2"><button class="item" type="button" disabled="{{l.blocked}}" style="grid-template-columns: minmax(0, 1fr) auto" onClick="{{l.open}}"><span><span class="item-name">{{l.name}}</span><br><span class="hint">{{l.line}}</span></span><span class="btn btn-secondary">{{l.action}}</span></button></sc-for></section>
+      </sc-if>
+    </sc-if>
+  </main>
+  <div class="previewbar"><select class="try" aria-label="Preview a role" value="{{role}}" onChange="{{pickRole}}"><option value="ARTIST">Preview: artist</option><option value="SERVICE_PROVIDER">Preview: service provider</option><option value="VENUE_MANAGER">Preview: venue manager</option></select><select class="try" aria-label="Preview a page state" value="{{view}}" onChange="{{pickView}}"><option value="normal">Preview: normal</option><option value="loading">Preview: loading</option><option value="quiet">Preview: no activity</option><option value="empty">Preview: not set up</option><option value="error">Preview: error</option></select></div>
+  <nav class="tabsbar" aria-hidden="true"><span class="tab">Explore</span><span class="tab">Events</span><span class="tab-create"><span>+</span></span><span class="tab on">My work</span><span class="tab">More</span></nav>
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span>{{toast}}</span><button type="button" onClick="{{clearToast}}">Dismiss</button></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.statuses = {
+      none: { label: 'Not requested', surface: '#f3f4f6', content: '#374151', mark: '#9ca3af' },
+      pending: { label: 'Waiting for reply', surface: '#fef3c7', content: '#92400e', mark: '#f59e0b' },
+      counter: { label: 'New time proposed', surface: '#fef3c7', content: '#92400e', mark: '#f59e0b' },
+      approved: { label: 'Accepted, hold needed', surface: '#e0f2fe', content: '#075985', mark: '#0ea5e9' },
+      held: { label: 'Slot held', surface: '#e0f2fe', content: '#075985', mark: '#0ea5e9' },
+      booked: { label: 'Booked', surface: '#dcfce7', content: '#166534', mark: '#22c55e' },
+      progress: { label: 'In progress', surface: '#e0f2fe', content: '#075985', mark: '#0ea5e9' },
+      declined: { label: 'Declined', surface: '#fee2e2', content: '#991b1b', mark: '#ef4444' },
+      expired: { label: 'Expired', surface: '#f3f4f6', content: '#374151', mark: '#9ca3af' },
+      cancelled: { label: 'Cancelled', surface: '#f3f4f6', content: '#374151', mark: '#9ca3af' },
+      draft: { label: 'Draft', surface: '#f3f4f6', content: '#374151', mark: '#9ca3af' },
+      live: { label: 'Live', surface: '#dcfce7', content: '#166534', mark: '#22c55e' },
+      reserved: { label: 'Reserved', surface: '#e0f2fe', content: '#075985', mark: '#0ea5e9' },
+      completed: { label: 'Completed', surface: '#f3f4f6', content: '#374151', mark: '#9ca3af' },
+      successful: { label: 'Successful', surface: '#dcfce7', content: '#166534', mark: '#22c55e' },
+      rejected: { label: 'Rejected', surface: '#fee2e2', content: '#991b1b', mark: '#ef4444' },
+    };
+    this.roles = {
+      ARTIST: { name: 'Artist', create: 'Create tour guide', tab: 'My bookings', empty: 'No bookings yet.', listing: [
+        { name: 'Winter Sessions', line: 'Pending, Fri 18 Dec, bid R 4,000', action: 'Open chat' },
+        { name: 'Corporate Year End', line: 'Successful, Wed 9 Dec, bid R 7,500', action: 'Open chat' },
+        { name: 'Private Dinner', line: 'Rejected, Sat 12 Dec, bid R 2,000', action: 'Chat unavailable', blocked: true } ] },
+      SERVICE_PROVIDER: { name: 'Service', create: 'Create offering', tab: 'My offerings', empty: 'No offerings yet.', listing: [
+        { name: 'Full event catering', line: 'Catering, R 180 per guest, rated 4.6', action: 'View' },
+        { name: 'Bar service', line: 'Catering, R 6,000, rated 4.4', action: 'View' } ] },
+      VENUE_MANAGER: { name: 'Venue', create: 'Provide new venue', tab: 'My venues', empty: 'No venues yet.', listing: [
+        { name: 'Sample Hall', line: 'Rosebank, Johannesburg, holds 400, R 12,000', action: 'View' },
+        { name: 'Sample Terrace', line: 'Parktown, Johannesburg, holds 150, R 7,500', action: 'View' } ] },
+    };
+    this.state = {
+      role: 'ARTIST', view: 'normal', tab: 'requests', toast: '', form: '', formId: '', draftStart: '2026-11-28T19:00', draftEnd: '2026-11-28T23:00', draftRate: '', draftMessage: '', formError: false,
+      requests: [
+        { id: 'r1', event: 'Afrobeat Summer Fest', organizer: 'Sample Organizer', when: 'Sat 28 Nov, 18:00 to 23:00', guests: '200 guests', status: 'pending', expiry: 'Expires in 41h 12m', message: 'We would love a two-hour set from eight.' },
+        { id: 'r2', event: 'Garden Party Fundraiser', organizer: 'Sample Organizer', when: 'Sat 5 Dec, 12:00 to 17:00', guests: '80 guests', status: 'pending', expiry: 'Expires in 6h 30m', message: '' },
+        { id: 'r3', event: 'Jazz on the Terrace', organizer: 'Sample Organizer', when: 'Fri 11 Dec, 19:00 to 22:00', guests: '120 guests', status: 'approved', expiry: '', message: '' },
+      ],
+    };
+    this.bookings = [
+      { month: 'Dec', day: '11', event: 'Jazz on the Terrace', when: 'Fri 11 Dec, 19:00 to 22:00', status: 'booked' },
+      { month: 'Dec', day: '19', event: 'Comedy Night', when: 'Sat 19 Dec, 20:00 to 22:30', status: 'held' },
+      { month: 'Nov', day: '14', event: 'Spring Social', when: 'Sat 14 Nov, 17:00 to 21:00', status: 'completed' },
+    ];
+  }
+  go(text) { this.setState({ toast: text }); }
+  setRequest(id, status, extra) {
+    this.setState({ form: '', formId: '', formError: false, draftMessage: '', requests: this.state.requests.map((r) => (r.id === id ? Object.assign({}, r, { status, expiry: '' }, extra || {}) : r)) });
+  }
+  renderVals() {
+    const s = this.state;
+    const role = this.roles[s.role];
+    const quiet = s.view === 'quiet';
+    const sourceRequests = quiet ? [] : s.requests;
+    const sourceBookings = quiet ? [] : this.bookings;
+    const sourceListing = quiet ? [] : role.listing;
+    const sourceCalendar = quiet ? [] : [{ when: 'Sat 28 Nov, 18:00', title: 'Request: Afrobeat Summer Fest' }, { when: 'Fri 11 Dec, 19:00', title: 'Booked: Jazz on the Terrace' }, { when: 'Sat 19 Dec, 20:00', title: 'Slot held: Comedy Night' }];
+    const open = sourceRequests.filter((r) => r.status === 'pending');
+    const tabs = [['requests', 'Requests', sourceRequests.length], ['bookings', 'Bookings', sourceBookings.length], ['calendar', 'Calendar', sourceCalendar.length], ['listing', role.tab, sourceListing.length]]
+      .map(([id, label, count]) => ({ label, count, selected: s.tab === id ? 'true' : 'false', cls: s.tab === id ? 'on' : '', pick: () => this.setState({ tab: id, form: '', formId: '' }) }));
+    const sorted = sourceRequests.slice().sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1));
+    const firstDone = sorted.findIndex((r) => r.status !== 'pending');
+    const requests = sorted.map((r, index) => Object.assign({}, this.statuses[r.status], {
+      hasHeading: index === 0 || index === firstDone, heading: r.status === 'pending' ? 'Awaiting your reply' : 'Previous requests',
+      event: r.event, organizer: r.organizer, when: r.when, guests: r.guests, expiry: r.expiry, message: r.message, hasMessage: Boolean(r.message),
+      canAnswer: r.status === 'pending' && s.formId !== r.id, done: r.status !== 'pending',
+      proposing: s.form === 'propose' && s.formId === r.id, declining: s.form === 'decline' && s.formId === r.id,
+      accept: () => this.setRequest(r.id, 'approved'),
+      openPropose: () => this.setState({ form: 'propose', formId: r.id, formError: false, draftMessage: '' }),
+      openDecline: () => this.setState({ form: 'decline', formId: r.id, formError: false, draftMessage: '' }),
+      sendPropose: () => { if (!(s.draftEnd > s.draftStart)) { this.setState({ formError: true }); return; } this.setRequest(r.id, 'counter', { message: s.draftMessage || r.message }); },
+      sendDecline: () => this.setRequest(r.id, 'declined', { message: s.draftMessage ? `Your reason: ${s.draftMessage}` : r.message }),
+      open: () => this.go(`In the app this opens the full request for ${r.event}.`),
+    }));
+    return {
+      role: s.role, pickRole: (event) => this.setState({ role: event.target.value, tab: 'requests', form: '', formId: '' }),
+      view: s.view, pickView: (event) => this.setState({ view: event.target.value }),
+      isLoading: s.view === 'loading', isError: s.view === 'error', isEmpty: s.view === 'empty', isNormal: s.view === 'normal' || quiet, retry: () => this.setState({ view: 'normal' }),
+      roleName: role.name, createLabel: role.create, goCreate: () => this.go(`In the app this opens ${role.create}.`), goAvailability: () => this.go('In the app this opens Availability.'),
+      subline: quiet ? 'Nothing needs you yet.' : (open.length ? `${open.length} ${open.length === 1 ? 'request needs' : 'requests need'} your reply.` : 'You have replied to every request.'),
+      tabs, onRequests: s.tab === 'requests', onBookings: s.tab === 'bookings', onCalendar: s.tab === 'calendar', onListing: s.tab === 'listing',
+      requests, noRequests: requests.length === 0,
+      draftStart: s.draftStart, draftEnd: s.draftEnd, draftRate: s.draftRate, draftMessage: s.draftMessage, hasFormError: s.formError,
+      onStart: (event) => this.setState({ draftStart: event.target.value, formError: false }), onEnd: (event) => this.setState({ draftEnd: event.target.value, formError: false }),
+      onRate: (event) => this.setState({ draftRate: event.target.value }), onMessage: (event) => this.setState({ draftMessage: event.target.value }),
+      closeForm: () => this.setState({ form: '', formId: '', formError: false }),
+      noBookings: sourceBookings.length === 0, noCalendar: sourceCalendar.length === 0, noListing: sourceListing.length === 0, listingEmpty: role.empty,
+      bookings: sourceBookings.slice().sort((a, b) => (a.status === 'completed' ? 1 : 0) - (b.status === 'completed' ? 1 : 0)).map((b, index, list) => Object.assign({}, this.statuses[b.status], b, {
+        hasHeading: index === 0 || index === list.findIndex((x) => x.status === 'completed'), heading: b.status === 'completed' ? 'Past bookings' : 'Active bookings',
+        label: this.statuses[b.status].label, open: () => this.go(`In the app this opens the booking for ${b.event}.`),
+      })),
+      calendar: sourceCalendar,
+      listing: sourceListing.map((l) => Object.assign({ blocked: false }, l, { open: () => { if (!l.blocked) this.go(`In the app this opens ${l.name}.`); } })),
+      hasToast: Boolean(s.toast), toast: s.toast, clearToast: () => this.setState({ toast: '' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

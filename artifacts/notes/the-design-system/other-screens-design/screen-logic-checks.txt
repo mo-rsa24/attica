@@ -1,0 +1,82 @@
+PASS  My-Work: every template value exists (91 read)
+PASS  My-Work: every nested value exists
+PASS  My-Work: row fields exist
+PASS  My-Work: opens on all 5 events
+PASS  My-Work: needs-you counts 3
+PASS  My-Work: Needs you filters the list
+PASS  My-Work: Drafts shows only drafts
+PASS  My-Work: Live shows only live events, never Delete
+PASS  My-Work: picking a row fills the detail
+PASS  My-Work: a booked provider offers open, message, cancel
+PASS  My-Work: cancel asks first
+PASS  My-Work: Keep leaves it booked
+PASS  My-Work: confirming cancels the booking
+PASS  My-Work: delete asks first
+PASS  My-Work: Keep draft keeps it
+PASS  My-Work: confirming deletes only that draft
+PASS  My-Work: state shows: loading
+PASS  My-Work: state shows: empty
+PASS  My-Work: state shows: error
+PASS  My-Work: Try again returns to the list
+PASS  My-Work: Requests lists every open request across events
+PASS  My-Work: Bookings lists bookings across events
+PASS  My-Work: a booking row opens the booking
+PASS  My-Work: a provider with no chat says so
+PASS  My-Work: booking notes are kept
+PASS  My-Work: the organizer sees reserved tickets on a live event
+PASS  Event-Page: every template value exists (41 read)
+PASS  Event-Page: every nested value exists
+PASS  Event-Page: shows a real price
+PASS  Event-Page: a guest count is not called attendance
+PASS  Event-Page: the total follows the quantity
+PASS  Event-Page: quantity stops at the buyer limit
+PASS  Event-Page: reserving confirms with no payment
+PASS  Event-Page: a free event reads Free and resets
+PASS  Event-Page: 18+ comes from the event
+PASS  Event-Page: invite-only cannot be reserved
+PASS  Event-Page: organizer photos have a place
+PASS  Event-Page: a missing event has its own state
+PASS  Provider-Work: every template value exists (89 read)
+PASS  Provider-Work: every nested value exists
+PASS  Provider-Work: request fields exist
+PASS  Provider-Work: 2 requests need a reply
+PASS  Provider-Work: requests are grouped
+PASS  Provider-Work: Accept moves it to accepted
+PASS  Provider-Work: propose opens its form
+PASS  Provider-Work: an end before the start is refused
+PASS  Provider-Work: decline keeps its reason
+PASS  Provider-Work: role tab: ARTIST
+PASS  Provider-Work: listing shows: ARTIST
+PASS  Provider-Work: role tab: SERVICE_PROVIDER
+PASS  Provider-Work: listing shows: SERVICE_PROVIDER
+PASS  Provider-Work: role tab: VENUE_MANAGER
+PASS  Provider-Work: listing shows: VENUE_MANAGER
+PASS  Provider-Work: bookings tab
+PASS  Provider-Work: bookings are grouped active then past
+PASS  Provider-Work: calendar is not empty
+PASS  Provider-Work: an artist booking with no chat says so
+PASS  Provider-Work: no activity keeps the page and says so
+PASS  Provider-Work: the empty listing names the role
+PASS  Availability: every template value exists (94 read)
+PASS  Availability: every nested value exists
+PASS  Availability: the real booking modes and timezones
+PASS  Availability: a set-up provider can be found
+PASS  Availability: a new provider is told they are not bookable
+PASS  Availability: a name alone is not enough
+PASS  Availability: saving with no window does not claim success
+PASS  Availability: a window ending first is refused
+PASS  Availability: adding a window makes them findable
+PASS  Availability: an overlapping window is refused
+PASS  Availability: removing the last window says so
+PASS  Availability: a backwards blackout is refused
+PASS  Availability: a blackout is added
+PASS  Availability: a blackout is removed
+PASS  My-Tickets: every template value exists (26 read)
+PASS  My-Tickets: every nested value exists
+PASS  My-Tickets: ticket fields exist
+PASS  My-Tickets: counts every ticket
+PASS  My-Tickets: every ticket reads Reserved
+PASS  My-Tickets: state shows: loading
+PASS  My-Tickets: state shows: empty
+PASS  My-Tickets: state shows: error
+checks: 81 passed, 0 missed

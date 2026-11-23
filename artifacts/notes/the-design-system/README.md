@@ -2,6 +2,86 @@
 
 The decisions Attica's frontend styling rests on, and the measurements behind them.
 
+## [What the other screens hold](what-the-other-screens-hold.md)
+
+**What it holds.** Every section, field, action and state of My Events, the event page, both
+dashboards, availability and the ticket buyer page, with what on them is fake or broken.
+
+**How it was established.** An agent read the React and Django code on `loop/organizer` at commit
+`8f4f7c3`. The availability, calendar and decline failures were then rechecked in the code by hand.
+
+**What it lets you say.** What a redesign of these screens has to keep and what it must not copy.
+
+**What it cannot say.** How the screens behave at runtime, because none of them was run.
+
+## [The other screens, on desktop](other-screens-on-desktop.png) and [on a phone](other-screens-on-a-phone.png)
+
+**What it holds.** Designs for the organizer's My work, the event page, the provider's work page,
+availability and My Tickets, on the Other screens page of the private canvas at version
+`1795420385-95f8`. Their sources, [build spec](other-screens-design/build-spec.md) and
+[81 logic checks](other-screens-design/screen-logic-checks.txt) are in
+[the other screens folder](other-screens-design/).
+
+**How it was established.** Each design was built from [the screen inventory](what-the-other-screens-hold.md).
+A script found a labelled home for all [50 features](other-screens-design/feature-coverage.txt) listed
+from it. A local previewer in a headless browser ran 21 real-click steps at 1440 and at 390 pixels
+wide, and found no text below WCAG AA contrast and no control under 24 pixels on each opening view.
+All five were then opened in Chrome on the real canvas in a 1,707 by 735 pixel view. My work's tabs and
+rows, the event page's Reserve, the provider's Propose new time and availability's overlap error were
+clicked there.
+
+**What it lets you say.** The designs keep those 50 features and leave out what the inventory lists as
+fake, such as the hardcoded FAQ and other buyers' tickets.
+
+**What it cannot say.** How they behave at phone width on the real canvas, because phone width was only
+run in the local previewer. The 50 features were listed by hand, so a feature missing from that list
+would not be caught. Nothing here is built, and their build comes after row E-1.
+
+## [The artist, venue and service view](provider-view-design/provider-view.png)
+
+**What it holds.** One view for every provider with a banner, face, gallery, full-screen photos and video,
+inside an event, as a full profile and as the owner's own profile. Its source and
+[build spec](provider-view-design/build-spec.md) are in [the provider view folder](provider-view-design/).
+
+**How it was established.** The board was built on the canvas at version `1795434020-d93a` with generated
+sample pictures. A local previewer rendered 6 providers in 8 states at 1440, 1000 and 390 pixels with
+[no faults](provider-view-design/provider-view-checks.txt). The main paths were then clicked in Chrome on
+the real canvas at desktop size.
+
+**What it lets you say.** A provider with full, partial or no media has a designed state.
+
+**What it cannot say.** How real photos crop, because the board uses sample pictures. Escape in the
+full-screen view was only tested in the previewer, because the canvas uses Escape to leave its play mode.
+Nothing here is built, and a stored banner or video needs a migration.
+
+## [The built workspace](built-workspace-review.png)
+
+**What it holds.** The real create event workspace at commit `4f58152`, filling in Where and live at
+desktop width, and Where on a phone.
+
+**How it was established.** The commit ran on a database copy, signed in as the seeded organizer. A
+browser walked one event from a slot to published at 1440, 1000 and 390 pixels wide.
+
+**What it lets you say.** The build matches the approved design and publishes in 6 clicks when the
+organizer picks a listed venue, with no text below WCAG AA contrast on the screens walked.
+
+**What it cannot say.** How the venue, artist and service rows look, because rows P-1 to P-3 build them.
+
+## [My work, before and after](my-work-before-and-after.png)
+
+**What it holds.** The real organizer dashboard beside the new My work design, with the same 5 sample
+events in each.
+
+**How it was established.** The left side ran from commit `8f4f7c3` on a database copy, signed in as
+the seeded organizer, with 2 drafts, 3 live events, 4 requests and 4 bookings loaded. The right side
+is the design at canvas version `1795408567-abda`, drawn by a local previewer.
+
+**What it lets you say.** On that data, all 5 dashboard cards read "No date set" and "No providers
+booked yet", and the page is 1,956 pixels tall. The design shows every date and provider status in
+900 pixels.
+
+**What it cannot say.** How My work behaves with live data, because it is a design with sample data.
+
 ## [What this frontend is built on](what-this-frontend-is-built-on.md)
 
 **What it holds.** The current counts of colours, type, shapes, motion and components, five candidate

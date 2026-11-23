@@ -1,0 +1,24 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222', 'actorBkg': '#ffffff', 'actorBorder': '#222222', 'noteBkgColor': '#eaf1ff', 'noteBorderColor': '#a8c7fa'}, 'themeCSS': '.messageText{paint-order:stroke;stroke:#ffffff;stroke-width:6px;}'}}%%
+sequenceDiagram
+    participant O as Organizer<br/>new sign-up
+    participant V as Venue<br/>E2E Venue Hall
+    participant A as Artist<br/>E2E Artist
+    participant C as Caterer<br/>E2E Caterer
+    participant B as Buyer<br/>e2e-buyer
+    participant D as Database
+
+    O->>D: 1. Sign up, create event, Saturday 18:00, 200 guests
+    Note over O,D: draft saved
+    O->>V: 2. Request venue
+    O->>A: Request artist
+    O->>C: Request caterer
+    V-->>O: 3. Accept from own login
+    A-->>O: Accept from own login, R 8 500
+    C-->>O: Accept from own login, R 4 200
+    O->>D: 4. Hold all 3, then publish
+    Note over O,D: 1 published event, 3 confirmed bookings
+    B->>D: 5. Find the event, reserve 1 ticket
+    Note over B,D: reserved, no payment
+    D-->>B: My tickets shows 1 ticket
+    D-->>O: 6. Tickets section reads 1 reserved
+    Note over O,D: Database check: 1 event, 3 bookings, 1 reserved ticket

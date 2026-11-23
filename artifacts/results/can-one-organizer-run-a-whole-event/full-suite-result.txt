@@ -1,0 +1,15 @@
+=== Django
+Ran 215 tests in 131.262s
+OK
+=== browser
+  112 passed (7.2m)
+  2 skipped
+Database check: 1 event, 3 bookings, 1 reserved ticket
+=== whole event, second run on the same database
+Database check: 1 event, 3 bookings, 1 reserved ticket
+  1 passed (22.7s)
+lock exit 0
+main database unchanged
+ports in use: 0
+locked errors: 0
+15:59:01

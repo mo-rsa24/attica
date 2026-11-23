@@ -1,0 +1,12 @@
+=== Django
+Ran 215 tests in 125.688s
+OK
+=== browser
+  110 passed (6.7m)
+  2 skipped
+lock exit 0
+main database unchanged
+ports in use: 0
+locked errors: 0
+out-of-memory kills in the last 15 min: 8
+15:26:23

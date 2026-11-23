@@ -1,0 +1,25 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart LR
+  classDef hit fill:#fde8e8,stroke:#cf222e,stroke-width:2px,color:#111111
+  classDef fine fill:#e3f4e6,stroke:#1a7f37,stroke-width:2px,color:#111111
+  classDef unused fill:#f1f1f1,stroke:#6e6e6e,stroke-width:2px,color:#111111
+  subgraph HIT["Real users will hit these: 4"]
+    direction TB
+    A["Event: published → cancelled<br/>an organizer cannot cancel an event"]:::hit
+    B["Request: pending → expired<br/>its worker exists, nothing starts it"]:::hit
+    C["Request: counter offer → expired<br/>never expires, even with the worker"]:::hit
+    D["Request: accepted → withdrawn<br/>no backing out before publish"]:::hit
+  end
+  subgraph FINE["No user is stuck: 2"]
+    direction TB
+    E["Hold: active → expired<br/>clears on the next availability search"]:::fine
+    F["Event: draft → published directly<br/>API works, the calendar uses the draft path"]:::fine
+  end
+  subgraph UNUSED["Statuses no code writes: 6"]
+    direction TB
+    G["Request: draft<br/>Booking: hold<br/>Booking: in_progress<br/>Booking: reschedule_pending<br/>Booking: disputed<br/>Booking: expired"]:::unused
+  end
+  HIT ~~~ FINE ~~~ UNUSED
+  style HIT fill:#fffafa,stroke:#cf222e,stroke-width:2px
+  style FINE fill:#f7fdf8,stroke:#1a7f37,stroke-width:2px
+  style UNUSED fill:#fafafa,stroke:#6e6e6e,stroke-width:2px

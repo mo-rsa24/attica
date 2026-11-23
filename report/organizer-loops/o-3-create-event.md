@@ -4,6 +4,6 @@ Back to the [organizer loops board](board.md).
 
 ## Outcomes
 
-- [ ] 💻 code ran: the calendar view, quick popover and full editor on the existing draft and publish API
-- [ ] 🖱️ UI screenshots: a slot clicked, the popover filled, the full editor and the published event
-- [ ] ✅ check passed: clicks and seconds to publish, measured against the old wizard
+- [x] 💻 code ran: the calendar view, quick popover and full editor on the existing draft and publish API, on commit `4f58152`
+- [x] 🖱️ UI screenshots: a slot clicked, the popover filled, the full editor and the published event, in [the calendar evidence](../../artifacts/results/can-an-organizer-create-an-event-from-the-calendar/README.md)
+- [x] ✅ check passed: the required-only path takes 8 clicks and 0.42 scripted seconds against the old wizard's 19 clicks and 4.44 seconds

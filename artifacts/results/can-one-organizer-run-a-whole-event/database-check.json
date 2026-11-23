@@ -1,0 +1,39 @@
+{
+    "event": {
+        "id": 77,
+        "name": "Whole event Saturday 1795442326556",
+        "organizer": "e2e-whole-event-1795442315662",
+        "status": "published",
+        "is_draft": false
+    },
+    "bookings": [
+        {
+            "type": "artist",
+            "provider": "E2E Artist",
+            "status": "confirmed",
+            "guests": 200,
+            "price": "8500.00"
+        },
+        {
+            "type": "vendor",
+            "provider": "E2E Caterer",
+            "status": "confirmed",
+            "guests": 200,
+            "price": "4200.00"
+        },
+        {
+            "type": "venue",
+            "provider": "E2E Venue Hall",
+            "status": "confirmed",
+            "guests": 200,
+            "price": null
+        }
+    ],
+    "tickets": [
+        {
+            "buyer": "e2e-buyer",
+            "quantity": 1,
+            "payment_status": "reserved"
+        }
+    ]
+}

@@ -17,7 +17,7 @@ The main database holds only the five public roles, so no account has used this 
 
 ## Outcomes
 
-- [ ] ✅ check passed: `POST /api/accounts/register/` with role `ADMIN` returns 400 and creates no role row
-- [ ] ✅ check passed: any role outside the five public names is refused
-- [ ] ✅ check passed: a sign-up with one or several of the five public roles still works
-- [ ] ✅ check passed: a read-only query of the main database lists no user holding a role outside the five
+- [x] ✅ check passed: `POST /api/accounts/register/` with role `ADMIN` returns 400 and creates no role row · commit `8211d99`, `test_admin_role_is_refused` `verified`
+- [x] ✅ check passed: any role outside the five public names is refused · commit `8211d99`, `test_every_name_outside_the_five_public_roles_is_refused` `verified`
+- [x] ✅ check passed: a sign-up with one or several of the five public roles still works · commit `8211d99`, `test_each_public_role_can_sign_up` and `test_several_public_roles_can_sign_up_together` `verified`
+- [x] ✅ check passed: a read-only query of the main database lists no user holding a role outside the five · on 2026-11-23, all 30 role assignments on the main database use the five public names, and 0 fall outside them `verified`

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Event Page</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./screens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+</helmet>
+<div class="app">
+  <header class="site" aria-hidden="true">
+    <span class="logo"><img src="/_blob/49ddd4652403449168ee88698956e687" alt=""><span>Attica</span></span>
+    <span class="links"><span class="link">Explore</span><span class="link on">Events</span><span class="link">Services</span><span class="link">Artists</span><span class="link">My work</span></span>
+    <span class="site-search">Search artists, events</span>
+    
+    <span class="face bell" style="background: var(--muted); color: var(--soft)">N</span>
+    <span class="face">O</span>
+  </header>
+  <sc-if value="{{isLoading}}" hint-placeholder-val="{{ false }}"><main class="wrap"><div class="card pad" aria-label="Loading"><i class="skeleton" style="width: 60%"></i><i class="skeleton"></i><i class="skeleton" style="width: 80%"></i><i class="skeleton" style="width: 45%"></i></div></main></sc-if>
+  <sc-if value="{{isMissing}}" hint-placeholder-val="{{ false }}"><main class="wrap"><div class="card empty"><h1 class="section-title">We could not find this event</h1><p class="sub">It may have been removed, or the link may be wrong.</p><button class="btn btn-primary" type="button" onClick="{{goEvents}}">Browse events</button></div></main></sc-if>
+  <sc-if value="{{isNormal}}" hint-placeholder-val="{{ true }}">
+    <section class="poster {{posterCls}}">
+      <span>{{e.category}}</span>
+      <h1>{{e.name}}</h1>
+      <p>{{e.when}}</p>
+      <p>{{e.venue}}</p>
+    </section>
+    <main class="event-grid">
+      <div class="stack" style="gap: 20px">
+        <h2 class="section-title">About this event</h2>
+        <p style="max-width: 68ch">{{e.about}}</p>
+        <sc-if value="{{hasPhoto}}" hint-placeholder-val="{{ false }}"><div class="photo" role="img" aria-label="The organizer's event photo">The organizer's event photo</div></sc-if>
+        <div><h2 class="section-title" style="margin-bottom: 8px">What's included</h2><div class="tags"><sc-for list="{{e.features}}" as="x" hint-placeholder-count="4"><span class="tag">{{x}}</span></sc-for></div></div>
+        <div>
+          <h2 class="section-title" style="margin-bottom: 4px">Good to know</h2>
+          <sc-for list="{{facts}}" as="f" hint-placeholder-count="6"><div class="fact"><span>{{f.label}}</span><span>{{f.value}}</span></div></sc-for>
+        </div>
+        <div><h2 class="section-title" style="margin-bottom: 8px">Where</h2><div class="map" role="img" aria-label="Map of {{e.venue}}"><span class="pin">{{e.venue}}</span></div></div>
+      </div>
+      <aside class="card ticket" aria-label="Tickets">
+        <p class="price">{{priceLabel}}</p>
+        <p class="hint">{{ticketLine}}</p>
+        <sc-if value="{{canChoose}}" hint-placeholder-val="{{ true }}">
+          <div class="row-line between"><span class="field-label" style="margin: 0">Tickets</span><span class="stepper"><button type="button" aria-label="One ticket fewer" disabled="{{atMin}}" onClick="{{less}}">-</button><b aria-live="polite">{{qty}}</b><button type="button" aria-label="One ticket more" disabled="{{atMax}}" onClick="{{more}}">+</button></span></div>
+          <div class="row-line between"><span>Total</span><b style="color: var(--ink)">{{total}}</b></div>
+          <button class="btn btn-primary" type="button" onClick="{{reserve}}">{{reserveLabel}}</button>
+          <p class="hint">You reserve now. No payment is taken in this version.</p>
+        </sc-if>
+        <sc-if value="{{isInvite}}" hint-placeholder-val="{{ false }}"><p class="notice">This event is by invitation. Message the organizer to ask for a place.</p><button class="btn btn-secondary" type="button" onClick="{{message}}">Message organizer</button></sc-if>
+        <sc-if value="{{isReserved}}" hint-placeholder-val="{{ false }}"><p class="notice notice-good" role="status">{{reservedLine}}</p><button class="btn btn-secondary" type="button" onClick="{{goTickets}}">View my tickets</button></sc-if>
+      </aside>
+    </main>
+  </sc-if>
+  <div class="previewbar"><select class="try" aria-label="Preview a kind of event" value="{{variant}}" onChange="{{pickVariant}}"><option value="paid">Preview: paid ticket</option><option value="photo">Preview: with photos</option><option value="free">Preview: free event</option><option value="age">Preview: 18+ and seated</option><option value="invite">Preview: invite-only</option></select><select class="try" aria-label="Preview a page state" value="{{view}}" onChange="{{pickView}}"><option value="normal">Preview: normal</option><option value="loading">Preview: loading</option><option value="missing">Preview: not found</option></select></div>
+  <nav class="tabsbar" aria-hidden="true"><span class="tab">Explore</span><span class="tab on">Events</span><span></span><span class="tab">My work</span><span class="tab">More</span></nav>
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><span>{{toast}}</span><button type="button" onClick="{{clearToast}}">Dismiss</button></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { view: 'normal', variant: 'paid', qty: 1, reserved: 0, toast: '' };
+    this.event = { name: 'Afrobeat Summer Fest', category: 'Concert', when: 'Sat 28 Nov, 18:00 to 23:00', venue: 'Sample Hall, Rosebank, Johannesburg, Gauteng', about: 'An evening of Afrobeat and Amapiano, with a live band from eight and DJs until late.', features: ['Food Trucks', 'Bar Available', 'Accepts Cards', 'Wheelchair Accessible'] };
+  }
+  renderVals() {
+    const s = this.state;
+    const price = s.variant === 'free' ? 0 : 150;
+    const limit = 10;
+    const isInvite = s.variant === 'invite';
+    const isAge = s.variant === 'age';
+    const money = (n) => (n > 0 ? `R ${n.toLocaleString('en-ZA')}` : 'Free');
+    const facts = [
+      ['Date and time', this.event.when], ['Theme', 'Summer rooftop, smart casual'], ['Planned for', 'About 200 guests'],
+      ['Age', isAge ? 'Over 18 only' : 'All ages'], ['Seating', isAge ? 'Assigned seats' : 'Open seating'],
+      ['Entry', isInvite ? 'By invitation' : 'Open to everyone'],
+      ['Refunds', price > 0 ? 'Full refund up to 24 hours before' : 'No payment is taken'],
+    ].map(([label, value]) => ({ label, value }));
+    return {
+      view: s.view, pickView: (event) => this.setState({ view: event.target.value }),
+      isLoading: s.view === 'loading', isMissing: s.view === 'missing', isNormal: s.view === 'normal',
+      variant: s.variant, pickVariant: (event) => this.setState({ variant: event.target.value, reserved: 0, qty: 1 }),
+      posterCls: s.variant === 'photo' ? 'has-photo' : '', hasPhoto: s.variant === 'photo',
+      e: this.event, facts, priceLabel: money(price), ticketLine: `Up to ${limit} tickets each`,
+      canChoose: !isInvite && !s.reserved, isInvite, isReserved: Boolean(s.reserved) && !isInvite,
+      qty: s.qty, atMin: s.qty <= 1, atMax: s.qty >= limit,
+      less: () => this.setState({ qty: Math.max(1, s.qty - 1) }), more: () => this.setState({ qty: Math.min(limit, s.qty + 1) }),
+      total: money(price * s.qty), reserveLabel: s.qty === 1 ? 'Reserve a ticket' : `Reserve ${s.qty} tickets`,
+      reserve: () => this.setState({ reserved: s.qty }),
+      reservedLine: `${s.reserved} ${s.reserved === 1 ? 'ticket' : 'tickets'} reserved. No payment is taken in this version.`,
+      goTickets: () => this.setState({ toast: 'In the app this opens My Tickets.' }), goEvents: () => this.setState({ toast: 'In the app this opens Events.' }),
+      message: () => this.setState({ toast: 'In the app this opens a chat with the organizer.' }),
+      hasToast: Boolean(s.toast), toast: s.toast, clearToast: () => this.setState({ toast: '' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

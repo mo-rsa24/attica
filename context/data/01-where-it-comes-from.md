@@ -110,3 +110,7 @@ Navigation: ⬅️ [What is real and what is seeded](#what-is-real-and-what-is-s
 | The seed commands that exist | Listed `management/commands/` under `scheduling/`, `artists/`, `locations/`, `vendors/` and `events/` | 2026-08-22 |
 | No ingestion or cleaning step exists | Searched the tree for pipeline, loader and transform code; found only the seed commands above | 2026-08-22 |
 | Whether any row was created by a real user | Not established, and not answerable from the schema | 2026-08-22 |
+
+## Cross-references
+
+- The mention of **where the data comes from** in the [context index](../00-INDEX.md).

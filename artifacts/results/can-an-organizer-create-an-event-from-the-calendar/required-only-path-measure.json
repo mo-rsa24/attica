@@ -1,0 +1,82 @@
+{
+  "question": "How many clicks and seconds does the required-only path to publish take on the calendar workspace?",
+  "spec": "frontend/tests/e2e/measure-workspace.spec.ts",
+  "viewport": "1440 by 900",
+  "runs": 3,
+  "seconds_per_run": [
+    0.429,
+    0.42,
+    0.398
+  ],
+  "median_seconds": 0.42,
+  "routes": 1,
+  "views": [
+    "calendar",
+    "popover",
+    "panel",
+    "review"
+  ],
+  "clicks": 8,
+  "clicks_if_every_field_needed_one": 11,
+  "answers": 6,
+  "answer_names": [
+    "date and start time",
+    "event name",
+    "expected guests",
+    "description",
+    "address",
+    "province"
+  ],
+  "click_log": [
+    {
+      "kind": "control",
+      "label": "calendar slot"
+    },
+    {
+      "kind": "already-focused",
+      "label": "event name"
+    },
+    {
+      "kind": "field",
+      "label": "into expected guests"
+    },
+    {
+      "kind": "control",
+      "label": "Continue"
+    },
+    {
+      "kind": "already-focused",
+      "label": "description"
+    },
+    {
+      "kind": "control",
+      "label": "Next: Where"
+    },
+    {
+      "kind": "already-focused",
+      "label": "address"
+    },
+    {
+      "kind": "control",
+      "label": "open province"
+    },
+    {
+      "kind": "control",
+      "label": "choose Gauteng"
+    },
+    {
+      "kind": "control",
+      "label": "Review and publish"
+    },
+    {
+      "kind": "control",
+      "label": "Publish now"
+    }
+  ],
+  "old_wizard_required_only": {
+    "screens": 9,
+    "clicks": 19,
+    "answers": 6,
+    "seconds": 4.44
+  }
+}

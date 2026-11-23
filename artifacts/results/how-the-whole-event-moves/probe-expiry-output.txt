@@ -1,0 +1,4 @@
+hold past its time, nobody has read yet: session active, slot 1 of 1
+after one availability search (HTTP 200), no command run: session expired, slot 0 of 1
+pending request past its expiry, after a search (HTTP 200), no worker: pending
+countered request past its expiry, after a search (HTTP 200), no worker: counter_proposed
