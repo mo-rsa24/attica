@@ -1,13 +1,14 @@
 """
 Periodic maintenance daemon.
 
-Runs both `expire_pending_booking_requests` and `materialize_availability_slots`
-on a fixed interval alongside the outbox worker so all background scheduling
-jobs can be supervised as a single process group.
+Expires stale pending requests and writes missing availability slots on a fixed
+interval, alongside the outbox worker, so all background scheduling jobs can be
+supervised as a single process group. Slots that already exist are left as they
+are, so a slot a provider closed by hand stays closed.
 
 Usage:
     python manage.py expire_and_materialize
-    python manage.py expire_and_materialize --interval 300
+    python manage.py expire_and_materialize --interval 300 --slot-days 90
 """
 
 import signal
@@ -17,6 +18,7 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from scheduling.models import BookingRequest
+from scheduling.services import materialize_availability_slots
 
 
 class Command(BaseCommand):
@@ -29,9 +31,16 @@ class Command(BaseCommand):
             default=300,
             help="Seconds between maintenance cycles (default: 300 = 5 min).",
         )
+        parser.add_argument(
+            "--slot-days",
+            type=int,
+            default=90,
+            help="Days ahead to keep availability slots written (default: 90).",
+        )
 
     def handle(self, *args, **options):
         interval = options["interval"]
+        slot_days = options["slot_days"]
         self._running = True
 
         def _stop(signum, frame):
@@ -56,6 +65,15 @@ class Command(BaseCommand):
                     self.stdout.write(f"[maintenance] expired {expired} stale requests")
             except Exception as exc:  # noqa: BLE001
                 self.stderr.write(self.style.ERROR(f"[maintenance] expire error: {exc}"))
+
+            try:
+                result = materialize_availability_slots(horizon_days=slot_days, create_only=True)
+                if result["slots_created"]:
+                    self.stdout.write(
+                        f"[maintenance] created {result['slots_created']} slots through {result['range_end']}"
+                    )
+            except Exception as exc:  # noqa: BLE001
+                self.stderr.write(self.style.ERROR(f"[maintenance] slot error: {exc}"))
 
             for _ in range(interval * 2):
                 if not self._running:

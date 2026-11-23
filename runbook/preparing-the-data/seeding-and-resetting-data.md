@@ -90,9 +90,13 @@ python manage.py materialize_availability_slots --days 90
 
 **When to run it**
 
-Run it at least once every 30 days until a scheduler owns this job. Each run writes 90 days ahead,
-so a 30-day gap still leaves 60 bookable days. The background worker `expire_and_materialize` only
-expires stale requests and writes no slots, despite its name.
+Run it at least once every 30 days unless the background worker is running. Each run writes 90 days
+ahead, so a 30-day gap still leaves 60 bookable days.
+
+The worker `python manage.py expire_and_materialize` does this job while it runs. Every 5 minutes it
+expires stale requests and adds any missing slots 90 days ahead, and it leaves existing slots alone,
+so a slot a provider closed stays closed. It is not one of the four processes started by hand, so
+slots stop extending when nobody has started it.
 
 Running it on the development database changes `backend/main/db.sqlite3`, which is committed to git.
 
