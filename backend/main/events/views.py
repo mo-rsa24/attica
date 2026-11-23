@@ -325,6 +325,27 @@ class EventDraftViewSet(viewsets.ModelViewSet):
             current_step=serializer.validated_data.get("current_step") or self.FIRST_STEP,
         )
 
+    def destroy(self, request, *args, **kwargs):
+        from scheduling.models import BookingRequest
+
+        draft = self.get_object()
+        with transaction.atomic():
+            EventDraft.objects.select_for_update().get(pk=draft.pk)
+            accepted = draft.scheduling_requests.filter(status=BookingRequest.Status.APPROVED).count()
+            if draft.status == EventDraft.Status.PUBLISHED and accepted:
+                return Response(
+                    {
+                        "detail": (
+                            f"This published event has {accepted} accepted request(s) not yet booked, "
+                            "so its draft cannot be deleted."
+                        ),
+                        "accepted_requests": accepted,
+                    },
+                    status=status.HTTP_409_CONFLICT,
+                )
+            self.perform_destroy(draft)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
     def get_object(self):
         obj = get_object_or_404(self.get_queryset(), pk=self.kwargs["pk"])
         if obj.organizer != self.request.user:
