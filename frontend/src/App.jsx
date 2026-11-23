@@ -138,6 +138,7 @@ function App() {
                     <Route path="/me" element={requireAuth(<Profile/>)} />
                     <Route path="/services/:id/request" element={requireAuth(<RequestToBook/>)} />
                     <Route path="/bookings/:id" element={requireAuth(<BookingRequestPage/>)} />
+                    <Route path="/booking-request/:id" element={requireAuth(<BookingRequestPage schedulingOnly/>)} />
                     <Route path="/booking-detail/:id" element={requireAuth(<BookingDetailPage/>)} />
                     <Route path="/provider-dashboard" element={requireAuth(<ProviderDashboard/>)} />
                     <Route path="/provider-availability" element={requireAuth(<ProviderAvailabilityPage/>)} />
