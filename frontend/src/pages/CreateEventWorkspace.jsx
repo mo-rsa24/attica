@@ -64,7 +64,14 @@ export default function CreateEventWorkspace() {
           found.push(...(Array.isArray(data) ? data : data.results || []));
           url = Array.isArray(data) ? null : data.next;
         }
-        if (live) setDrafts(found);
+        if (live) {
+          // A list that answers after a save must not undo it, so what this page holds stays.
+          setDrafts((current) => {
+            const held = new Map(current.map((draft) => [draft.id, draft]));
+            const listed = new Set(found.map((draft) => draft.id));
+            return [...found.map((draft) => held.get(draft.id) || draft), ...current.filter((draft) => !listed.has(draft.id))];
+          });
+        }
       } catch {
         if (live) setLoadError('Your saved events could not be loaded. Refresh to try again.');
       }

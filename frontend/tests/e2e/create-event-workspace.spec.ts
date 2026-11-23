@@ -555,6 +555,35 @@ for (const width of [1000, 1280]) {
   });
 }
 
+test('a draft list that answers after a save keeps the new event on screen', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route('**/api/events/event-drafts/?mine=1', async (route) => {
+    const response = await route.fetch();
+    await held;
+    await route.fulfill({ response });
+  });
+  await page.goto('/events/new');
+  await expect(page.getByRole('main', { name: 'Week calendar' })).toBeVisible();
+  await page.getByRole('button', { name: 'Next week' }).click();
+  await page.getByRole('button', { name: 'Add an event on Monday at 20:00' }).click();
+  const popover = page.getByRole('dialog', { name: /New event/ });
+  const name = `Late list ${Date.now()}`;
+  await popover.getByLabel('Event name').fill(name);
+  await popover.getByLabel('Expected guests').fill('40');
+  await popover.getByRole('button', { name: 'Continue' }).click();
+  const panel = page.getByRole('complementary', { name: 'Event details' });
+  await expect(panel.getByLabel('Description')).toBeVisible();
+
+  const answered = page.waitForResponse((r) => r.url().includes('/event-drafts/?mine=1'));
+  release();
+  await answered;
+  await page.waitForTimeout(200);
+  await expect(panel.getByLabel('Description')).toBeVisible();
+  await expect(page.locator(`[data-block][aria-label^="${name}, "]`)).toBeVisible();
+});
+
 test('a double click creates one draft and publishes once', async ({ page }) => {
   await openWorkspace(page, 1280, 800);
   await goToFreeWeek(page, 0, 20);

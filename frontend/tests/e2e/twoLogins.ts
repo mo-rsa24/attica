@@ -17,10 +17,14 @@ export async function closeLogins() {
   openLogins.clear();
 }
 
-export async function logIn(browser: Browser, username: string) {
+export async function newSession(browser: Browser) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   openLogins.add(context);
-  const page = await context.newPage();
+  return context.newPage();
+}
+
+export async function logIn(browser: Browser, username: string) {
+  const page = await newSession(browser);
   await page.goto('/login');
   await page.getByPlaceholder('Enter your username').fill(username);
   await page.getByPlaceholder('Enter your password').fill(E2E_ORGANIZER.password);
@@ -37,10 +41,11 @@ export async function headersOf(page: Page) {
 export async function startEvent(
   page: Page, day: number, dayName: string, hour: number, guests: string,
   provider = VENUE, section: RegExp = /^Where/,
+  { label = 'Two logins', weeksAhead = 1 }: { label?: string; weeksAhead?: number } = {},
 ) {
   await page.goto('/events/new');
   await page.waitForLoadState('networkidle');
-  await page.getByRole('button', { name: 'Next week' }).click();
+  for (let week = 0; week < weeksAhead; week += 1) await page.getByRole('button', { name: 'Next week' }).click();
   for (let week = 0; week < 80; week += 1) {
     const covered = await page.locator(`[data-slot="${day}-${hour}"]`).evaluate((slot) => {
       const box = slot.getBoundingClientRect();
@@ -51,7 +56,7 @@ export async function startEvent(
   }
   await page.getByRole('button', { name: `Add an event on ${dayName} at ${hour}:00` }).click();
   const popover = page.getByRole('dialog', { name: /New event/ });
-  const name = `Two logins ${dayName} ${Date.now()}`;
+  const name = `${label} ${dayName} ${Date.now()}`;
   await popover.getByLabel('Event name').fill(name);
   await popover.getByLabel('Expected guests').fill(guests);
   await shot(page, `${dayName.toLowerCase()}-1-slot-and-popover`);
