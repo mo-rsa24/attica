@@ -53,9 +53,10 @@ test.describe('create-event workspace friction', () => {
 
     const started = performance.now();
     await press(page.locator('[data-slot="2-18"]'), 'calendar slot');
-    questions.push('date and start time');
+    questions.push('start date', 'start time');
     const popover = page.getByRole('dialog', { name: /New event/ });
-    await typed(popover.getByLabel('Event name'), `Friction workspace ${Date.now()}`, 'event name');
+    const eventName = `Friction workspace ${Date.now()}`;
+    await typed(popover.getByLabel('Event name'), eventName, 'event name');
     await press(popover.getByLabel('Expected guests'), 'into expected guests', 'field');
     await popover.getByLabel('Expected guests').fill('250');
     questions.push('expected guests');
@@ -65,9 +66,8 @@ test.describe('create-event workspace friction', () => {
     await typed(panel.getByLabel('Description'), 'A scripted event used to measure the workspace.', 'description');
     await press(panel.getByRole('button', { name: 'Next: Where' }), 'Next: Where');
     await typed(panel.getByLabel('Address'), '12 Main Road, Sandton', 'address');
-    await panel.getByLabel('Province').selectOption('Gauteng');
-    log.push({ kind: 'control', label: 'open province' }, { kind: 'control', label: 'choose Gauteng' });
-    questions.push('province');
+    // Attica answers this one from the address, so it costs no click and is not a question.
+    await expect(panel.getByLabel('Province')).toHaveValue('Gauteng');
     await expect(panel.getByRole('button', { name: 'Ready to publish' })).toBeVisible();
     await press(panel.getByRole('button', { name: 'Review and publish' }), 'Review and publish');
     const publishing = page.waitForResponse((r) => r.url().endsWith('/publish/') && r.request().method() === 'POST');
@@ -78,6 +78,7 @@ test.describe('create-event workspace friction', () => {
 
     const clicks = log.filter((item) => item.kind !== 'already-focused').length;
     writeFileSync(OUT!, JSON.stringify({
+      event_name: eventName,
       routes: 1,
       views: ['calendar', 'popover', 'panel', 'review'],
       clicks,
