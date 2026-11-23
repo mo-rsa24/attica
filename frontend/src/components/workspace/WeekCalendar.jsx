@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { focusRing } from '../ui/classes';
 import { DAY_NAMES, HOURS, addDays, pad, slotIsPast, weekTitle } from './weekDates';
 import { focusDay, focusSlot } from './focus';
+import { STATUS_LOOKS, PROVIDER_STATUS } from './providerStatus';
 
 const KEY_MOVES = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const ROWS = 'grid grid-rows-[repeat(14,minmax(0,1fr))]';
@@ -108,12 +109,16 @@ export default function WeekCalendar({
                 />
               );
             })}
-            {blocks.filter((block) => block.day === day).map((block) => (
+            {blocks.filter((block) => block.day === day).map((block) => {
+              // Letters need the column's full width. A narrower block keeps them in its label and tooltip.
+              const showLetters = block.lanes === 1 && block.parties?.some((party) => party.status !== 'none');
+              const showTime = !showLetters || block.endHour - block.startHour > 1;
+              return (
               <button
                 key={block.id}
                 type="button"
                 data-block={block.id}
-                aria-label={`${block.name}, ${block.live ? 'published' : 'draft'}, ${block.time}`}
+                aria-label={`${block.name}, ${block.live ? 'published' : 'draft'}, ${block.time}${block.parties?.some((party) => party.status !== 'none') ? `. ${block.parties.map((party) => party.title).join('. ')}` : ''}`}
                 onClick={() => onPickBlock(block.id)}
                 style={{
                   top: block.top,
@@ -124,9 +129,24 @@ export default function WeekCalendar({
                 className={`absolute z-[5] flex min-h-control flex-col gap-0.5 overflow-hidden rounded-[7px] border px-[7px] py-[5px] text-left text-content-primary ${block.live ? 'border-status-success-mark bg-status-success-surface' : 'border-action-primary bg-action-primary-subtle'} ${block.id === selectedId ? 'ring-2 ring-action-primary' : ''} ${focusRing}`}
               >
                 <span className={`flex-none text-label font-semibold leading-tight ${block.endHour - block.startHour <= 1 ? 'truncate' : '[overflow-wrap:anywhere]'}`}>{block.name}</span>
-                <span className="min-h-0 truncate text-caption leading-tight text-content-muted">{block.time}</span>
+                {showTime && <span className="min-h-0 truncate text-caption leading-tight text-content-muted">{block.time}</span>}
+                {showLetters && (
+                    <span aria-hidden="true" className="flex flex-none gap-0.5">
+                      {block.parties.map((party) => (
+                        <span
+                          key={party.letter}
+                          data-party={party.letter}
+                          title={party.title}
+                          className={`inline-flex h-4 w-4 items-center justify-center rounded-pill text-[10px] font-semibold ${STATUS_LOOKS[PROVIDER_STATUS[party.status].look].chip}`}
+                        >
+                          {party.letter}
+                        </span>
+                      ))}
+                    </span>
+                )}
               </button>
-            ))}
+              );
+            })}
           </div>
         ))}
         {children}

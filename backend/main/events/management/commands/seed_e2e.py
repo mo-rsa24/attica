@@ -5,6 +5,7 @@ from artists.models import Artist
 from locations.models import Location
 from scheduling.models import MarketplaceResource, ResourcePolicy
 from users.models import Role
+from vendors.models import Category, Vendor
 
 E2E_PASSWORD = "E2eOrganizerPass!23"
 E2E_VENUES = (
@@ -13,6 +14,7 @@ E2E_VENUES = (
     ("E2E Deposit Hall", "9 Test Avenue, Sandton, Gauteng", 300, True),
 )
 E2E_ARTIST_NAME = "E2E Artist"
+E2E_CATERER_NAME = "E2E Caterer"
 E2E_ACCOUNTS = (
     ("e2e-organizer", "organizer", Role.Names.EVENT_ORGANIZER),
     ("e2e-artist", "artist", Role.Names.ARTIST),
@@ -48,6 +50,8 @@ class Command(BaseCommand):
             )
             if username == "e2e-artist":
                 self._seed_artist(user)
+            if username == "e2e-service":
+                self._seed_caterer(user)
             if username == "e2e-venue":
                 for venue in E2E_VENUES:
                     self._seed_venue(user, *venue)
@@ -65,6 +69,39 @@ class Command(BaseCommand):
                 "owner": owner,
                 "resource_type": MarketplaceResource.ResourceType.ARTIST,
                 "display_name": E2E_ARTIST_NAME,
+                "timezone": "Africa/Johannesburg",
+                "city": "Johannesburg",
+                "is_active": True,
+            },
+        )
+        ResourcePolicy.objects.get_or_create(
+            resource=resource,
+            defaults={
+                "booking_mode": ResourcePolicy.BookingMode.APPROVAL_REQUIRED,
+                "min_notice_hours": 0,
+                "max_horizon_days": 730,
+                "requires_deposit": False,
+            },
+        )
+
+    def _seed_caterer(self, owner):
+        """A caterer the fixture login owns, so a test can accept from that login."""
+        category, _ = Category.objects.get_or_create(name="Catering")
+        vendor, _ = Vendor.objects.get_or_create(
+            user=owner,
+            defaults={
+                "name": E2E_CATERER_NAME,
+                "category": category,
+                "price_range": "4200.00",
+                "description": "A caterer used by browser tests.",
+            },
+        )
+        resource, _ = MarketplaceResource.objects.get_or_create(
+            vendor=vendor,
+            defaults={
+                "owner": owner,
+                "resource_type": MarketplaceResource.ResourceType.VENDOR,
+                "display_name": E2E_CATERER_NAME,
                 "timezone": "Africa/Johannesburg",
                 "city": "Johannesburg",
                 "is_active": True,

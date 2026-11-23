@@ -3,6 +3,7 @@ from rest_framework.test import APIClient
 
 from artists.models import Artist
 from users.models import CustomUser
+from vendors.models import Category, Vendor
 
 from .models import MarketplaceResource
 
@@ -49,6 +50,20 @@ class ResourcePhotoTests(TestCase):
     def test_a_default_picture_on_the_artist_is_not_a_photo(self):
         self._set(artist="default_profile.jpg")
         self.assertIsNone(self._photo())
+
+    def test_a_service_provider_uses_their_portfolio_picture(self):
+        category = Category.objects.create(name="Catering")
+        vendor = Vendor.objects.create(
+            user=self.user, name="Photo Caterer", category=category, price_range="4200.00",
+            description="Food.", portfolio="portfolio/plate.jpg",
+        )
+        self._set()
+        MarketplaceResource.objects.all().update(
+            artist=None, vendor=vendor, resource_type=MarketplaceResource.ResourceType.VENDOR,
+        )
+        response = self.client.get("/api/scheduling/resources/", {"resource_type": "vendor"})
+        rows = response.data["results"] if isinstance(response.data, dict) else response.data
+        self.assertTrue(rows[0]["photo_url"].endswith("/media/portfolio/plate.jpg"))
 
     def test_a_resource_with_no_artist_has_no_photo(self):
         MarketplaceResource.objects.all().update(artist=None)

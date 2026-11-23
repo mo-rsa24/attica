@@ -58,6 +58,29 @@ export function requestByResource(requests) {
   return chosen;
 }
 
+/** What a provider's proposal changed, in the words its row and button use. */
+export function proposalWords(request, listedPrice) {
+  const timeChanged = new Date(request.counter_start_at).getTime() !== new Date(request.requested_start_at).getTime()
+    || new Date(request.counter_end_at).getTime() !== new Date(request.requested_end_at).getTime();
+  const priceChanged = request.counter_rate !== null && request.counter_rate !== undefined
+    && Number(request.counter_rate) !== Number(listedPrice);
+  if (timeChanged && priceChanged) return { status: 'New time and price', accept: 'Accept both', reply: 'the new time and price' };
+  if (priceChanged) return { status: 'New price proposed', accept: 'Accept new price', reply: 'the new price' };
+  return { status: 'New time proposed', accept: 'Accept new time', reply: 'the new time' };
+}
+
+const PARTIES = [['Venue', 'venue', 'V'], ['Artist', 'artist', 'A'], ['Services', 'vendor', 'S']];
+const STATUS_ORDER = ['booked', 'held', 'deposit', 'approved', 'ended', 'counter', 'pending', 'declined', 'expired', 'withdrawn'];
+
+/** How each kind of provider stands on one event, best status first. */
+export function partiesOf(requests) {
+  return PARTIES.map(([kind, type, letter]) => {
+    const statuses = requests.filter((request) => request.resource_type === type).map(statusOfRequest);
+    const status = STATUS_ORDER.find((item) => statuses.includes(item)) || 'none';
+    return { kind, letter, status, title: `${kind}: ${PROVIDER_STATUS[status].label}` };
+  });
+}
+
 export function requestErrorMessage(error) {
   const body = error?.response?.data;
   if (typeof body?.detail === 'string') return body.detail;

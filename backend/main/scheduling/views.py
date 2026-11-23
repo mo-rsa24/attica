@@ -104,7 +104,7 @@ class MarketplaceResourceViewSet(viewsets.ModelViewSet):
     serializer_class = MarketplaceResourceSerializer
     permission_classes = [permissions.IsAuthenticated]
     queryset = MarketplaceResource.objects.all().select_related(
-        "owner", "venue", "venue__region", "artist", "artist__user", "vendor",
+        "owner", "venue", "venue__region", "artist", "artist__user", "vendor", "vendor__user",
     )
 
     def get_queryset(self):

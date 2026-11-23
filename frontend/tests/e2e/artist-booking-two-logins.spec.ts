@@ -32,7 +32,8 @@ test('an artist proposes a price from their own login, and it is on the confirme
   await expect(row).toContainText(/Proposes 18:00 to 19:00 for R\s6\s500\./);
   await row.scrollIntoViewIfNeeded();
   await shot(organizer, 'artist-3-organizer-sees-the-price');
-  await row.getByRole('button', { name: `Accept new time, ${ARTIST}` }).click();
+  await expect(row).toContainText('New price proposed');
+  await row.getByRole('button', { name: `Accept new price, ${ARTIST}` }).click();
   await expect(row).toContainText(/Agreed R\s6\s500/);
   const eventId = await holdAndPublish(organizer, panel, row, 'artist-price', ARTIST);
 

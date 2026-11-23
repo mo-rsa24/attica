@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { Button } from '../ui';
 import { PROVIDER_STATUS, STATUS_LOOKS } from './providerStatus';
 
-export function StatusChip({ status }) {
+export function StatusChip({ status, label }) {
   const meta = PROVIDER_STATUS[status];
   const look = STATUS_LOOKS[meta.look];
   return (
     <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill px-[9px] py-0.5 text-caption font-medium ${look.chip}`}>
       <span aria-hidden="true" className={`h-[7px] w-[7px] flex-none rounded-pill ${look.dot}`} />
-      {meta.label}
+      {label || meta.label}
     </span>
   );
 }
@@ -48,14 +48,16 @@ function Face({ name, photo }) {
  * One provider: its name, what it can do next, and where its request stands.
  * `photo` is a URL or null for a provider that shows a face, and left out for one that does not.
  */
-export default function ProviderRow({ name, photo, status, detail, note, actions }) {
+export default function ProviderRow({ name, photo, status, statusLabel, detail, note, actions }) {
+  // Below 521 px, two or more buttons take their own line so the name keeps the full width.
+  const stacked = actions.length > 1;
   return (
-    <div data-provider={name} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 border-t border-line-subtle py-[7px] max-[520px]:grid-cols-1">
+    <div data-provider={name} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 border-t border-line-subtle py-[7px] ${stacked ? 'max-[520px]:grid-cols-1' : ''}`}>
       <span className="flex min-w-0 items-center gap-2.5">
         {photo !== undefined && <Face key={photo || 'none'} name={name} photo={photo} />}
         <span className="min-w-0 font-medium text-content-primary [overflow-wrap:anywhere]">{name}</span>
       </span>
-      <span className="flex flex-wrap justify-end gap-1.5 max-[520px]:order-last max-[520px]:justify-start">
+      <span className={`flex flex-wrap justify-end gap-1.5 ${stacked ? 'max-[520px]:order-last max-[520px]:justify-start' : ''}`}>
         {actions.map((action) => (
           <Button
             key={action.label}
@@ -71,7 +73,7 @@ export default function ProviderRow({ name, photo, status, detail, note, actions
         ))}
       </span>
       <span className="col-span-full flex flex-wrap items-center gap-1.5">
-        <StatusChip status={status} />
+        <StatusChip status={status} label={statusLabel} />
         {detail && <span className="text-caption text-content-muted">{detail}</span>}
       </span>
       {note && <span className="col-span-full text-caption text-content-muted">{note}</span>}

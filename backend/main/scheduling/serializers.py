@@ -77,12 +77,15 @@ class MarketplaceResourceSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "owner", "created_at", "updated_at"]
 
     def get_photo_url(self, obj):
-        """A real picture of the artist or nothing, so a default image never counts as a photo."""
-        artist = obj.artist if obj.artist_id else None
-        if artist is None:
+        """A real picture of the provider or nothing, so a default image never counts as a photo."""
+        if obj.artist_id:
+            person, own_image = obj.artist, obj.artist.profile_image
+        elif obj.vendor_id:
+            person, own_image = obj.vendor, obj.vendor.portfolio
+        else:
             return None
         request = self.context.get("request")
-        for image in (getattr(artist.user, "profile_picture", None), artist.profile_image):
+        for image in (getattr(person.user, "profile_picture", None), own_image):
             if not _is_placeholder_profile_image(image):
                 return _to_media_url(image, request)
         return None

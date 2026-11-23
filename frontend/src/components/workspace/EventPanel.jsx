@@ -7,7 +7,7 @@ import { focusRing } from '../ui/classes';
 import ProviderRow, { StatusChip } from './ProviderRow';
 import useAutosave from './useAutosave';
 import { useEventRequests } from './useProviders';
-import { isLiveStatus, requestByResource, requestErrorMessage, statusOfRequest } from './providerStatus';
+import { isLiveStatus, proposalWords, requestByResource, requestErrorMessage, statusOfRequest } from './providerStatus';
 import { clockOf, dateKey, toUtcMoment } from './weekDates';
 import {
   EVENT_TYPES, FEATURES, PROVINCES, endsAfterStart, formFromDraft, hasGuests, joinWords, missingBySection,
@@ -115,7 +115,9 @@ function CheckRow({ label, checked, onChange }) {
 }
 
 /** One draft's details. Every change saves itself, and nothing here waits for a save button. */
-export default function EventPanel({ api, draft, venueResources, artistResources, initialSection, onSaved, onClose }) {
+export default function EventPanel({
+  api, draft, venueResources, artistResources, serviceResources, initialSection, onSaved, onRequestsChanged, onClose,
+}) {
   const [form, setForm] = useState(() => formFromDraft(draft));
   const [section, setSection] = useState(initialSection);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -136,6 +138,12 @@ export default function EventPanel({ api, draft, venueResources, artistResources
   const [busyProvider, setBusyProvider] = useState(null);
   const [holding, setHolding] = useState(false);
   const [bookingHeld, setBookingHeld] = useState(false);
+  const requestSignature = requests.map((item) => `${item.id}:${item.status}:${item.workflow_state}`).join(',');
+
+  // The calendar's status letters follow every change a row makes or a provider sends.
+  useEffect(() => {
+    onRequestsChanged?.();
+  }, [requestSignature, onRequestsChanged]);
   const stepsRef = useRef(draft?.data?.steps || {});
 
   const persist = useCallback(async (values) => {
@@ -382,6 +390,7 @@ export default function EventPanel({ api, draft, venueResources, artistResources
     const status = statusOfRequest(request);
     const busy = busyProvider === resource.id;
     const place = venuePlace(resource);
+    const proposal = status === 'counter' ? proposalWords(request, resource.listed_price) : null;
     const actionsByStatus = {
       none: [{ label: 'Request', onClick: () => requestProvider(resource), busy }],
       pending: [{ label: 'Withdraw', onClick: () => withdrawRequest(request), busy }],
@@ -389,7 +398,7 @@ export default function EventPanel({ api, draft, venueResources, artistResources
       expired: [{ label: 'Request again', onClick: () => requestProvider(resource), busy }],
       withdrawn: [{ label: 'Request again', onClick: () => requestProvider(resource), disabled: true }],
       counter: [
-        { label: 'Accept new time', onClick: () => acceptNewTime(request), busy },
+        { label: proposal?.accept, onClick: () => acceptNewTime(request), busy },
         { label: 'Reject', onClick: () => rejectNewTime(request), disabled: busy },
         { label: 'Withdraw', variant: 'quiet', onClick: () => withdrawRequest(request), disabled: busy },
       ],
@@ -414,8 +423,9 @@ export default function EventPanel({ api, draft, venueResources, artistResources
       : (published && LIVE_ROW_NOTES[noteKey]) || ROW_NOTES[noteKey];
     return {
       name: resource.display_name,
-      photo: resource.resource_type === 'artist' ? resource.photo_url : undefined,
+      photo: ['artist', 'vendor'].includes(resource.resource_type) ? resource.photo_url : undefined,
       status,
+      statusLabel: proposal?.status,
       detail: [...facts, priceText(resource, request, status, form.startDate)].filter(Boolean).join(', '),
       note,
       actions,
@@ -455,7 +465,9 @@ export default function EventPanel({ api, draft, venueResources, artistResources
   const whereDone = Boolean(form.region && form.address.trim());
   const priceWrong = Number(form.price) < 0;
   const requestsByResource = requestByResource(requests);
-  const resourceById = new Map([...venueResources, ...artistResources].map((resource) => [resource.id, resource]));
+  const resourceById = new Map(
+    [...venueResources, ...artistResources, ...serviceResources].map((resource) => [resource.id, resource]),
+  );
   // Holding a provider that requires a deposit cannot produce a booking until a payment step exists.
   const unheld = [...requestsByResource.values()].filter((request) => (
     request.event_draft
@@ -472,11 +484,15 @@ export default function EventPanel({ api, draft, venueResources, artistResources
     .map((request) => {
       const status = statusOfRequest(request);
       const rate = request.counter_rate ? ` for ${money(request.counter_rate)}` : '';
-      const needsDeposit = resourceById.get(request.resource)?.requires_deposit && ['approved', 'ended'].includes(status);
-      const outcome = status === 'held' && request.counter_start_at
-        ? `Becomes a booking at ${windowText(request, form.startDate)}${rate}.`
-        : REVIEW_OUTCOMES[needsDeposit ? 'deposit' : status];
-      return { id: request.id, name: request.resource_display_name, status, outcome };
+      const resource = resourceById.get(request.resource);
+      const needsDeposit = resource?.requires_deposit && ['approved', 'ended'].includes(status);
+      const proposal = status === 'counter' ? proposalWords(request, resource?.listed_price) : null;
+      const outcome = proposal
+        ? `Needs your reply to ${proposal.reply}.`
+        : (status === 'held' && request.counter_start_at
+          ? `Becomes a booking at ${windowText(request, form.startDate)}${rate}.`
+          : REVIEW_OUTCOMES[needsDeposit ? 'deposit' : status]);
+      return { id: request.id, name: request.resource_display_name, status, statusLabel: proposal?.status, outcome };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
   const addressQuery = form.venueId ? '' : form.address.trim().toLowerCase();
@@ -487,10 +503,12 @@ export default function EventPanel({ api, draft, venueResources, artistResources
     return !addressQuery || haystack.includes(addressQuery) || isLive(resource);
   }).sort(liveFirst);
   const shownArtists = [...artistResources].sort(liveFirst);
-  const artistStatuses = artistResources.map((resource) => statusOfRequest(requestsByResource.get(resource.id)));
-  const peopleLive = artistStatuses.filter(isLiveStatus).length;
-  const peopleWaiting = artistStatuses.filter((item) => ['pending', 'counter'].includes(item)).length;
-  const peopleAccepted = artistStatuses.filter((item) => ACCEPTED_STATUSES.includes(item)).length;
+  const shownServices = [...serviceResources].sort(liveFirst);
+  const peopleStatuses = [...artistResources, ...serviceResources]
+    .map((resource) => statusOfRequest(requestsByResource.get(resource.id)));
+  const peopleLive = peopleStatuses.filter(isLiveStatus).length;
+  const peopleWaiting = peopleStatuses.filter((item) => ['pending', 'counter'].includes(item)).length;
+  const peopleAccepted = peopleStatuses.filter((item) => ACCEPTED_STATUSES.includes(item)).length;
   const peopleSummary = peopleLive
     ? [peopleAccepted ? `${peopleAccepted} accepted` : '', peopleWaiting ? `${peopleWaiting} waiting` : ''].filter(Boolean).join(', ')
     : 'Optional';
@@ -683,6 +701,13 @@ export default function EventPanel({ api, draft, venueResources, artistResources
             ))}
             {shownArtists.length === 0 && <p className="text-caption text-content-muted">No artists are listed yet.</p>}
           </div>
+          <div>
+            <p className="mb-1 text-caption font-semibold text-content-muted">Services</p>
+            {shownServices.map((resource) => (
+              <ProviderRow key={resource.id} {...providerRow(resource, requestsByResource.get(resource.id))} />
+            ))}
+            {shownServices.length === 0 && <p className="text-caption text-content-muted">No services are listed yet.</p>}
+          </div>
           {!published && <div className="flex justify-end"><Button variant="secondary" onClick={() => setSection('tickets')}>Next: Tickets</Button></div>}
         </Section>
 
@@ -754,7 +779,7 @@ export default function EventPanel({ api, draft, venueResources, artistResources
                 <div className="font-medium text-content-primary">{row.name}</div>
                 <div className="text-caption text-content-muted">{row.outcome}</div>
               </div>
-              <StatusChip status={row.status} />
+              <StatusChip status={row.status} label={row.statusLabel} />
             </div>
           ))}
           {reviewRows.length === 0 && <p className="rounded-control bg-surface-muted px-3 py-2.5 text-content-body">No provider has been requested yet.</p>}

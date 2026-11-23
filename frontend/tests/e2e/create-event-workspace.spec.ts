@@ -701,10 +701,10 @@ test('a new time is shown first, then accepted, held, let go and held again', as
   });
   expect(countered.status()).toBe(200);
   await wake(page);
-  await expect(row).toContainText('New time proposed');
+  await expect(row).toContainText('New time and price');
   await expect(row).toContainText(/Proposes 16:00 to 18:00 for R\s6\s500\./);
 
-  await row.getByRole('button', { name: `Accept new time, ${VENUE}` }).click();
+  await row.getByRole('button', { name: `Accept both, ${VENUE}` }).click();
   await expect(row).toContainText('Accepted, hold needed');
   await expect(row).toContainText(/Agreed R\s6\s500, 16:00 to 18:00/);
   await expect(panel.getByText('1 accepted. Hold the slot so it becomes a booking.')).toBeVisible();
@@ -991,6 +991,53 @@ test('a photo that fails to load falls back to initials', async ({ page }) => {
   await rows.first().scrollIntoViewIfNeeded();
   await expect(rows.first().locator('img')).toHaveCount(0);
   await expect(rows.first().getByText('B', { exact: true })).toBeVisible();
+});
+
+test('a row names what the provider changed', async ({ page, request }) => {
+  test.setTimeout(60_000);
+  await openWorkspace(page, 1280, 800);
+  const { panel } = await newDraftInPanel(page, 2, 'Wednesday', 20);
+  await panel.getByRole('button', { name: /^Artists and Services/ }).click();
+  const { row, id } = await requestVenue(page, panel, ARTIST);
+  const token = await page.evaluate(() => JSON.parse(localStorage.getItem('tokens') || '{}').access);
+  const asked = await (await page.request.get(`http://127.0.0.1:8000/api/scheduling/requests/${id}/`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })).json();
+  expect((await (await managerApi(request, 'e2e-artist'))(`${id}/counter/`, {
+    counter_start_at: asked.requested_start_at, counter_end_at: asked.requested_end_at, counter_rate: '6500.00',
+  })).status()).toBe(200);
+  await wake(page);
+  await expect(row).toContainText('New price proposed');
+  await expect(row.getByRole('button', { name: `Accept new price, ${ARTIST}` })).toBeVisible();
+  await panel.getByRole('button', { name: 'Review and publish' }).click();
+  const review = panel.getByRole('dialog', { name: 'Ready to publish?' });
+  await expect(review.locator(`[data-review-provider="${ARTIST}"]`)).toContainText('Needs your reply to the new price.');
+});
+
+test('on a phone one button stays beside the name and several stack under it', async ({ page, request }) => {
+  test.setTimeout(60_000);
+  await openWorkspace(page, 390, 844);
+  const { panel } = await newDraftInPanel(page, 4, 'Friday', 20);
+  await panel.getByRole('button', { name: /^Artists and Services/ }).click();
+  const single = panel.locator('[data-provider="E2E Caterer"]');
+  await single.scrollIntoViewIfNeeded();
+  const name = (await single.getByText('E2E Caterer', { exact: true }).boundingBox())!;
+  const button = (await single.getByRole('button', { name: 'Request, E2E Caterer' }).boundingBox())!;
+  expect(button.x, 'one button sits to the right of the name').toBeGreaterThan(name.x + name.width - 1);
+  expect(Math.abs((button.y + button.height / 2) - (name.y + name.height / 2))).toBeLessThan(16);
+
+  const { row, id } = await requestVenue(page, panel, ARTIST);
+  const start = new Date(Date.now() + 60 * 24 * 60 * 60 * 1000);
+  const end = new Date(start.getTime() + 60 * 60 * 1000);
+  expect((await (await managerApi(request, 'e2e-artist'))(`${id}/counter/`, {
+    counter_start_at: start.toISOString(), counter_end_at: end.toISOString(),
+  })).status()).toBe(200);
+  await wake(page);
+  const accept = row.getByRole('button', { name: `Accept new time, ${ARTIST}` });
+  await expect(accept).toBeVisible();
+  const artistName = (await row.getByText(ARTIST, { exact: true }).boundingBox())!;
+  const stacked = (await accept.boundingBox())!;
+  expect(stacked.y, 'several buttons sit under the name').toBeGreaterThan(artistName.y + artistName.height);
 });
 
 test('a past hour cannot be picked', async ({ page }) => {

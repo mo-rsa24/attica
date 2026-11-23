@@ -6,7 +6,8 @@ import EventPanel from '../components/workspace/EventPanel';
 import EventPopover from '../components/workspace/EventPopover';
 import WeekCalendar from '../components/workspace/WeekCalendar';
 import { focusBlock, focusSlot } from '../components/workspace/focus';
-import { useResources } from '../components/workspace/useProviders';
+import { useOrganizerRequests, useResources } from '../components/workspace/useProviders';
+import { partiesOf } from '../components/workspace/providerStatus';
 import { defaultTickets, missingFrom, formFromDraft } from '../components/workspace/draftForm';
 import {
   DAY_NAMES, addDays, blockFromDraft, dateKey, firstOpenSlot, mondayOf, slotIsPast, step1FromPopover, withLanes,
@@ -39,6 +40,8 @@ export default function CreateEventWorkspace() {
   // Loaded with the page, so venue rows never push a button down as someone reaches for it.
   const venueResources = useResources(api, 'venue');
   const artistResources = useResources(api, 'artist');
+  const serviceResources = useResources(api, 'vendor');
+  const { requests: organizerRequests, reload: reloadRequests } = useOrganizerRequests(api);
   const thisWeek = useMemo(() => mondayOf(new Date()), []);
   const [weekStart, setWeekStart] = useState(thisWeek);
   const [cursor, setCursor] = useState(() => firstOpenSlot(thisWeek));
@@ -83,8 +86,16 @@ export default function CreateEventWorkspace() {
   }, [location.key, weekStart, phoneDay]);
 
   const blocks = useMemo(
-    () => withLanes(drafts.map((draft) => blockFromDraft(draft, weekStart)).filter(Boolean)),
-    [drafts, weekStart],
+    () => withLanes(drafts.map((draft) => {
+      const block = blockFromDraft(draft, weekStart);
+      if (!block) return null;
+      const liveId = draft.data?.published_event_id;
+      const own = organizerRequests.filter((request) => (
+        request.event_draft === draft.id || (liveId && request.event === liveId)
+      ));
+      return { ...block, parties: partiesOf(own) };
+    }).filter(Boolean)),
+    [drafts, weekStart, organizerRequests],
   );
 
   const changeWeek = (direction) => {
@@ -195,6 +206,8 @@ export default function CreateEventWorkspace() {
             draft={selectedDraft}
             venueResources={venueResources}
             artistResources={artistResources}
+            serviceResources={serviceResources}
+            onRequestsChanged={reloadRequests}
             initialSection={panelSection}
             onSaved={onDraftSaved}
             onClose={closePanel}

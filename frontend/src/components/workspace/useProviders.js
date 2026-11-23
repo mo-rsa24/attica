@@ -15,6 +15,32 @@ export function useResources(api, resourceType) {
   return resources;
 }
 
+/** Every request this organizer made, for the status letters on the calendar. */
+export function useOrganizerRequests(api) {
+  const [requests, setRequests] = useState([]);
+
+  const reload = useCallback(async () => {
+    try {
+      const { data } = await api.get('/api/scheduling/requests/', { params: { role: 'organizer' } });
+      setRequests(listOf(data));
+    } catch {
+      // The last answer stays on screen until the next read succeeds.
+    }
+  }, [api]);
+
+  useEffect(() => {
+    reload();
+    const timer = setInterval(reload, REFRESH_MS);
+    window.addEventListener('focus', reload);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', reload);
+    };
+  }, [reload]);
+
+  return { requests, reload };
+}
+
 /**
  * This event's requests, read again every few seconds and whenever the tab regains
  * focus, because a provider answers from their own login.
