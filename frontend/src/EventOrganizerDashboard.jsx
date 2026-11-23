@@ -295,6 +295,18 @@ export default function EventOrganizerDashboard() {
     total: bookings.length,
   }), [bookings]);
 
+  // A request that became a booking counts once in the total.
+  const cardCounts = useMemo(() => ({
+    pending: bookingStats.pending + schedulingRequests.filter(r => r.status === 'pending').length,
+    confirmed: bookingStats.confirmed
+      + schedulingBookings.filter(b => ['confirmed', 'in_progress', 'completed'].includes(b.status)).length,
+    total: bookingStats.total + schedulingRequests.length + schedulingBookings.filter(b => !b.source_request).length,
+  }), [bookingStats, schedulingRequests, schedulingBookings]);
+
+  const openCard = (tab) => {
+    setActiveTab(schedulingRequests.length + schedulingBookings.length > 0 ? 'requests' : tab);
+  };
+
   const filteredBookings = useMemo(() => {
     if (activeTab === 'all') return bookings;
     if (activeTab === 'drafts') return bookings.filter(b => b.status === 'draft');
@@ -425,23 +437,23 @@ export default function EventOrganizerDashboard() {
           <SummaryCard
             icon={FaClock}
             title="Pending Responses"
-            count={bookingStats.pending}
+            count={cardCounts.pending}
             color="bg-yellow-500"
-            onClick={() => setActiveTab('pending')}
+            onClick={() => openCard('pending')}
           />
           <SummaryCard
             icon={FaCheckCircle}
             title="Confirmed"
-            count={bookingStats.confirmed}
+            count={cardCounts.confirmed}
             color="bg-green-500"
-            onClick={() => setActiveTab('confirmed')}
+            onClick={() => openCard('confirmed')}
           />
           <SummaryCard
             icon={FaUsers}
             title="Total Bookings"
-            count={bookingStats.total}
+            count={cardCounts.total}
             color="bg-blue-500"
-            onClick={() => setActiveTab('all')}
+            onClick={() => openCard('all')}
           />
         </div>
 
