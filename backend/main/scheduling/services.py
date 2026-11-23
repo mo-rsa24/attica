@@ -1242,7 +1242,7 @@ def accept_counter(*, organizer, booking_request: BookingRequest):
             notification_type=Notification.NotificationType.BOOKING_CONFIRMED,
             title=f"{organizer.username} accepted your counter proposal",
             message=f"A confirmed booking has been created for {locked_request.resource.display_name}.",
-            link_type="booking",
+            link_type="confirmed_booking",
             link_id=booking.id,
             data={"request_id": locked_request.id, "booking_id": booking.id},
         )
@@ -2792,7 +2792,7 @@ def _dispatch_notification_for_event(event: OutboxEvent):
             notification_type=Notification.NotificationType.BOOKING_CONFIRMED,
             title=f"Request approved for {booking_request.resource.display_name}",
             message=f"Your booking request for {event_label} was approved.",
-            link_type="booking",
+            link_type="confirmed_booking",
             link_id=payload.get("booking_id"),
             data={
                 "request_id": booking_request.id,
@@ -2879,7 +2879,7 @@ def _dispatch_notification_for_event(event: OutboxEvent):
             notification_type=Notification.NotificationType.BOOKING_CONFIRMED,
             title=f"New confirmed booking for {booking.resource.display_name}",
             message=f"{booking.organizer.username} booked {booking.event.name}.",
-            link_type="booking",
+            link_type="confirmed_booking",
             link_id=booking.id,
             data={
                 "booking_id": booking.id,
@@ -2907,7 +2907,7 @@ def _dispatch_notification_for_event(event: OutboxEvent):
             notification_type=Notification.NotificationType.BOOKING_CANCELLED,
             title=f"Booking cancelled for {booking.resource.display_name}",
             message=f"Booking for {booking.event.name} was cancelled.",
-            link_type="booking",
+            link_type="confirmed_booking",
             link_id=booking.id,
             data={
                 "booking_id": booking.id,
@@ -2936,7 +2936,7 @@ def _dispatch_notification_for_event(event: OutboxEvent):
             notification_type=Notification.NotificationType.BOOKING_CONFIRMED,
             title=f"Booking rescheduled for {booking.resource.display_name}",
             message=message,
-            link_type="booking",
+            link_type="confirmed_booking",
             link_id=booking.id,
             data={
                 "booking_id": booking.id,
@@ -2954,7 +2954,7 @@ def _dispatch_notification_for_event(event: OutboxEvent):
             notification_type=Notification.NotificationType.BOOKING_CONFIRMED,
             title=f"Booking rescheduled for {booking.resource.display_name}",
             message=message,
-            link_type="booking",
+            link_type="confirmed_booking",
             link_id=booking.id,
             data={
                 "booking_id": booking.id,
