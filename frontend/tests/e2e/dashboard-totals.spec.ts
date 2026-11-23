@@ -109,3 +109,26 @@ test('the dashboard cards count marketplace requests and bookings', async ({ pag
   await expect(page.getByRole('heading', { name: 'Booking Requests' })).toBeVisible();
   await expect(page.getByText(waitingName, { exact: true })).toBeVisible();
 });
+
+test('Total Bookings leaves out declined and withdrawn requests', async ({ page, request }) => {
+  const organizer = await login(request, E2E_ORGANIZER.username);
+  const artist = await login(request, 'e2e-artist');
+  await page.addInitScript((stored) => {
+    localStorage.setItem('tokens', JSON.stringify({ access: stored.access, refresh: stored.refresh }));
+  }, organizer.tokens);
+  const before = await readCards(page);
+
+  const stamp = Date.now();
+  const declined = await newRequest(request, organizer, artist, `Declined Artist ${stamp}`, 47);
+  await postOk(request, `/api/scheduling/requests/${declined.requestId}/decline/`, artist.headers, {
+    provider_message: 'Not available',
+  });
+  const withdrawn = await newRequest(request, organizer, artist, `Withdrawn Artist ${stamp}`, 48);
+  await postOk(request, `/api/scheduling/requests/${withdrawn.requestId}/withdraw/`, organizer.headers, {});
+
+  const after = await readCards(page);
+
+  expect(after.total).toBe(before.total);
+  expect(after.pending).toBe(before.pending);
+  expect(after.confirmed).toBe(before.confirmed);
+});

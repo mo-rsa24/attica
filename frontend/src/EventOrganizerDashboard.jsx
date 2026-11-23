@@ -295,12 +295,14 @@ export default function EventOrganizerDashboard() {
     total: bookings.length,
   }), [bookings]);
 
-  // A request that became a booking counts once in the total.
+  // A request that became a booking counts once in the total, and a declined or withdrawn one not at all.
   const cardCounts = useMemo(() => ({
     pending: bookingStats.pending + schedulingRequests.filter(r => r.status === 'pending').length,
     confirmed: bookingStats.confirmed
       + schedulingBookings.filter(b => ['confirmed', 'in_progress', 'completed'].includes(b.status)).length,
-    total: bookingStats.total + schedulingRequests.length + schedulingBookings.filter(b => !b.source_request).length,
+    total: bookingStats.total
+      + schedulingRequests.filter(r => !['declined', 'withdrawn'].includes(r.status)).length
+      + schedulingBookings.filter(b => !b.source_request).length,
   }), [bookingStats, schedulingRequests, schedulingBookings]);
 
   const openCard = (tab) => {
