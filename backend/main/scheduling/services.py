@@ -2300,6 +2300,8 @@ def complete_booking(*, actor, booking: Booking):
         completable = {Booking.Status.CONFIRMED, Booking.Status.IN_PROGRESS}
         if locked_booking.status not in completable:
             raise TransitionError("Only confirmed or in-progress bookings can be marked complete.")
+        if locked_booking.start_at > timezone.now():
+            raise TransitionError("A booking can only be marked complete once it has started.")
 
         previous_status = locked_booking.status
         locked_booking.status = Booking.Status.COMPLETED
