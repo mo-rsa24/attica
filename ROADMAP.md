@@ -155,6 +155,36 @@ Track implementation progress by checking off items as they ship.
 
 ---
 
+## Phase 11: Brand Makeover (after launch)
+
+The owner chose on 2026-11-23 to do the full makeover after launch and to improve the styling now.
+
+### Design
+- [ ] Three brand directions in Claude Design, each with an original logo, colours, type, icons and a real Attica screen
+- [ ] A full design system built from the chosen direction
+- [ ] Every screen in the app redesigned in Claude Design
+
+### Frontend
+- [ ] New logo and browser icon in place of the temple image and Vite's default icon
+- [ ] New tokens and components rolled out across all 58 routes
+
+---
+
+## Phase 12: Styling Pass (before launch, after the first whole event)
+
+Starts when board row E-1 proves one organizer can run a whole event. It uses the approved design
+tokens and shared components in `frontend/src/components/ui/`, and comes before the brand makeover.
+
+### Design
+- [ ] My Events in Claude Design
+- [ ] The event page in Claude Design
+- [ ] The organizer and provider dashboards in Claude Design
+
+### Frontend
+- [ ] Build each approved screen with the shared components
+
+---
+
 ## Completed
 
 _(Phase items move here once fully done and tested)_

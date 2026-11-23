@@ -74,8 +74,13 @@ Navigation: ⬅️ [Previous](#quick-context-where-you-are) | 📋 [TOC](#table-
 | The bug loop does F-4 straight after F-2, because F-4 releases the design loop and the organizer screens | taken | your answer, 2026-11-22 | step 2 and the schedule |
 | F-8 and F-15 hold P-1, F-9 holds P-4, and F-11 and F-12 hold E-1, so the final test cannot pass with them broken | taken | your answer, 2026-11-22 | steps 2 and 5 |
 | `vendors.Booking` is retired with the chat, artist and location versions. New work adds nothing to it, and its 5 rows and live API stay for now | taken | your answer, 2026-11-22 | steps 3 and 5 |
+| Publishing requires event name, expected guests, an end after the start, description, province and address. The quick popover stays at 4 fields, and the review dialog names what is missing | taken | your answer, 2026-11-23 | rows D-3 and O-3 |
 | Any login can delete another account's vendor, service or vendor booking, and vendor bookings are readable with no login. F-19 fixes this and holds P-1 | found | reproduced on a database copy, [the vendor booking card](../artifacts/results/what-still-uses-the-vendor-booking/README.md), 2026-11-22 | steps 2 and 5 |
 | F-6, F-8, F-9 and F-10 stay done on the live board with their gaps named, and the outcome board keeps showing each open check. P-1 must prove the 200-guest hold that closes F-8 | taken | your answer, 2026-11-22 | steps 2 and 5 |
+| A sign-up asking for the role `ADMIN` is accepted with that role. F-28 fixes this, and sign-up (O-1) cannot finish until it is done | found | reproduced on a database copy, 2026-11-22 | steps 2 and 5 |
+| Bug rows are sorted by whether an organizer would hit them in one whole event. The bug loop's order is F-28, F-25, F-19, F-15, F-17, F-21, F-13, F-20, F-12, F-26. F-18, F-24, F-27 and F-29 wait for E-1 | taken | your answer, 2026-11-23 | steps 2 and 5 |
+| The finish line is frozen. New bugs go to [the backlog](../artifacts/notes/progress/backlog.md), and only one that stops the whole event can join the board, with your yes | taken | your answer, 2026-11-23 | every loop |
+| F-37 is required before P-1, because a booking notification opens the record with the booking's number and both bookings in the main database have a different request number. F-30, F-32, F-33, F-34, F-35, F-36 and F-39 stay in the backlog | taken | your answer, 2026-11-23 | steps 2 and 5 |
 | No new plan tree. Rows reuse their existing plans, and rows with none write 4 to 6 pieces when their loop starts | taken | round 3 answer, 2026-11-22 | every step's prompt |
 | Three standing loops run beside one organizer loop | taken | round 1 answer, 2026-11-22 | the board's owners and the schedule |
 | Your desk time is late evenings, 20:30 to 22:00 | taken | round 1 answer, 2026-11-22 | the schedule |
@@ -86,6 +91,8 @@ Navigation: ⬅️ [Previous](#quick-context-where-you-are) | 📋 [TOC](#table-
 | The board tool marks any desk block that passes unfinished for a move to between 06:00 and 21:00, including Friction Round 1 while R-1 is still running | found | `block_action` on a board copy, 2026-11-22 | the schedule |
 | Playwright reuses a server already on port 5173, so every loop checks that the port is free while holding the app lock | found | `frontend/playwright.config.ts`, 2026-11-22 | every loop that runs browser tests |
 | Background sessions in this repo may edit the main checkout, through `worktree.bgIsolation: none` in `.claude/settings.json` | taken | your `lift it`, 2026-11-22 | every loop |
+| A new organizer signs up, finishes onboarding and signs back in on the design components. The event-type step is out of onboarding because nothing stores its answers | found | [the sign-up evidence card](../artifacts/results/can-a-new-organizer-sign-up/README.md), commit `970f84d`, 2026-11-23 | row O-1 |
+| 50 of the 82 accounts on the main database have no profile row. New accounts get one in `RegisterAPIView`, after the save signals, because `create_vendor_profile` skips any account that already has a `profile` | found | main database query and [one organizer through four requests](../artifacts/results/can-a-new-organizer-sign-up/README.md#one-organizer-four-requestspng), 2026-11-23 | rows O-1 and F-30 |
 
 ## What you will achieve
 
@@ -335,7 +342,7 @@ When something is missing
 - If the app lock is held, work on a row that needs no running app.
 
 Rules
-- Change only what the row needs. A new bug goes to the board as a new row, and is not fixed here.
+- Change only what the row needs. A new bug goes in `artifacts/notes/progress/backlog.md`, unless it stops the whole event, as the shared rules say. It is not fixed here.
 - Write a test that fails before each fix and passes after it.
 - Run the app only on the worktree's own database copy, while holding the app lock.
 - Give the user the slot-extending command. Run it on the main database only after a yes.
@@ -556,7 +563,7 @@ When something is missing
 
 Rules
 - Before each row, write its plan of 4 to 6 pieces beside its board page.
-- Build only the current row. A new bug goes to the board as a new row.
+- Build only the current row. A new bug goes in `artifacts/notes/progress/backlog.md`, unless it stops the whole event, as the shared rules say.
 - Take no payment and add no Stripe code.
 - Run the app only on the worktree's own database copy, while holding the app lock.
 - Stop for a yes at the end of each row, with screenshots and its passing test.
