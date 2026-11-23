@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 
 export default function RequestToBook() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [service, setService] = useState(null);
-  const [payment, setPayment] = useState("full");
 
   useEffect(() => {
     fetch(`/api/vendors/services/${id}/`)
@@ -13,17 +12,6 @@ export default function RequestToBook() {
       .then((data) => setService(data))
       .catch(() => {});
   }, [id]);
-
-  const submit = (e) => {
-    e.preventDefault();
-    fetch("/api/vendors/booking-requests/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ service: id, payment_option: payment }),
-    }).then((res) => {
-      if (res.ok) navigate("/");
-    });
-  };
 
   if (!service) return <div className="text-center py-20">Loading…</div>;
 
@@ -38,43 +26,18 @@ export default function RequestToBook() {
             <span className="text-blue-600">Request</span> to book
           </h1>
         </div>
-        <form onSubmit={submit} className="space-y-4">
-          <div className="bg-white rounded-2xl shadow-md p-6 space-y-6">
-            <h2 className="text-lg font-bold">1. Choose when to pay</h2>
-            <div className="space-y-4">
-              <label className="flex items-center justify-between">
-                <span>Pay {service.price} ZAR now</span>
-                <input
-                  type="radio"
-                  name="payment"
-                  value="full"
-                  checked={payment === "full"}
-                  onChange={() => setPayment("full")}
-                  className="form-radio h-5 w-5 text-black"
-                />
-              </label>
-              <label className="flex items-start justify-between">
-                <div className="space-y-1">
-                  <span>Pay part now, part later</span>
-                  <p className="text-sm text-gray-500">No extra fees.</p>
-                </div>
-                <input
-                  type="radio"
-                  name="payment"
-                  value="partial"
-                  checked={payment === "partial"}
-                  onChange={() => setPayment("partial")}
-                  className="form-radio h-5 w-5 text-black"
-                />
-              </label>
-            </div>
-            <button type="submit" className="mt-4 bg-black text-white py-2 px-6 rounded-lg hover:bg-gray-800">
-              Next
-            </button>
-          </div>
-          <div className="border border-gray-200 rounded-2xl p-6 text-gray-500">2. Add a payment method</div>
-          <div className="border border-gray-200 rounded-2xl p-6 text-gray-500">3. Review your request</div>
-        </form>
+        <div role="status" className="bg-amber-50 border border-amber-200 rounded-2xl p-6 space-y-4">
+          <h2 className="text-lg font-bold text-amber-900">This page cannot send booking requests</h2>
+          <p className="text-sm text-amber-800">
+            Providers are booked inside an event, with a date and a time. Nothing has been sent to {service.vendor.name}.
+          </p>
+          <Link
+            to="/createEvent"
+            className="inline-block bg-black text-white py-2 px-6 rounded-lg hover:bg-gray-800"
+          >
+            Book inside an event
+          </Link>
+        </div>
       </div>
       <div>
         <div className="bg-white rounded-2xl shadow-md p-6 space-y-5 sticky top-24">
