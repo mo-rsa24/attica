@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from datetime import timedelta
 
 from django.db import models
@@ -30,6 +31,8 @@ from .models import (
     WebhookTarget,
 )
 from .permissions import IsSchedulingAdmin, can_manage_event, can_manage_resource, is_admin
+
+logger = logging.getLogger(__name__)
 from .serializers import (
     AvailabilityExceptionSerializer,
     AvailabilityRuleSerializer,
@@ -97,6 +100,7 @@ class BaseSchedulingAPIView(APIView):
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         if isinstance(exc, PolicyViolationError):
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        logger.error("Unexpected scheduling error", exc_info=exc)
         return Response({"detail": "Unexpected scheduling error."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 

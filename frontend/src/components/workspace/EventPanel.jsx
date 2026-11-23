@@ -6,7 +6,7 @@ import { Button, Field } from '../ui';
 import { focusRing } from '../ui/classes';
 import ProviderRow, { StatusChip } from './ProviderRow';
 import useAutosave from './useAutosave';
-import { useEventRequests } from './useProviders';
+import { useEventRequests, useReservedCount } from './useProviders';
 import { isLiveStatus, proposalWords, requestByResource, requestErrorMessage, statusOfRequest } from './providerStatus';
 import { clockOf, dateKey, toUtcMoment } from './weekDates';
 import {
@@ -138,6 +138,7 @@ export default function EventPanel({
   const [busyProvider, setBusyProvider] = useState(null);
   const [holding, setHolding] = useState(false);
   const [bookingHeld, setBookingHeld] = useState(false);
+  const reservedCount = useReservedCount(api, published ? liveEventId : null);
   const requestSignature = requests.map((item) => `${item.id}:${item.status}:${item.workflow_state}`).join(',');
 
   // The calendar's status letters follow every change a row makes or a provider sends.
@@ -483,16 +484,25 @@ export default function EventPanel({
   const reviewRows = liveRequests
     .map((request) => {
       const status = statusOfRequest(request);
-      const rate = request.counter_rate ? ` for ${money(request.counter_rate)}` : '';
       const resource = resourceById.get(request.resource);
+      const price = request.counter_rate ?? resource?.listed_price;
+      const priceWords = price ? ` for ${money(price)}` : '';
       const needsDeposit = resource?.requires_deposit && ['approved', 'ended'].includes(status);
       const proposal = status === 'counter' ? proposalWords(request, resource?.listed_price) : null;
       const outcome = proposal
         ? `Needs your reply to ${proposal.reply}.`
-        : (status === 'held' && request.counter_start_at
-          ? `Becomes a booking at ${windowText(request, form.startDate)}${rate}.`
+        : (status === 'held'
+          ? `Becomes a booking ${request.counter_start_at ? `at ${windowText(request, form.startDate)}` : 'when you publish'}${priceWords}.`
           : REVIEW_OUTCOMES[needsDeposit ? 'deposit' : status]);
-      return { id: request.id, name: request.resource_display_name, status, statusLabel: proposal?.status, outcome };
+      // A provider's agreed time can differ from the event's, and guests only see the event's.
+      const eventStart = new Date(`${form.startDate}T${form.startTime}`);
+      const eventEnd = new Date(`${form.endDate}T${form.endTime}`);
+      const outside = request.counter_start_at && ACCEPTED_STATUSES.includes(status)
+        && (new Date(request.counter_start_at) < eventStart || new Date(request.counter_end_at) > eventEnd);
+      const warning = outside
+        ? `Agreed ${windowText(request, form.startDate)}, outside your event's ${form.startTime} to ${form.endTime}`
+        : '';
+      return { id: request.id, name: request.resource_display_name, status, statusLabel: proposal?.status, outcome, warning };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
   const addressQuery = form.venueId ? '' : form.address.trim().toLowerCase();
@@ -711,7 +721,13 @@ export default function EventPanel({
           {!published && <div className="flex justify-end"><Button variant="secondary" onClick={() => setSection('tickets')}>Next: Tickets</Button></div>}
         </Section>
 
-        <Section title="Tickets" summary={`R ${form.price || 0}, up to ${form.maxTickets} each, ${REFUND_SHORT[form.refund] || 'refund set'}`} done needed={false} open={section === 'tickets'} locked={published} onToggle={toggle('tickets')}>
+        <Section title="Tickets" summary={`${reservedCount !== null ? `${reservedCount} reserved, ` : ''}R ${form.price || 0}, up to ${form.maxTickets} each, ${REFUND_SHORT[form.refund] || 'refund set'}`} done needed={false} open={section === 'tickets'} locked={published} onToggle={toggle('tickets')}>
+          {reservedCount !== null && (
+            <div>
+              <span className="mb-label block text-label text-content-primary">Tickets so far</span>
+              <p className="text-xl font-bold leading-tight text-content-primary">{`${reservedCount} reserved`}</p>
+            </div>
+          )}
           <p className="rounded-control bg-surface-muted px-3 py-2.5 text-content-body">Buyers reserve a ticket for now. There is no payment step in this version.</p>
           <div className="grid grid-cols-2 gap-field">
             <Field label="Ticket price (ZAR)" type="number" min="0" error={priceWrong ? 'The ticket price cannot be negative.' : undefined} value={form.price} onChange={set('price')} />
@@ -778,8 +794,16 @@ export default function EventPanel({
               <div>
                 <div className="font-medium text-content-primary">{row.name}</div>
                 <div className="text-caption text-content-muted">{row.outcome}</div>
+                {row.warning && <div className="mt-1 text-caption font-medium text-status-waiting-content">{row.warning}</div>}
               </div>
-              <StatusChip status={row.status} label={row.statusLabel} />
+              <span className="flex flex-wrap items-center gap-2">
+                <StatusChip status={row.status} label={row.statusLabel} />
+                {row.warning && (
+                  <Button variant="secondary" aria-label={`Change event time, ${row.name}`} onClick={() => openFromReview('when')}>
+                    Change event time
+                  </Button>
+                )}
+              </span>
             </div>
           ))}
           {reviewRows.length === 0 && <p className="rounded-control bg-surface-muted px-3 py-2.5 text-content-body">No provider has been requested yet.</p>}

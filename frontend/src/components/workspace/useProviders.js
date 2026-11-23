@@ -41,6 +41,34 @@ export function useOrganizerRequests(api) {
   return { requests, reload };
 }
 
+/** How many tickets are reserved on a live event, which only its organizer can read. */
+export function useReservedCount(api, liveEventId) {
+  const [count, setCount] = useState(null);
+
+  useEffect(() => {
+    if (!liveEventId) return undefined;
+    let live = true;
+    const read = async () => {
+      try {
+        const { data } = await api.get(`/api/events/events/${liveEventId}/`);
+        if (live) setCount(data.reserved_ticket_count);
+      } catch {
+        // The last count stays on screen until the next read succeeds.
+      }
+    };
+    read();
+    const timer = setInterval(read, REFRESH_MS);
+    window.addEventListener('focus', read);
+    return () => {
+      live = false;
+      clearInterval(timer);
+      window.removeEventListener('focus', read);
+    };
+  }, [api, liveEventId]);
+
+  return count;
+}
+
 /**
  * This event's requests, read again every few seconds and whenever the tab regains
  * focus, because a provider answers from their own login.

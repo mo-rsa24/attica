@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { E2E_ORGANIZER } from './global-setup';
 import {
-  VENUE, addSlot, bookingsOf, holdAndPublish, logIn, openRequestCard, requestProvider, reservedOn, shot, startEvent, wake,
+  VENUE, addSlot, bookingsOf, holdAndPublish, closeLogins, logIn, openRequestCard, requestProvider, reservedOn, shot, startEvent, wake,
 } from './twoLogins';
+
+test.afterEach(closeLogins);
 
 test('an organizer requests a venue for 200 guests and its manager accepts from their own login', async ({ browser }) => {
   test.setTimeout(90_000);

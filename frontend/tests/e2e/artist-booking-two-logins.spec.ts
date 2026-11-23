@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { E2E_ORGANIZER } from './global-setup';
 import {
-  addSlot, bookingsOf, holdAndPublish, logIn, openRequestCard, requestProvider, shot, startEvent, wake,
+  addSlot, bookingsOf, holdAndPublish, closeLogins, logIn, openRequestCard, requestProvider, shot, startEvent, wake,
 } from './twoLogins';
+
+test.afterEach(closeLogins);
 
 const ARTIST = 'E2E Artist';
 const PEOPLE = /^Artists and Services/;

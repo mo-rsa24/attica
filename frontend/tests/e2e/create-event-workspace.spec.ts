@@ -1040,6 +1040,47 @@ test('on a phone one button stays beside the name and several stack under it', a
   expect(stacked.y, 'several buttons sit under the name').toBeGreaterThan(artistName.y + artistName.height);
 });
 
+test('the review warns when an agreed time falls outside the event, and names the price', async ({ page, request }) => {
+  test.setTimeout(60_000);
+  await openWorkspace(page, 1280, 800);
+  const { panel } = await newDraftInPanel(page, 6, 'Sunday', 20);
+  await panel.getByLabel('Description').fill('A time outside the event.');
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  await panel.getByLabel('Address', { exact: true }).fill('12 Main Road, Sandton');
+  await panel.getByLabel('Province').selectOption('Gauteng');
+  await panel.getByRole('button', { name: /^Artists and Services/ }).click();
+  const { row, id } = await requestVenue(page, panel, ARTIST);
+  const token = await page.evaluate(() => JSON.parse(localStorage.getItem('tokens') || '{}').access);
+  const asked = await (await page.request.get(`http://127.0.0.1:8000/api/scheduling/requests/${id}/`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })).json();
+  const start = new Date(new Date(asked.requested_start_at).getTime() + 60 * 60 * 1000);
+  const end = new Date(start.getTime() + 60 * 60 * 1000);
+  expect((await (await managerApi(request, 'e2e-artist'))(`${id}/counter/`, {
+    counter_start_at: start.toISOString(), counter_end_at: end.toISOString(),
+  })).status()).toBe(200);
+  await wake(page);
+  await row.getByRole('button', { name: `Accept new time, ${ARTIST}` }).click();
+  await row.getByRole('button', { name: `Hold slot, ${ARTIST}` }).click();
+  await expect(row).toContainText('Slot held');
+
+  await panel.getByRole('button', { name: 'Review and publish' }).click();
+  const review = panel.getByRole('dialog', { name: 'Ready to publish?' });
+  const line = review.locator(`[data-review-provider="${ARTIST}"]`);
+  await expect(line).toContainText(/Becomes a booking at 21:00 to 22:00 for R\s8\s500\./);
+  await expect(line).toContainText("Agreed 21:00 to 22:00, outside your event's 20:00 to 21:00");
+  await expect(review.getByRole('button', { name: 'Publish now' }), 'the warning does not block publishing').toBeEnabled();
+  if (SHOT_DIR) await page.screenshot({ path: `${SHOT_DIR}/desktop-review-outside.png` });
+  await line.getByRole('button', { name: `Change event time, ${ARTIST}` }).click();
+  await expect(review).toHaveCount(0);
+  await expect(panel.getByRole('button', { name: /^When and guests/ })).toHaveAttribute('aria-expanded', 'true');
+
+  await panel.getByRole('button', { name: 'Review and publish' }).click();
+  const answer = page.waitForResponse((r) => r.url().endsWith('/publish/'));
+  await panel.getByRole('dialog', { name: 'Ready to publish?' }).getByRole('button', { name: 'Publish now' }).click();
+  expect((await answer).status(), 'the warning does not block publishing').toBe(200);
+});
+
 test('a past hour cannot be picked', async ({ page }) => {
   await openWorkspace(page, 1280, 800);
   await page.getByRole('button', { name: 'Previous week' }).click();

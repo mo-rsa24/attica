@@ -1,6 +1,8 @@
 // mo-rsa24/attica/mo-rsa24-attica-66d10b0638c288bd6fb1974da25940e312773070/frontend/src/EventListingPage.jsx
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import ReserveCard from './components/tickets/ReserveCard';
+import useAxios from './utils/useAxios';
 import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaTicketAlt, FaUsers, FaChevronDown, FaChevronUp } from 'react-icons/fa';
 
 // Reusable FAQ Item Component
@@ -26,6 +28,7 @@ const FAQItem = ({ question, answer }) => {
 
 export default function EventListingPage() {
     const { id } = useParams();
+    const api = useAxios();
     const [event, setEvents] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
 
@@ -53,23 +56,18 @@ export default function EventListingPage() {
         const fetchEventData = async () => {
             setIsLoading(true);
             try {
-                // Fetch all data in parallel
-                const [eventRes,] = await Promise.all([
-                    fetch(`/api/events/events/${id}/`),
-                ]);
-
-                setEvents(await eventRes.json());
-
-                // setIsMyProfile(artistData.user.id === loggedInUserId);
+                const { data } = await api.get(`/api/events/events/${id}/`);
+                setEvents(data);
             } catch (error) {
-                console.error("Failed to fetch artist data:", error);
+                setEvents(null);
+                if (error.response?.status !== 404) console.error("Failed to fetch the event:", error);
             } finally {
                 setIsLoading(false);
             }
         };
 
         fetchEventData();
-    }, [id]);
+    }, [id, api]);
 
 
     if (isLoading) {
@@ -108,29 +106,14 @@ export default function EventListingPage() {
             <div className="w-full grid grid-cols-1 lg:grid-cols-5 gap-x-8 px-8 py-8">
                 {/* Left Column (80%) */}
                 <div className="lg:col-span-4 bg-white p-8 rounded-xl shadow-lg">
-                    <section id="tickets" className="mb-12">
-                        <h2 className="text-3xl font-bold mb-6">Tickets</h2>
-                        <div className="bg-gray-50 p-6 rounded-lg space-y-4 border border-gray-200">
-                            {event.tickets && event.tickets.length > 0 ? event.tickets.map(ticket => (
-                                <div key={ticket.id} className="flex justify-between items-center bg-white p-4 rounded-md shadow-sm">
-                                    <div>
-                                        <p className="font-semibold capitalize text-lg">{ticket.payment_status} Ticket</p>
-                                        <p className="text-sm text-gray-500">Quantity: {ticket.quantity}</p>
-                                    </div>
-                                    <button className="bg-pink-600 text-white font-semibold px-6 py-2 rounded-lg hover:bg-pink-700 transition">
-                                        Select
-                                    </button>
-                                </div>
-                            )) : (
-                                <div className="text-center py-8">
-                                    <p className="text-gray-600 mb-4">No tickets are currently available for this event online.</p>
-                                     <button className="bg-blue-600 text-white font-semibold px-8 py-3 rounded-lg hover:bg-blue-700 transition">
-                                        Buy Tickets
-                                    </button>
-                                </div>
-                            )}
-                        </div>
-                    </section>
+                    <ReserveCard
+                        api={api}
+                        event={event}
+                        onReserved={(count) => setEvents((current) => ({
+                            ...current,
+                            your_reserved_count: (current.your_reserved_count || 0) + count,
+                        }))}
+                    />
 
                     <section id="about" className="mb-12">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">

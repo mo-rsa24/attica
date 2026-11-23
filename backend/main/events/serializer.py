@@ -1,7 +1,7 @@
+from django.db.models import Sum
 from rest_framework import serializers
 from locations.serializers import VenueSerializer
 from locations.models import Location
-from tickets.serializers import TicketSerializer
 from .models import Event, PromoCode, EventDraft
 
 def _extract_draft_name(data):
@@ -112,14 +112,31 @@ class EventSerializer(serializers.ModelSerializer):
 
 class EventDetailSerializer(EventSerializer):
     """
-    A more detailed serializer for a single event page, including related
-    location and ticket information.
+    A more detailed serializer for a single event page, including its location.
+    This response is public, so it never lists tickets or who bought them.
     """
     location = VenueSerializer(read_only=True)
-    tickets = TicketSerializer(many=True, read_only=True)
+    your_reserved_count = serializers.SerializerMethodField()
+    reserved_ticket_count = serializers.SerializerMethodField()
 
     class Meta(EventSerializer.Meta):
-        fields = EventSerializer.Meta.fields + ['location', 'tickets']
+        fields = EventSerializer.Meta.fields + ['location', 'your_reserved_count', 'reserved_ticket_count']
+
+    def _viewer(self):
+        user = getattr(self.context.get('request'), 'user', None)
+        return user if user is not None and user.is_authenticated else None
+
+    def get_your_reserved_count(self, obj):
+        viewer = self._viewer()
+        if viewer is None:
+            return 0
+        return obj.tickets.filter(buyer=viewer).aggregate(total=Sum('quantity'))['total'] or 0
+
+    def get_reserved_ticket_count(self, obj):
+        viewer = self._viewer()
+        if viewer is None or viewer.pk not in (obj.organizer_id, obj.user_id):
+            return None
+        return obj.tickets.aggregate(total=Sum('quantity'))['total'] or 0
 
 class SimilarEventSerializer(serializers.ModelSerializer):
     class Meta:

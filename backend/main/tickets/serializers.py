@@ -7,11 +7,22 @@ from .models import Ticket
 
 
 class TicketSerializer(serializers.ModelSerializer):
+    event_name = serializers.CharField(source='event.name', read_only=True)
+    event_date = serializers.DateField(source='event.date', read_only=True)
+    event_start = serializers.DateTimeField(source='event.start_date', read_only=True)
+    event_venue = serializers.SerializerMethodField()
+
     class Meta:
         model = Ticket
-        fields = ['id', 'event', 'buyer', 'quantity', 'payment_status', 'created_at']
+        fields = [
+            'id', 'event', 'event_name', 'event_date', 'event_start', 'event_venue',
+            'buyer', 'quantity', 'payment_status', 'created_at',
+        ]
         read_only_fields = ['buyer', 'payment_status']
         extra_kwargs = {'quantity': {'min_value': 1}}
+
+    def get_event_venue(self, obj):
+        return obj.event.venue or (obj.event.location.name if obj.event.location_id else None)
 
     def validate(self, attrs):
         ticket = self.instance
@@ -24,6 +35,8 @@ class TicketSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError('A paid ticket cannot change its event or quantity.')
         if event_changed and (event.status != 'published' or event.is_draft):
             raise serializers.ValidationError({'event': 'Tickets can only be reserved for a published event.'})
+        if event_changed and event.access_type == 'private':
+            raise serializers.ValidationError({'event': 'This event is by invitation.'})
         if event_changed or quantity_changed:
             self._enforce_buyer_limit(event, quantity)
         return attrs

@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { E2E_ORGANIZER } from './global-setup';
 import {
-  VENUE, addSlot, bookingsOf, logIn, openRequestCard, requestProvider, shot, startEvent, wake,
+  VENUE, addSlot, bookingsOf, closeLogins, logIn, openRequestCard, requestProvider, shot, startEvent, wake,
 } from './twoLogins';
+
+test.afterEach(closeLogins);
 
 const ARTIST = 'E2E Artist';
 const CATERER = 'E2E Caterer';
@@ -25,7 +27,7 @@ test('the event shows its venue, artist and caterer, each accepted from their ow
   const catererRequest = await requestProvider(organizer, catererRow, CATERER);
   expect(catererRequest.attendee_count).toBe(200);
 
-  const block = organizer.locator('[data-block]').filter({ hasText: name.slice(0, 8) }).first();
+  const block = organizer.locator(`[data-block][aria-label^="${name}, "]`);
   await expect(organizer.getByRole('button', {
     name: new RegExp(`${name}.*Venue: Waiting for reply\\. Artist: Waiting for reply\\. Services: Waiting for reply`),
   })).toBeVisible();

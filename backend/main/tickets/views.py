@@ -6,7 +6,7 @@ from .serializers import TicketSerializer
 
 class TicketViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
-    queryset = Ticket.objects.all()
+    queryset = Ticket.objects.select_related('event', 'event__location').order_by('event__date', 'id')
     serializer_class = TicketSerializer
 
     def get_queryset(self):

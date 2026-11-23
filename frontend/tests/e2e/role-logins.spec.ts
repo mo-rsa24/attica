@@ -9,7 +9,7 @@ const PARTIES = [
   { username: 'e2e-artist', role: 'ARTIST', path: '/dashboard/artist', landsOn: /\/provider-dashboard$/, loaded: 'Pending requests' },
   { username: 'e2e-service', role: 'SERVICE_PROVIDER', path: '/dashboard/service', landsOn: /\/provider-dashboard$/, loaded: 'Pending requests' },
   { username: 'e2e-venue', role: 'VENUE_MANAGER', path: '/dashboard/venue', landsOn: /\/provider-dashboard$/, loaded: 'Pending requests' },
-  { username: 'e2e-buyer', role: 'TICKET_BUYER', path: '/dashboard/tickets', landsOn: /\/dashboard\/tickets$/, loaded: 'Ticket Buyer Area' },
+  { username: 'e2e-buyer', role: 'TICKET_BUYER', path: '/dashboard/tickets', landsOn: /\/dashboard\/tickets$/, loaded: 'My tickets' },
 ];
 
 test.describe('each role logs in through the form and reaches its dashboard', () => {

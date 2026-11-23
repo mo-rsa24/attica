@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page } from '@playwright/test';
+import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { E2E_ORGANIZER } from './global-setup';
 
 export const API = 'http://127.0.0.1:8000/api';
@@ -9,8 +9,17 @@ export const shot = async (page: Page, name: string) => {
   if (SHOT_DIR) await page.screenshot({ path: `${SHOT_DIR}/${name}.png` });
 };
 
+const openLogins = new Set<BrowserContext>();
+
+/** Each login's page keeps polling, so a test closes its logins when it ends. */
+export async function closeLogins() {
+  await Promise.all([...openLogins].map((context) => context.close()));
+  openLogins.clear();
+}
+
 export async function logIn(browser: Browser, username: string) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  openLogins.add(context);
   const page = await context.newPage();
   await page.goto('/login');
   await page.getByPlaceholder('Enter your username').fill(username);
