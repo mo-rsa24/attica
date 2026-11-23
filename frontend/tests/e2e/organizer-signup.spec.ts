@@ -6,7 +6,9 @@ const SHOT_DIR = process.env.SIGNUP_SHOT_DIR;
 test('a new organizer signs up, is onboarded and signs back in', async ({ page }) => {
   const username = `e2e-new-organizer-${Date.now()}`;
   const shot = async (name: string) => {
-    if (SHOT_DIR) await page.screenshot({ path: `${SHOT_DIR}/${name}.png`, fullPage: true });
+    if (!SHOT_DIR) return;
+    await page.waitForTimeout(400); // lets the progress bar finish moving
+    await page.screenshot({ path: `${SHOT_DIR}/${name}.png`, fullPage: true });
   };
 
   await page.goto('/register');
@@ -86,4 +88,17 @@ test('sign-up says what to fix, and a corrected form goes through', async ({ pag
   await page.getByLabel('Email').fill(`${username}@attica.test`);
   await submit.click();
   await expect(page).toHaveURL(/\/onboarding$/);
+});
+
+test('a sign-up asking for the role ADMIN is refused and creates no account', async ({ request }) => {
+  const username = `e2e-self-admin-${Date.now()}`;
+
+  const signUp = await request.post('/api/accounts/register/', {
+    data: { username, email: `${username}@attica.test`, password: PASSWORD, roles: ['ADMIN'] },
+  });
+  expect(signUp.status()).toBe(400);
+  expect(await signUp.json()).toHaveProperty('roles');
+
+  const login = await request.post('/api/accounts/login/', { data: { username, password: PASSWORD } });
+  expect(login.status(), 'the refused sign-up should leave no account to log in to').toBe(401);
 });
