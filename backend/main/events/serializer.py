@@ -85,6 +85,8 @@ class EventSerializer(serializers.ModelSerializer):
             'features',
         ]
         read_only_fields = ['id', 'user', 'created_at', 'updated_at', 'status', 'published_at']
+        # is_draft follows status and changes only when an event is published.
+        extra_kwargs = {'is_draft': {'read_only': True}}
 
     def create(self, validated_data):
         # Set the user from the request context
