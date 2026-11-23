@@ -326,7 +326,8 @@ class EventDraftViewSet(viewsets.ModelViewSet):
         )
 
     def destroy(self, request, *args, **kwargs):
-        from scheduling.models import BookingRequest
+        from scheduling.models import BookingRequest, CheckoutSession
+        from scheduling.services import release_checkout_session
 
         draft = self.get_object()
         with transaction.atomic():
@@ -343,6 +344,9 @@ class EventDraftViewSet(viewsets.ModelViewSet):
                     },
                     status=status.HTTP_409_CONFLICT,
                 )
+            # The delete cascades to the hold, so its slot capacity is given back first.
+            for session in CheckoutSession.objects.filter(event_draft=draft, status=CheckoutSession.Status.ACTIVE):
+                release_checkout_session(actor=session.organizer, checkout_session=session, notify=False)
             self.perform_destroy(draft)
         return Response(status=status.HTTP_204_NO_CONTENT)
 

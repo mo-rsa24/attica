@@ -112,6 +112,34 @@ class DeletePublishedDraftTests(TestCase):
         self.assertEqual(self._delete(draft).status_code, 204)
         self.assertFalse(EventDraft.objects.filter(id=draft.id).exists())
 
+    def test_deleting_an_unpublished_draft_frees_its_held_slot(self):
+        draft = EventDraft.objects.create(organizer=self.organizer, data={})
+        held = BookingRequest.objects.create(
+            event_draft=draft,
+            organizer=self.organizer,
+            resource=self.resource,
+            requested_start_at=self.start,
+            requested_end_at=self.end,
+            status=BookingRequest.Status.APPROVED,
+            expires_at=timezone.now() + timedelta(hours=48),
+        )
+        session, _created = start_checkout_session(
+            organizer=self.organizer,
+            event_draft=draft,
+            request_ids=[held.id],
+        )
+        self.slot.refresh_from_db()
+        self.assertEqual(self.slot.capacity_reserved, 1)
+
+        response = self._delete(draft)
+
+        self.assertEqual(response.status_code, 204)
+        self.slot.refresh_from_db()
+        self.assertEqual(self.slot.capacity_reserved, 0)
+        self.assertFalse(EventDraft.objects.filter(id=draft.id).exists())
+        self.assertFalse(BookingRequest.objects.filter(id=held.id).exists())
+        self.assertFalse(CheckoutSession.objects.filter(id=session.id).exists())
+
     def test_another_organizer_cannot_delete_the_draft(self):
         accepted = self._accepted_request()
         self.client.force_authenticate(self.other)
