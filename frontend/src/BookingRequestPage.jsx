@@ -793,7 +793,7 @@ function ProviderQuickActions({ requestId, workflowState, organizerUsername, tok
   );
 }
 
-export default function BookingRequestPage() {
+export default function BookingRequestPage({ schedulingOnly = false }) {
   const { id } = useParams();
   const { tokens, user } = useAuth();
   const [loading, setLoading] = useState(true);
@@ -840,6 +840,14 @@ export default function BookingRequestPage() {
           return;
         }
 
+        // A chat booking can share this number, so a request link never falls back to one.
+        if (schedulingOnly) {
+          if (!cancelled) {
+            setError('Booking request not found or you do not have permission to view it.');
+          }
+          return;
+        }
+
         const chatResponse = await fetch(`/api/chat/bookings/${id}/`, {
           headers,
           signal: controller.signal,
@@ -876,7 +884,7 @@ export default function BookingRequestPage() {
       cancelled = true;
       controller.abort();
     };
-  }, [id, tokens?.access]);
+  }, [id, schedulingOnly, tokens?.access]);
 
   const pageData = useMemo(() => {
     if (sourceType === 'scheduling' && requestData) {

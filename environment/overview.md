@@ -146,12 +146,15 @@ On 2026-08-22 the table held 23 `pending` and 8 `sent`. Running
 `processed=23 failed=0 dead_lettered=0`, leaving 31 `sent` and nothing pending. So when rows pile
 up, the dispatch path is fine and the worker was simply never run.
 
-**`python manage.py test` is not a green baseline.**
+**`python manage.py test` passes 86 of 86 on branch `loop/bugs`.**
 
-Two of its 43 tests fail, both in `events/tests.py`, so the suite cannot tell you whether a change
-broke something: you have to know the two expected failures by name first. What each one is and who
-owns fixing them is in [the plan for reconciling the suite and the
-runbook](../plans/create-event-end-to-end/plans/fixing-create-event/plans/03-reconcile-suite-and-runbook.md).
+The main branch keeps its two old failures in `events/tests.py` until that branch is merged. On
+`loop/bugs`, a red run means a change broke something.
+
+**A step 4 address does not reach the published event.**
+
+Publishing leaves the event's `location` and `venue` empty while the draft keeps the address, and
+`events_event` has no latitude or longitude column. Board row F-25 tracks it.
 
 **There is no working pytest here.**
 

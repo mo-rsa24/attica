@@ -1,3 +1,4 @@
+import atticaTemple from './assets/attica-temple.png';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion as Motion } from 'framer-motion';
@@ -22,13 +23,13 @@ const StepCard = ({ number, title, description, delay }) => {
                 scale: 1.03,
                 y: -5,
                 boxShadow: '0px 20px 30px -10px rgba(0,0,0,0.15)',
-                borderColor: '#FF5A5F' // Coral-pink border on hover
+                borderColor: 'rgb(var(--color-action-primary))'
             }}
             className="flex items-start space-x-6 p-6 bg-white rounded-2xl border-2 border-transparent transition-all duration-300 shadow-md"
         >
             <div className="flex-shrink-0">
-                {/* Popping coral-pink number */}
-                <span className="text-5xl font-extrabold" style={{ color: '#FF5A5F' }}>{number}</span>
+                {/* The step number */}
+                <span className="text-5xl font-extrabold text-action-primary">{number}</span>
             </div>
             <div>
                 <h3 className="text-2xl font-semibold text-gray-900">{title}</h3>
@@ -63,16 +64,7 @@ export default function EventsPage() {
             {/* Header */}
             <header className="fixed top-0 left-0 right-0 bg-white z-20">
                 <div className="flex items-center justify-between p-6 border-b border-gray-200">
-                     <svg
-                        viewBox="0 0 1000 1000"
-                        role="presentation"
-                        aria-hidden="true"
-                        focusable="false"
-                        className="h-8 w-8 text-pink-600"
-                        style={{ display: 'block', fill: 'currentColor' }}
-                      >
-                        <path d="m499.3 736.7c-51-64-81-120.1-91-168.1-10-39-6-70 11-93 18-21 41-32 72-32 31 0 54 11 72 32 17 23 21 54 11 93-11 49-41 105-91 168.1zm362.2 43.2c-11-12.9-25-23.9-40-31.9-50-23.9-92-42.9-123-58.9-32-16-56-28.9-73-38.9-17-9-29-15-37-19-21-10.9-35-18.9-44-24.9-7-5-13-9-20-13-102.1-59-183.1-131-242.1-215-30-42-52-84-65-127.1-14-44-19-87-19-129.1 0-78.1 21-148.1 63-210.1 42-62 101-111 176-147 24-12 50-21 77-28 10-2 19-5 28-7 8-2 17-4 25-6 2-1 3-1 4-2 11-4 22-7 33-9 12-2 24-4 36-4s24 2 36 4c11 2 22 5 33 9 1 1 2 1 4 2 8 2 17 4 25 6 10 2 19 5 28 7 27 7 53 16 77 28 75 36 134 85 176 147 42 62 63 132 63 210.1 0 42-5 85-19 129.1-13 43-35 85-65 127.1-59 84-140 156-242.1 215-7 4-13 8-20 13-9 6-23 14-44 25-8 4-20 10-37 19-17 10-41 23-73 39-31 16-73 35-123 59-15 8-29 19-40 32z"></path>
-                    </svg>
+                     <img src={atticaTemple} alt="Attica" className="h-[25px] w-[45px] object-contain" />
                     <button
                          onClick={() => alert('Are you sure you want to exit setup?')}
                          className="px-4 py-2 text-sm font-semibold text-gray-800 bg-gray-100 rounded-full hover:bg-gray-200"
@@ -139,7 +131,7 @@ export default function EventsPage() {
                     </Motion.div>
                 </div>
                 <div className="flex justify-end p-6 border-t border-gray-200">
-                    <Link to="/createEvent">
+                    <Link to="/events/new">
                         <Motion.button
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}

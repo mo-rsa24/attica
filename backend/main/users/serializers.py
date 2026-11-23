@@ -26,8 +26,9 @@ class RegisterSerializer(serializers.ModelSerializer):
     """Serializer used for user registration from the React app."""
 
     password = serializers.CharField(write_only=True)
+    # Sign-up may only grant the five public roles, so a request cannot make itself an admin.
     roles = serializers.ListField(
-        child=serializers.CharField(),
+        child=serializers.ChoiceField(choices=Role.Names.choices),
         write_only=True,
         required=False,
     )

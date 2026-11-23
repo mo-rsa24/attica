@@ -12,21 +12,27 @@ L.Icon.Default.mergeOptions({
 });
 
 // --- Map Controller for programmatic updates ---
-const MapController = ({ center, zoom }) => {
+const MapController = ({ center, zoom, programmaticMove }) => {
     const map = useMap();
     useEffect(() => {
         if (center && center.length === 2 && center[0] != null && center[1] != null) {
+            programmaticMove.current = true;
+            map.once('moveend', () => { programmaticMove.current = false; });
             map.setView(center, zoom, { animate: true, duration: 0.5 });
         }
-    }, [center, zoom, map]);
+    }, [center, zoom, map, programmaticMove]);
     return null;
 };
 
 // --- Component to handle map events ---
-const MapEvents = ({ onMapChange }) => {
+const MapEvents = ({ onMapChange, programmaticMove }) => {
+    // A move made by the app must not count as the organizer choosing the map's centre.
+    const reportUserMove = (e) => {
+        if (!programmaticMove.current) onMapChange(e.target.getCenter());
+    };
     useMapEvents({
-        dragend: (e) => onMapChange(e.target.getCenter()),
-        zoomend: (e) => onMapChange(e.target.getCenter()),
+        dragend: reportUserMove,
+        zoomend: reportUserMove,
         click: (e) => onMapChange(e.latlng),
     });
     return null;
@@ -34,6 +40,7 @@ const MapEvents = ({ onMapChange }) => {
 
 const InteractiveMap = ({ center, zoom, onMapChange, markerPosition, onMarkerDragEnd, locations, onMarkerClick }) => {
     const markerRef = useRef(null);
+    const programmaticMove = useRef(false);
 
     const eventHandlers = useMemo(() => ({
         dragend() {
@@ -52,8 +59,8 @@ const InteractiveMap = ({ center, zoom, onMapChange, markerPosition, onMarkerDra
     return (
         <MapContainer center={center || [0,0]} zoom={zoom} style={{ height: '100%', width: '100%', borderRadius: '1rem' }}>
             <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; OpenStreetMap contributors' />
-            <MapController center={center} zoom={zoom} />
-            <MapEvents onMapChange={onMapChange} />
+            <MapController center={center} zoom={zoom} programmaticMove={programmaticMove} />
+            <MapEvents onMapChange={onMapChange} programmaticMove={programmaticMove} />
 
             {/* Draggable marker for custom placement */}
             {markerPosition && markerPosition[0] != null && (

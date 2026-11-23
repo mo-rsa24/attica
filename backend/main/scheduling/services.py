@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import logging
 from decimal import Decimal, InvalidOperation
 from datetime import date, datetime, timedelta, timezone as datetime_timezone
 from urllib import error as urllib_error
@@ -11,9 +12,11 @@ from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.core.cache import cache
-from django.db import IntegrityError, connection, transaction
+from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.db.models import Count, F, Q
 from django.utils import timezone
+
+logger = logging.getLogger(__name__)
 
 from notifications.models import Notification
 
@@ -353,20 +356,24 @@ def _lock_overlapping_slots(resource: MarketplaceResource, start_at: datetime, e
     )
 
 
-def _assert_slot_capacity(slots, attendee_count: int):
+# A slot's capacity is how many bookings it can take at once. Guests are stored on the booking.
+BOOKING_CAPACITY_UNITS = 1
+
+
+def _assert_slot_capacity(slots):
     for slot in slots:
-        if slot.capacity_remaining < attendee_count:
+        if slot.capacity_remaining < BOOKING_CAPACITY_UNITS:
             raise ConflictError(
                 f"Slot capacity exceeded for window {slot.start_at.isoformat()} - {slot.end_at.isoformat()}."
             )
 
 
-def _reserve_capacity(slots, attendee_count: int):
-    if attendee_count <= 0:
-        return
+def _reserve_capacity(slots):
     slot_ids = [slot.id for slot in slots]
     if slot_ids:
-        AvailabilitySlot.objects.filter(id__in=slot_ids).update(capacity_reserved=F("capacity_reserved") + attendee_count)
+        AvailabilitySlot.objects.filter(id__in=slot_ids).update(
+            capacity_reserved=F("capacity_reserved") + BOOKING_CAPACITY_UNITS
+        )
 
 
 def _reserve_slots_for_request(locked_request, *, organizer, phase: str):
@@ -376,6 +383,11 @@ def _reserve_slots_for_request(locked_request, *, organizer, phase: str):
     the window, which is the caller's cue to fall back to conflict checks. A shortfall records a
     conflict incident against `phase` and raises ConflictError without reserving anything.
     """
+    _release_lapsed_holds_in_window(
+        locked_request.resource,
+        locked_request.requested_start_at,
+        locked_request.requested_end_at,
+    )
     MarketplaceResource.objects.select_for_update().get(id=locked_request.resource_id)
     slots = list(
         _lock_overlapping_slots(
@@ -387,7 +399,7 @@ def _reserve_slots_for_request(locked_request, *, organizer, phase: str):
     if not slots:
         return slots
     try:
-        _assert_slot_capacity(slots, locked_request.attendee_count)
+        _assert_slot_capacity(slots)
     except ConflictError as capacity_exc:
         _record_conflict_incident(
             operation=BookingConflictIncident.Operation.CREATE,
@@ -401,21 +413,24 @@ def _reserve_slots_for_request(locked_request, *, organizer, phase: str):
             details={"request_id": locked_request.id, "phase": phase},
         )
         raise
-    _reserve_capacity(slots, locked_request.attendee_count)
+    _reserve_capacity(slots)
     return slots
 
 
-def _release_capacity(resource: MarketplaceResource, start_at: datetime, end_at: datetime, attendee_count: int):
-    if attendee_count <= 0:
-        return
+def _release_capacity(resource: MarketplaceResource, start_at: datetime, end_at: datetime):
+    # A booking made before its slots existed reserved nothing, so a release stops at zero.
     slot_ids = list(
-        AvailabilitySlot.objects.filter(resource=resource, is_bookable=True)
+        AvailabilitySlot.objects.filter(
+            resource=resource,
+            is_bookable=True,
+            capacity_reserved__gte=BOOKING_CAPACITY_UNITS,
+        )
         .filter(_overlap_q(start_at, end_at))
         .values_list("id", flat=True)
     )
     if slot_ids:
         AvailabilitySlot.objects.filter(id__in=slot_ids).update(
-            capacity_reserved=F("capacity_reserved") - attendee_count
+            capacity_reserved=F("capacity_reserved") - BOOKING_CAPACITY_UNITS
         )
 
 
@@ -611,6 +626,8 @@ def create_booking(
     with transaction.atomic():
         MarketplaceResource.objects.select_for_update().get(id=resource.id)
         exclude_request_ids = [source_request.id] if consume_checkout_hold and source_request else []
+        if not consume_checkout_hold:
+            _release_lapsed_holds_in_window(resource, start_at, end_at)
 
         # Lock slots first so concurrent approvals are serialised at the DB level.
         slot_qs = _lock_overlapping_slots(resource, start_at, end_at)
@@ -621,7 +638,7 @@ def create_booking(
                 # Capacity-aware path: multiple bookings are allowed up to slot capacity
                 # (e.g. a service provider with capacity=5 can accept 5 concurrent bookings).
                 try:
-                    _assert_slot_capacity(slots, attendee_count)
+                    _assert_slot_capacity(slots)
                 except ConflictError as capacity_exc:
                     _record_conflict_incident(
                         operation=BookingConflictIncident.Operation.CREATE,
@@ -635,7 +652,7 @@ def create_booking(
                         details={},
                     )
                     raise
-                _reserve_capacity(slots, attendee_count)
+                _reserve_capacity(slots)
         else:
             # No availability slots defined — treat the resource as single-capacity:
             # any active booking in the window is a hard conflict.
@@ -1142,6 +1159,13 @@ def accept_counter(*, organizer, booking_request: BookingRequest):
         event = locked_request.event
         if event is None and locked_request.event_draft_id:
             # Counter-accepted draft requests still need checkout before a slot is held.
+            # The hold and the booking read the requested window, so it becomes the agreed time.
+            declined_window = {
+                "requested_start_at": locked_request.requested_start_at.isoformat(),
+                "requested_end_at": locked_request.requested_end_at.isoformat(),
+            }
+            locked_request.requested_start_at = locked_request.counter_start_at
+            locked_request.requested_end_at = locked_request.counter_end_at
             locked_request.status = BookingRequest.Status.APPROVED
             locked_request.checkout_session = None
             locked_request.checkout_started_at = None
@@ -1156,6 +1180,8 @@ def accept_counter(*, organizer, booking_request: BookingRequest):
             locked_request.remaining_balance_estimate = None
             locked_request.save(
                 update_fields=[
+                    "requested_start_at",
+                    "requested_end_at",
                     "status",
                     "checkout_session",
                     "checkout_started_at",
@@ -1176,8 +1202,13 @@ def accept_counter(*, organizer, booking_request: BookingRequest):
                 action="request.counter_accepted_draft",
                 target_type="BookingRequest",
                 target_id=locked_request.id,
-                before={"status": BookingRequest.Status.COUNTER_PROPOSED},
-                after={"status": BookingRequest.Status.APPROVED, "workflow_state": "accepted_pending_checkout"},
+                before={"status": BookingRequest.Status.COUNTER_PROPOSED, **declined_window},
+                after={
+                    "status": BookingRequest.Status.APPROVED,
+                    "workflow_state": "accepted_pending_checkout",
+                    "requested_start_at": locked_request.requested_start_at.isoformat(),
+                    "requested_end_at": locked_request.requested_end_at.isoformat(),
+                },
             )
             _emit_outbox(
                 event_type="request.counter_accepted",
@@ -1209,16 +1240,27 @@ def accept_counter(*, organizer, booking_request: BookingRequest):
             idempotency_key=None,
         )
 
+        declined_window = {
+            "requested_start_at": locked_request.requested_start_at.isoformat(),
+            "requested_end_at": locked_request.requested_end_at.isoformat(),
+        }
+        locked_request.requested_start_at = locked_request.counter_start_at
+        locked_request.requested_end_at = locked_request.counter_end_at
         locked_request.status = BookingRequest.Status.APPROVED
-        locked_request.save(update_fields=["status", "updated_at"])
+        locked_request.save(update_fields=["requested_start_at", "requested_end_at", "status", "updated_at"])
 
         _create_audit(
             actor=organizer,
             action="request.counter_accepted",
             target_type="BookingRequest",
             target_id=locked_request.id,
-            before={"status": BookingRequest.Status.COUNTER_PROPOSED},
-            after={"status": BookingRequest.Status.APPROVED, "booking_id": booking.id},
+            before={"status": BookingRequest.Status.COUNTER_PROPOSED, **declined_window},
+            after={
+                "status": BookingRequest.Status.APPROVED,
+                "booking_id": booking.id,
+                "requested_start_at": locked_request.requested_start_at.isoformat(),
+                "requested_end_at": locked_request.requested_end_at.isoformat(),
+            },
         )
         _emit_outbox(
             event_type="request.counter_accepted",
@@ -1232,7 +1274,7 @@ def accept_counter(*, organizer, booking_request: BookingRequest):
             notification_type=Notification.NotificationType.BOOKING_CONFIRMED,
             title=f"{organizer.username} accepted your counter proposal",
             message=f"A confirmed booking has been created for {locked_request.resource.display_name}.",
-            link_type="booking",
+            link_type="confirmed_booking",
             link_id=booking.id,
             data={"request_id": locked_request.id, "booking_id": booking.id},
         )
@@ -1692,12 +1734,7 @@ def release_checkout_session(
             .filter(checkout_session=locked_session)
         )
         for held_request in held_requests:
-            _release_capacity(
-                held_request.resource,
-                held_request.requested_start_at,
-                held_request.requested_end_at,
-                held_request.attendee_count,
-            )
+            _release_capacity(held_request.resource, held_request.requested_start_at, held_request.requested_end_at)
             held_request.checkout_released_at = now
             held_request.draft_hold_expires_at = now
             held_request.save(update_fields=["checkout_released_at", "draft_hold_expires_at", "updated_at"])
@@ -1766,16 +1803,33 @@ def release_checkout_session(
     return locked_session
 
 
-def expire_checkout_sessions(limit: int = 500):
-    now = timezone.now()
-    session_ids = list(
-        CheckoutSession.objects.filter(
-            status=CheckoutSession.Status.ACTIVE,
-            hold_expires_at__lte=now,
+def _release_lapsed_holds_in_window(resource: MarketplaceResource, start_at: datetime, end_at: datetime):
+    expire_checkout_sessions(
+        scope=Q(
+            booking_requests__resource=resource,
+            booking_requests__requested_start_at__lt=end_at,
+            booking_requests__requested_end_at__gt=start_at,
         )
-        .order_by("hold_expires_at")
-        .values_list("id", flat=True)[:limit]
     )
+
+
+def release_lapsed_holds_before_read():
+    """Free lapsed holds before showing capacity, without letting a failed write break the read."""
+    try:
+        expire_checkout_sessions()
+    except DatabaseError:
+        logger.warning("Could not release lapsed checkout holds before a read.", exc_info=True)
+
+
+def expire_checkout_sessions(limit: int = 500, *, scope: Q | None = None):
+    now = timezone.now()
+    lapsed_sessions = CheckoutSession.objects.filter(
+        status=CheckoutSession.Status.ACTIVE,
+        hold_expires_at__lte=now,
+    )
+    if scope is not None:
+        lapsed_sessions = lapsed_sessions.filter(scope).distinct()
+    session_ids = list(lapsed_sessions.order_by("hold_expires_at").values_list("id", flat=True)[:limit])
     expired = 0
     for session_id in session_ids:
         session = CheckoutSession.objects.filter(id=session_id).first()
@@ -1838,6 +1892,7 @@ def nudge_organizer_checkout(*, provider, booking_request: BookingRequest):
 
 def finalize_draft_bookings(*, draft, published_event, organizer):
     with transaction.atomic():
+        expire_checkout_sessions(scope=Q(event_draft=draft))
         now = timezone.now()
         approved_requests = list(
             BookingRequest.objects.select_for_update()
@@ -1899,23 +1954,17 @@ def finalize_draft_bookings(*, draft, published_event, organizer):
                 continue
 
             if _request_checkout_session_is_active(request, now):
-                _release_capacity(
-                    request.resource,
-                    request.requested_start_at,
-                    request.requested_end_at,
-                    request.attendee_count,
-                )
+                _release_capacity(request.resource, request.requested_start_at, request.requested_end_at)
                 request.checkout_released_at = now
                 request.draft_hold_expires_at = now
                 released_request_ids.append(request.id)
                 if request.checkout_session_id:
                     touched_session_ids.add(request.checkout_session_id)
 
-            request.event_draft = None
+            # The draft link stays so the organizer can hold this request and publish again.
             request.save(
                 update_fields=[
                     "event",
-                    "event_draft",
                     "checkout_released_at",
                     "draft_hold_expires_at",
                     "updated_at",
@@ -2113,12 +2162,7 @@ def cancel_booking(*, actor, booking: Booking, reason: str = "", idempotency_key
         locked_booking.cancelled_by = actor
         locked_booking.save(update_fields=["status", "cancellation_reason", "cancelled_by", "updated_at"])
 
-        _release_capacity(
-            locked_booking.resource,
-            locked_booking.start_at,
-            locked_booking.end_at,
-            locked_booking.attendee_count,
-        )
+        _release_capacity(locked_booking.resource, locked_booking.start_at, locked_booking.end_at)
 
         _create_audit(
             actor=actor,
@@ -2161,17 +2205,17 @@ def reschedule_booking(*, actor, booking: Booking, new_start_at: datetime, new_e
 
         old_start = locked_booking.start_at
         old_end = locked_booking.end_at
-        attendee_count = locked_booking.attendee_count
 
         # Release capacity for the old window first; the whole transaction rolls back
         # automatically if the new-window check below fails, so no manual restore needed.
-        _release_capacity(locked_booking.resource, old_start, old_end, attendee_count)
+        _release_capacity(locked_booking.resource, old_start, old_end)
 
+        _release_lapsed_holds_in_window(locked_booking.resource, new_start_at, new_end_at)
         new_slots = list(_lock_overlapping_slots(locked_booking.resource, new_start_at, new_end_at))
         if new_slots:
             # Capacity-aware: allow reschedule if the new slot still has room.
             try:
-                _assert_slot_capacity(new_slots, attendee_count)
+                _assert_slot_capacity(new_slots)
             except ConflictError as capacity_exc:
                 _record_conflict_incident(
                     operation=BookingConflictIncident.Operation.RESCHEDULE,
@@ -2185,7 +2229,7 @@ def reschedule_booking(*, actor, booking: Booking, new_start_at: datetime, new_e
                     details={"booking_id": locked_booking.id},
                 )
                 raise
-            _reserve_capacity(new_slots, attendee_count)
+            _reserve_capacity(new_slots)
         else:
             # No slots: single-capacity fallback, excluding this booking itself.
             conflict = _find_booking_conflict(
@@ -2272,6 +2316,8 @@ def complete_booking(*, actor, booking: Booking):
         completable = {Booking.Status.CONFIRMED, Booking.Status.IN_PROGRESS}
         if locked_booking.status not in completable:
             raise TransitionError("Only confirmed or in-progress bookings can be marked complete.")
+        if locked_booking.start_at > timezone.now():
+            raise TransitionError("A booking can only be marked complete once it has started.")
 
         previous_status = locked_booking.status
         locked_booking.status = Booking.Status.COMPLETED
@@ -2431,6 +2477,7 @@ def search_availability(
     limit: int = 25,
     offset: int = 0,
 ):
+    release_lapsed_holds_before_read()
     resources = MarketplaceResource.objects.filter(is_active=True)
     if resource_type:
         resources = resources.filter(resource_type=resource_type)
@@ -2449,7 +2496,7 @@ def search_availability(
         )
 
         for slot in materialized_slots:
-            if slot.capacity_remaining >= attendee_count:
+            if slot.capacity_remaining >= BOOKING_CAPACITY_UNITS:
                 windows.append(
                     {
                         "start_at": slot.start_at,
@@ -2513,7 +2560,9 @@ def materialize_availability_slots(
     end_date: date | None = None,
     horizon_days: int = 180,
     resource_id: int | None = None,
+    create_only: bool = False,
 ):
+    """Write a rule's slots for the range. With create_only, slots that already exist stay untouched."""
     if start_date is None:
         start_date = timezone.localdate()
     if end_date is None:
@@ -2556,6 +2605,8 @@ def materialize_availability_slots(
             )
             if was_created:
                 created += 1
+                continue
+            if create_only:
                 continue
 
             target_capacity = max(slot.capacity_reserved, desired_capacity)
@@ -2757,7 +2808,7 @@ def _dispatch_notification_for_event(event: OutboxEvent):
             notification_type=Notification.NotificationType.BOOKING_CONFIRMED,
             title=f"Request approved for {booking_request.resource.display_name}",
             message=f"Your booking request for {event_label} was approved.",
-            link_type="booking",
+            link_type="confirmed_booking",
             link_id=payload.get("booking_id"),
             data={
                 "request_id": booking_request.id,
@@ -2844,7 +2895,7 @@ def _dispatch_notification_for_event(event: OutboxEvent):
             notification_type=Notification.NotificationType.BOOKING_CONFIRMED,
             title=f"New confirmed booking for {booking.resource.display_name}",
             message=f"{booking.organizer.username} booked {booking.event.name}.",
-            link_type="booking",
+            link_type="confirmed_booking",
             link_id=booking.id,
             data={
                 "booking_id": booking.id,
@@ -2872,7 +2923,7 @@ def _dispatch_notification_for_event(event: OutboxEvent):
             notification_type=Notification.NotificationType.BOOKING_CANCELLED,
             title=f"Booking cancelled for {booking.resource.display_name}",
             message=f"Booking for {booking.event.name} was cancelled.",
-            link_type="booking",
+            link_type="confirmed_booking",
             link_id=booking.id,
             data={
                 "booking_id": booking.id,
@@ -2901,7 +2952,7 @@ def _dispatch_notification_for_event(event: OutboxEvent):
             notification_type=Notification.NotificationType.BOOKING_CONFIRMED,
             title=f"Booking rescheduled for {booking.resource.display_name}",
             message=message,
-            link_type="booking",
+            link_type="confirmed_booking",
             link_id=booking.id,
             data={
                 "booking_id": booking.id,
@@ -2919,7 +2970,7 @@ def _dispatch_notification_for_event(event: OutboxEvent):
             notification_type=Notification.NotificationType.BOOKING_CONFIRMED,
             title=f"Booking rescheduled for {booking.resource.display_name}",
             message=message,
-            link_type="booking",
+            link_type="confirmed_booking",
             link_id=booking.id,
             data={
                 "booking_id": booking.id,

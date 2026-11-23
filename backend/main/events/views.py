@@ -1,3 +1,6 @@
+from datetime import datetime
+from decimal import Decimal, InvalidOperation
+
 from rest_framework import viewsets, permissions, generics, status
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAuthenticatedOrReadOnly
@@ -21,6 +24,58 @@ def _enforce_published_guard(instance, validated_data):
         validated_data['status'] = 'published'
         validated_data['published_at'] = instance.published_at
     return validated_data
+
+
+PAST_START_MESSAGE = "This event's start is in the past. Choose a future date and time before publishing."
+NEGATIVE_PRICE_MESSAGE = "The ticket price cannot be negative."
+REQUIRED_TO_PUBLISH = {
+    "name": "Give the event a name.",
+    "guest_count": "Say how many guests you expect.",
+    "end_date": "Give the event an end after its start.",
+    "description": "Add a description.",
+    "region": "Choose a province.",
+    "address": "Add an address.",
+}
+
+
+BOOKING_RECORD_MODELS = {
+    "scheduling.Booking",
+    "vendors.Booking",
+    "chat.Booking",
+    "artists.ArtistBooking",
+    "locations.VenueBooking",
+}
+
+
+def _records_on_event(event):
+    """Count the tickets and bookings that deleting this event would remove."""
+    bookings = sum(
+        relation.related_model._default_manager.filter(**{relation.field.name: event}).count()
+        for relation in Event._meta.related_objects
+        if relation.related_model._meta.label in BOOKING_RECORD_MODELS
+    )
+    return event.tickets.count(), bookings
+
+
+def _aware(value):
+    return timezone.make_aware(value) if value and timezone.is_naive(value) else value
+
+
+def _start_is_past(start_at, day):
+    """A start time is past once that moment has gone. A date alone is past from the next day."""
+    start_at = _aware(start_at)
+    if start_at:
+        return start_at < timezone.now()
+    return bool(day) and day < timezone.localdate()
+
+
+def _reject_negative_price(value):
+    try:
+        price = Decimal(str(value))
+    except InvalidOperation:
+        return
+    if price < 0:
+        raise ValidationError({"base_price": [NEGATIVE_PRICE_MESSAGE]})
 
 
 class EventViewSet(viewsets.ModelViewSet):
@@ -55,9 +110,32 @@ class EventViewSet(viewsets.ModelViewSet):
         validated_data = serializer.validated_data
         serializer.save(**_enforce_published_guard(instance, validated_data))
 
+    def destroy(self, request, *args, **kwargs):
+        event = self.get_object()
+        with transaction.atomic():
+            Event.objects.select_for_update().get(pk=event.pk)
+            tickets, bookings = _records_on_event(event)
+            if tickets or bookings:
+                return Response(
+                    {
+                        "detail": (
+                            f"This event has {tickets} ticket record(s) and {bookings} booking(s), "
+                            "so it cannot be deleted."
+                        ),
+                        "tickets": tickets,
+                        "bookings": bookings,
+                    },
+                    status=status.HTTP_409_CONFLICT,
+                )
+            self.perform_destroy(event)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
     @action(detail=True, methods=['post'], url_path='publish', permission_classes=[IsAuthenticated])
     def publish(self, request, pk=None):
         event = self.get_object()
+        if event.status != 'published' and _start_is_past(event.start_date, event.date):
+            raise ValidationError({"start_date": [PAST_START_MESSAGE]})
+        _reject_negative_price(event.base_price)
         event.status = 'published'
         event.is_draft = False
         event.published_at = timezone.now()
@@ -238,6 +316,7 @@ class EventDraftViewSet(viewsets.ModelViewSet):
         return EventDraft._meta.get_field("assets").related_model
 
     def get_queryset(self):
+        # Another organizer's draft answers 404 on every path, so the API never confirms it exists.
         return self.queryset.filter(organizer=self.request.user).prefetch_related("assets")
 
     def perform_create(self, serializer):
@@ -245,6 +324,27 @@ class EventDraftViewSet(viewsets.ModelViewSet):
             organizer=self.request.user,
             current_step=serializer.validated_data.get("current_step") or self.FIRST_STEP,
         )
+
+    def destroy(self, request, *args, **kwargs):
+        from scheduling.models import BookingRequest
+
+        draft = self.get_object()
+        with transaction.atomic():
+            EventDraft.objects.select_for_update().get(pk=draft.pk)
+            accepted = draft.scheduling_requests.filter(status=BookingRequest.Status.APPROVED).count()
+            if draft.status == EventDraft.Status.PUBLISHED and accepted:
+                return Response(
+                    {
+                        "detail": (
+                            f"This published event has {accepted} accepted request(s) not yet booked, "
+                            "so its draft cannot be deleted."
+                        ),
+                        "accepted_requests": accepted,
+                    },
+                    status=status.HTTP_409_CONFLICT,
+                )
+            self.perform_destroy(draft)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     def get_object(self):
         obj = get_object_or_404(self.get_queryset(), pk=self.kwargs["pk"])
@@ -380,6 +480,9 @@ class EventDraftViewSet(viewsets.ModelViewSet):
         seating_chart_asset = self._draft_assets(draft, draft_asset_model.AssetType.SEATING_CHART).last()
         is_seated = bool(self._first_truthy(step5.get("is_seated"), payload.get("is_seated"), False))
         seating_chart_name = seating_chart_asset.file.name if is_seated and seating_chart_asset and seating_chart_asset.file else None
+        # A location picked on the step 4 map has an address and no name.
+        chosen_place = step4.get("location") if isinstance(step4.get("location"), dict) else {}
+        venue = self._first_truthy(chosen_place.get("name"), chosen_place.get("address"), payload.get("venue"))
 
         event_payload = {
             "location": location,
@@ -389,7 +492,7 @@ class EventDraftViewSet(viewsets.ModelViewSet):
             "end_date": end_dt.date() if end_dt else None,
             "start_time": start_dt or timezone.now(),
             "end_time": parsed_end_time,
-            "venue": self._first_truthy((step4.get("location") or {}).get("name") if isinstance(step4.get("location"), dict) else None, payload.get("venue")),
+            "venue": venue[:255] if isinstance(venue, str) else venue,
             "budget": self._first_truthy(step5.get("budget"), payload.get("budget")),
             "guest_count": self._first_truthy(step1.get("guest_count"), step1.get("capacity"), payload.get("guest_count")),
             "theme": self._first_truthy(step1.get("theme"), payload.get("theme")),
@@ -411,6 +514,61 @@ class EventDraftViewSet(viewsets.ModelViewSet):
             "features": step7.get("features") or payload.get("features") or None,
         }
         return event_payload, seating_chart_name
+
+    def _reject_unpublishable(self, draft, event, request):
+        payload, _ = self._build_event_payload(draft, request=request)
+        start_at = _aware(payload["start_date"])
+        # Republishing an event whose unchanged start has since passed must keep working.
+        start_unchanged = event is not None and (
+            event.start_date == start_at if start_at else event.date == payload["date"]
+        )
+        if not start_unchanged and _start_is_past(start_at, payload["date"]):
+            raise ValidationError({"start_date": [PAST_START_MESSAGE]})
+        _reject_negative_price(payload["base_price"])
+        # An event already live may predate these checks and must stay editable.
+        if event is None:
+            missing = self._missing_to_publish(draft, payload)
+            if missing:
+                raise ValidationError({field: [REQUIRED_TO_PUBLISH[field]] for field in missing})
+
+    def _missing_to_publish(self, draft, payload):
+        step1 = self._draft_step(draft, "step1")
+        data = draft.data if isinstance(draft.data, dict) else {}
+
+        def filled(*values):
+            return any(str(value).strip() for value in values if value is not None)
+
+        try:
+            has_guests = int(payload["guest_count"]) > 0
+        except (TypeError, ValueError):
+            has_guests = False
+
+        present = {
+            "name": filled(step1.get("name"), step1.get("eventName"), data.get("name"), data.get("eventName")),
+            "guest_count": has_guests,
+            "end_date": self._ends_after_start(step1, data, payload),
+            "description": filled(step1.get("description"), data.get("description")),
+            "region": filled(step1.get("region"), data.get("region")),
+            "address": bool(payload["location"]) or filled(payload["venue"]),
+        }
+        return [field for field in REQUIRED_TO_PUBLISH if not present[field]]
+
+    def _ends_after_start(self, step1, data, payload):
+        start = _aware(payload["start_date"])
+        if not start and self._first_truthy(step1.get("date"), data.get("date")):
+            start = timezone.make_aware(datetime.combine(payload["date"], datetime.min.time()))
+        if not start:
+            return False
+        raw_end = self._first_truthy(step1.get("end_date"), data.get("end_date"))
+        # A full end moment wins, because its date part can be UTC while end_time is local.
+        if raw_end and "T" in str(raw_end):
+            end = _aware(parse_datetime(str(raw_end)))
+        elif payload["end_time"]:
+            end_day = payload["end_date"] or timezone.localtime(start).date()
+            end = timezone.make_aware(datetime.combine(end_day, payload["end_time"].replace(tzinfo=None)))
+        else:
+            return False
+        return bool(end) and end > start
 
     def _upsert_event_from_draft(self, draft, request=None, event=None):
         event_payload, seating_chart_name = self._build_event_payload(draft, request=request)
@@ -481,7 +639,8 @@ class EventDraftViewSet(viewsets.ModelViewSet):
             update_fields.append("current_step")
         draft.save(update_fields=update_fields)
 
-        serializer = self.get_serializer(draft)
+        # get_object prefetched the assets before this upload, so read the draft again.
+        serializer = self.get_serializer(self.get_object())
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=["delete"], url_path=r"assets/(?P<asset_id>[^/.]+)")
@@ -500,13 +659,15 @@ class EventDraftViewSet(viewsets.ModelViewSet):
             return Response({"detail": "You do not have permission to publish this event."}, status=status.HTTP_403_FORBIDDEN)
 
         with transaction.atomic():
-            instance.status = EventDraft.Status.PUBLISHED
-            if instance.published_at is None:
-                instance.published_at = timezone.now()
-
             draft_payload = instance.data if isinstance(instance.data, dict) else {}
             published_event_id = draft_payload.get("published_event_id")
             event_id = request.data.get("event_id") or published_event_id
+            existing_event = Event.objects.filter(id=event_id, organizer=request.user).first() if event_id else None
+            self._reject_unpublishable(instance, existing_event, request)
+
+            instance.status = EventDraft.Status.PUBLISHED
+            if instance.published_at is None:
+                instance.published_at = timezone.now()
 
             if event_id:
                 try:

@@ -470,7 +470,7 @@ export const EventCreationProvider = ({ children }) => {
         const eventId = id || state.event?.id;
         if (!eventId) {
             dispatch({ type: 'setError', payload: 'No event to publish. Save a draft first.' });
-            return false;
+            return { ok: false };
         }
         dispatch({ type: 'setSaving', payload: true });
         try {
@@ -478,6 +478,15 @@ export const EventCreationProvider = ({ children }) => {
                 method: 'POST',
             });
             if (!response.ok) {
+                const body = await response.json().catch(() => ({}));
+                const reason = body?.start_date?.[0] || body?.base_price?.[0]
+                    || ['name', 'guest_count', 'end_date', 'description', 'region', 'address']
+                        .map((field) => body?.[field]?.[0]).filter(Boolean).join(' ');
+                if (reason) {
+                    dispatch({ type: 'setError', payload: reason });
+                    dispatch({ type: 'setStatus', payload: 'draft' });
+                    return { ok: false, message: reason };
+                }
                 throw new Error('Failed to publish the event.');
             }
             const savedDraft = await response.json();
@@ -495,12 +504,12 @@ export const EventCreationProvider = ({ children }) => {
                     current_step: savedDraft.current_step || state.current_step,
                 },
             });
-            return true;
+            return { ok: true };
         } catch (error) {
             console.error(error);
             dispatch({ type: 'setError', payload: 'Publishing failed. Draft saved locally.' });
             dispatch({ type: 'setStatus', payload: 'draft' });
-            return false;
+            return { ok: false };
         } finally {
             dispatch({ type: 'setSaving', payload: false });
         }

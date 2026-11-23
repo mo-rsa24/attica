@@ -1,0 +1,124 @@
+/*
+ * Attica's design tokens: every colour, gap, corner, shadow, type role and
+ * movement a first-event screen may use. A name says the job, so it stays
+ * correct if the value changes. Colours are RGB channels so Tailwind can
+ * apply an opacity, such as bg-action-primary/50.
+ */
+:root {
+  /* Surfaces */
+  --color-surface-page: 249 250 251; /* the background behind everything */
+  --color-surface-card: 255 255 255; /* a card, popover or form */
+  --color-surface-muted: 243 244 246; /* a quiet fill: hover, empty slot, skeleton */
+  --color-surface-inverse: 17 24 39; /* a dark tooltip or banner */
+
+  /* Lines */
+  --color-line-subtle: 229 231 235; /* a divider or card edge */
+  --color-line-control: 107 114 128; /* the edge of an input people must find */
+  --color-line-focus: 236 72 153; /* the keyboard focus ring */
+
+  /* Text */
+  --color-content-primary: 17 24 39; /* headings and key values */
+  --color-content-body: 55 65 81; /* running text */
+  --color-content-muted: 75 85 99; /* helper text and captions */
+  --color-content-disabled: 156 163 175; /* text on a control that cannot be used */
+  --color-content-inverse: 255 255 255; /* text on a dark or action fill */
+
+  /* Actions */
+  --color-action-primary: 219 39 119; /* the one main action on a screen */
+  --color-action-primary-hover: 190 24 93; /* the main action under the pointer */
+  --color-action-primary-subtle: 253 242 248; /* a selected slot or chosen option */
+  --color-action-danger: 185 28 28; /* an action that destroys something */
+  --color-action-danger-hover: 153 27 27; /* the destructive action under the pointer */
+
+  /* Status: surface behind the words, the words, and the small marker */
+  --color-status-neutral-surface: 243 244 246;
+  --color-status-neutral-content: 55 65 81;
+  --color-status-neutral-mark: 156 163 175;
+  --color-status-waiting-surface: 254 243 199;
+  --color-status-waiting-content: 146 64 14;
+  --color-status-waiting-mark: 245 158 11;
+  --color-status-progress-surface: 224 242 254;
+  --color-status-progress-content: 7 89 133;
+  --color-status-progress-mark: 14 165 233;
+  --color-status-success-surface: 220 252 231;
+  --color-status-success-content: 22 101 52;
+  --color-status-success-mark: 34 197 94;
+  --color-status-danger-surface: 254 226 226;
+  --color-status-danger-content: 153 27 27;
+  --color-status-danger-mark: 239 68 68;
+
+  /* Opacity */
+  --opacity-disabled: 0.5; /* a control that cannot be used */
+  --opacity-scrim: 0.4; /* the dimmed page behind a dialog */
+
+  /* Gaps, named for where they sit */
+  --space-label: 0.25rem; /* between a label and its field */
+  --space-inline: 0.5rem; /* between an icon and its text, or two chips */
+  --space-control-y: 0.5rem; /* inside a control, top and bottom */
+  --space-control-x: 1rem; /* inside a control, left and right */
+  --space-field: 1rem; /* between two fields in a form */
+  --space-card: 1.5rem; /* inside a card */
+  --space-grid: 1rem; /* between cards in a grid */
+  --space-section: 1.5rem; /* between sections of a screen */
+  --space-page: clamp(1rem, 3vw, 2rem); /* around a page's content */
+
+  /* Sizes */
+  --size-control: 2.75rem; /* the smallest height a finger can press reliably */
+  --size-popover: 22rem; /* the width of a quick popover */
+
+  /* Corners */
+  --radius-control: 0.5rem; /* inputs and small controls */
+  --radius-card: 0.75rem; /* cards and panels */
+  --radius-overlay: 1rem; /* popovers and dialogs */
+  --radius-pill: 9999px; /* buttons, chips and status labels */
+
+  /* Elevation: how far a thing sits off the page */
+  --shadow-raised: 0 1px 2px 0 rgb(17 24 39 / 0.08); /* a card resting on the page */
+  --shadow-floating: 0 8px 20px -4px rgb(17 24 39 / 0.16); /* a popover or menu */
+  --shadow-overlay: 0 20px 40px -8px rgb(17 24 39 / 0.28); /* a dialog above everything */
+
+  /* Type */
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif; /* every first-event screen */
+  --type-page-title-size: 1.875rem; /* the one heading that names a screen */
+  --type-page-title-line: 1.2;
+  --type-page-title-weight: 700;
+  --type-section-title-size: 1.25rem; /* a heading inside a screen */
+  --type-section-title-line: 1.3;
+  --type-section-title-weight: 600;
+  --type-card-title-size: 1rem; /* the name of a card or calendar event */
+  --type-card-title-line: 1.4;
+  --type-card-title-weight: 600;
+  --type-body-size: 0.875rem; /* running text */
+  --type-body-line: 1.5;
+  --type-body-weight: 400;
+  --type-label-size: 0.875rem; /* a form label, button or status */
+  --type-label-line: 1.25;
+  --type-label-weight: 500;
+  --type-caption-size: 0.75rem; /* helper text and timestamps */
+  --type-caption-line: 1.35;
+  --type-caption-weight: 400;
+  --type-metric-size: 1.5rem; /* a number the reader came to see */
+  --type-metric-line: 1.15;
+  --type-metric-weight: 700;
+
+  /* Movement */
+  --motion-state: 150ms; /* a hover, press or focus */
+  --motion-transition: 250ms; /* something changing size or place */
+  --motion-entrance: 450ms; /* a screen or dialog arriving */
+  --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1); /* every movement above */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-state: 1ms;
+    --motion-transition: 1ms;
+    --motion-entrance: 1ms;
+  }
+}
+
+/* Wrap a first-event screen in this class to give it the design's font and text colour. */
+.design-root {
+  font-family: var(--font-body);
+  color: rgb(var(--color-content-body));
+  font-feature-settings: "tnum" 1;
+}

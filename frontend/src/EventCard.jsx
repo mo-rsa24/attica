@@ -12,6 +12,7 @@ function EventCard({event}) {
         event.location_detail?.name ||
         event.location?.name ||
         event.location?.address ||
+        event.venue ||
         event.location ||
         'Location to be announced';
     const distance = typeof event.distance_km === 'number' ? event.distance_km.toFixed(1) : null;

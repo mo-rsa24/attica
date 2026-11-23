@@ -1,476 +1,448 @@
-import {useAuth} from './AuthContext';
-import {HiOutlineMenu, HiSearch} from 'react-icons/hi';
 import {useEffect, useRef, useState} from 'react';
 import {Link, useLocation, useNavigate} from 'react-router-dom';
+import {BriefcaseBusiness, CalendarDays, ChevronDown, Compass, Menu, Plus, Search} from 'lucide-react';
+import {useAuth} from './AuthContext';
 import {NotificationBell} from './components/notifications';
-import atticaLogo from './assets/attica2.png';
-import { getActiveRole, getRoleWorkspace } from './utils/roleWorkspace';
+import {focusRing} from './components/ui/classes';
+import atticaTemple from './assets/attica-temple.png';
+import {getActiveRole, getRoleLabel, getRoleWorkspace, getWorkLinks} from './utils/roleWorkspace';
+
+const MAIN_LINKS = [
+    {to: '/', label: 'Explore'},
+    {to: '/events', label: 'Events'},
+    {to: '/services', label: 'Services'},
+];
+
+const ARTIST_LINKS = [
+    {to: '/artists', label: 'Browse Artists'},
+    {to: '/tours', label: 'Tours'},
+];
+
+const navLinkClass = (on) => `relative inline-flex min-h-control items-center gap-1 whitespace-nowrap rounded-control px-3 text-label transition-colors duration-state ease-standard hover:bg-surface-muted hover:text-content-primary ${focusRing} ${
+    on
+        ? 'font-semibold text-content-primary after:absolute after:inset-x-3 after:-bottom-2.5 after:h-0.5 after:rounded-pill after:bg-action-primary'
+        : 'text-content-muted'
+}`;
+
+const menuItemClass = (on) => `flex min-h-control w-full items-center justify-between gap-3 whitespace-nowrap rounded-control px-3 py-2 text-left text-label transition-colors duration-state ease-standard ${focusRing} ${
+    on ? 'bg-action-primary-subtle text-action-primary-hover' : 'text-content-primary hover:bg-surface-muted'
+}`;
+
+const profileImageSrc = (url) => {
+    if (!url || typeof url !== 'string' || url.includes('default_profile')) return '';
+    if (/^(blob:|data:|https?:\/\/|\/)/.test(url)) return url;
+    return `/media/${url.replace(/^\/+/, '')}`;
+};
+
+function AccountFace({imageUrl, initial}) {
+    const src = profileImageSrc(imageUrl);
+    const [failedSrc, setFailedSrc] = useState('');
+
+    if (src && src !== failedSrc) {
+        return <img src={src} alt="" onError={() => setFailedSrc(src)} className="h-[34px] w-[34px] rounded-pill object-cover" />;
+    }
+    return (
+        <span aria-hidden="true" className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-pill bg-surface-inverse text-label text-content-inverse">
+            {initial}
+        </span>
+    );
+}
+
+function Dropdown({label, isOn, isOpen, onToggle, alignRight = false, children}) {
+    return (
+        <div className="relative">
+            <button type="button" aria-haspopup="menu" aria-expanded={isOpen} onClick={onToggle} className={navLinkClass(isOn)}>
+                {label}
+                <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 transition-transform duration-state ease-standard ${isOpen ? 'rotate-180' : ''}`} />
+            </button>
+            {isOpen && (
+                <div role="menu" className={`absolute top-full z-40 mt-2 min-w-[216px] rounded-card border border-line-subtle bg-surface-card p-1.5 shadow-floating ${alignRight ? 'right-0' : 'left-0'}`}>
+                    {children}
+                </div>
+            )}
+        </div>
+    );
+}
+
+const DESKTOP_QUERY = '(min-width: 861px)';
+
+const MORE_LINKS = [{to: '/services', label: 'Services'}, ...ARTIST_LINKS];
+
+const iconActionClass = `inline-flex h-control w-control items-center justify-center rounded-pill text-content-muted transition-colors duration-state ease-standard hover:bg-surface-muted hover:text-content-primary ${focusRing}`;
+
+const tabClass = (on) => `flex flex-col items-center justify-center gap-0.5 text-caption transition-colors duration-state ease-standard ${focusRing} ${
+    on ? 'font-semibold text-action-primary-hover' : 'text-content-muted'
+}`;
+
+function useIsDesktop() {
+    const [isDesktop, setIsDesktop] = useState(() => window.matchMedia(DESKTOP_QUERY).matches);
+
+    useEffect(() => {
+        const query = window.matchMedia(DESKTOP_QUERY);
+        const update = () => setIsDesktop(query.matches);
+        update();
+        query.addEventListener('change', update);
+        return () => query.removeEventListener('change', update);
+    }, []);
+
+    return isDesktop;
+}
+
+function Sheet({title, onClose, children}) {
+    const sheetRef = useRef(null);
+
+    useEffect(() => {
+        if (!sheetRef.current?.contains(document.activeElement)) sheetRef.current?.focus();
+    }, []);
+
+    return (
+        <>
+            <button type="button" aria-label="Close" onClick={onClose} className="fixed inset-0 z-[60] w-full bg-surface-inverse/40" />
+            <section
+                ref={sheetRef}
+                tabIndex={-1}
+                role="dialog"
+                aria-modal="true"
+                aria-label={title}
+                className="fixed inset-x-0 bottom-0 z-[70] max-h-[78vh] overflow-auto rounded-t-overlay bg-surface-card px-3 pb-4 pt-2 shadow-overlay outline-none"
+            >
+                <div aria-hidden="true" className="mx-auto mb-2 mt-0.5 h-1 w-10 rounded-pill bg-line-subtle" />
+                <h2 className="px-3 pb-1.5 pt-0.5 text-card-title text-content-primary">{title}</h2>
+                {children}
+            </section>
+        </>
+    );
+}
+
+function PhoneBar({
+    user,
+    activeRole,
+    workspace,
+    workLinks,
+    isAdminUser,
+    accountInitial,
+    imageUrl,
+    openMenu,
+    setOpenMenu,
+    isActive,
+    showTabs,
+    searchQuery,
+    setSearchQuery,
+    handleSearch,
+    switchRole,
+    logOut,
+}) {
+    const close = () => setOpenMenu('');
+    const sheetLinks = (links) => links.map(link => (
+        <Link key={link.to} to={link.to} onClick={close} className={menuItemClass(isActive(link.to))}>
+            <span>{link.label}</span>
+            {isActive(link.to) && <span className="text-caption">Open</span>}
+        </Link>
+    ));
+
+    return (
+        <>
+            <div className="flex h-14 items-center justify-between pl-3.5 pr-2">
+                <Link to="/" aria-label="Attica home" className={`inline-flex min-h-control items-center gap-inline rounded-control pr-1.5 text-section-title text-content-primary ${focusRing}`}>
+                    <img src={atticaTemple} alt="" className="h-[25px] w-[45px] object-contain" />
+                    <span>Attica</span>
+                </Link>
+                <div className="flex items-center">
+                    <button type="button" aria-label="Search" aria-haspopup="dialog" onClick={() => setOpenMenu('sheet-search')} className={iconActionClass}>
+                        <Search aria-hidden="true" className="h-5 w-5" />
+                    </button>
+                    {user && <NotificationBell />}
+                    <button type="button" aria-label="Your account" aria-haspopup="dialog" onClick={() => setOpenMenu('sheet-account')} className={iconActionClass}>
+                        <AccountFace imageUrl={imageUrl} initial={accountInitial} />
+                    </button>
+                </div>
+            </div>
+
+            {showTabs && (
+                <div className="fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-5 border-t border-line-subtle bg-surface-card">
+                    <Link to="/" aria-current={isActive('/') ? 'page' : undefined} className={tabClass(isActive('/'))}>
+                        <Compass aria-hidden="true" className="h-[22px] w-[22px]" />
+                        Explore
+                    </Link>
+                    <Link to="/events" aria-current={isActive('/events') ? 'page' : undefined} className={tabClass(isActive('/events'))}>
+                        <CalendarDays aria-hidden="true" className="h-[22px] w-[22px]" />
+                        Events
+                    </Link>
+                    {workspace?.createRoute ? (
+                        <Link to={workspace.createRoute} aria-label={workspace.createLabel} className={`flex items-center justify-center ${focusRing}`}>
+                            <span className="flex h-[46px] w-[46px] items-center justify-center rounded-pill bg-action-primary text-content-inverse shadow-floating">
+                                <Plus aria-hidden="true" className="h-6 w-6" />
+                            </span>
+                        </Link>
+                    ) : <span />}
+                    {workLinks.length > 0 ? (
+                        <button type="button" aria-haspopup="dialog" onClick={() => setOpenMenu('sheet-work')} className={tabClass(workLinks.some(link => isActive(link.to)))}>
+                            <BriefcaseBusiness aria-hidden="true" className="h-[22px] w-[22px]" />
+                            My work
+                        </button>
+                    ) : <span />}
+                    <button type="button" aria-haspopup="dialog" onClick={() => setOpenMenu('sheet-more')} className={tabClass(MORE_LINKS.some(link => isActive(link.to)))}>
+                        <Menu aria-hidden="true" className="h-[22px] w-[22px]" />
+                        More
+                    </button>
+                </div>
+            )}
+
+            {openMenu === 'sheet-work' && <Sheet title="My work" onClose={close}>{sheetLinks(workLinks)}</Sheet>}
+            {openMenu === 'sheet-more' && <Sheet title="More" onClose={close}>{sheetLinks(MORE_LINKS)}</Sheet>}
+            {openMenu === 'sheet-search' && (
+                <Sheet title="Search" onClose={close}>
+                    <form role="search" className="px-3 pb-2 pt-1" onSubmit={(event) => { handleSearch(event); close(); }}>
+                        <input
+                            autoFocus
+                            type="search"
+                            aria-label="Search artists and events"
+                            placeholder="Search artists, events"
+                            value={searchQuery}
+                            onChange={event => setSearchQuery(event.target.value)}
+                            className={`block min-h-control w-full rounded-control border border-line-control bg-surface-card px-control-x py-control-y text-body text-content-primary placeholder:text-content-muted ${focusRing}`}
+                        />
+                    </form>
+                </Sheet>
+            )}
+            {openMenu === 'sheet-account' && (
+                <Sheet title={activeRole ? `Signed in as ${getRoleLabel(activeRole)}` : 'Your account'} onClose={close}>
+                    {sheetLinks([{to: '/profile', label: 'Profile'}])}
+                    {user?.roles?.length > 1 && (
+                        <>
+                            <div className="m-1.5 h-px bg-line-subtle" />
+                            <p className="px-3 pb-1 pt-2 text-caption text-content-muted">Switch role</p>
+                            {user.roles.map(role => (
+                                <button key={role} type="button" aria-pressed={role === activeRole} onClick={() => switchRole(role)} className={menuItemClass(role === activeRole)}>
+                                    <span>{getRoleLabel(role) || role}</span>
+                                    {role === activeRole && <span className="text-caption">Active</span>}
+                                </button>
+                            ))}
+                        </>
+                    )}
+                    <div className="m-1.5 h-px bg-line-subtle" />
+                    {isAdminUser && sheetLinks([{to: '/scheduling/ops', label: 'Scheduling Ops'}])}
+                    <button type="button" onClick={logOut} className={menuItemClass(false)}>Log out</button>
+                </Sheet>
+            )}
+        </>
+    );
+}
 
 const Navbar = ({userProfileImageUrl, onLogout}) => {
-    const normalizeProfileImage = (url) => {
-        if (!url || typeof url !== 'string') return '';
-        if (url.startsWith('blob:') || url.startsWith('data:') || url.startsWith('http://') || url.startsWith('https://')) {
-            return url;
-        }
-        if (url.startsWith('/')) return url;
-        return `/media/${url.replace(/^\/+/, '')}`;
-    };
-
     const {user, currentRole, setCurrentRole} = useAuth();
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [isArtistsMenuOpen, setIsArtistsMenuOpen] = useState(false);
+    const [openMenu, setOpenMenu] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
-    const menuRef = useRef(null);
-    const artistsMenuRef = useRef(null);
-    const artistsMenuCloseTimerRef = useRef(null);
+    const rootRef = useRef(null);
     const searchInputRef = useRef(null);
     const location = useLocation();
     const navigate = useNavigate();
+    const isDesktop = useIsDesktop();
+    // The wizard pins its own Next button to the bottom of the screen.
+    const showTabs = !isDesktop && !/^\/(createEvent|listing)(\/|$)/.test(location.pathname);
 
-    const roleToLabel = (role) => {
-        if (!role) return '';
-        return role
-            .toLowerCase()
-            .split('_')
-            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-            .join(' ');
-    };
     const activeRole = getActiveRole(user, currentRole);
-    const myWorkspaceLabel = getRoleWorkspace(activeRole)?.myLabel || 'My Events';
+    const workspace = activeRole ? getRoleWorkspace(activeRole) : null;
+    const workLinks = activeRole ? getWorkLinks(activeRole) : [];
     const isAdminUser = Boolean(user?.is_staff || user?.is_superuser || user?.roles?.includes('ADMIN'));
-    const PROVIDER_ROLES = ['ARTIST', 'SERVICE_PROVIDER', 'VENUE_MANAGER', 'VENDOR', 'VENUE'];
-    const isProvider = PROVIDER_ROLES.includes(activeRole);
+    const accountInitial = (user?.first_name || user?.username || '?').charAt(0).toUpperCase();
 
     const isActive = (path) => {
-        if (path === '/') {
-            return location.pathname === '/';
-        }
+        if (path === '/') return location.pathname === '/';
         return location.pathname === path || location.pathname.startsWith(`${path}/`);
     };
+    const toggleMenu = (name) => setOpenMenu(current => (current === name ? '' : name));
 
     useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (menuRef.current && !menuRef.current.contains(event.target)) {
-                setIsMenuOpen(false);
-            }
-            if (artistsMenuRef.current && !artistsMenuRef.current.contains(event.target)) {
-                setIsArtistsMenuOpen(false);
-            }
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
-
-    useEffect(() => {
-        return () => {
-            if (artistsMenuCloseTimerRef.current) {
-                clearTimeout(artistsMenuCloseTimerRef.current);
-            }
-        };
-    }, []);
-
-    useEffect(() => {
-        setIsArtistsMenuOpen(false);
-        setIsMenuOpen(false);
+        setOpenMenu('');
     }, [location.pathname]);
 
     useEffect(() => {
-        const handleKey = (e) => {
-            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-                e.preventDefault();
+        document.body.classList.toggle('has-phone-tabs', showTabs);
+        return () => document.body.classList.remove('has-phone-tabs');
+    }, [showTabs]);
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (rootRef.current && !rootRef.current.contains(event.target)) setOpenMenu('');
+        };
+        const handleKey = (event) => {
+            if (event.key === 'Escape') setOpenMenu('');
+            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+                event.preventDefault();
                 searchInputRef.current?.focus();
             }
         };
+        document.addEventListener('mousedown', handleClickOutside);
         document.addEventListener('keydown', handleKey);
-        return () => document.removeEventListener('keydown', handleKey);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('keydown', handleKey);
+        };
     }, []);
 
-    const handleSearch = (e) => {
-        e.preventDefault();
-        const q = searchQuery.trim();
-        if (q) navigate(`/search?q=${encodeURIComponent(q)}`);
+    const handleSearch = (event) => {
+        event.preventDefault();
+        const query = searchQuery.trim();
+        if (query) navigate(`/search?q=${encodeURIComponent(query)}`);
     };
 
-    const navLinks = [
-        { to: '/', label: 'Explore' },
-        { to: '/events', label: 'Events' },
-        { to: '/services', label: 'Services' },
-    ];
-
-    const isArtistsOrTours = isActive('/artists') || isActive('/tours');
-
-    const openArtistsMenu = () => {
-        if (artistsMenuCloseTimerRef.current) {
-            clearTimeout(artistsMenuCloseTimerRef.current);
-            artistsMenuCloseTimerRef.current = null;
-        }
-        setIsArtistsMenuOpen(true);
+    const switchRole = (role) => {
+        setCurrentRole(role);
+        setOpenMenu('');
     };
 
-    const closeArtistsMenuWithDelay = () => {
-        if (artistsMenuCloseTimerRef.current) {
-            clearTimeout(artistsMenuCloseTimerRef.current);
-        }
-        artistsMenuCloseTimerRef.current = setTimeout(() => {
-            setIsArtistsMenuOpen(false);
-        }, 180);
+    const logOut = () => {
+        setOpenMenu('');
+        onLogout?.();
     };
 
     return (
-        <nav className="navbar-atmosphere border-b border-slate-200/80 sticky top-0 z-50">
-            <div className="navbar-bg-layer navbar-bg-layer--base" />
-            <div className="navbar-bg-layer navbar-bg-layer--mesh" />
-            <div className="navbar-orb navbar-orb--one" />
-            <div className="navbar-orb navbar-orb--two" />
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 relative">
-                <div className="flex items-center justify-between h-28 md:h-32">
+        <nav ref={rootRef} aria-label="Main" className="navbar-atmosphere design-root top-0 z-50 border-b border-line-subtle bg-surface-card">
+            {isDesktop ? (
+            <div className="flex h-16 items-center gap-5 px-page max-[1120px]:gap-2.5 max-[900px]:px-3">
+                <Link to="/" aria-label="Attica home" className={`inline-flex min-h-control shrink-0 items-center gap-inline rounded-control pr-1.5 text-section-title text-content-primary ${focusRing}`}>
+                    <img src={atticaTemple} alt="" className="h-[25px] w-[45px] object-contain" />
+                    <span>Attica</span>
+                </Link>
 
-                    {/* Logo and Nav Links */}
-                    <div className="flex items-center gap-10">
-                        <Link to="/" className="flex items-center flex-shrink-0 rounded-2xl px-2 py-1 bg-white/60 backdrop-blur-sm ring-1 ring-white/80">
-                            <img src={atticaLogo} alt="Attica" className="h-20 md:h-24 w-auto drop-shadow-[0_8px_18px_rgba(15,23,42,0.35)] saturate-125 contrast-110" />
+                <div className="flex shrink-0 items-center gap-0.5">
+                    {MAIN_LINKS.map(link => (
+                        <Link key={link.to} to={link.to} aria-current={isActive(link.to) ? 'page' : undefined} className={navLinkClass(isActive(link.to))}>
+                            {link.label}
                         </Link>
+                    ))}
+                    <Dropdown
+                        label="Artists"
+                        isOn={ARTIST_LINKS.some(link => isActive(link.to))}
+                        isOpen={openMenu === 'artists'}
+                        onToggle={() => toggleMenu('artists')}
+                    >
+                        {ARTIST_LINKS.map(link => (
+                            <Link key={link.to} to={link.to} role="menuitem" className={menuItemClass(isActive(link.to))}>
+                                {link.label}
+                            </Link>
+                        ))}
+                    </Dropdown>
+                </div>
 
-                        <div className="hidden md:flex items-center gap-2">
-                            {navLinks.map(link => (
-                                <Link
-                                    key={link.to}
-                                    to={link.to}
-                                    className={`px-4 py-2.5 rounded-xl text-[1.06rem] font-semibold transition-all duration-200 ${
-                                        isActive(link.to)
-                                            ? 'text-slate-900 bg-white/80 shadow-sm'
-                                            : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
-                                    }`}
-                                >
+                <form
+                    role="search"
+                    onSubmit={handleSearch}
+                    className="ml-auto flex h-10 min-w-0 max-w-[340px] flex-[1_1_200px] items-center gap-inline rounded-pill border border-line-subtle bg-surface-page pl-3 pr-2.5 text-content-muted transition-colors duration-state ease-standard focus-within:border-line-control focus-within:bg-surface-card"
+                >
+                    <Search aria-hidden="true" className="h-4 w-4 shrink-0" />
+                    <input
+                        ref={searchInputRef}
+                        type="search"
+                        aria-label="Search artists and events"
+                        placeholder="Search artists, events"
+                        value={searchQuery}
+                        onChange={event => setSearchQuery(event.target.value)}
+                        className="min-w-0 flex-1 border-0 bg-transparent text-body text-content-primary outline-none placeholder:text-content-muted"
+                    />
+                    <kbd className="hidden rounded border border-line-subtle bg-surface-card px-1.5 text-caption text-content-muted min-[1121px]:inline">⌘K</kbd>
+                </form>
+
+                <div className="flex shrink-0 items-center gap-1.5">
+                    {workLinks.length > 0 && (
+                        <Dropdown
+                            label="My work"
+                            alignRight
+                            isOn={workLinks.some(link => isActive(link.to))}
+                            isOpen={openMenu === 'work'}
+                            onToggle={() => toggleMenu('work')}
+                        >
+                            {workLinks.map(link => (
+                                <Link key={link.to} to={link.to} role="menuitem" className={menuItemClass(isActive(link.to))}>
                                     {link.label}
                                 </Link>
                             ))}
+                        </Dropdown>
+                    )}
 
-                            <div
-                                className="relative"
-                                ref={artistsMenuRef}
-                                onMouseEnter={openArtistsMenu}
-                                onMouseLeave={closeArtistsMenuWithDelay}
-                            >
-                                <button
-                                    type="button"
-                                    onFocus={openArtistsMenu}
-                                    className={`px-4 py-2.5 rounded-xl text-[1.06rem] font-semibold transition-all duration-200 inline-flex items-center gap-2 ${
-                                        isArtistsOrTours
-                                            ? 'text-slate-900 bg-white/80 shadow-sm'
-                                            : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
-                                    }`}
-                                    aria-haspopup="menu"
-                                    aria-expanded={isArtistsMenuOpen}
-                                >
-                                    Artists
-                                    <span className={`text-xs transition-transform ${isArtistsMenuOpen ? 'rotate-180' : ''}`}>▾</span>
-                                </button>
-                                <div
-                                    onMouseEnter={openArtistsMenu}
-                                    onMouseLeave={closeArtistsMenuWithDelay}
-                                    className={`absolute left-0 top-full mt-2 w-52 rounded-2xl border border-slate-200/80 bg-white/95 backdrop-blur-md shadow-xl transition-all duration-200 ${
-                                        isArtistsMenuOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-1 pointer-events-none'
-                                    }`}
-                                >
-                                    <Link
-                                        to="/artists"
-                                        className={`block px-4 py-3 text-base font-semibold rounded-t-2xl transition-colors ${
-                                            isActive('/artists') ? 'text-slate-900 bg-slate-100/80' : 'text-slate-700 hover:bg-slate-100/70'
-                                        }`}
-                                    >
-                                        Browse Artists
-                                    </Link>
-                                    <Link
-                                        to="/tours"
-                                        className={`block px-4 py-3 text-base font-semibold rounded-b-2xl transition-colors ${
-                                            isActive('/tours') ? 'text-slate-900 bg-slate-100/80' : 'text-slate-700 hover:bg-slate-100/70'
-                                        }`}
-                                    >
-                                        Tours
-                                    </Link>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Search bar */}
-                    <form onSubmit={handleSearch} className="hidden md:flex items-center">
-                        <div className="relative">
-                            <HiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
-                            <input
-                                ref={searchInputRef}
-                                type="search"
-                                value={searchQuery}
-                                onChange={e => setSearchQuery(e.target.value)}
-                                placeholder="Search artists, events… ⌘K"
-                                className="pl-9 pr-4 py-2 rounded-xl border border-slate-200 bg-white/80 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent w-64"
-                            />
-                        </div>
-                    </form>
-
-                    {/* Right Actions */}
-                    <div className="flex items-center gap-3">
-                        {/* Role badge */}
-                        {user && activeRole && (
-                            <span
-                                className="hidden lg:inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600"
-                                title={`Logged in as ${roleToLabel(activeRole)}`}
-                            >
-                                {roleToLabel(activeRole)}
-                            </span>
-                        )}
-
-                        {/* Role switcher */}
-                        {user && user.roles?.length > 1 && (
-                            <select
-                                className="hidden sm:block text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white/90 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent text-slate-600"
-                                value={activeRole}
-                                onChange={e => setCurrentRole(e.target.value)}
-                            >
-                                {user.roles.map(r => (
-                                    <option key={r} value={r}>
-                                        {roleToLabel(r)}
-                                    </option>
-                                ))}
-                            </select>
-                        )}
-
-                        {/* Notifications */}
-                        {user && <NotificationBell />}
-
-                        {user && isProvider && (
-                            <Link
-                                to="/provider-dashboard"
-                                className={`hidden sm:inline-flex items-center rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors ${
-                                    isActive('/provider-dashboard')
-                                        ? 'border-pink-400 bg-pink-50 text-pink-700'
-                                        : 'border-slate-300 bg-white/90 text-slate-700 hover:bg-white'
-                                }`}
-                            >
-                                My Dashboard
-                            </Link>
-                        )}
-                        {user && !isProvider && activeRole === 'EVENT_ORGANIZER' && (
-                            <Link
-                                to="/dashboard/organizer"
-                                className={`hidden sm:inline-flex items-center rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors ${
-                                    isActive('/dashboard/organizer')
-                                        ? 'border-pink-400 bg-pink-50 text-pink-700'
-                                        : 'border-slate-300 bg-white/90 text-slate-700 hover:bg-white'
-                                }`}
-                            >
-                                My Bookings
-                            </Link>
-                        )}
-                        {user && isAdminUser && (
-                            <Link
-                                to="/scheduling/ops"
-                                className="hidden sm:inline-flex items-center rounded-lg border border-slate-300 bg-white/90 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-white transition-colors"
-                            >
-                                Scheduling Ops
-                            </Link>
-                        )}
-
-                        {/* Profile avatar */}
+                    {workspace?.createRoute && (
                         <Link
-                            to="/profile"
-                            className="w-10 h-10 rounded-full overflow-hidden ring-2 ring-offset-1 ring-slate-200 hover:ring-slate-400 transition-all flex-shrink-0"
+                            to={workspace.createRoute}
+                            className={`inline-flex min-h-10 items-center gap-1 whitespace-nowrap rounded-pill bg-action-primary py-1.5 pl-3 pr-4 text-label text-content-inverse transition-colors duration-state ease-standard hover:bg-action-primary-hover ${focusRing}`}
                         >
-                            <img
-                                src={normalizeProfileImage(userProfileImageUrl) || 'https://placehold.co/36x36/F3F4F6/9CA3AF?text=U'}
-                                alt="Profile"
-                                className="w-full h-full object-cover"
-                                onError={(e) => {
-                                    e.currentTarget.onerror = null;
-                                    e.currentTarget.src = 'https://placehold.co/36x36/F3F4F6/9CA3AF?text=U';
-                                }}
-                            />
+                            <Plus aria-hidden="true" className="h-4 w-4" />
+                            {workspace.createLabel}
                         </Link>
+                    )}
 
-                        {/* Auth action */}
-                        {user ? (
-                            <button
-                                onClick={onLogout}
-                                className="hidden sm:inline-flex text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors"
-                            >
-                                Log out
-                            </button>
-                        ) : (
-                            <Link
-                                to="/login"
-                                className="text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors"
-                            >
-                                Log in
-                            </Link>
-                        )}
+                    {user && <NotificationBell />}
 
-                        {/* Hamburger menu */}
-                        <div className="relative" ref={menuRef}>
-                            <button
-                                onClick={() => setIsMenuOpen(prev => !prev)}
-                                className="p-2.5 rounded-xl hover:bg-white/80 text-slate-500 hover:text-slate-900 transition-all"
-                                aria-label="Open menu"
-                            >
-                                <HiOutlineMenu className="h-6 w-6"/>
-                            </button>
-                            {isMenuOpen && (
-                                <div className="absolute right-0 mt-2 w-56 bg-white/95 rounded-xl shadow-lg border border-slate-100 py-1.5 z-50 backdrop-blur-md">
-                                    {/* Mobile search */}
-                                    <div className="md:hidden px-3 pt-2 pb-2">
-                                        <form onSubmit={(e) => { handleSearch(e); setIsMenuOpen(false); }} className="flex gap-2">
-                                            <input
-                                                type="search"
-                                                value={searchQuery}
-                                                onChange={e => setSearchQuery(e.target.value)}
-                                                placeholder="Search…"
-                                                className="flex-1 pl-3 pr-2 py-2 rounded-lg border border-slate-200 bg-white text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900"
-                                            />
-                                            <button type="submit" className="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold">
-                                                Go
-                                            </button>
-                                        </form>
-                                    </div>
-
-                                    {/* Mobile nav links */}
-                                    <div className="md:hidden border-b border-gray-100 pb-1.5 mb-1.5">
-                                        {navLinks.map(link => (
-                                            <Link
-                                                key={link.to}
-                                                to={link.to}
-                                                className={`block px-4 py-2.5 text-sm font-medium transition-colors ${
-                                                    isActive(link.to) ? 'text-gray-900 bg-gray-50' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                                                }`}
-                                                onClick={() => setIsMenuOpen(false)}
-                                            >
-                                                {link.label}
-                                            </Link>
-                                        ))}
-                                        <Link
-                                            to="/artists"
-                                            className={`block px-4 py-2.5 text-sm font-medium transition-colors ${
-                                                isActive('/artists') ? 'text-gray-900 bg-gray-50' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                                            }`}
-                                            onClick={() => setIsMenuOpen(false)}
-                                        >
-                                            Artists
-                                        </Link>
-                                        <Link
-                                            to="/tours"
-                                            className={`block pl-7 pr-4 py-2.5 text-sm font-medium transition-colors ${
-                                                isActive('/tours') ? 'text-gray-900 bg-gray-50' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                                            }`}
-                                            onClick={() => setIsMenuOpen(false)}
-                                        >
-                                            Tours
-                                        </Link>
-                                    </div>
-                                    {user && (
-                                        <Link
-                                            to="/my-events"
-                                            className="block px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 font-medium transition-colors"
-                                            onClick={() => setIsMenuOpen(false)}
-                                        >
-                                            {myWorkspaceLabel}
-                                        </Link>
-                                    )}
-                                    {user && isProvider && (
-                                        <Link
-                                            to="/provider-dashboard"
-                                            className={`block px-4 py-2.5 text-sm font-medium transition-colors ${
-                                                isActive('/provider-dashboard')
-                                                    ? 'text-pink-700 bg-pink-50'
-                                                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                                            }`}
-                                            onClick={() => setIsMenuOpen(false)}
-                                        >
-                                            My Dashboard
-                                        </Link>
-                                    )}
-                                    {user && isProvider && (
-                                        <Link
-                                            to="/provider-availability"
-                                            className={`block px-4 py-2.5 text-sm font-medium transition-colors ${
-                                                isActive('/provider-availability')
-                                                    ? 'text-pink-700 bg-pink-50'
-                                                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                                            }`}
-                                            onClick={() => setIsMenuOpen(false)}
-                                        >
-                                            Availability
-                                        </Link>
-                                    )}
-                                    {user && !isProvider && activeRole === 'EVENT_ORGANIZER' && (
-                                        <Link
-                                            to="/dashboard/organizer"
-                                            className={`block px-4 py-2.5 text-sm font-medium transition-colors ${
-                                                isActive('/dashboard/organizer')
-                                                    ? 'text-pink-700 bg-pink-50'
-                                                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                                            }`}
-                                            onClick={() => setIsMenuOpen(false)}
-                                        >
-                                            My Bookings
-                                        </Link>
-                                    )}
-                                    {user && (
-                                        <Link
-                                            to="/scheduling"
-                                            className={`block px-4 py-2.5 text-sm font-medium transition-colors ${
-                                                isActive('/scheduling')
-                                                    ? 'text-pink-700 bg-pink-50'
-                                                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                                            }`}
-                                            onClick={() => setIsMenuOpen(false)}
-                                        >
-                                            Calendar
-                                        </Link>
-                                    )}
-                                    {user && isAdminUser && (
-                                        <Link
-                                            to="/scheduling/ops"
-                                            className="block px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 font-medium transition-colors"
-                                            onClick={() => setIsMenuOpen(false)}
-                                        >
-                                            Scheduling Ops
-                                        </Link>
-                                    )}
-                                    <Link
-                                        to="/profile"
-                                        className="block px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 font-medium transition-colors"
-                                        onClick={() => setIsMenuOpen(false)}
-                                    >
-                                        Profile
-                                    </Link>
-                                    <div className="border-t border-gray-100 mt-1.5 pt-1.5">
-                                        {user ? (
+                    <div className="relative">
+                        <button
+                            type="button"
+                            aria-label="Your account"
+                            aria-haspopup="menu"
+                            aria-expanded={openMenu === 'account'}
+                            onClick={() => toggleMenu('account')}
+                            className={`inline-flex h-control w-control items-center justify-center rounded-pill transition-colors duration-state ease-standard hover:bg-surface-muted ${focusRing}`}
+                        >
+                            <AccountFace imageUrl={userProfileImageUrl} initial={accountInitial} />
+                        </button>
+                        {openMenu === 'account' && (
+                            <div role="menu" className="absolute right-0 top-full z-40 mt-2 min-w-64 rounded-card border border-line-subtle bg-surface-card p-1.5 shadow-floating">
+                                {activeRole && <p className="px-3 pb-1 pt-2 text-caption text-content-muted">Signed in as {getRoleLabel(activeRole)}</p>}
+                                <Link to="/profile" role="menuitem" className={menuItemClass(isActive('/profile'))}>Profile</Link>
+                                {user?.roles?.length > 1 && (
+                                    <>
+                                        <div className="m-1.5 h-px bg-line-subtle" />
+                                        <p className="px-3 pb-1 pt-2 text-caption text-content-muted">Switch role</p>
+                                        {user.roles.map(role => (
                                             <button
-                                                onClick={() => {
-                                                    onLogout?.();
-                                                    setIsMenuOpen(false);
-                                                }}
-                                                className="w-full text-left px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 font-medium transition-colors"
+                                                key={role}
+                                                type="button"
+                                                role="menuitemradio"
+                                                aria-checked={role === activeRole}
+                                                onClick={() => switchRole(role)}
+                                                className={menuItemClass(role === activeRole)}
                                             >
-                                                Log out
+                                                <span>{getRoleLabel(role) || role}</span>
+                                                {role === activeRole && <span className="text-caption">Active</span>}
                                             </button>
-                                        ) : (
-                                            <Link
-                                                to="/login"
-                                                className="block px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-50 hover:text-gray-900 font-medium transition-colors"
-                                                onClick={() => setIsMenuOpen(false)}
-                                            >
-                                                Log in
-                                            </Link>
-                                        )}
-                                    </div>
-                                </div>
-                            )}
-                        </div>
+                                        ))}
+                                    </>
+                                )}
+                                <div className="m-1.5 h-px bg-line-subtle" />
+                                {isAdminUser && (
+                                    <Link to="/scheduling/ops" role="menuitem" className={menuItemClass(isActive('/scheduling/ops'))}>
+                                        Scheduling Ops
+                                    </Link>
+                                )}
+                                <button type="button" role="menuitem" onClick={logOut} className={menuItemClass(false)}>
+                                    Log out
+                                </button>
+                            </div>
+                        )}
                     </div>
-
                 </div>
             </div>
+            ) : (
+                <PhoneBar
+                    user={user}
+                    activeRole={activeRole}
+                    workspace={workspace}
+                    workLinks={workLinks}
+                    isAdminUser={isAdminUser}
+                    accountInitial={accountInitial}
+                    imageUrl={userProfileImageUrl}
+                    openMenu={openMenu}
+                    setOpenMenu={setOpenMenu}
+                    isActive={isActive}
+                    showTabs={showTabs}
+                    searchQuery={searchQuery}
+                    setSearchQuery={setSearchQuery}
+                    handleSearch={handleSearch}
+                    switchRole={switchRole}
+                    logOut={logOut}
+                />
+            )}
         </nav>
     );
-}
+};
+
 export default Navbar;

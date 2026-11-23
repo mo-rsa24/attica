@@ -1,8 +1,8 @@
 export const ROLE_WORKSPACE_CONFIG = {
     EVENT_ORGANIZER: {
         myLabel: 'My Events',
-        createLabel: 'Add Event',
-        createRoute: '/createEvent',
+        createLabel: 'Create event',
+        createRoute: '/events/new',
     },
     ARTIST: {
         myLabel: 'My Bookings',
@@ -19,11 +19,16 @@ export const ROLE_WORKSPACE_CONFIG = {
         createLabel: 'Provide new venue',
         createRoute: '/create/venue',
     },
+    TICKET_BUYER: {
+        myLabel: 'My Tickets',
+        createLabel: '',
+        createRoute: '',
+    },
     // Legacy aliases (for older seeded role names)
     ORGANIZER: {
         myLabel: 'My Events',
-        createLabel: 'Add Event',
-        createRoute: '/createEvent',
+        createLabel: 'Create event',
+        createRoute: '/events/new',
     },
     VENDOR: {
         myLabel: 'My Offering',
@@ -37,6 +42,20 @@ export const ROLE_WORKSPACE_CONFIG = {
     },
 };
 
+const ROLE_LABELS = {
+    EVENT_ORGANIZER: 'Organizer',
+    ORGANIZER: 'Organizer',
+    ARTIST: 'Artist',
+    SERVICE_PROVIDER: 'Service provider',
+    VENDOR: 'Service provider',
+    VENUE_MANAGER: 'Venue manager',
+    VENUE: 'Venue manager',
+    TICKET_BUYER: 'Ticket buyer',
+    ADMIN: 'Admin',
+};
+
+const CALENDAR_LINK = { to: '/scheduling', label: 'Calendar' };
+
 export function getActiveRole(user, currentRole) {
     if (!user?.roles?.length) return '';
     if (currentRole && user.roles.includes(currentRole)) return currentRole;
@@ -45,4 +64,26 @@ export function getActiveRole(user, currentRole) {
 
 export function getRoleWorkspace(role) {
     return ROLE_WORKSPACE_CONFIG[role] || ROLE_WORKSPACE_CONFIG.EVENT_ORGANIZER;
+}
+
+export function getRoleLabel(role) {
+    return ROLE_LABELS[role] || '';
+}
+
+/** The links in the navigation's My work menu for one role. */
+export function getWorkLinks(role) {
+    if (!ROLE_WORKSPACE_CONFIG[role]) return [];
+    if (role === 'TICKET_BUYER') {
+        return [{ to: '/dashboard/tickets', label: 'My Tickets' }, CALENDAR_LINK];
+    }
+    const mine = { to: '/my-events', label: ROLE_WORKSPACE_CONFIG[role].myLabel };
+    if (role === 'EVENT_ORGANIZER' || role === 'ORGANIZER') {
+        return [mine, { to: '/dashboard/organizer', label: 'My Bookings' }, CALENDAR_LINK];
+    }
+    return [
+        mine,
+        { to: '/provider-dashboard', label: 'My Dashboard' },
+        { to: '/provider-availability', label: 'Availability' },
+        CALENDAR_LINK,
+    ];
 }

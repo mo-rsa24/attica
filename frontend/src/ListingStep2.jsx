@@ -1,3 +1,4 @@
+import atticaTemple from './assets/attica-temple.png';
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -47,7 +48,7 @@ export default function ListingStep2() {
                  <div className="max-w-screen-2xl mx-auto px-6">
                     <div className="flex items-center justify-between h-20">
                          <a href="/">
-                            <div className="h-8 w-8 text-pink-600 flex items-center justify-center font-bold text-2xl" style={{ color: '#FF5A5F' }}>A</div>
+                            <img src={atticaTemple} alt="Attica" className="h-[25px] w-[45px] object-contain" />
                         </a>
                         <div className="flex items-center space-x-2">
                              <button className="px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100 rounded-full">
@@ -60,8 +61,7 @@ export default function ListingStep2() {
                     </div>
                     <div className="w-full bg-gray-200 h-1">
                         <motion.div
-                            className="bg-pink-600 h-1"
-                            style={{ background: '#FF5A5F' }}
+                            className="bg-action-primary h-1"
                             initial={{ width: '10%' }}
                             animate={{ width: '20%' }}
                             transition={{ duration: 1, ease: 'easeInOut' }}

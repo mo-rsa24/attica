@@ -9,6 +9,8 @@ export function AuthProvider({ children }) {
     });
     const [user, setUser] = useState(null);
     const [currentRole, setCurrentRole] = useState(() => localStorage.getItem('currentRole') || null);
+    const [justRegistered, setJustRegistered] = useState(false);
+    const clearJustRegistered = useCallback(() => setJustRegistered(false), []);
     const refreshing = useRef(false); // Prevent multiple refresh calls
 
     useEffect(() => {
@@ -118,13 +120,19 @@ export function AuthProvider({ children }) {
     };
 
     const register = async (username, email, password, roles) => {
-        const res = await fetch('/api/accounts/register/', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username, email, password, roles })
-        });
+        let res;
+        try {
+            res = await fetch('/api/accounts/register/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, email, password, roles })
+            });
+        } catch {
+            return { ok: false, errors: { form: 'Could not reach Attica. Check your connection and try again.' } };
+        }
         if (res.ok) {
             const data = await res.json();
+            setJustRegistered(true);
             setTokens({ access: data.access, refresh: data.refresh });
             if (data.user) {
                 setUser(data.user);
@@ -132,13 +140,15 @@ export function AuthProvider({ children }) {
                     setCurrentRole(data.user.roles[0]);
                 }
             }
-            return true;
+            return { ok: true, errors: {} };
         }
-        return false;
+        const body = await res.json().catch(() => null);
+        return { ok: false, errors: body && typeof body === 'object' ? body : {} };
     };
 
     const logout = () => {
         console.warn('Logging out user.');
+        setJustRegistered(false);
         setTokens(null);
         setUser(null);
         setCurrentRole(null);
@@ -153,7 +163,9 @@ export function AuthProvider({ children }) {
         currentRole,
         setCurrentRole,
         setTokens,
-        setUser
+        setUser,
+        justRegistered,
+        clearJustRegistered
     };
 
     return (

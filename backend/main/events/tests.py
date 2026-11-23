@@ -6,6 +6,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 from .models import EventDraft, Event, EventDraftAsset
+from .publishable import publishable_steps
 
 
 User = get_user_model()
@@ -57,7 +58,7 @@ class EventDraftAPITests(APITestCase):
         self.assertEqual(draft.current_step, "tickets")
 
     def test_publish_sets_status_and_timestamp(self):
-        draft = EventDraft.objects.create(organizer=self.organizer, current_step="details")
+        draft = EventDraft.objects.create(organizer=self.organizer, current_step="details", data={"steps": publishable_steps()})
         self.client.force_authenticate(user=self.organizer)
 
         response = self.client.post(f"/api/events/event-drafts/{draft.id}/publish/")
@@ -143,12 +144,12 @@ class EventDraftAPITests(APITestCase):
             current_step="step8",
             data={
                 "steps": {
-                    "step1": {
-                        "name": "Launch Party",
-                        "date": str(timezone.now().date()),
-                        "guest_count": 120,
-                        "category": "Music",
-                    },
+                    **publishable_steps(
+                        name="Launch Party",
+                        date=str(timezone.now().date()),
+                        guest_count=120,
+                        category="Music",
+                    ),
                     "step5": {
                         "base_price": "250.00",
                         "currency": "ZAR",
@@ -244,11 +245,22 @@ class EventDraftAPITests(APITestCase):
         draft = EventDraft.objects.create(organizer=self.organizer, current_step="details")
         self.client.force_authenticate(user=self.other_user)
 
+        # 404 matches a draft that does not exist, so the API never confirms another organizer's draft.
+        response = self.client.get(f"/api/events/event-drafts/{draft.id}/")
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
         response = self.client.patch(f"/api/events/event-drafts/{draft.id}/", {"current_step": "tickets"})
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
         response = self.client.post(f"/api/events/event-drafts/{draft.id}/publish/")
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+        response = self.client.delete(f"/api/events/event-drafts/{draft.id}/")
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+        draft.refresh_from_db()
+        self.assertEqual(draft.current_step, "details")
+        self.assertEqual(draft.status, EventDraft.Status.DRAFT)
 
 class MyEventsAPITests(APITestCase):
     def setUp(self):

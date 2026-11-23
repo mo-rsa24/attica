@@ -23,6 +23,7 @@ import VenueManagerDashboard from "./VenueManagerDashboard.jsx";
 import TicketBuyerDashboard from "./TicketBuyerDashboard.jsx";
 import EventOrganizerDashboard from "./EventOrganizerDashboard.jsx";
 import CreateEventPage from "./CreateEventPage.jsx";
+import CreateEventWorkspace from "./pages/CreateEventWorkspace.jsx";
 import Events from "./Events.jsx";
 import DirectMessagePage from "./pages/DirectMessagePage.jsx";
 import ListingStep1 from "./ListingStep1.jsx";
@@ -62,7 +63,7 @@ import OnboardingPage from "./OnboardingPage.jsx";
 
 function App() {
     const theme = createTheme()
-    const {user, logout, tokens} = useAuth();
+    const {user, logout, tokens, justRegistered} = useAuth();
     const profileImageUrl = user?.profile_picture;
     const location = useLocation();
     const isAuthenticated = Boolean(tokens);
@@ -75,7 +76,7 @@ function App() {
     );
 
     const guestOnly = (element) => (
-        isAuthenticated ? <Navigate to="/" replace/> : element
+        isAuthenticated ? <Navigate to={justRegistered ? "/onboarding" : "/"} replace/> : element
     );
 
     return (
@@ -98,6 +99,7 @@ function App() {
                     <Route path="/artists/:id" element={requireAuth(<ArtistProfilePage/>)} />
                     <Route path="/artists/:id/book" element={requireAuth(<BookArtistPage/>)} />
                     <Route path="/locations/:id" element={requireAuth(<LocationDetailPage/>)} />
+                    <Route path="/events/new" element={requireAuth(<CreateEventWorkspace/>)} />
                     <Route path="/events/:id" element={requireAuth(<EventListingPage/>)} />
                     <Route path="/vendor/:username" element={requireAuth(<VendorProfile/>)} />
                     <Route path="/profile" element={requireAuth(<ProfileRedirect/>)} />
@@ -138,6 +140,7 @@ function App() {
                     <Route path="/me" element={requireAuth(<Profile/>)} />
                     <Route path="/services/:id/request" element={requireAuth(<RequestToBook/>)} />
                     <Route path="/bookings/:id" element={requireAuth(<BookingRequestPage/>)} />
+                    <Route path="/booking-request/:id" element={requireAuth(<BookingRequestPage schedulingOnly/>)} />
                     <Route path="/booking-detail/:id" element={requireAuth(<BookingDetailPage/>)} />
                     <Route path="/provider-dashboard" element={requireAuth(<ProviderDashboard/>)} />
                     <Route path="/provider-availability" element={requireAuth(<ProviderAvailabilityPage/>)} />

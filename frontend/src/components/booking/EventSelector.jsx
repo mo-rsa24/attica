@@ -18,7 +18,7 @@ export default function EventSelector({ open, onClose, onSelect, providerName })
       setError(null);
       try {
         // Fetch user's events (drafts and published)
-        const response = await fetch('/api/events/my/', {
+        const response = await fetch('/api/events/my-events/', {
           headers: {
             Authorization: `Bearer ${tokens?.access}`,
           },

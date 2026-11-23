@@ -1,285 +1,158 @@
 import { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { Building2, CalendarDays, Check, Palette, Ticket, Wrench } from 'lucide-react';
 import { useAuth } from './AuthContext';
-import atticaLogo from './assets/attica2.png';
-import { AnimatePresence, motion } from 'framer-motion';
+import AuthShell from './components/auth/AuthShell';
+import { Button, Field } from './components/ui';
+import { focusRing } from './components/ui/classes';
+import { FailureNotice } from './components/ui/StateContent';
 
 const roleOptions = [
-  { value: 'EVENT_ORGANIZER', label: 'Event Organizer', icon: '🎪', description: 'Plan and manage events' },
-  { value: 'ARTIST', label: 'Artist', icon: '🎨', description: 'Showcase your talent' },
-  { value: 'SERVICE_PROVIDER', label: 'Service Provider', icon: '🛠', description: 'Offer your services' },
-  { value: 'VENUE_MANAGER', label: 'Venue Manager', icon: '🏛', description: 'List your venues' },
-  { value: 'TICKET_BUYER', label: 'Ticket Buyer', icon: '🎫', description: 'Discover events' },
+  { value: 'EVENT_ORGANIZER', label: 'Event Organizer', Icon: CalendarDays, description: 'Plan and manage events' },
+  { value: 'ARTIST', label: 'Artist', Icon: Palette, description: 'Showcase your talent' },
+  { value: 'SERVICE_PROVIDER', label: 'Service Provider', Icon: Wrench, description: 'Offer your services' },
+  { value: 'VENUE_MANAGER', label: 'Venue Manager', Icon: Building2, description: 'List your venues' },
+  { value: 'TICKET_BUYER', label: 'Ticket Buyer', Icon: Ticket, description: 'Discover events' },
 ];
+
+const FIELD_NAMES = ['username', 'email', 'password', 'roles'];
+
+// The API sends a field's errors as a list, or as a map of list positions for `roles`.
+const firstMessage = (value) => {
+  if (typeof value === 'string') return value;
+  if (Array.isArray(value)) return firstMessage(value[0]);
+  if (value && typeof value === 'object') return firstMessage(Object.values(value)[0]);
+  return '';
+};
 
 export default function Register() {
   const { register } = useAuth()
-  const navigate = useNavigate()
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [roles, setRoles] = useState([])
   const [error, setError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState({})
+  const [submitting, setSubmitting] = useState(false)
+
+  const clearFieldError = (name) => setFieldErrors(previous => ({ ...previous, [name]: '' }))
+
+  const toggleRole = (value) => {
+    clearFieldError('roles')
+    setRoles(previous => (
+      previous.includes(value) ? previous.filter(role => role !== value) : [...previous, value]
+    ))
+  }
 
   const handleSubmit = async e => {
     e.preventDefault()
-    const ok = await register(username, email, password, roles)
-    if (ok) {
-      navigate('/')
-    } else {
-      setError('Registration failed. Please try again.')
+    setError('')
+    if (roles.length === 0) {
+      setFieldErrors({ roles: 'Choose at least one way to use Attica.' })
+      return
+    }
+    setFieldErrors({})
+    setSubmitting(true)
+    // On success the guest-only route in App.jsx sends the new account to onboarding.
+    const result = await register(username, email, password, roles)
+    setSubmitting(false)
+    if (result.ok) return
+
+    const messages = {}
+    FIELD_NAMES.forEach(name => {
+      const message = firstMessage(result.errors[name])
+      if (message) messages[name] = message
+    })
+    setFieldErrors(messages)
+    if (Object.keys(messages).length === 0) {
+      setError(firstMessage(result.errors.form) || 'Registration failed. Please try again.')
     }
   }
 
   return (
-    <motion.div
-      className="min-h-screen flex overflow-hidden"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.45, ease: 'easeOut' }}
+    <AuthShell
+      image="https://images.pexels.com/photos/2774556/pexels-photo-2774556.jpeg?auto=compress&cs=tinysrgb&w=1200"
+      imageAlt="Event celebration"
+      headline={<>Where every event<br />finds its perfect team.</>}
+      summary="Join a marketplace of organizers, artists, vendors, and venues, all connected through Attica."
+      title="Create your account"
+      switchPrompt="Already have an account?"
+      switchLabel="Log in"
+      switchTo="/login"
+      footer="By creating an account, you agree to Attica's Terms of Service and Privacy Policy."
     >
-      {/* Left pane: Image background */}
-      <motion.div
-        className="hidden lg:flex lg:w-[45%] relative overflow-hidden"
-        initial={{ x: -36, opacity: 0 }}
-        animate={{ x: 0, opacity: 1 }}
-        transition={{ duration: 0.55, ease: 'easeOut', delay: 0.12 }}
-      >
-        <img
-          src="https://images.pexels.com/photos/2774556/pexels-photo-2774556.jpeg?auto=compress&cs=tinysrgb&w=1200"
-          alt="Event celebration"
-          className="absolute inset-0 w-full h-full object-cover"
+      {error && <div className="mb-field"><FailureNotice message={error} /></div>}
+
+      <form onSubmit={handleSubmit} className="space-y-field">
+        <Field
+          id="username"
+          label="Username"
+          type="text"
+          autoComplete="username"
+          placeholder="Choose a username"
+          value={username}
+          error={fieldErrors.username || undefined}
+          onChange={e => { setUsername(e.target.value); clearFieldError('username') }}
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-gray-900/80 via-gray-900/60 to-pink-900/50" />
+        <Field
+          id="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={email}
+          error={fieldErrors.email || undefined}
+          onChange={e => { setEmail(e.target.value); clearFieldError('email') }}
+        />
+        <Field
+          id="password"
+          label="Password"
+          type="password"
+          autoComplete="new-password"
+          placeholder="Create a strong password"
+          value={password}
+          error={fieldErrors.password || undefined}
+          onChange={e => { setPassword(e.target.value); clearFieldError('password') }}
+        />
 
-        {/* Overlay content */}
-        <div className="relative z-10 flex flex-col justify-between p-12 w-full">
-          <Link to="/">
-            <img src={atticaLogo} alt="Attica" className="h-10 w-auto brightness-0 invert" />
-          </Link>
-
-          <motion.div
-            className="mb-16"
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.5, ease: 'easeOut', delay: 0.24 }}
-          >
-            <h2 className="text-4xl font-bold text-white leading-tight" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              Where every event<br />finds its perfect team.
-            </h2>
-            <p className="mt-4 text-lg text-gray-300 max-w-md">
-              Join a marketplace of organizers, artists, vendors, and venues — all connected through Attica.
-            </p>
-
-            {/* Testimonial card */}
-            <motion.div
-              className="mt-10 bg-white/10 backdrop-blur-md rounded-2xl p-6 max-w-sm border border-white/10"
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, ease: 'easeOut', delay: 0.34 }}
-            >
-              <p className="text-white/90 text-sm leading-relaxed italic">
-                "Attica made planning our corporate gala so effortless. We found amazing vendors and an incredible venue in just a few days."
-              </p>
-              <div className="mt-4 flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-pink-400/30 flex items-center justify-center text-sm font-bold text-white">
-                  TM
-                </div>
-                <div>
-                  <p className="text-white text-sm font-medium">Thandi M.</p>
-                  <p className="text-gray-400 text-xs">Event Organizer</p>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        </div>
-      </motion.div>
-
-      {/* Right pane: Form */}
-      <motion.div
-        className="w-full lg:w-[55%] flex items-center justify-center bg-white px-6 py-12"
-        initial={{ x: 36, opacity: 0 }}
-        animate={{ x: 0, opacity: 1 }}
-        transition={{ duration: 0.55, ease: 'easeOut', delay: 0.12 }}
-      >
-        <motion.div
-          className="w-full max-w-lg"
-          initial={{ y: 18, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.45, ease: 'easeOut', delay: 0.18 }}
-        >
-          {/* Mobile logo */}
-          <div className="lg:hidden mb-8">
-            <Link to="/">
-              <img src={atticaLogo} alt="Attica" className="h-10 w-auto" />
-            </Link>
+        <fieldset aria-describedby={fieldErrors.roles ? 'roles-error' : undefined}>
+          <legend className="mb-label text-label text-content-primary">I want to use Attica as a...</legend>
+          <div className="grid grid-cols-1 gap-inline sm:grid-cols-2">
+            {roleOptions.map((role) => {
+              const { value, label, Icon, description } = role;
+              const isSelected = roles.includes(value);
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => toggleRole(value)}
+                  className={`flex min-h-control items-center gap-inline rounded-control border px-control-x py-control-y text-left transition-colors duration-state ease-standard ${focusRing} ${
+                    isSelected
+                      ? 'border-action-primary bg-action-primary-subtle'
+                      : 'border-line-control bg-surface-card hover:bg-surface-muted'
+                  }`}
+                >
+                  <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-content-primary" />
+                  <span className="min-w-0">
+                    <span className="block text-label text-content-primary">{label}</span>
+                    <span className="block text-caption text-content-muted">{description}</span>
+                  </span>
+                  {isSelected && <Check aria-hidden="true" className="ml-auto h-5 w-5 shrink-0 text-action-primary" />}
+                </button>
+              );
+            })}
           </div>
-
-          <motion.div
-            className="mb-8"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: 'easeOut', delay: 0.22 }}
-          >
-            <h1 className="text-3xl font-bold text-gray-900" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              Create your account
-            </h1>
-            <p className="mt-2 text-gray-500">
-              Already have an account?{' '}
-              <Link to="/login" className="text-gray-900 font-semibold hover:underline">
-                Log in
-              </Link>
+          {fieldErrors.roles && (
+            <p id="roles-error" role="alert" className="mt-label text-caption text-status-danger-content">
+              {fieldErrors.roles}
             </p>
-          </motion.div>
+          )}
+        </fieldset>
 
-          <AnimatePresence>
-            {error && (
-              <motion.div
-                className="mb-6 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl px-4 py-3"
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.2 }}
-              >
-                {error}
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, ease: 'easeOut', delay: 0.26 }}
-            >
-              <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-1.5">
-                Username
-              </label>
-              <input
-                id="username"
-                type="text"
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all"
-                placeholder="Choose a username"
-                value={username}
-                onChange={e => setUsername(e.target.value)}
-              />
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, ease: 'easeOut', delay: 0.3 }}
-            >
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1.5">
-                Email
-              </label>
-              <input
-                id="email"
-                type="email"
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all"
-                placeholder="you@example.com"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-              />
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, ease: 'easeOut', delay: 0.34 }}
-            >
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1.5">
-                Password
-              </label>
-              <input
-                id="password"
-                type="password"
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all"
-                placeholder="Create a strong password"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-              />
-            </motion.div>
-
-            {/* Role Selection */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, ease: 'easeOut', delay: 0.38 }}
-            >
-              <label className="block text-sm font-medium text-gray-700 mb-3">
-                I want to use Attica as a...
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {roleOptions.map((role, index) => {
-                  const isSelected = roles.includes(role.value);
-                  return (
-                    <motion.button
-                      key={role.value}
-                      type="button"
-                      onClick={() => {
-                        setRoles(prev =>
-                          prev.includes(role.value)
-                            ? prev.filter(r => r !== role.value)
-                            : [...prev, role.value]
-                        );
-                      }}
-                      className={`
-                        flex items-center gap-3 px-4 py-3.5 rounded-xl border-2 text-left transition-all duration-200
-                        ${isSelected
-                          ? 'border-gray-900 bg-gray-900 text-white shadow-md'
-                          : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50'
-                        }
-                      `}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.22, ease: 'easeOut', delay: 0.42 + (index * 0.04) }}
-                      whileHover={{ y: -1 }}
-                      whileTap={{ scale: 0.99 }}
-                    >
-                      <span className="text-xl flex-shrink-0">{role.icon}</span>
-                      <div className="min-w-0">
-                        <p className={`text-sm font-semibold ${isSelected ? 'text-white' : 'text-gray-900'}`}>
-                          {role.label}
-                        </p>
-                        <p className={`text-xs ${isSelected ? 'text-gray-300' : 'text-gray-400'}`}>
-                          {role.description}
-                        </p>
-                      </div>
-                      {isSelected && (
-                        <svg className="w-5 h-5 ml-auto flex-shrink-0 text-white" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                        </svg>
-                      )}
-                    </motion.button>
-                  );
-                })}
-              </div>
-            </motion.div>
-
-            <motion.button
-              type="submit"
-              className="w-full py-3.5 bg-gray-900 text-white font-semibold rounded-xl hover:bg-gray-800 transition-all duration-200 shadow-sm hover:shadow-md mt-2"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, ease: 'easeOut', delay: 0.56 }}
-              whileHover={{ scale: 1.01 }}
-              whileTap={{ scale: 0.99 }}
-            >
-              Create account
-            </motion.button>
-          </form>
-
-          <motion.p
-            className="mt-6 text-xs text-gray-400 text-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.35, delay: 0.62 }}
-          >
-            By creating an account, you agree to Attica's Terms of Service and Privacy Policy.
-          </motion.p>
-        </motion.div>
-      </motion.div>
-    </motion.div>
+        <Button type="submit" className="w-full" state={submitting ? 'loading' : 'idle'} loadingLabel="Creating account">
+          Create account
+        </Button>
+      </form>
+    </AuthShell>
   )
 }

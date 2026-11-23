@@ -249,7 +249,7 @@ export default function EventOrganizerDashboard() {
 
         // Fetch all data in parallel
         const [eventsRes, bookingsRes, schedReqRes, schedBookRes] = await Promise.all([
-          fetch('/api/events/my/', { headers }),
+          fetch('/api/events/my-events/', { headers }),
           fetch('/api/chat/bookings/?role=organizer', { headers }),
           fetch('/api/scheduling/requests/?role=organizer', { headers }),
           fetch('/api/scheduling/bookings/?role=organizer', { headers }),
@@ -294,6 +294,20 @@ export default function EventOrganizerDashboard() {
     confirmed: bookings.filter(b => b.status === 'successful').length,
     total: bookings.length,
   }), [bookings]);
+
+  // A request that became a booking counts once in the total, and a declined or withdrawn one not at all.
+  const cardCounts = useMemo(() => ({
+    pending: bookingStats.pending + schedulingRequests.filter(r => r.status === 'pending').length,
+    confirmed: bookingStats.confirmed
+      + schedulingBookings.filter(b => ['confirmed', 'in_progress', 'completed'].includes(b.status)).length,
+    total: bookingStats.total
+      + schedulingRequests.filter(r => !['declined', 'withdrawn'].includes(r.status)).length
+      + schedulingBookings.filter(b => !b.source_request).length,
+  }), [bookingStats, schedulingRequests, schedulingBookings]);
+
+  const openCard = (tab) => {
+    setActiveTab(schedulingRequests.length + schedulingBookings.length > 0 ? 'requests' : tab);
+  };
 
   const filteredBookings = useMemo(() => {
     if (activeTab === 'all') return bookings;
@@ -404,7 +418,7 @@ export default function EventOrganizerDashboard() {
               Messages
             </button>
             <button
-              onClick={() => navigate('/createEvent')}
+              onClick={() => navigate('/events/new')}
               className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 transition-colors flex items-center gap-2"
             >
               <FaPlus className="w-4 h-4" />
@@ -425,23 +439,23 @@ export default function EventOrganizerDashboard() {
           <SummaryCard
             icon={FaClock}
             title="Pending Responses"
-            count={bookingStats.pending}
+            count={cardCounts.pending}
             color="bg-yellow-500"
-            onClick={() => setActiveTab('pending')}
+            onClick={() => openCard('pending')}
           />
           <SummaryCard
             icon={FaCheckCircle}
             title="Confirmed"
-            count={bookingStats.confirmed}
+            count={cardCounts.confirmed}
             color="bg-green-500"
-            onClick={() => setActiveTab('confirmed')}
+            onClick={() => openCard('confirmed')}
           />
           <SummaryCard
             icon={FaUsers}
             title="Total Bookings"
-            count={bookingStats.total}
+            count={cardCounts.total}
             color="bg-blue-500"
-            onClick={() => setActiveTab('all')}
+            onClick={() => openCard('all')}
           />
         </div>
 
@@ -528,7 +542,7 @@ export default function EventOrganizerDashboard() {
                 Create your first event to start booking providers.
               </p>
               <button
-                onClick={() => navigate('/createEvent')}
+                onClick={() => navigate('/events/new')}
                 className="px-6 py-3 bg-pink-600 text-white rounded-lg hover:bg-pink-700 transition-colors inline-flex items-center gap-2"
               >
                 <FaPlus className="w-4 h-4" />

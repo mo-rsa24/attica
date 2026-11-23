@@ -10,6 +10,7 @@ import {
   FaTools,
 } from 'react-icons/fa';
 import { useAuth } from './AuthContext';
+import { getActiveRole } from './utils/roleWorkspace';
 import BookingStatusBadge from './components/booking/BookingStatusBadge';
 import ProviderCounterModal from './components/booking/ProviderCounterModal';
 
@@ -36,9 +37,18 @@ function timeUntilExpiry(expiresAt) {
   return `Expires in ${m}m`;
 }
 
-function roleLabel(userType) {
-  const map = { artist: 'Artist', vendor: 'Vendor', venue: 'Venue Manager' };
-  return map[userType] || 'Provider';
+const PROVIDER_ROLE_LABELS = {
+  ARTIST: 'Artist',
+  SERVICE_PROVIDER: 'Service Provider',
+  VENUE_MANAGER: 'Venue Manager',
+};
+
+function roleLabel(user, currentRole) {
+  const activeRole = getActiveRole(user, currentRole);
+  const providerRole = PROVIDER_ROLE_LABELS[activeRole]
+    ? activeRole
+    : (user?.roles || []).find((role) => PROVIDER_ROLE_LABELS[role]);
+  return PROVIDER_ROLE_LABELS[providerRole] || 'Provider';
 }
 
 // ---------------------------------------------------------------------------
@@ -98,6 +108,7 @@ function RequestCard({ request, tokens, onRefresh }) {
         <FaCalendarAlt className="text-gray-400 flex-shrink-0" />
         <span>{formatDT(request.requested_start_at)} — {formatDT(request.requested_end_at)}</span>
       </div>
+      <p className="text-sm font-medium text-gray-700">{request.attendee_count} guests</p>
 
       {/* Expiry warning */}
       {expiry && (
@@ -208,6 +219,11 @@ function BookingRow({ booking }) {
           {booking.event_name || `Booking #${booking.id}`}
         </p>
         <p className="text-sm text-gray-500 mt-0.5">{formatDT(booking.start_at)}</p>
+        {booking.agreed_price && (
+          <p className="text-sm font-medium text-gray-700 mt-0.5">
+            Agreed R {Number(booking.agreed_price).toLocaleString('en-ZA')}
+          </p>
+        )}
       </div>
       <BookingStatusBadge status={booking.status} />
     </Link>
@@ -273,18 +289,17 @@ function CalendarView({ resourceId, tokens }) {
 // Main dashboard
 // ---------------------------------------------------------------------------
 export default function ProviderDashboard() {
-  const { tokens, user } = useAuth();
+  const { tokens, user, currentRole } = useAuth();
   const [resource, setResource] = useState(null);
   const [requests, setRequests] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('requests');
 
-  const userType = user?.user_type;
-  const label = roleLabel(userType);
+  const label = roleLabel(user, currentRole);
 
   const load = useCallback(async () => {
-    if (!tokens?.access) return;
+    if (!tokens?.access || !user?.id) return;
     setLoading(true);
     try {
       // Fetch user's own resource
@@ -315,7 +330,7 @@ export default function ProviderDashboard() {
     } finally {
       setLoading(false);
     }
-  }, [tokens]);
+  }, [tokens, user?.id]);
 
   useEffect(() => { load(); }, [load]);
 

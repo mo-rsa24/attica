@@ -30,6 +30,9 @@ class RegisterAPIView(generics.CreateAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
+        # Created here, after the save signals, because the vendor profile signal
+        # skips any account that already has this row.
+        UserProfile.objects.get_or_create(user=user)
 
         token = TokenObtainPairSerializer.get_token(user)
         data = {

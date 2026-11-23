@@ -2,7 +2,6 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Link, useNavigate} from 'react-router-dom';
 import {FaCommentDots, FaHeart, FaImage, FaRegHeart, FaRetweet} from 'react-icons/fa';
 import {useAuth} from './AuthContext';
-import FloatingActionButton from './FloatingActionButton.jsx';
 import useAxios from './utils/useAxios';
 
 const PAGE_SIZE = 8;
@@ -645,8 +644,6 @@ function HomePage() {
                     </aside>
                 </div>
             </div>
-
-            <FloatingActionButton />
         </div>
     );
 }

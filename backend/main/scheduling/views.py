@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from datetime import timedelta
 
 from django.db import models
@@ -7,7 +8,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -30,6 +31,8 @@ from .models import (
     WebhookTarget,
 )
 from .permissions import IsSchedulingAdmin, can_manage_event, can_manage_resource, is_admin
+
+logger = logging.getLogger(__name__)
 from .serializers import (
     AvailabilityExceptionSerializer,
     AvailabilityRuleSerializer,
@@ -76,6 +79,7 @@ from .services import (
     release_checkout_session,
     replay_dead_letter,
     reschedule_booking,
+    release_lapsed_holds_before_read,
     search_availability,
     search_availability_enriched,
     start_checkout_session,
@@ -96,13 +100,16 @@ class BaseSchedulingAPIView(APIView):
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         if isinstance(exc, PolicyViolationError):
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        logger.error("Unexpected scheduling error", exc_info=exc)
         return Response({"detail": "Unexpected scheduling error."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 class MarketplaceResourceViewSet(viewsets.ModelViewSet):
     serializer_class = MarketplaceResourceSerializer
     permission_classes = [permissions.IsAuthenticated]
-    queryset = MarketplaceResource.objects.all().select_related("owner")
+    queryset = MarketplaceResource.objects.all().select_related(
+        "owner", "venue", "venue__region", "artist", "artist__user", "vendor", "vendor__user",
+    )
 
     def get_queryset(self):
         qs = self.queryset
@@ -115,6 +122,10 @@ class MarketplaceResourceViewSet(viewsets.ModelViewSet):
 
         owner_id = self.request.query_params.get("owner_id")
         if owner_id:
+            try:
+                owner_id = int(owner_id)
+            except ValueError:
+                raise ValidationError({"owner_id": "owner_id must be a whole number."})
             qs = qs.filter(owner_id=owner_id)
 
         resource_type = self.request.query_params.get("resource_type")
@@ -216,6 +227,10 @@ class AvailabilitySlotViewSet(viewsets.ModelViewSet):
             return qs
         return qs.filter(resource__owner=self.request.user)
 
+    def list(self, request, *args, **kwargs):
+        release_lapsed_holds_before_read()
+        return super().list(request, *args, **kwargs)
+
     def perform_create(self, serializer):
         resource = serializer.validated_data["resource"]
         if not can_manage_resource(self.request.user, resource):
@@ -278,7 +293,16 @@ class BookingRequestViewSet(viewsets.ReadOnlyModelViewSet):
 class BookingViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = BookingSerializer
     permission_classes = [permissions.IsAuthenticated]
-    queryset = Booking.objects.all().select_related("resource", "resource__owner", "event", "organizer")
+    queryset = Booking.objects.all().select_related(
+        "resource",
+        "resource__owner",
+        "resource__artist",
+        "resource__vendor",
+        "resource__venue",
+        "event",
+        "organizer",
+        "source_request",
+    )
 
     def get_queryset(self):
         user = self.request.user

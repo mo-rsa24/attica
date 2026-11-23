@@ -1,129 +1,136 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { CircleCheck } from 'lucide-react';
 import { useAuth } from './AuthContext';
+import { Button, Card, Field } from './components/ui';
+import { focusRing } from './components/ui/classes';
+import { FailureNotice } from './components/ui/StateContent';
 import useAxios from './utils/useAxios';
 
 const STEPS = {
     ARTIST: ['Basics', 'Bio & Genres', 'Availability', 'Done'],
     SERVICE_PROVIDER: ['Basics', 'Your Service', 'Pricing', 'Done'],
     VENUE_MANAGER: ['Basics', 'Venue Details', 'Capacity', 'Done'],
-    EVENT_ORGANIZER: ['Basics', 'Preferences', 'Done'],
+    EVENT_ORGANIZER: ['Basics', 'Done'],
     DEFAULT: ['Basics', 'Done'],
 };
 
 function ProgressBar({ current, total }) {
     return (
-        <div className="w-full bg-slate-100 rounded-full h-1.5 mb-8">
+        <div
+            role="progressbar"
+            aria-label="Onboarding progress"
+            aria-valuemin={1}
+            aria-valuemax={total}
+            aria-valuenow={current + 1}
+            className="mb-section h-1.5 w-full rounded-pill bg-surface-muted"
+        >
             <div
-                className="bg-slate-900 h-1.5 rounded-full transition-all duration-500"
+                className="h-1.5 rounded-pill bg-action-primary transition-[width] duration-transition ease-standard"
                 style={{ width: `${((current + 1) / total) * 100}%` }}
             />
         </div>
     );
 }
 
+function StepHeading({ title, summary }) {
+    return (
+        <div>
+            <h1 className="text-section-title text-content-primary">{title}</h1>
+            {summary && <p className="mt-label text-body text-content-muted">{summary}</p>}
+        </div>
+    );
+}
+
 function BasicsStep({ form, setForm }) {
     return (
-        <div className="space-y-4">
-            <h2 className="text-xl font-bold text-slate-900">Welcome! Let's set up your profile</h2>
-            <p className="text-slate-500 text-sm">A complete profile helps others find and connect with you.</p>
-            <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">First name</label>
-                <input
-                    type="text"
-                    value={form.first_name}
-                    onChange={e => setForm(p => ({ ...p, first_name: e.target.value }))}
-                    placeholder="Your first name"
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900"
-                />
-            </div>
-            <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Last name</label>
-                <input
-                    type="text"
-                    value={form.last_name}
-                    onChange={e => setForm(p => ({ ...p, last_name: e.target.value }))}
-                    placeholder="Your last name"
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900"
-                />
-            </div>
-            <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Profile photo</label>
-                <input
-                    type="file"
-                    accept="image/*"
-                    onChange={e => setForm(p => ({ ...p, profile_picture: e.target.files?.[0] || null }))}
-                    className="block text-sm text-slate-600 file:mr-3 file:px-4 file:py-2 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white file:font-semibold file:cursor-pointer hover:file:bg-slate-800"
-                />
-            </div>
+        <div className="space-y-field">
+            <StepHeading
+                title="Welcome! Let's set up your profile"
+                summary="A complete profile helps others find and connect with you."
+            />
+            <Field
+                label="First name"
+                type="text"
+                autoComplete="given-name"
+                value={form.first_name}
+                onChange={e => setForm(p => ({ ...p, first_name: e.target.value }))}
+                placeholder="Your first name"
+            />
+            <Field
+                label="Last name"
+                type="text"
+                autoComplete="family-name"
+                value={form.last_name}
+                onChange={e => setForm(p => ({ ...p, last_name: e.target.value }))}
+                placeholder="Your last name"
+            />
+            <Field
+                label="Profile photo"
+                type="file"
+                accept="image/*"
+                onChange={e => setForm(p => ({ ...p, profile_picture: e.target.files?.[0] || null }))}
+            />
         </div>
     );
 }
 
 function ArtistBioStep({ form, setForm }) {
     return (
-        <div className="space-y-4">
-            <h2 className="text-xl font-bold text-slate-900">Tell us about your artistry</h2>
-            <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Bio</label>
-                <textarea
-                    value={form.bio}
-                    onChange={e => setForm(p => ({ ...p, bio: e.target.value }))}
-                    placeholder="Describe your style, influences, and what you offer…"
-                    rows={4}
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900 resize-none"
-                />
-            </div>
-            <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Genres (comma-separated)</label>
-                <input
-                    type="text"
-                    value={form.genres}
-                    onChange={e => setForm(p => ({ ...p, genres: e.target.value }))}
-                    placeholder="Afrobeats, Jazz, House…"
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900"
-                />
-            </div>
+        <div className="space-y-field">
+            <StepHeading title="Tell us about your artistry" />
+            <Field
+                as="textarea"
+                label="Bio"
+                rows={4}
+                value={form.bio}
+                onChange={e => setForm(p => ({ ...p, bio: e.target.value }))}
+                placeholder="Describe your style, influences, and what you offer…"
+            />
+            <Field
+                label="Genres (comma-separated)"
+                type="text"
+                value={form.genres}
+                onChange={e => setForm(p => ({ ...p, genres: e.target.value }))}
+                placeholder="Afrobeats, Jazz, House…"
+            />
         </div>
     );
 }
 
 function ServiceBioStep({ form, setForm }) {
     return (
-        <div className="space-y-4">
-            <h2 className="text-xl font-bold text-slate-900">Describe your service</h2>
-            <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Service description</label>
-                <textarea
-                    value={form.bio}
-                    onChange={e => setForm(p => ({ ...p, bio: e.target.value }))}
-                    placeholder="What do you offer? What makes you stand out?"
-                    rows={4}
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900 resize-none"
-                />
-            </div>
+        <div className="space-y-field">
+            <StepHeading title="Describe your service" />
+            <Field
+                as="textarea"
+                label="Service description"
+                rows={4}
+                value={form.bio}
+                onChange={e => setForm(p => ({ ...p, bio: e.target.value }))}
+                placeholder="What do you offer? What makes you stand out?"
+            />
         </div>
     );
 }
 
 function VenueBioStep({ form, setForm }) {
     return (
-        <div className="space-y-4">
-            <h2 className="text-xl font-bold text-slate-900">Tell us about your venue</h2>
-            <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Venue description</label>
-                <textarea
-                    value={form.bio}
-                    onChange={e => setForm(p => ({ ...p, bio: e.target.value }))}
-                    placeholder="Describe the space, amenities, and type of events you host…"
-                    rows={4}
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-900 resize-none"
-                />
-            </div>
+        <div className="space-y-field">
+            <StepHeading title="Tell us about your venue" />
+            <Field
+                as="textarea"
+                label="Venue description"
+                rows={4}
+                value={form.bio}
+                onChange={e => setForm(p => ({ ...p, bio: e.target.value }))}
+                placeholder="Describe the space, amenities, and type of events you host…"
+            />
         </div>
     );
 }
 
+// Out of the organizer's steps until a field exists to store the answer.
 function OrganizerPreferencesStep({ form, setForm }) {
     const EVENT_TYPES = ['Music', 'Corporate', 'Wedding', 'Festival', 'Sports', 'Food & Drink', 'Art', 'Other'];
     const toggleType = (type) => {
@@ -135,24 +142,22 @@ function OrganizerPreferencesStep({ form, setForm }) {
         }));
     };
     return (
-        <div className="space-y-4">
-            <h2 className="text-xl font-bold text-slate-900">What kinds of events do you organize?</h2>
-            <p className="text-slate-500 text-sm">Select all that apply.</p>
-            <div className="flex flex-wrap gap-2">
-                {EVENT_TYPES.map(type => (
-                    <button
-                        key={type}
-                        type="button"
-                        onClick={() => toggleType(type)}
-                        className={`px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${
-                            form.preferred_event_types.includes(type)
-                                ? 'bg-slate-900 text-white border-slate-900'
-                                : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
-                        }`}
-                    >
-                        {type}
-                    </button>
-                ))}
+        <div className="space-y-field">
+            <StepHeading title="What kinds of events do you organize?" summary="Select all that apply." />
+            <div className="flex flex-wrap gap-inline">
+                {EVENT_TYPES.map(type => {
+                    const selected = form.preferred_event_types.includes(type);
+                    return (
+                        <Button
+                            key={type}
+                            variant={selected ? 'primary' : 'secondary'}
+                            aria-pressed={selected}
+                            onClick={() => toggleType(type)}
+                        >
+                            {type}
+                        </Button>
+                    );
+                })}
             </div>
         </div>
     );
@@ -163,30 +168,33 @@ function DoneStep({ role }) {
         ARTIST: { label: 'Go to your dashboard', path: '/provider-dashboard' },
         SERVICE_PROVIDER: { label: 'Go to your dashboard', path: '/provider-dashboard' },
         VENUE_MANAGER: { label: 'Go to your dashboard', path: '/provider-dashboard' },
-        EVENT_ORGANIZER: { label: 'Create your first event', path: '/createEvent' },
+        EVENT_ORGANIZER: { label: 'Create your first event', path: '/events/new' },
     };
     const dest = roleDestinations[role] || { label: 'Explore Attica', path: '/' };
 
     return (
-        <div className="text-center space-y-4">
-            <div className="text-5xl mb-2">🎉</div>
-            <h2 className="text-xl font-bold text-slate-900">You're all set!</h2>
-            <p className="text-slate-500 text-sm">Your profile is ready. Start exploring Attica.</p>
-            <a
-                href={dest.path}
-                className="inline-block mt-4 px-8 py-3 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800 transition-colors"
+        <div className="space-y-field text-center">
+            <CircleCheck aria-hidden="true" className="mx-auto h-10 w-10 text-status-success-mark" />
+            <StepHeading title="You're all set!" summary="Your profile is ready. Start exploring Attica." />
+            <Link
+                to={dest.path}
+                className={`inline-flex min-h-control items-center justify-center rounded-pill bg-action-primary px-control-x py-control-y text-label text-content-inverse transition-colors duration-state ease-standard hover:bg-action-primary-hover ${focusRing}`}
             >
                 {dest.label}
-            </a>
+            </Link>
         </div>
     );
 }
 
 export default function OnboardingPage() {
-    const { user } = useAuth();
+    const { user, setUser, clearJustRegistered } = useAuth();
     const api = useAxios();
     const navigate = useNavigate();
     const activeRole = user?.roles?.[0] || 'DEFAULT';
+
+    useEffect(() => {
+        clearJustRegistered();
+    }, [clearJustRegistered]);
 
     const steps = STEPS[activeRole] || STEPS.DEFAULT;
     const [step, setStep] = useState(0);
@@ -227,7 +235,8 @@ export default function OnboardingPage() {
                 if (form.first_name) formData.append('first_name', form.first_name);
                 if (form.last_name) formData.append('last_name', form.last_name);
                 if (form.profile_picture) formData.append('profile_picture', form.profile_picture);
-                await api.put('/api/accounts/profile/', formData);
+                const { data } = await api.patch('/api/accounts/profile/update/', formData);
+                setUser(previous => ({ ...previous, ...data }));
             } catch {
                 setError('Failed to save. Please try again.');
                 setIsSaving(false);
@@ -246,53 +255,38 @@ export default function OnboardingPage() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white flex items-center justify-center px-4">
-            <div className="w-full max-w-lg">
-                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-8">
-                    <div className="flex items-center justify-between mb-6">
-                        <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest">
-                            Step {step + 1} of {steps.length}
-                        </p>
-                        <button
-                            type="button"
-                            onClick={handleSkip}
-                            className="text-xs text-slate-400 hover:text-slate-600 font-medium transition-colors"
-                        >
-                            Skip for now
-                        </button>
-                    </div>
-
-                    <ProgressBar current={step} total={steps.length} />
-
-                    {renderStep()}
-
-                    {error && (
-                        <div className="mt-4 text-sm text-rose-600 bg-rose-50 rounded-lg px-4 py-3">{error}</div>
-                    )}
-
+        <main className="design-root flex min-h-screen items-center justify-center bg-surface-page px-page py-section">
+            <Card className="w-full max-w-lg">
+                <div className="mb-field flex items-center justify-between">
+                    <p className="text-caption text-content-muted">
+                        Step {step + 1} of {steps.length}
+                    </p>
                     {!isLastStep && (
-                        <div className="mt-8 flex items-center justify-between">
-                            {step > 0 ? (
-                                <button
-                                    type="button"
-                                    onClick={() => setStep(s => s - 1)}
-                                    className="text-sm text-slate-500 hover:text-slate-700 font-medium transition-colors"
-                                >
-                                    ← Back
-                                </button>
-                            ) : <span />}
-                            <button
-                                type="button"
-                                onClick={handleNext}
-                                disabled={isSaving}
-                                className="px-6 py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 disabled:opacity-60 transition-colors"
-                            >
-                                {isSaving ? 'Saving…' : steps[step + 1] === 'Done' ? 'Finish' : 'Next →'}
-                            </button>
-                        </div>
+                        <Button variant="quiet" onClick={handleSkip}>
+                            Skip for now
+                        </Button>
                     )}
                 </div>
-            </div>
-        </div>
+
+                <ProgressBar current={step} total={steps.length} />
+
+                {renderStep()}
+
+                {error && <div className="mt-field"><FailureNotice message={error} /></div>}
+
+                {!isLastStep && (
+                    <div className="mt-section flex items-center justify-between">
+                        {step > 0 ? (
+                            <Button variant="secondary" onClick={() => setStep(s => s - 1)}>
+                                Back
+                            </Button>
+                        ) : <span />}
+                        <Button onClick={handleNext} state={isSaving ? 'loading' : 'idle'} loadingLabel="Saving">
+                            {steps[step + 1] === 'Done' ? 'Finish' : 'Next'}
+                        </Button>
+                    </div>
+                )}
+            </Card>
+        </main>
     );
 }
