@@ -90,8 +90,8 @@ the row added a dependency.
 the date, what breaks, its `file:line` and the loop that found it. The loop that found it does not fix
 it inside the current row. A bug joins the board only when an organizer cannot finish one whole event
 without the fix: sign up, create the event, book a venue, an artist and a service provider, publish,
-and have a buyer reserve a ticket. To propose one, file a question with `ask` that names the step it
-breaks. Add the row with `add`, naming `--serves` and `--objective`, only after the owner's yes.
+and have a buyer reserve a ticket. When one does, the loop that found it adds the row with `add`,
+naming `--serves` and `--objective`, and records in `decisions.md` which step it breaks.
 
 When the last step behind a line in
 `priority.mmd` finishes, remove that line and redraw the chart, because the board tool only recognises
@@ -152,7 +152,12 @@ clears 8 tracked files in `frontend/test-results`.
 
 - **Never delete anything.** That covers files, branches, worktrees, database rows and calendar
   events. A loop may overwrite only its own folder under `/tmp/attica-loop-<name>/`.
-- **Never merge and never push.** The owner merges every branch.
+- **Never push, and never merge into `main` or the branch checked out in the main checkout.** The
+  owner does both.
+- **Loop 4 is the one loop that merges, and only into `loop/organizer`.** It brings in a committed row
+  from `loop/bugs` or `loop/design` when the next organizer row needs it, from a clean worktree. On a
+  conflict it runs `git merge --abort` and files a question. After a merge it reruns the Django suite
+  and the browser tests on its database copy, and fixes any failure before the next row.
 - **Commit only once the row's proof is true, only on your own branch, and only named paths:**
   `git -C <worktree> commit -m "<message>" -- <paths>`. Never use `git add -A` or `git add .`.
 - **Commit messages carry no attribution line.**
@@ -164,29 +169,28 @@ clears 8 tracked files in `frontend/test-results`.
 - **Leave `artifacts/results/how-attica-actually-works/` alone.** It holds another session's work.
 - **Re-read a shared file before reporting from it**, because other loops edit this repository.
 - **Never rewrite a result.** A number, a verdict or a bar stays as recorded. When two sources
-  disagree, report both to the owner.
+  disagree, go with what the code or a run on a database copy shows, and record both in `decisions.md`.
 - **Follow the writing rules in `~/.claude/CLAUDE.md`** in every file and message.
 
 ## When to stop and ask the owner
 
-Loops make every other call themselves and record it in
-`/home/molef/Work/attica/artifacts/notes/progress/decisions.md`, which the owner reads before merging
-a branch. This section decides wherever the route or a loop prompt says to stop for a yes at the end
-of a row.
+**Loops make their own judgment calls and do not wait for the owner's approval.** That covers design
+choices, each friction round's pick and whether to keep it (by the keep rule), permission changes
+proved on a database copy with every role still able to log in, and new rows that stop a whole event.
+Each call gets one row in `/home/molef/Work/attica/artifacts/notes/progress/decisions.md`, which the
+owner reads before merging a branch. This section decides wherever the route or a loop prompt says to
+stop for a yes, show the user, ask the user or wait for the user's pick.
 
-Stop that step, file one question, and carry on with any other ready step, when:
+Stop that step, file one question, and carry on with any other ready step, only when:
 
 - anything would be deleted;
+- the work needs a push, or a merge into `main` or the main checkout's branch;
 - a migration or a write would touch the main database;
-- a permission change could lock out a real role;
-- the code contradicts one of the owner's three decisions in
+- a file looks like a live secret or a real person's private data;
+- the work would take a payment or add Stripe code;
+- the work would reverse a decision the owner recorded, including the three in
   `artifacts/drips/attica-organizer-loops/YOUR_DECISIONS.md`;
-- two sources disagree on what a result was;
-- a file looks like a secret or a real person's private data;
-- a step's proof cannot be met;
-- a new row would join the board;
-- the work is a design the owner judges by using it: the design loop's tokens and clickable flows,
-  and each friction round's pick and whether to keep it.
+- a step's proof cannot be met. A loop never weakens a proof or a bar to make a row pass.
 
 File each with `ask "<question>" --holds <step> --default "<default>" --by <owner code>`, so it
 appears on the waiting picture. When the owner answers in your session, record it with
