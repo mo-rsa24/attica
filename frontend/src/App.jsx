@@ -61,6 +61,7 @@ import BookArtistPage from "./BookArtistPage.jsx";
 import SearchPage from "./SearchPage.jsx";
 import OrganizerProfilePage from "./OrganizerProfilePage.jsx";
 import OnboardingPage from "./OnboardingPage.jsx";
+import { safeReturnPath } from "./utils/safeReturnPath.js";
 
 function App() {
     const theme = createTheme()
@@ -73,7 +74,7 @@ function App() {
     const requireAuth = (element) => (
         isAuthenticated
             ? element
-            : <Navigate to="/login" replace state={{from: location.pathname}}/>
+            : <Navigate to="/login" replace state={{from: location.pathname + location.search + location.hash}}/>
     );
 
     const organizerRoute = () => {
@@ -90,7 +91,7 @@ function App() {
     };
 
     const guestOnly = (element) => (
-        isAuthenticated ? <Navigate to={justRegistered ? "/onboarding" : "/"} replace/> : element
+        isAuthenticated ? <Navigate to={justRegistered ? "/onboarding" : (location.pathname === "/login" ? safeReturnPath(location.state?.from) : "/")} replace/> : element
     );
 
     return (

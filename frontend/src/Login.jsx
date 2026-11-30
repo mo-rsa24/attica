@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { safeReturnPath } from './utils/safeReturnPath'
 import { useAuth } from './AuthContext';
 import AuthShell from './components/auth/AuthShell';
 import { Button, Field } from './components/ui';
@@ -8,6 +9,7 @@ import { FailureNotice } from './components/ui/StateContent';
 export default function Login() {
   const { login } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -27,7 +29,7 @@ export default function Login() {
     }
     setSubmitting(false)
     if (ok) {
-      navigate('/')
+      navigate(safeReturnPath(location.state?.from), { replace: true })
     } else {
       setError('Invalid credentials')
     }
