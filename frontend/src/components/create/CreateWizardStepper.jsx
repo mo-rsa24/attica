@@ -19,7 +19,7 @@ export default function CreateWizardStepper({
     const previousStep = useRef(activeStep);
 
     useEffect(() => {
-        if (layout === 'service' && previousStep.current !== activeStep) panel.current?.focus();
+        if ((layout === 'service' || layout === 'venue') && previousStep.current !== activeStep) panel.current?.focus();
         previousStep.current = activeStep;
     }, [activeStep, layout]);
 
@@ -70,6 +70,41 @@ export default function CreateWizardStepper({
                         <p className="service-create__eyebrow">Step {activeStep + 1} of {steps.length}</p>
                         {steps[activeStep].content}
                         <nav className="service-create__actions" aria-label="Form navigation">
+                            <Button variant="outlined" onClick={handleBack}>{activeStep === 0 ? 'Cancel' : 'Back'}</Button>
+                            <Button variant="contained" onClick={handleNext} disabled={submitting}>
+                                {submitting ? submittingLabel : isLastStep ? submitLabel : 'Next'}
+                            </Button>
+                        </nav>
+                    </section>
+                    {summary}
+                </div>
+            </div>
+        </main>
+    );
+
+    if (layout === 'venue') return (
+        <main className="venue-create">
+            <div className="venue-create__container">
+                <button className="venue-create__back" onClick={() => navigate(-1)}>← Back</button>
+                <header className="venue-create__header">
+                    <p className="venue-create__eyebrow">Venue listing</p>
+                    <h1>{title}</h1>
+                    <p>Tell organisers about your space, then review and publish your venue.</p>
+                </header>
+                {topContent}
+                <nav aria-label="Listing progress" className="venue-create__progress">
+                    <ol>{steps.map((step, index) => (
+                        <li key={step.label} aria-current={index === activeStep ? 'step' : undefined}>
+                            <span className="venue-create__number" aria-hidden="true">{index + 1}</span>
+                            <span>{step.label}</span>
+                        </li>
+                    ))}</ol>
+                </nav>
+                <div className="venue-create__layout">
+                    <section className="venue-create__panel" ref={panel} tabIndex={-1} aria-label={steps[activeStep].label}>
+                        <p className="venue-create__eyebrow">Step {activeStep + 1} of {steps.length}</p>
+                        {steps[activeStep].content}
+                        <nav className="venue-create__actions" aria-label="Form navigation">
                             <Button variant="outlined" onClick={handleBack}>{activeStep === 0 ? 'Cancel' : 'Back'}</Button>
                             <Button variant="contained" onClick={handleNext} disabled={submitting}>
                                 {submitting ? submittingLabel : isLastStep ? submitLabel : 'Next'}
