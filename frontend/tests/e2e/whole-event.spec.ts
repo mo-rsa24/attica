@@ -74,7 +74,7 @@ test('one new organizer runs a whole event with all five parties', async ({ brow
     const card = await openRequestCard(provider, name);
     await expect(card).toContainText('200 guests');
     await card.getByRole('button', { name: 'Accept' }).click();
-    await expect(provider.locator('div.rounded-2xl').filter({ hasText: name }).getByRole('button', { name: 'Accept' })).toHaveCount(0);
+    await expect(provider.getByRole('article').filter({ has: provider.getByRole('heading', { name, exact: true }) }).getByRole('button', { name: 'Accept' })).toHaveCount(0);
     await provider.context().close();
   }
 
