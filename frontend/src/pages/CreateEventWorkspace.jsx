@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import useAxios from '../utils/useAxios';
 import EventPanel from '../components/workspace/EventPanel';
 import EventPopover from '../components/workspace/EventPopover';
+import RunOfShowDialog from '../components/workspace/RunOfShowDialog';
 import WeekCalendar from '../components/workspace/WeekCalendar';
 import { focusBlock, focusSlot } from '../components/workspace/focus';
 import { useOrganizerRequests, useResources } from '../components/workspace/useProviders';
@@ -52,6 +53,8 @@ export default function CreateEventWorkspace() {
   const [selectedId, setSelectedId] = useState(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [panelSection, setPanelSection] = useState('about');
+  // The draft whose run of show is open. Held by id so another draft's schedule never shows in it.
+  const [runOfShowFor, setRunOfShowFor] = useState(null);
 
   useEffect(() => {
     let live = true;
@@ -87,6 +90,7 @@ export default function CreateEventWorkspace() {
     arrivalKey.current = location.key;
     const slot = slotIsPast(weekStart, phoneDay, 18) ? firstOpenSlot(weekStart) : { day: phoneDay, hour: 18 };
     setPanelOpen(false);
+    setRunOfShowFor(null);
     setCursor(slot);
     setPhoneDay(slot.day);
     setOpenSlot(slot);
@@ -133,6 +137,7 @@ export default function CreateEventWorkspace() {
   const openPanelFor = (draft) => {
     const next = missingFrom(formFromDraft(draft)).find((item) => item.section);
     setPanelSection(next ? next.section : 'about');
+    if (draft.id !== selectedId) setRunOfShowFor(null);
     setSelectedId(draft.id);
     setPanelOpen(true);
   };
@@ -144,7 +149,10 @@ export default function CreateEventWorkspace() {
 
   const closePanel = () => {
     const id = selectedId;
-    flushSync(() => setPanelOpen(false));
+    flushSync(() => {
+      setPanelOpen(false);
+      setRunOfShowFor(null);
+    });
     focusBlock(id);
   };
 
@@ -174,6 +182,13 @@ export default function CreateEventWorkspace() {
 
   const openDate = openSlot ? addDays(weekStart, openSlot.day) : null;
   const selectedDraft = drafts.find((draft) => draft.id === selectedId);
+  const runOfShowDraft = panelOpen && selectedDraft && selectedDraft.id === runOfShowFor ? selectedDraft : null;
+
+  const closeRunOfShow = () => {
+    flushSync(() => setRunOfShowFor(null));
+    // Desktop and phone share the one button in the panel header.
+    document.querySelector('[data-ros-button]')?.focus();
+  };
 
   return (
     <div className="design-root flex h-[calc(100dvh-65px)] flex-col overflow-hidden bg-surface-page max-[860px]:h-[calc(100dvh-57px-4rem)]">
@@ -218,9 +233,20 @@ export default function CreateEventWorkspace() {
             initialSection={panelSection}
             onSaved={onDraftSaved}
             onClose={closePanel}
+            onOpenRunOfShow={() => setRunOfShowFor(selectedDraft.id)}
           />
         )}
       </div>
+      {runOfShowDraft && (
+        <RunOfShowDialog
+          key={runOfShowDraft.id}
+          api={api}
+          draftId={runOfShowDraft.id}
+          draftName={runOfShowDraft.data?.steps?.step1?.name || ''}
+          isPhone={isPhone}
+          onClose={closeRunOfShow}
+        />
+      )}
     </div>
   );
 }

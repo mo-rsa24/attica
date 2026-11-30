@@ -1,0 +1,355 @@
+import { test, expect, type Page } from '@playwright/test';
+import { shot } from './twoLogins';
+
+/*
+ * Organizer My work at /my-events, against mocked API routes, so each case
+ * controls exactly what every feed answers. Dates are read in Johannesburg time.
+ */
+
+type Answer = { status: number; body?: unknown };
+type Api = {
+  me: Answer;
+  events: Answer;
+  requests: Answer;
+  bookings: Answer;
+  chat: Answer;
+  deleteDraft: Answer;
+  calls: string[];
+};
+
+const ok = (body: unknown): Answer => ({ status: 200, body });
+const broken = (): Answer => ({ status: 500, body: { detail: 'Server error' } });
+
+const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
+const FAKE_TOKEN = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({
+  user_id: 1,
+  exp: Math.floor(Date.now() / 1000) + 60 * 60,
+})}.signature`;
+
+// A draft and an event share the number 7 and are unrelated. Draft 9 was published as event 12.
+const DRAFT_7 = {
+  id: 7, name: 'Garden Party Fundraiser', status: 'draft', record_type: 'draft', is_draft: true,
+  lifecycle_state: 'draft', current_step: 'step4', start_date: null, guest_count: null,
+  updated_at: '2026-11-20T10:00:00Z', created_at: '2026-11-20T10:00:00Z',
+};
+const DRAFT_8 = {
+  id: 8, name: 'Mystery Step Draft', status: 'draft', record_type: 'draft', is_draft: true,
+  lifecycle_state: 'draft', current_step: 'somewhere-unknown', start_date: '2026-12-20', guest_count: 40,
+  updated_at: '2026-11-21T10:00:00Z', created_at: '2026-11-21T10:00:00Z',
+};
+const DRAFT_9 = {
+  id: 9, name: 'Sunday Market', status: 'published', record_type: 'draft', is_draft: true,
+  lifecycle_state: 'draft', current_step: 'review', published_event_id: 12,
+  start_date: '2026-12-13T07:00:00Z', end_date: '2026-12-13T12:00:00Z', guest_count: 300,
+  updated_at: '2026-11-22T10:00:00Z', created_at: '2026-11-10T10:00:00Z',
+};
+const EVENT_7 = {
+  id: 7, name: 'Jazz on the Terrace', status: 'published', record_type: 'event', is_draft: false,
+  lifecycle_state: 'published', current_step: null,
+  start_date: '2026-12-11T17:00:00Z', end_date: '2026-12-11T20:00:00Z', guest_count: 120,
+  updated_at: '2026-11-18T10:00:00Z', created_at: '2026-11-01T10:00:00Z',
+};
+const EVENT_12 = {
+  id: 12, name: 'Sunday Market', status: 'published', record_type: 'event', is_draft: false,
+  lifecycle_state: 'published', current_step: null,
+  start_date: '2026-12-13T07:00:00Z', end_date: '2026-12-13T12:00:00Z', guest_count: 300,
+  updated_at: '2026-11-22T10:00:00Z', created_at: '2026-11-22T10:00:00Z',
+};
+const MY_EVENTS = { drafts: [DRAFT_7, DRAFT_8, DRAFT_9], published: [EVENT_7, EVENT_12] };
+
+const REQ_HALL = {
+  id: 101, event: null, event_draft: 7, resource: 501, resource_type: 'venue', resource_display_name: 'Sample Hall',
+  status: 'approved', workflow_state: 'awaiting_checkout', requested_start_at: null, requested_end_at: null,
+  created_at: '2026-11-21T10:00:00Z',
+};
+const REQ_BAND = {
+  id: 102, event: 7, event_draft: null, resource: 502, resource_type: 'artist', resource_display_name: 'Sample Live Band',
+  status: 'approved', workflow_state: 'booked', requested_start_at: '2026-12-11T17:00:00Z',
+  requested_end_at: '2026-12-11T20:00:00Z', created_at: '2026-11-15T10:00:00Z',
+};
+const REQ_SOUND = {
+  id: 103, event: null, event_draft: 9, resource: 503, resource_type: 'vendor', resource_display_name: 'Sample Sound Hire',
+  status: 'counter_proposed', workflow_state: 'counter_proposed',
+  requested_start_at: '2026-12-13T07:00:00Z', requested_end_at: '2026-12-13T12:00:00Z',
+  counter_start_at: '2026-12-13T08:00:00Z', counter_end_at: '2026-12-13T12:00:00Z', counter_rate: null,
+  created_at: '2026-11-23T10:00:00Z',
+};
+const BOOK_BAND = {
+  id: 201, event: 7, source_request: 102, resource: 502, resource_type: 'artist',
+  resource_display_name: 'Sample Live Band', status: 'confirmed', agreed_price: '6500',
+  start_at: '2026-12-11T17:00:00Z', end_at: '2026-12-11T20:00:00Z', created_at: '2026-11-16T10:00:00Z',
+};
+
+function freshApi(overrides: Partial<Api> = {}): Api {
+  return {
+    me: ok({ id: 1, username: 'mock-organizer', roles: ['EVENT_ORGANIZER'] }),
+    events: ok(MY_EVENTS),
+    requests: ok([REQ_HALL, REQ_BAND, REQ_SOUND]),
+    bookings: ok([BOOK_BAND]),
+    chat: ok([]),
+    deleteDraft: { status: 204 },
+    calls: [],
+    ...overrides,
+  };
+}
+
+async function openMyWork(page: Page, api: Api, path = '/my-events', role = 'EVENT_ORGANIZER') {
+  await page.addInitScript(({ token, currentRole }) => {
+    localStorage.setItem('tokens', JSON.stringify({ access: token, refresh: token }));
+    localStorage.setItem('currentRole', currentRole);
+    if (!localStorage.getItem('eventCreationStore')) {
+      localStorage.setItem('eventCreationStore', JSON.stringify({ event: { id: 99 }, current_step: 'step1' }));
+    }
+  }, { token: FAKE_TOKEN, currentRole: role });
+  await page.route((url) => url.pathname.startsWith('/api/'), async (route) => {
+    const sent = route.request();
+    const url = new URL(sent.url());
+    const method = sent.method();
+    api.calls.push(`${method} ${url.pathname}`);
+    let answer: Answer = ok([]);
+    if (url.pathname === '/api/accounts/me/') answer = api.me;
+    else if (url.pathname === '/api/events/my-events/') answer = api.events;
+    else if (url.pathname === '/api/scheduling/requests/') answer = api.requests;
+    else if (url.pathname === '/api/scheduling/bookings/') answer = api.bookings;
+    else if (url.pathname === '/api/chat/bookings/') answer = api.chat;
+    else if (method === 'DELETE' && /^\/api\/events\/event-drafts\/\d+\/$/.test(url.pathname)) answer = api.deleteDraft;
+    try {
+      await route.fulfill({
+        status: answer.status,
+        contentType: 'application/json',
+        body: answer.status === 204 ? '' : JSON.stringify(answer.body ?? {}),
+      });
+    } catch {
+      // React's development double-mount aborts its first fetches; those need no answer.
+    }
+  });
+  await page.goto(path);
+}
+
+const eventList = (page: Page) => page.getByRole('region', { name: 'Your events' });
+const detail = (page: Page) => page.getByRole('complementary', { name: 'Event details' });
+const rowFor = (page: Page, key: string) => eventList(page).locator(`[data-row="${key}"]`);
+const tab = (page: Page, name: string) => page.getByRole('tab', { name: new RegExp(`^${name}`) });
+
+test.use({ timezoneId: 'Africa/Johannesburg' });
+
+test.describe('organizer My work', () => {
+  test('one row per event, providers matched by the record they name, and no invented dates', async ({ page }) => {
+    const api = freshApi();
+    await openMyWork(page, api);
+
+    const rows = eventList(page).locator('[data-row]');
+    await expect(rows).toHaveCount(4);
+    // Dated events first in date order, the undated draft last; the published draft and its event are one row.
+    expect(await rows.evaluateAll((all) => all.map((row) => row.getAttribute('data-row'))))
+      .toEqual(['event-7', 'event-12', 'draft-8', 'draft-7']);
+    await expect(eventList(page).getByText('Sunday Market', { exact: true })).toHaveCount(1);
+
+    await expect(rowFor(page, 'draft-7').getByLabel('No date set')).toBeVisible();
+    await expect(page.getByText(/1970|Invalid Date|NaN/)).toHaveCount(0);
+
+    // Desktop: the detail sits beside the list.
+    const listBox = await eventList(page).boundingBox();
+    const detailBox = await detail(page).boundingBox();
+    expect(detailBox!.x).toBeGreaterThanOrEqual(listBox!.x + listBox!.width - 1);
+    await shot(page, 'my-work-desktop');
+
+    // Event 7 is selected first: its booking, never draft 7's request.
+    await expect(detail(page)).toContainText('Jazz on the Terrace');
+    await expect(detail(page)).toContainText(/Fri 11 Dec( \d{4})?, 19:00 to 22:00, 120 guests/);
+    const band = detail(page).locator('[data-person="booking-201"]');
+    await expect(band).toContainText('Sample Live Band');
+    await expect(band).toContainText('Booked');
+    await expect(band.getByRole('link', { name: 'Open, Sample Live Band' })).toHaveAttribute('href', '/booking-detail/201');
+    await expect(detail(page)).not.toContainText('Sample Hall');
+    await expect(detail(page).getByRole('link', { name: 'Open event page' })).toHaveAttribute('href', '/events/7');
+    await expect(detail(page).getByRole('link', { name: 'Find providers' })).toHaveAttribute('href', '/services?event=7');
+    await expect(detail(page).getByRole('button', { name: 'Delete draft' })).toHaveCount(0);
+
+    // Draft 7: its own request, nothing of event 7's.
+    await rowFor(page, 'draft-7').click();
+    await expect(detail(page)).toContainText('Garden Party Fundraiser');
+    await expect(detail(page)).toContainText('Date not set, guest count not set');
+    await expect(detail(page)).toContainText('Sample Hall accepted. Hold the slot so it becomes a booking.');
+    const hall = detail(page).locator('[data-person="request-101"]');
+    await expect(hall).toContainText('Accepted, hold needed');
+    await expect(hall.getByRole('link', { name: 'Open, Sample Hall' })).toHaveAttribute('href', '/booking-request/101');
+    await expect(detail(page)).not.toContainText('Sample Live Band');
+    await expect(detail(page).getByRole('link', { name: 'Add providers' })).toHaveAttribute('href', '/listing/7/step3');
+
+    // The published draft's request reaches the live row through the draft it names.
+    await rowFor(page, 'event-12').click();
+    await expect(detail(page)).toContainText('Live');
+    await expect(detail(page).locator('[data-person="request-103"]')).toContainText('New time proposed');
+    await expect(detail(page).getByRole('link', { name: 'Open event page' })).toHaveAttribute('href', '/events/12');
+    await expect(detail(page).getByRole('button', { name: 'Delete draft' })).toHaveCount(0);
+
+    await expect(tab(page, 'All')).toContainText('4');
+    await expect(tab(page, 'Needs you')).toContainText('2');
+    await expect(tab(page, 'Drafts')).toContainText('2');
+    await expect(tab(page, 'Live')).toContainText('2');
+    await expect(tab(page, 'Requests')).toContainText('2');
+    await expect(tab(page, 'Bookings')).toContainText('1');
+
+    await tab(page, 'Needs you').click();
+    await expect(eventList(page).locator('[data-row]')).toHaveCount(2);
+
+    // Requests: the open ones only; the request that became a booking is under Bookings.
+    await tab(page, 'Requests').click();
+    const requests = page.getByRole('region', { name: 'Booking requests' });
+    await expect(requests.locator('[data-person]')).toHaveCount(2);
+    await expect(requests.getByRole('link', { name: 'Open Sample Hall for Garden Party Fundraiser' }))
+      .toHaveAttribute('href', '/booking-request/101');
+    await expect(requests.getByRole('link', { name: 'Open Sample Sound Hire for Sunday Market' }))
+      .toHaveAttribute('href', '/booking-request/103');
+    await expect(requests).not.toContainText('Sample Live Band');
+
+    // The tab is kept in the address, so a reload comes back to it.
+    await expect(page).toHaveURL(/tab=requests/);
+    await page.reload();
+    await expect(tab(page, 'Requests')).toHaveAttribute('aria-selected', 'true');
+
+    await tab(page, 'Bookings').click();
+    const bookings = page.getByRole('region', { name: 'Bookings' });
+    await expect(bookings.getByRole('link', { name: 'Open Sample Live Band for Jazz on the Terrace' }))
+      .toHaveAttribute('href', '/booking-detail/201');
+  });
+
+  test('a known step resumes there, an unknown one says it opens step 1, and a stale selection falls back', async ({ page }) => {
+    const api = freshApi();
+    await openMyWork(page, api, '/my-events?event=draft-8');
+
+    await expect(detail(page)).toContainText('Mystery Step Draft');
+    await expect(detail(page)).toContainText(/Sun 20 Dec( \d{4})?, 40 guests/);
+    await expect(rowFor(page, 'draft-8')).toContainText('Dec');
+    await expect(detail(page).getByRole('link', { name: 'Open at step 1' })).toHaveAttribute('href', '/listing/8/step1');
+    await expect(detail(page)).toContainText('We could not tell which step you stopped on');
+    await expect(detail(page).getByRole('link', { name: 'Continue editing' })).toHaveCount(0);
+
+    await rowFor(page, 'draft-7').click();
+    await expect(page).toHaveURL(/event=draft-7/);
+    await expect(detail(page).getByRole('link', { name: 'Continue editing' })).toHaveAttribute('href', '/listing/7/step4');
+    await expect(detail(page)).not.toContainText('We could not tell');
+
+    await page.goto('/my-events?event=draft-999');
+    await expect(rowFor(page, 'event-7')).toHaveAttribute('aria-pressed', 'true');
+    await expect(detail(page)).toContainText('Jazz on the Terrace');
+  });
+
+  test('when some feeds fail, the rest shows, nothing false is claimed, and only the failed ones retry', async ({ page }) => {
+    const api = freshApi({ requests: broken(), chat: broken() });
+    await openMyWork(page, api);
+
+    const warning = page.getByRole('alert').filter({ hasText: 'Some provider details could not be loaded' });
+    await expect(warning).toContainText('booking requests, chat bookings');
+    await expect(rowFor(page, 'event-7')).toBeVisible();
+    await expect(detail(page).locator('[data-person="booking-201"]')).toContainText('Sample Live Band');
+    await expect(detail(page)).toContainText('Provider status could not be loaded');
+    await expect(eventList(page).locator('.mw-mini')).toHaveCount(0);
+
+    await rowFor(page, 'draft-7').click();
+    await expect(detail(page)).not.toContainText('No provider has been requested yet.');
+
+    await tab(page, 'Requests').click();
+    const requests = page.getByRole('region', { name: 'Booking requests' });
+    await expect(requests.getByRole('alert')).toContainText('could not be loaded: booking requests, chat bookings');
+
+    // Development mode mounts twice, so count what the retry adds rather than totals.
+    const count = (call: string) => api.calls.filter((made) => made === call).length;
+    const before = {
+      events: count('GET /api/events/my-events/'),
+      bookings: count('GET /api/scheduling/bookings/'),
+      requests: count('GET /api/scheduling/requests/'),
+      chat: count('GET /api/chat/bookings/'),
+    };
+    api.requests = ok([REQ_HALL, REQ_BAND, REQ_SOUND]);
+    api.chat = ok([]);
+    await requests.getByRole('button', { name: 'Try again' }).click();
+    await expect(requests.locator('[data-person="request-101"]')).toBeVisible();
+    await expect(page.getByText('Some provider details could not be loaded')).toHaveCount(0);
+    expect(count('GET /api/events/my-events/')).toBe(before.events);
+    expect(count('GET /api/scheduling/bookings/')).toBe(before.bookings);
+    expect(count('GET /api/scheduling/requests/')).toBe(before.requests + 1);
+    expect(count('GET /api/chat/bookings/')).toBe(before.chat + 1);
+  });
+
+  test('when the events feed fails it says so and Try again recovers', async ({ page }) => {
+    const api = freshApi({ events: broken() });
+    await openMyWork(page, api);
+
+    const failure = page.getByRole('alert').filter({ hasText: 'Your events could not be loaded.' });
+    await expect(failure).toBeVisible();
+    await expect(eventList(page)).toHaveCount(0);
+
+    api.events = ok(MY_EVENTS);
+    await failure.getByRole('button', { name: 'Try again' }).click();
+    await expect(eventList(page).locator('[data-row]')).toHaveCount(4);
+    await expect(failure).toHaveCount(0);
+  });
+
+  test('a draft is deleted only after confirming, a refusal keeps it, and the event with its number stays', async ({ page }) => {
+    const api = freshApi({ deleteDraft: { status: 409, body: { detail: 'This draft cannot be deleted right now.' } } });
+    await openMyWork(page, api, '/my-events?event=draft-7');
+    const deletes = () => api.calls.filter((call) => call.startsWith('DELETE '));
+
+    await detail(page).getByRole('button', { name: 'Delete draft' }).click();
+    const confirm = detail(page).getByRole('alert').filter({ hasText: 'Delete this draft? This cannot be undone.' });
+    await expect(confirm).toBeVisible();
+    expect(deletes()).toEqual([]);
+
+    await confirm.getByRole('button', { name: 'Delete draft' }).click();
+    await expect(confirm).toContainText('This draft cannot be deleted right now.');
+    expect(deletes()).toEqual(['DELETE /api/events/event-drafts/7/']);
+    await expect(rowFor(page, 'draft-7')).toBeVisible();
+
+    await confirm.getByRole('button', { name: 'Keep draft' }).click();
+    await expect(confirm).toHaveCount(0);
+
+    api.deleteDraft = { status: 204 };
+    await detail(page).getByRole('button', { name: 'Delete draft' }).click();
+    await detail(page).getByRole('alert').getByRole('button', { name: 'Delete draft' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Draft deleted.' })).toBeVisible();
+    await expect(rowFor(page, 'draft-7')).toHaveCount(0);
+    await expect(rowFor(page, 'event-7')).toBeVisible();
+    await expect(eventList(page).locator('[data-row]')).toHaveCount(3);
+    expect(deletes()).toEqual(['DELETE /api/events/event-drafts/7/', 'DELETE /api/events/event-drafts/7/']);
+    // Another draft's saved wizard progress is not wiped.
+    expect(await page.evaluate(() => localStorage.getItem('eventCreationStore'))).toContain('"id":99');
+  });
+
+  test('on a phone the detail stacks under the list and opens in view', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const api = freshApi();
+    await openMyWork(page, api);
+
+    await expect(rowFor(page, 'event-7')).toBeVisible();
+    const listBox = await eventList(page).boundingBox();
+    const detailBox = await detail(page).boundingBox();
+    expect(detailBox!.y).toBeGreaterThanOrEqual(listBox!.y + listBox!.height - 1);
+    expect(await page.locator('.mw-wrap').evaluate((wrap) => wrap.scrollWidth <= wrap.clientWidth)).toBe(true);
+
+    await rowFor(page, 'draft-7').click();
+    await expect(detail(page)).toContainText('Garden Party Fundraiser');
+    await expect(detail(page).getByRole('heading', { name: 'Garden Party Fundraiser' })).toBeInViewport();
+    await shot(page, 'my-work-phone');
+  });
+
+  test('a provider role still gets its own screen, and no organizer feed is asked for', async ({ page }) => {
+    const api = freshApi({ me: ok({ id: 2, username: 'mock-artist', roles: ['ARTIST'] }) });
+    await openMyWork(page, api, '/my-events', 'ARTIST');
+
+    await expect(page.getByRole('heading', { name: 'Track your artist bookings' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'My work' })).toHaveCount(0);
+    expect(api.calls).not.toContain('GET /api/events/my-events/');
+  });
+});
+
+test('uses the Django schedule fields without shifting the stored calendar day and warns for retired step 2', async ({page}) => {
+  const cityEvent = {...EVENT_7, start_date: undefined, end_date: undefined, scheduled_date: '2026-12-11', scheduled_start_at: '2026-12-11T23:00:00Z', published_event_id: null};
+  const oldDraft = {...DRAFT_7, current_step: 'step2', scheduled_date: null, scheduled_start_at: null, published_event_id: null};
+  await openMyWork(page, freshApi({events: ok({drafts: [oldDraft], published: [cityEvent]})}));
+  await expect(detail(page)).toContainText(/Fri 11 Dec( \d{4})?, 01:00/);
+  await rowFor(page, 'draft-7').click();
+  await expect(detail(page)).toContainText('Date not set');
+  await expect(detail(page).getByRole('link', {name: 'Open at step 1'})).toHaveAttribute('href', '/listing/7/step1');
+});

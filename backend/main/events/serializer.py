@@ -1,8 +1,60 @@
+import re
+from datetime import date, datetime
+
 from django.db.models import Sum
+from django.utils import timezone
 from rest_framework import serializers
 from locations.serializers import VenueSerializer
 from locations.models import Location
 from .models import Event, PromoCode, EventDraft
+
+
+def _as_dict(value):
+    return value if isinstance(value, dict) else {}
+
+
+def _draft_schedule(payload):
+    steps = _as_dict(payload.get("steps"))
+    step1 = steps.get("step1")
+    if not isinstance(step1, dict):
+        step1 = _as_dict(payload.get("step1"))
+
+    calendar_value = step1.get("date")
+    if calendar_value in (None, ""):
+        calendar_value = payload.get("date")
+    start_value = step1.get("start_date")
+    if start_value in (None, ""):
+        start_value = payload.get("start_date")
+
+    calendar_day = None
+    if isinstance(calendar_value, str):
+        try:
+            calendar_day = date.fromisoformat(calendar_value)
+        except ValueError:
+            pass
+
+    start_at = None
+    # Require a time component and valid offset components before parsing.
+    if isinstance(start_value, str) and re.fullmatch(
+        r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:[.,]\d+)?)?"
+        r"(?:Z|[+-](?:[01]\d|2[0-3])(?::?[0-5]\d)?)?",
+        start_value,
+    ):
+        try:
+            start_at = datetime.fromisoformat(start_value)
+        except ValueError:
+            pass
+
+    return calendar_day, start_at
+
+
+def _format_scheduled_start(value):
+    if value is None:
+        return None
+    if timezone.is_naive(value):
+        value = timezone.make_aware(value)
+    return value.isoformat()
+
 
 def _extract_draft_name(data):
     """
@@ -12,17 +64,20 @@ def _extract_draft_name(data):
     if not isinstance(data, dict):
         return "Untitled event"
 
+    event_details = _as_dict(data.get("eventDetails"))
+    legacy_details = _as_dict(data.get("event_details"))
+    step1 = _as_dict(_as_dict(data.get("steps")).get("step1"))
     candidates = [
         data.get("name"),
         data.get("title"),
         data.get("eventName"),
         data.get("event_name"),
-        data.get("eventDetails", {}).get("name"),
-        data.get("eventDetails", {}).get("eventName"),
-        data.get("event_details", {}).get("name"),
-        data.get("event_details", {}).get("eventName"),
-        data.get("steps", {}).get("step1", {}).get("name"),
-        data.get("steps", {}).get("step1", {}).get("eventName"),
+        event_details.get("name"),
+        event_details.get("eventName"),
+        legacy_details.get("name"),
+        legacy_details.get("eventName"),
+        step1.get("name"),
+        step1.get("eventName"),
     ]
 
     for candidate in candidates:
@@ -247,13 +302,29 @@ class MyEventSummarySerializer(serializers.Serializer):
     is_draft = serializers.BooleanField()
     readiness_state = serializers.CharField()
     organizer_id = serializers.IntegerField(required=False, allow_null=True)
+    scheduled_date = serializers.DateField(read_only=True, allow_null=True)
+    scheduled_start_at = serializers.DateTimeField(read_only=True, allow_null=True)
+    published_event_id = serializers.IntegerField(read_only=True, allow_null=True)
+
+    def _published_event_id(self, draft, payload):
+        event_id = payload.get("published_event_id")
+        if (
+            draft.status != EventDraft.Status.PUBLISHED
+            or type(event_id) is not int
+            or not 0 < event_id < 2**63
+        ):
+            return None
+        if Event.objects.filter(pk=event_id, organizer_id=draft.organizer_id, status="published").exists():
+            return event_id
+        return None
 
     def to_representation(self, instance):
         if isinstance(instance, EventDraft):
-            name = _extract_draft_name(instance.data or {})
+            payload = _as_dict(instance.data)
+            calendar_day, start_at = _draft_schedule(payload)
             return {
                 "id": instance.id,
-                "name": name,
+                "name": _extract_draft_name(payload),
                 "status": instance.status,
                 "lifecycle_state": "draft",
                 "current_step": instance.current_step,
@@ -264,6 +335,9 @@ class MyEventSummarySerializer(serializers.Serializer):
                 "is_draft": True,
                 "readiness_state": "in_progress" if instance.status == EventDraft.Status.DRAFT else "ready",
                 "organizer_id": instance.organizer_id,
+                "scheduled_date": calendar_day.isoformat() if calendar_day else None,
+                "scheduled_start_at": _format_scheduled_start(start_at),
+                "published_event_id": self._published_event_id(instance, payload),
             }
 
         if isinstance(instance, Event):
@@ -282,6 +356,9 @@ class MyEventSummarySerializer(serializers.Serializer):
                 "is_draft": instance.is_draft,
                 "readiness_state": "published" if lifecycle_state == "published" else "pending",
                 "organizer_id": organizer_id,
+                "scheduled_date": instance.date.isoformat() if instance.date else None,
+                "scheduled_start_at": _format_scheduled_start(instance.start_date),
+                "published_event_id": None,
             }
 
         return super().to_representation(instance)

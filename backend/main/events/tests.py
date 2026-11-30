@@ -1,4 +1,6 @@
 import tempfile
+from datetime import date, datetime, timezone as datetime_timezone
+
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
@@ -270,7 +272,9 @@ class MyEventsAPITests(APITestCase):
             user=self.organizer,
             organizer=self.organizer,
             name="Organizer Event",
-            date=timezone.now().date(),
+            date=date(2030, 6, 20),
+            start_date=datetime(2030, 6, 19, 22, 30, tzinfo=datetime_timezone.utc),
+            start_time=datetime(2030, 6, 19, 21, 30, tzinfo=datetime_timezone.utc),
             status="published",
             is_draft=False,
         )
@@ -316,3 +320,131 @@ class MyEventsAPITests(APITestCase):
         first_published = response.data["published"][0]
         self.assertEqual(first_published["record_type"], "event")
         self.assertEqual(first_published["lifecycle_state"], "published")
+        self.assertEqual(first_published["status"], "published")
+        self.assertFalse(first_published["is_draft"])
+        self.assertEqual(first_published["scheduled_date"], "2030-06-20")
+        self.assertEqual(first_published["scheduled_start_at"], "2030-06-19T22:30:00+00:00")
+        self.assertIsNone(first_published["published_event_id"])
+
+        draft = response.data["drafts"][0]
+        self.assertEqual(draft["name"], "Draft Event")
+        self.assertEqual(draft["record_type"], "draft")
+        self.assertEqual(draft["status"], "draft")
+        self.assertEqual(draft["current_step"], "step3")
+        self.assertIsNone(draft["scheduled_date"])
+        self.assertIsNone(draft["scheduled_start_at"])
+        self.assertIsNone(draft["published_event_id"])
+
+    @override_settings(TIME_ZONE="Africa/Johannesburg")
+    def test_draft_calendar_dates_and_start_timestamps_are_independent(self):
+        cases = (
+            (
+                {"steps": {"step1": {"date": "2030-06-20"}}, "date": "2030-06-21"},
+                "2030-06-20",
+                None,
+            ),
+            (
+                {"step1": {"date": "2030-06-20", "start_date": "2030-06-20T00:30+0200"}},
+                "2030-06-20",
+                "2030-06-20T00:30:00+02:00",
+            ),
+            (
+                {"steps": {"step1": {"start_date": "2030-06-20T00:30"}}},
+                None,
+                "2030-06-20T00:30:00+02:00",
+            ),
+            (
+                {"steps": {"step1": None}, "start_date": "2030-06-19T22:30:00Z"},
+                None,
+                "2030-06-19T22:30:00+00:00",
+            ),
+            ({"date": "2030-06-20", "start_date": "2030-06-20"}, "2030-06-20", None),
+            ({"date": "2030-02-30", "start_date": "2030-02-30T00:30Z"}, None, None),
+            ({"start_date": "2030-06-20T00:30+04:99"}, None, None),
+            ({"steps": [], "eventDetails": None, "date": {}, "start_date": True}, None, None),
+            (["malformed legacy payload"], None, None),
+        )
+        expected = {}
+        for payload, calendar_day, start_at in cases:
+            draft = EventDraft.objects.create(organizer=self.organizer, current_step="step1", data=payload)
+            expected[draft.id] = (calendar_day, start_at)
+
+        self.client.force_authenticate(user=self.organizer)
+        response = self.client.get("/api/events/my-events/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        rows = {row["id"]: row for row in response.json()["drafts"]}
+        for draft_id, schedule in expected.items():
+            with self.subTest(draft_id=draft_id):
+                self.assertEqual(
+                    (rows[draft_id]["scheduled_date"], rows[draft_id]["scheduled_start_at"]),
+                    schedule,
+                )
+
+    def test_event_without_start_date_does_not_use_start_time(self):
+        self.published_event.start_date = None
+        self.published_event.save(update_fields=["start_date"])
+        self.client.force_authenticate(user=self.organizer)
+
+        response = self.client.get("/api/events/my-events/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        row = response.json()["published"][0]
+        self.assertEqual(row["scheduled_date"], "2030-06-20")
+        self.assertIsNone(row["scheduled_start_at"])
+
+    def test_retained_draft_exposes_persisted_publication_reference(self):
+        self.draft.data = {"steps": {"step1": {"name": "Retained Draft"}}, "published_event_id": self.published_event.id}
+        self.draft.status = EventDraft.Status.PUBLISHED
+        self.draft.save(update_fields=["data", "status"])
+        self.client.force_authenticate(user=self.organizer)
+
+        response = self.client.get("/api/events/my-events/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        row = response.json()["drafts"][0]
+        self.assertEqual(row["id"], self.draft.id)
+        self.assertEqual(row["name"], "Retained Draft")
+        self.assertEqual(row["published_event_id"], self.published_event.id)
+        self.assertEqual(row["status"], "published")
+        self.assertEqual(row["lifecycle_state"], "draft")
+        self.assertEqual(row["readiness_state"], "ready")
+        self.assertTrue(row["is_draft"])
+        self.assertEqual(response.json()["published"][0]["id"], self.published_event.id)
+
+        update = self.client.patch(
+            "/api/events/my-events/", {"published_event_id": self.other_event.id}, format="json"
+        )
+        self.assertEqual(update.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+        self.draft.refresh_from_db()
+        self.assertEqual(self.draft.data["published_event_id"], self.published_event.id)
+        self.assertEqual(self.draft.status, EventDraft.Status.PUBLISHED)
+
+    def test_invalid_publication_references_are_null(self):
+        unpublished = Event.objects.create(
+            user=self.organizer, organizer=self.organizer, name="Unpublished", date=date(2030, 6, 20)
+        )
+        invalid_ids = (
+            None, True, 0, -1, str(self.published_event.id), float(self.published_event.id),
+            [self.published_event.id], {"id": self.published_event.id}, 2**100,
+            unpublished.id + 1, self.other_event.id, unpublished.id,
+        )
+        for invalid_id in invalid_ids:
+            EventDraft.objects.create(
+                organizer=self.organizer,
+                current_step="step3",
+                status=EventDraft.Status.PUBLISHED,
+                data={"published_event_id": invalid_id},
+            )
+        self.draft.data = {"published_event_id": self.published_event.id}
+        self.draft.save(update_fields=["data"])
+
+        self.client.force_authenticate(user=self.organizer)
+        response = self.client.get("/api/events/my-events/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        rows = response.json()["drafts"]
+        self.assertEqual(len(rows), len(invalid_ids) + 1)
+        for row in rows:
+            with self.subTest(draft_id=row["id"]):
+                self.assertIsNone(row["published_event_id"])

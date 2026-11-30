@@ -117,6 +117,7 @@ function CheckRow({ label, checked, onChange }) {
 /** One draft's details. Every change saves itself, and nothing here waits for a save button. */
 export default function EventPanel({
   api, draft, venueResources, artistResources, serviceResources, initialSection, onSaved, onRequestsChanged, onClose,
+  onOpenRunOfShow,
 }) {
   const [form, setForm] = useState(() => formFromDraft(draft));
   const [section, setSection] = useState(initialSection);
@@ -571,8 +572,11 @@ export default function EventPanel({
               {missing.length ? `${missing.length} ${missing.length === 1 ? 'detail' : 'details'} left` : 'Ready to publish'}
             </button>
           )}
+          {onOpenRunOfShow && (
+            <Button data-ros-button variant="secondary" className="ml-auto" onClick={onOpenRunOfShow}>Run of show</Button>
+          )}
           {!published && (
-            <Button data-review-button className="ml-auto max-[860px]:hidden" onClick={() => setReviewOpen(true)}>Review and publish</Button>
+            <Button data-review-button className={`max-[860px]:hidden ${onOpenRunOfShow ? '' : 'ml-auto'}`} onClick={() => setReviewOpen(true)}>Review and publish</Button>
           )}
         </div>
       </div>

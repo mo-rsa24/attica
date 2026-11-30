@@ -4,7 +4,8 @@ from decimal import Decimal, InvalidOperation
 from rest_framework import viewsets, permissions, generics, status
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAuthenticatedOrReadOnly
-from .models import Event, PromoCode, EventDraft
+from .models import Event, PromoCode, EventDraft, RunOfShow
+from .run_of_show import AgendaJSONParser, endpoint as run_of_show_endpoint
 from .serializer import EventSerializer, SimilarEventSerializer, EventDetailSerializer, PromoCodeSerializer, \
     EventListSerializer, EventDraftSerializer, EventDraftAssetSerializer, MyEventSummarySerializer
 from rest_framework.decorators import action
@@ -311,6 +312,16 @@ class EventDraftViewSet(viewsets.ModelViewSet):
     queryset = EventDraft.objects.all()
     FIRST_STEP = "step1"
 
+    def finalize_response(self, request, response, *args, **kwargs):
+        response = super().finalize_response(request, response, *args, **kwargs)
+        if self.action == "run_of_show":
+            response["Cache-Control"] = "private, no-store"
+        return response
+
+    @action(detail=True, methods=["get", "put"], url_path="run-of-show", parser_classes=[AgendaJSONParser])
+    def run_of_show(self, request, pk=None):
+        return run_of_show_endpoint(request, pk)
+
     @staticmethod
     def _draft_asset_model():
         return EventDraft._meta.get_field("assets").related_model
@@ -331,7 +342,13 @@ class EventDraftViewSet(viewsets.ModelViewSet):
 
         draft = self.get_object()
         with transaction.atomic():
-            EventDraft.objects.select_for_update().get(pk=draft.pk)
+            draft = EventDraft.objects.select_for_update().get(pk=draft.pk)
+            if RunOfShow.objects.filter(event_draft=draft).exists():
+                return Response(
+                    {"error": {"code": "agenda_exists"},
+                     "detail": "This draft has a saved run of show and cannot be deleted."},
+                    status=status.HTTP_409_CONFLICT,
+                )
             accepted = draft.scheduling_requests.filter(status=BookingRequest.Status.APPROVED).count()
             if draft.status == EventDraft.Status.PUBLISHED and accepted:
                 return Response(
