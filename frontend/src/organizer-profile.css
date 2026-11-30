@@ -1,0 +1,42 @@
+/* Organizer-only extension of the Provider View plain banner, face and column. */
+.organizer-profile { min-height: 100vh; background: #fff; color: #111827; font-family: Inter, "Segoe UI", system-ui, sans-serif; padding-bottom: 48px; }
+.organizer-profile .op-banner { height: 148px; background: #111827; }
+.organizer-profile .op-column { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+.organizer-profile .op-header { position: relative; display: flex; align-items: flex-end; gap: 18px; margin-top: -52px; padding-bottom: 28px; }
+.organizer-profile .op-avatar { width: 128px; height: 128px; flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 4px solid #fff; border-radius: 50%; background: #111827; color: #fff; font-size: 38px; font-weight: 600; box-shadow: 0 8px 20px -4px rgb(17 24 39 / 16%); }
+.organizer-profile .op-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
+.organizer-profile .op-identity { flex: 1; min-width: 0; padding-top: 68px; overflow-wrap: anywhere; }
+.organizer-profile h1 { margin: 0; font-size: 30px; font-weight: 700; line-height: 1.12; letter-spacing: -.02em; }
+.organizer-profile .op-handle { margin-top: 8px; color: #4b5563; font-size: 14px; }
+.organizer-profile .op-roles { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 12px 0 0; padding: 0; }
+.organizer-profile .op-roles li { padding: 4px 10px; border-radius: 999px; background: #f3f4f6; color: #374151; font-size: 12px; font-weight: 500; }
+.organizer-profile .op-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px; border: 1px solid #6b7280; border-radius: 8px; background: #fff; color: #111827; font-size: 14px; font-weight: 600; text-decoration: none; }
+.organizer-profile .op-edit { flex: none; }
+.organizer-profile .op-button:hover { background: #f3f4f6; }
+.organizer-profile .op-button:focus-visible { outline: 3px solid #db2777; outline-offset: 4px; }
+.organizer-profile .op-posts { border-top: 1px solid #e5e7eb; padding-top: 24px; }
+.organizer-profile h2 { font-size: 20px; font-weight: 600; margin: 0 0 20px; }
+.organizer-profile .op-feed, .organizer-profile .op-empty { max-width: 720px; }
+.organizer-profile .op-feed { display: grid; gap: 20px; }
+.organizer-profile .op-post { min-width: 0; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px; overflow-wrap: anywhere; }
+.organizer-profile .op-post-author { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.organizer-profile .op-avatar--small { width: 44px; height: 44px; border: 0; font-size: 14px; box-shadow: none; }
+.organizer-profile h3 { font-size: 14px; font-weight: 600; margin: 0; }
+.organizer-profile .op-time { color: #4b5563; font-size: 12px; margin-top: 3px; }
+.organizer-profile .op-post-text { white-space: pre-wrap; font-size: 14px; line-height: 1.7; color: #374151; }
+.organizer-profile .op-post-image { margin-top: 16px; border-radius: 10px; overflow: hidden; background: #f3f4f6; }
+.organizer-profile .op-post-image img { width: 100%; max-height: 320px; object-fit: cover; }
+.organizer-profile .op-post-counts { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 20px; color: #4b5563; font-size: 12px; }
+.organizer-profile .op-empty { border: 1px solid #e5e7eb; border-radius: 12px; padding: 48px 24px; text-align: center; color: #4b5563; }
+.organizer-profile .op-state { padding-top: 40px; }
+.organizer-profile .op-state p { margin: 16px 0 24px; color: #4b5563; }
+@media (max-width: 640px) {
+    .organizer-profile .op-column { padding-left: 20px; padding-right: 20px; }
+    .organizer-profile .op-banner { height: 120px; }
+    .organizer-profile .op-header { flex-wrap: wrap; align-items: flex-start; gap: 16px; margin-top: -44px; }
+    .organizer-profile .op-avatar:not(.op-avatar--small) { width: 104px; height: 104px; font-size: 30px; }
+    .organizer-profile .op-identity { flex-basis: calc(100% - 120px); padding-top: 60px; }
+    .organizer-profile h1 { font-size: 26px; }
+    .organizer-profile .op-edit { width: 100%; box-sizing: border-box; }
+    .organizer-profile .op-post { padding: 18px; }
+}

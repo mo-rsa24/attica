@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import useAxios from './utils/useAxios';
 import { useAuth } from './AuthContext';
+import './organizer-profile.css';
 
 const formatTimeAgo = (dateString) => {
     if (!dateString) return '';
@@ -49,15 +50,25 @@ export default function OrganizerProfilePage() {
     }, [id, api]);
 
     if (isLoading) {
-        return <div className="min-h-screen flex items-center justify-center text-slate-500">Loading profile…</div>;
+        return (
+            <div className="organizer-profile">
+                <div className="op-banner" aria-hidden="true" />
+                <div className="op-column op-state" role="status">
+                    <h1>Organizer profile</h1>
+                    <p>Loading profile…</p>
+                </div>
+            </div>
+        );
     }
 
     if (error || !profile) {
         return (
-            <div className="min-h-screen flex items-center justify-center">
-                <div className="text-center">
-                    <p className="text-slate-500 mb-4">{error || 'Profile not found.'}</p>
-                    <Link to="/" className="text-blue-600 hover:underline">Back to home</Link>
+            <div className="organizer-profile">
+                <div className="op-banner" aria-hidden="true" />
+                <div className="op-column op-state">
+                    <h1>Organizer profile</h1>
+                    <p role="alert">{error || 'Profile not found.'}</p>
+                    <Link to="/" className="op-button">Back to home</Link>
                 </div>
             </div>
         );
@@ -77,77 +88,54 @@ export default function OrganizerProfilePage() {
         return `/media/${url}`;
     };
 
+    const portrait = normalizeImageUrl(profile.profile_picture);
     return (
-        <div className="min-h-screen bg-gray-50">
-            <div className="max-w-2xl mx-auto px-4 py-10">
-                {/* Profile header */}
-                <div className="bg-white rounded-2xl border border-slate-100 p-6 mb-6 shadow-sm">
-                    <div className="flex items-center gap-5">
-                        <img
-                            src={normalizeImageUrl(profile.profile_picture) || `https://placehold.co/100x100/e2e8f0/64748b?text=${profile.username?.charAt(0)?.toUpperCase() || 'U'}`}
-                            alt={displayName}
-                            className="w-20 h-20 rounded-full object-cover ring-2 ring-slate-200 flex-shrink-0"
-                        />
-                        <div className="min-w-0">
-                            <h1 className="text-xl font-bold text-slate-900">{displayName}</h1>
-                            <p className="text-sm text-slate-500">@{profile.username}</p>
-                            {roleLabels.length > 0 && (
-                                <div className="flex flex-wrap gap-1 mt-2">
-                                    {roleLabels.map(r => (
-                                        <span key={r} className="text-xs bg-slate-100 text-slate-600 rounded-full px-2.5 py-1 font-medium">
-                                            {r}
-                                        </span>
-                                    ))}
-                                </div>
-                            )}
+        <div className="organizer-profile">
+            <div className="op-banner" aria-hidden="true" />
+            <div className="op-column">
+                <header className="op-header">
+                    <ProfileAvatar key={portrait} src={portrait} name={displayName} />
+                    <div className="op-identity">
+                        <h1>{displayName}</h1>
+                        <p className="op-handle">@{profile.username}</p>
+                        {roleLabels.length > 0 && <ul className="op-roles" aria-label="Roles">
+                            {roleLabels.map(r => <li key={r}>{r}</li>)}
+                        </ul>}
+                    </div>
+                    {isOwnProfile && <Link to="/profile/edit" className="op-button op-edit">Edit profile</Link>}
+                </header>
+                <section className="op-posts" aria-labelledby="organizer-posts-heading">
+                    <h2 id="organizer-posts-heading">Posts</h2>
+                    {posts.length === 0 ? <div className="op-empty" role="status">No posts yet.</div> : (
+                        <div className="op-feed">
+                            {posts.map(post => (
+                                <article key={post.id} className="op-post">
+                                    <header className="op-post-author">
+                                        <ProfileAvatar key={portrait} src={portrait} name={displayName} small />
+                                        <div><h3>{displayName}</h3><p className="op-time">{formatTimeAgo(post.created_at)}</p></div>
+                                    </header>
+                                    <p className="op-post-text">{post.text}</p>
+                                    {post.image && <div className="op-post-image"><img src={post.image} alt="Post" /></div>}
+                                    <footer className="op-post-counts">
+                                        <span>{post.like_count || 0} likes</span><span>{post.comment_count || 0} comments</span>
+                                    </footer>
+                                </article>
+                            ))}
                         </div>
-                        {isOwnProfile && (
-                            <Link
-                                to="/profile/edit"
-                                className="ml-auto flex-shrink-0 px-4 py-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
-                            >
-                                Edit profile
-                            </Link>
-                        )}
-                    </div>
-                </div>
-
-                {/* Posts */}
-                <h2 className="text-base font-bold text-slate-700 mb-4">Posts</h2>
-                {posts.length === 0 ? (
-                    <div className="bg-white rounded-2xl border border-slate-100 p-8 text-center text-slate-500">
-                        No posts yet.
-                    </div>
-                ) : (
-                    <div className="space-y-4">
-                        {posts.map(post => (
-                            <article key={post.id} className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm">
-                                <div className="flex items-center gap-3 mb-3">
-                                    <img
-                                        src={normalizeImageUrl(profile.profile_picture) || `https://placehold.co/48x48/e2e8f0/64748b?text=U`}
-                                        alt={displayName}
-                                        className="w-10 h-10 rounded-full object-cover"
-                                    />
-                                    <div>
-                                        <p className="text-sm font-semibold text-slate-900">{displayName}</p>
-                                        <p className="text-xs text-slate-400">{formatTimeAgo(post.created_at)}</p>
-                                    </div>
-                                </div>
-                                <p className="text-slate-700 whitespace-pre-wrap text-sm leading-relaxed">{post.text}</p>
-                                {post.image && (
-                                    <div className="mt-3 rounded-xl overflow-hidden border border-slate-100">
-                                        <img src={post.image} alt="Post" className="w-full max-h-80 object-cover" />
-                                    </div>
-                                )}
-                                <div className="mt-3 flex items-center gap-4 text-xs text-slate-400">
-                                    <span>{post.like_count || 0} likes</span>
-                                    <span>{post.comment_count || 0} comments</span>
-                                </div>
-                            </article>
-                        ))}
-                    </div>
-                )}
+                    )}
+                </section>
             </div>
         </div>
+    );
+}
+
+function ProfileAvatar({ src, name, small = false }) {
+    const [failed, setFailed] = useState(false);
+    return (
+        <span className={`op-avatar${small ? ' op-avatar--small' : ''}`}>
+            {src && !failed ? <img src={src} alt={name} onError={() => setFailed(true)} /> : (
+                <span role="img" aria-label={name}>{name?.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'U'}</span>
+            )}
+        </span>
     );
 }
