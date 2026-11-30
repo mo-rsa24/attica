@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import ArtistPostsSidebar from "./ArtistPostSidebar.jsx";
+import ArtistAvatar from "./ArtistAvatar.jsx";
 import { useAuth } from './AuthContext';
 
 // --- Helper & Sub-Components ---
@@ -8,10 +9,11 @@ import { useAuth } from './AuthContext';
 // Header Component
 const ProfileHeader = ({ artist, onFollow, isFollowing, isMyProfile }) => (
     <div className="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-10 px-4">
-        <img
-            src={artist.profile_image || 'https://placehold.co/150x150/e2e8f0/e2e8f0'}
-            alt={artist.name}
-            className="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover border-4 border-white shadow-lg"
+        <ArtistAvatar
+            src={artist.profile_image}
+            name={artist.name}
+            className="w-32 h-32 md:w-40 md:h-40 border-4 border-white shadow-lg"
+            textClassName="text-4xl md:text-5xl"
         />
         <div className="flex flex-col items-center md:items-start text-center md:text-left">
             <h1 className="text-3xl font-bold text-gray-800">{artist.name}</h1>
@@ -310,10 +312,11 @@ const FeedList = ({ items, artist }) => {
                 <article key={post.id} className="bg-white border rounded-2xl shadow-sm overflow-hidden">
                     <div className="px-5 pt-5 pb-4">
                         <div className="flex items-start gap-3 mb-3">
-                            <img
-                                src={artist?.profile_image || 'https://placehold.co/72x72/e2e8f0/64748B?text=A'}
-                                alt={artist?.name || 'Artist'}
-                                className="w-12 h-12 rounded-full object-cover"
+                            <ArtistAvatar
+                                src={artist?.profile_image}
+                                name={artist?.name}
+                                className="w-12 h-12"
+                                textClassName="text-sm"
                             />
                             <div className="min-w-0">
                                 <p className="font-semibold text-gray-900">{artist?.name || 'Artist'}</p>
