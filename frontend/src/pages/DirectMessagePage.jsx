@@ -14,7 +14,7 @@ const MessageBubble = ({message, isMe, canActOnBid, onBidAction}) => {
     return (
         <div className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
             <div
-                className={`max-w-[80%] px-4 py-3 rounded-2xl shadow-sm ${
+                className={`min-w-0 max-w-[80%] [overflow-wrap:anywhere] px-4 py-3 rounded-2xl shadow-sm ${
                     isMe ? 'bg-blue-600 text-white rounded-br-none' : 'bg-white text-gray-900 border rounded-bl-none'
                 } space-y-2`}
             >
@@ -28,7 +28,7 @@ const MessageBubble = ({message, isMe, canActOnBid, onBidAction}) => {
                         {bid.counter_amount &&
                             <p className={`text-xs ${bidTextClass}`}>Counter: {bid.counter_amount}</p>}
                         {canActOnBid && (
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2">
                                 <button
                                     type="button"
                                     className="px-3 py-1 rounded bg-green-600 text-white text-xs"
@@ -445,12 +445,12 @@ export default function DirectMessagePage() {
     return (
         <div className="min-h-screen bg-gray-100">
             <div className="max-w-5xl mx-auto py-4 px-4 space-y-4">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
                         <button onClick={() => navigate(-1)} className="text-blue-600 text-sm flex items-center gap-2">
                             <FaArrowLeft/> Back
                         </button>
-                        <div>
+                        <div className="min-w-0 [overflow-wrap:anywhere]">
                             <p className="text-xs text-gray-500 uppercase">Direct Message</p>
                             <h1 className="text-xl font-semibold">{counterpart?.name || 'Chat'}</h1>
                         </div>
@@ -458,14 +458,14 @@ export default function DirectMessagePage() {
 
                     {/* Booking Context Banner */}
                     {(booking || room?.event_name) && (
-                        <div className="flex items-center gap-3 px-4 py-2 bg-pink-50 rounded-lg border border-pink-200">
+                        <div className="flex min-w-0 max-w-full items-center gap-3 px-4 py-2 bg-pink-50 rounded-lg border border-pink-200">
                             <FaCalendarAlt className="text-pink-600" />
-                            <div className="text-sm">
+                            <div className="min-w-0 text-sm [overflow-wrap:anywhere]">
                                 <p className="font-medium text-gray-900">
                                     {booking?.event_name || room?.event_name}
                                 </p>
                                 {booking && (
-                                    <div className="flex items-center gap-2 mt-1">
+                                    <div className="flex flex-wrap items-center gap-2 mt-1">
                                         <BookingStatusBadge status={booking.status} size="sm" />
                                         {booking.bid_amount && (
                                             <span className="text-gray-600">
@@ -498,7 +498,7 @@ export default function DirectMessagePage() {
                     </div>
 
                     <form onSubmit={sendMessage} className="border-t bg-white p-3">
-                        <div className="flex items-center gap-2">
+                        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap">
                             <button
                                 type="button"
                                 className="px-3 py-2 rounded-lg border text-sm font-semibold hover:bg-gray-50"
@@ -517,7 +517,7 @@ export default function DirectMessagePage() {
                                 value={composerText}
                                 onChange={handleInputChange}
                                 placeholder="Type a message..."
-                                className="flex-1 rounded-full border border-gray-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                className="min-w-0 w-full sm:w-auto sm:flex-1 rounded-full border border-gray-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                             />
                             <button
                                 type="submit"

@@ -54,7 +54,7 @@ function TitleMetadata({ name, rating, reviewsCount, location, vendor }) {
     return (
         <div className="py-6">
             <h1 className="text-4xl font-bold text-gray-900">{name}</h1>
-            <div className="flex items-center text-gray-600 text-md mt-2 space-x-4">
+            <div className="flex flex-wrap items-center text-gray-600 text-md mt-2 gap-x-4 gap-y-2">
                 <div className="flex items-center">
                     <FaStar className="text-yellow-500 mr-1" />
                     <span>{rating} ({reviewsCount} reviews)</span>
@@ -332,9 +332,9 @@ export default function ListingPage() {
     return (
         <div className="max-w-screen-lg mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <ImageGallery images={images} />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mt-8">
+            <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_24rem] lg:grid-cols-[minmax(0,1fr)_400px] gap-12 mt-8">
                 {/* Main Content Column */}
-                <div className="md:col-span-2">
+                <div className="min-w-0 [overflow-wrap:anywhere]">
                     <TitleMetadata
                         name={service.name}
                         rating={service.rating}
@@ -350,7 +350,7 @@ export default function ListingPage() {
                 </div>
 
                 {/* Sticky Reservation Column */}
-                <div className="md:col-span-1">
+                <div className="min-w-0">
                      <ReservationWidget
                         service={service}
                         userRole={"organizer"} // This would be fetched dynamically

@@ -141,8 +141,8 @@ const LocationDetailPage = () => {
             <ToastContainer position="bottom-right" autoClose={5000} hideProgressBar={false} />
             <div className="max-w-screen-xl mx-auto p-4 sm:p-6 lg:p-8">
                 {/* Breadcrumbs and Actions */}
-                <div className="flex justify-between items-center mb-4">
-                    <nav className="text-sm text-gray-500">
+                <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
+                    <nav className="min-w-0 [overflow-wrap:anywhere] text-sm text-gray-500">
                         <span>Home</span> → <span>Locations</span> → <span className="font-medium text-gray-700">{location.name}</span>
                     </nav>
                     <div className="flex items-center gap-4">
@@ -160,7 +160,7 @@ const LocationDetailPage = () => {
                 {/* Main Content Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
                     {/* Left Column */}
-                    <div className="lg:col-span-3">
+                    <div className="min-w-0 lg:col-span-3 [overflow-wrap:anywhere]">
                         {/* Hero Gallery */}
                         <div className="relative">
                             <motion.img
@@ -184,7 +184,7 @@ const LocationDetailPage = () => {
                     </div>
 
                     {/* Right Column (Summary Panel) */}
-                    <div className="lg:col-span-2">
+                    <div className="min-w-0 lg:col-span-2 [overflow-wrap:anywhere]">
                         <div className="sticky top-8 bg-white p-6 rounded-xl shadow-lg space-y-6">
                             <h1 className="text-3xl lg:text-4xl font-bold">{location.name}</h1>
                             <div className="flex items-center gap-2 text-gray-600">
@@ -215,7 +215,7 @@ const LocationDetailPage = () => {
 
                 {/* Details Section */}
                 <div className="mt-12 grid grid-cols-1 lg:grid-cols-5 gap-8">
-                    <div className="lg:col-span-3">
+                    <div className="min-w-0 lg:col-span-3 [overflow-wrap:anywhere]">
                         {/* Description */}
                         <div className="mb-12">
                             <h2 className="text-2xl font-bold mb-4">About this Venue</h2>
@@ -287,7 +287,7 @@ const LocationDetailPage = () => {
                         </div>
 
                     </div>
-                    <div className="lg:col-span-2">
+                    <div className="min-w-0 lg:col-span-2 [overflow-wrap:anywhere]">
                          {/* Agent Info */}
                         <div className="sticky top-8 space-y-8">
                              <div className="p-6 bg-white rounded-xl shadow-lg flex items-center gap-4">
@@ -315,7 +315,7 @@ const LocationDetailPage = () => {
                 {/* Carousels */}
                 <div className="mt-16 border-t pt-12">
                     <h2 className="text-2xl font-bold mb-6">Similar Venues</h2>
-                    <div className="flex overflow-x-auto gap-6 pb-4 -mx-8 px-8">
+                    <div className="flex overflow-x-auto gap-6 pb-4 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
                         {similarLocations.map(item => (
                             <div key={item.id} className="flex-shrink-0 w-64 bg-white rounded-lg shadow-md transform hover:-translate-y-1 transition">
                                 <img src={item.image_url || 'https://placehold.co/300x200/e2e8f0/4a5568?text=Venue'} className="h-40 w-full object-cover rounded-t-lg" alt={item.name}/>
@@ -329,7 +329,7 @@ const LocationDetailPage = () => {
                 </div>
                  <div className="mt-12">
                     <h2 className="text-2xl font-bold mb-6">You May Also Like</h2>
-                    <div className="flex overflow-x-auto gap-6 pb-4 -mx-8 px-8">
+                    <div className="flex overflow-x-auto gap-6 pb-4 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
                         {recommendations.map(item => (
                             <div key={item.id} className="flex-shrink-0 w-64 bg-white rounded-lg shadow-md transform hover:-translate-y-1 transition">
                                 <img src={item.image_url || 'https://placehold.co/300x200/e2e8f0/4a5568?text=Venue'} className="h-40 w-full object-cover rounded-t-lg" alt={item.name}/>
@@ -355,7 +355,7 @@ const LocationDetailPage = () => {
                     >
                         <motion.img
                             src={mainImage}
-                            className="max-w-4xl max-h-[90vh] rounded-lg shadow-2xl"
+                            className="max-w-[90vw] lg:max-w-4xl max-h-[90vh] rounded-lg shadow-2xl"
                             initial={{ scale: 0.8, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.8, opacity: 0 }}
