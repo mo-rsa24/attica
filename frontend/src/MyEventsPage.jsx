@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
-import {Link, useNavigate} from 'react-router-dom';
+import {Link, Navigate, useNavigate} from 'react-router-dom';
 import {
     FaCalendarAlt,
     FaClock,
@@ -339,7 +339,10 @@ export default function MyEventsPage() {
             </div>
         );
     }
-    if (canonicalRole(getActiveRole(user, currentRole)) === 'EVENT_ORGANIZER') return <MyWorkPage/>;
+    const role = getActiveRole(user, currentRole);
+    if (role === 'TICKET_BUYER') return <Navigate to="/dashboard/tickets" replace/>;
+    if (!role) return <p role="status">Choose a workspace role to view your work.</p>;
+    if (canonicalRole(role) === 'EVENT_ORGANIZER') return <MyWorkPage/>;
     return <RoleMyEventsPage/>;
 }
 

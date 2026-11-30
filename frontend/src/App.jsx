@@ -21,11 +21,12 @@ import ArtistDashboard from "./ArtistDashboard.jsx";
 import ServiceProviderDashboard from "./ServiceProviderDashboard.jsx";
 import VenueManagerDashboard from "./VenueManagerDashboard.jsx";
 import TicketBuyerDashboard from "./TicketBuyerDashboard.jsx";
-import EventOrganizerDashboard from "./EventOrganizerDashboard.jsx";
+import {getActiveRole} from "./utils/roleWorkspace.js";
 import CreateEventPage from "./CreateEventPage.jsx";
 import CreateEventWorkspace from "./pages/CreateEventWorkspace.jsx";
 import Events from "./Events.jsx";
 import DirectMessagePage from "./pages/DirectMessagePage.jsx";
+import MessageInboxPage from "./pages/MessageInboxPage.jsx";
 import ListingStep1 from "./ListingStep1.jsx";
 import ListingStep3 from "./ListingStep3.jsx";
 import ListingStep4 from "./ListingStep4.jsx";
@@ -63,7 +64,7 @@ import OnboardingPage from "./OnboardingPage.jsx";
 
 function App() {
     const theme = createTheme()
-    const {user, logout, tokens, justRegistered} = useAuth();
+    const {user, currentRole, logout, tokens, justRegistered} = useAuth();
     const profileImageUrl = user?.profile_picture;
     const location = useLocation();
     const isAuthenticated = Boolean(tokens);
@@ -74,6 +75,19 @@ function App() {
             ? element
             : <Navigate to="/login" replace state={{from: location.pathname}}/>
     );
+
+    const organizerRoute = () => {
+        if (!user) return <p role="status">Loading your workspace…</p>;
+        const role = getActiveRole(user, currentRole);
+        if (role === 'EVENT_ORGANIZER' || role === 'ORGANIZER') {
+            return <Navigate replace to={{pathname: '/my-events', search: location.search, hash: location.hash}} />;
+        }
+        if (role === 'TICKET_BUYER') return <Navigate to="/dashboard/tickets" replace />;
+        if (['ARTIST', 'SERVICE_PROVIDER', 'VENDOR', 'VENUE_MANAGER', 'VENUE'].includes(role)) {
+            return <Navigate to="/provider-dashboard" replace />;
+        }
+        return <Navigate to="/" replace />;
+    };
 
     const guestOnly = (element) => (
         isAuthenticated ? <Navigate to={justRegistered ? "/onboarding" : "/"} replace/> : element
@@ -104,7 +118,7 @@ function App() {
                     <Route path="/vendor/:username" element={requireAuth(<VendorProfile/>)} />
                     <Route path="/profile" element={requireAuth(<ProfileRedirect/>)} />
                     <Route path="/profile/edit" element={requireAuth(<ProfilePage/>)} />
-                    <Route path="/dashboard/organizer" element={requireAuth(<EventOrganizerDashboard/>)} />
+                    <Route path="/dashboard/organizer" element={requireAuth(organizerRoute())} />
                     <Route path="/dashboard/artist" element={requireAuth(<ArtistDashboard/>)} />
                     <Route path="/dashboard/service" element={requireAuth(<ServiceProviderDashboard/>)} />
                     <Route path="/dashboard/venue" element={requireAuth(<VenueManagerDashboard/>)} />
@@ -139,6 +153,7 @@ function App() {
                     <Route path="/register" element={guestOnly(<Register/>)} />
                     <Route path="/me" element={requireAuth(<Profile/>)} />
                     <Route path="/services/:id/request" element={requireAuth(<RequestToBook/>)} />
+                    <Route path="/legacy-bookings/:id" element={requireAuth(<BookingRequestPage legacyOnly/>)} />
                     <Route path="/bookings/:id" element={requireAuth(<BookingRequestPage/>)} />
                     <Route path="/booking-request/:id" element={requireAuth(<BookingRequestPage schedulingOnly/>)} />
                     <Route path="/booking-detail/:id" element={requireAuth(<BookingDetailPage/>)} />
@@ -146,6 +161,7 @@ function App() {
                     <Route path="/provider-availability" element={requireAuth(<ProviderAvailabilityPage/>)} />
                     <Route path="/review/:bookingId" element={requireAuth(<ReviewPage/>)} />
                     <Route path="/logout" element={requireAuth(<Logout/>)} />
+                    <Route path="/dm" element={requireAuth(<MessageInboxPage/>)} />
                     <Route path="/dm/:roomId" element={requireAuth(<DirectMessagePage/>)} />
                     <Route path="/search" element={requireAuth(<SearchPage/>)} />
                     <Route path="/organizers/:id" element={requireAuth(<OrganizerProfilePage/>)} />

@@ -82,3 +82,11 @@
   .mw-item.flat > :nth-child(2) { grid-column: 1; grid-row: 2; }
   .mw-item.flat > :nth-child(3) { grid-column: 2; grid-row: 1 / span 2; }
 }
+
+/* Flat records retain their actions even when the parent event is unavailable. */
+.mw-rows > .mw-party { padding: 12px 14px; }
+.mw-party .mw-hint, .mw-party .mw-notice { overflow-wrap: anywhere; min-width: 0; }
+@media (max-width: 520px) {
+  .mw-party { grid-template-columns: minmax(0, 1fr); }
+  .mw-party-tools { justify-content: flex-start; }
+}

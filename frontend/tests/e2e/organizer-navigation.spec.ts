@@ -11,7 +11,7 @@ const WIDTHS = [
 const PARTIES = [
   {
     username: 'e2e-organizer',
-    work: [['My Events', '/my-events'], ['My Bookings', '/dashboard/organizer'], ['Calendar', '/scheduling']],
+    work: [['My Events', '/my-events'], ['My Bookings', '/my-events'], ['Calendar', '/scheduling']],
     create: ['Create event', '/events/new'],
   },
   {

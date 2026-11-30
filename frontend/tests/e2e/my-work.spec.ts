@@ -15,6 +15,7 @@ type Api = {
   chat: Answer;
   deleteDraft: Answer;
   calls: string[];
+  organizerReads?: string[];
 };
 
 const ok = (body: unknown): Answer => ({ status: 200, body });
@@ -115,6 +116,9 @@ async function openMyWork(page: Page, api: Api, path = '/my-events', role = 'EVE
     const url = new URL(sent.url());
     const method = sent.method();
     api.calls.push(`${method} ${url.pathname}`);
+    if (method === 'GET' && (url.pathname === '/api/events/my-events/' || url.searchParams.get('role') === 'organizer')) {
+      (api.organizerReads ??= []).push(url.pathname);
+    }
     let answer: Answer = ok([]);
     if (url.pathname === '/api/accounts/me/') answer = api.me;
     else if (url.pathname === '/api/events/my-events/') answer = api.events;
@@ -391,4 +395,137 @@ test('summary values come only from guest_count, scheduled_end_at and reserved_t
   await expect(detail(page)).toContainText(/Fri 11 Dec( \d{4})?, 19:00, guest count not set/);
   await expect(detail(page)).not.toContainText('reserved');
   await expect(page.getByText(/Invalid Date|NaN/)).toHaveCount(0);
+});
+
+for (const width of [1280, 390]) {
+  for (const status of ['draft', 'pending', 'successful']) {
+    test(`legacy ${status} unmatched actions at ${width}px`, async ({page}) => {
+      await page.setViewportSize({width, height: 844});
+      const record = {id: 301, event: 999, provider_username: 'Synthetic provider', provider_type: 'artist',
+        status, bid_amount: '12.35', final_amount: null, currency: 'ZAR', chatroom_id: 81,
+        notes: 'Synthetic note '.repeat(30)};
+      const api = freshApi({events: ok({drafts: [], published: []}), requests: ok([]), bookings: ok([]), chat: ok([record])});
+      await openMyWork(page, api, `/my-events?tab=${status === 'successful' ? 'bookings' : 'requests'}`);
+      let posts = 0;
+      await page.route('**/api/chat/bookings/301/cancel/', async route => {
+        posts++;
+        if (posts === 1) await route.fulfill({status: 409, json: {detail: 'Synthetic policy refusal'}});
+        else { record.status = 'cancelled'; await route.fulfill({json: record}); }
+      });
+      const row = page.locator('[data-person="chat-301"]');
+      await expect(row).toContainText(/Bid.*12[.,]35/);
+      await expect(row).toContainText(record.notes.trim());
+      await expect(row.getByRole('link', {name: /Open/})).toHaveAttribute('href', '/legacy-bookings/301');
+      await expect(row.getByRole('link', {name: /Message/})).toHaveAttribute('href', '/dm/81');
+      await row.getByRole('button', {name: 'Cancel, Synthetic provider', exact: true}).click();
+      await row.getByRole('button', {name: 'Keep Synthetic provider'}).click();
+      expect(posts).toBe(0);
+      await row.getByRole('button', {name: 'Cancel, Synthetic provider', exact: true}).click();
+      await row.getByRole('button', {name: 'Yes, cancel Synthetic provider'}).click();
+      await expect(row.getByRole('alert')).toHaveText('Synthetic policy refusal');
+      await row.getByRole('button', {name: 'Yes, cancel Synthetic provider'}).click();
+      await expect(page.getByRole('status')).toContainText('Booking cancelled.');
+      expect(posts).toBe(2);
+      expect(api.calls.some(call => call.includes('/rooms/with/'))).toBe(false);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  }
+}
+
+test('unknown legacy status and zero final amount remain truthful', async ({page}) => {
+  await openMyWork(page, freshApi({chat: ok([{id: 301, status: 'future_state', final_amount: '0.00',
+    bid_amount: '99.99', currency: 'USD', provider_username: 'Synthetic zero'}])}), '/my-events?tab=requests');
+  const row = page.locator('[data-person="chat-301"]');
+  await expect(row).toContainText('Status unknown');
+  await expect(row).toContainText(/Final.*0[.,]00/);
+  await expect(row).toContainText('Chat unavailable');
+  await expect(row.getByRole('button', {name: /Cancel/})).toHaveCount(0);
+});
+
+test('explicit legacy detail never reads a colliding scheduling request; old bookmark remains compatible', async ({page}) => {
+  const api = freshApi();
+  await openMyWork(page, api);
+  await page.route('**/api/chat/bookings/301/', route => route.fulfill({json: {
+    id: 301, provider_username: 'Synthetic legacy', status: 'pending', notes: 'Legacy-only note', bid_amount: '12.35',
+  }}));
+  let schedulingReads = 0;
+  let schedulingStatus = 200;
+  await page.route('**/api/scheduling/requests/301/', route => {
+    schedulingReads++;
+    return route.fulfill({status: schedulingStatus, json: {id: 301, status: 'pending', event_title: 'Wrong source'}});
+  });
+  await page.goto('/legacy-bookings/301');
+  await expect(page.getByText('Legacy-only note', {exact: true}).first()).toBeVisible();
+  expect(schedulingReads).toBe(0);
+  schedulingStatus = 404;
+  await page.goto('/bookings/301');
+  await expect(page.getByText('Legacy-only note', {exact: true}).first()).toBeVisible();
+});
+
+for (const role of ['EVENT_ORGANIZER', 'ORGANIZER', 'ARTIST', 'SERVICE_PROVIDER', 'VENDOR', 'VENUE_MANAGER', 'VENUE', 'TICKET_BUYER']) {
+  test(`active multi-role workspace respects ${role}`, async ({page}) => {
+    const api = freshApi({me: ok({id: 1, username: 'synthetic-multi', roles: ['EVENT_ORGANIZER', role]})});
+    await openMyWork(page, api, '/my-events', role);
+    if (['EVENT_ORGANIZER', 'ORGANIZER'].includes(role)) {
+      await expect(page.getByRole('heading', {name: 'My work', exact: true})).toBeVisible();
+    } else {
+      await expect(page.getByRole('heading', {name: 'My work', exact: true})).toHaveCount(0);
+      expect(api.organizerReads ?? []).toHaveLength(0);
+      if (role === 'TICKET_BUYER') await expect(page).toHaveURL(/dashboard\/tickets/);
+    }
+  });
+}
+
+test('switching roles replaces My work without leaving its route', async ({page}) => {
+  await page.setViewportSize({width: 1280, height: 800});
+  await openMyWork(page, freshApi({me: ok({id: 1, username: 'synthetic-multi', roles: ['EVENT_ORGANIZER', 'ARTIST']})}));
+  await page.getByRole('button', {name: 'Your account', exact: true}).click();
+  await page.getByRole('menuitemradio', {name: 'Artist', exact: true}).click();
+  await expect(page.getByRole('heading', {name: 'My work', exact: true})).toHaveCount(0);
+  await page.getByRole('button', {name: 'Your account', exact: true}).click();
+  await page.getByRole('menuitemradio', {name: 'Organizer', exact: true}).click();
+  await expect(page.getByRole('heading', {name: 'My work', exact: true})).toBeVisible();
+  await expect(page).toHaveURL(/my-events/);
+});
+
+test('provider messaging is explicit, reports failure, and then opens returned room', async ({page}) => {
+  await openMyWork(page, freshApi({bookings: ok([{...BOOK_BAND, resource_owner_username: 'synthetic-band'}])}), '/my-events?tab=bookings');
+  let attempts = 0;
+  await page.route('**/api/chat/rooms/with/synthetic-band/', route => {
+    attempts++;
+    return route.fulfill(attempts === 1 ? {status: 503, json: {}} : {json: {id: 81}});
+  });
+  const row = page.locator('[data-person="booking-201"]');
+  await expect(row).toBeVisible();
+  expect(attempts).toBe(0);
+  await row.getByRole('button', {name: 'Message, Sample Live Band'}).click();
+  await expect(row.getByRole('alert')).toContainText('could not be opened');
+  await row.getByRole('button', {name: 'Message, Sample Live Band'}).click();
+  await expect(page).toHaveURL(/\/dm\/81$/);
+  expect(attempts).toBe(2);
+});
+
+test('legacy details and My work require login', async ({page}) => {
+  await page.addInitScript(() => {
+    localStorage.removeItem('tokens');
+    localStorage.removeItem('currentRole');
+  });
+  await page.route(url => url.pathname.startsWith('/api/'), route => route.fulfill({status: 401, json: {detail: 'Synthetic anonymous'}}));
+  await page.goto('/legacy-bookings/301');
+  await expect(page).toHaveURL(/login/);
+  await page.goto('/my-events');
+  await expect(page).toHaveURL(/login/);
+});
+
+test('old organizer dashboard bookmark keeps the selected My work tab for an organizer', async ({page}) => {
+  await openMyWork(page, freshApi(), '/dashboard/organizer?tab=requests');
+  await expect(page).toHaveURL(/\/my-events\?tab=requests$/);
+  await expect(tab(page, 'Requests')).toHaveAttribute('aria-selected', 'true');
+});
+
+test('an organizer bookmark respects a multi-role user in artist mode', async ({page}) => {
+  const api = freshApi({me: ok({id: 1, username: 'synthetic-multi', roles: ['EVENT_ORGANIZER', 'ARTIST']})});
+  await openMyWork(page, api, '/dashboard/organizer?tab=requests', 'ARTIST');
+  await expect(page).toHaveURL(/\/provider-dashboard$/);
+  expect(api.organizerReads ?? []).toHaveLength(0);
 });

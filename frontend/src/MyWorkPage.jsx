@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {Link, useSearchParams} from 'react-router-dom';
+import {Link, useNavigate, useSearchParams} from 'react-router-dom';
 import {useAuth} from './AuthContext';
 import {Button} from './components/ui';
 import {focusRing} from './components/ui/classes';
@@ -144,9 +144,9 @@ const formatMoney = (amount, currency = 'ZAR') => {
     const parsed = Number(amount);
     if (!Number.isFinite(parsed)) return '';
     try {
-        return new Intl.NumberFormat('en-ZA', {style: 'currency', currency: currency || 'ZAR', maximumFractionDigits: 0}).format(parsed);
+        return new Intl.NumberFormat('en-ZA', {style: 'currency', currency: currency || 'ZAR', minimumFractionDigits: 2, maximumFractionDigits: 2}).format(parsed);
     } catch {
-        return `R ${parsed}`;
+        return `${currency} ${parsed.toFixed(2)}`;
     }
 };
 
@@ -223,7 +223,7 @@ const bookingStatus = (status) => ({
 }[status] || 'unknown');
 const chatStatus = (status) => ({
     draft: 'unsent', pending: 'pending', successful: 'successful', rejected: 'rejected', cancelled: 'cancelled',
-}[status] || 'pending');
+}[status] || 'unknown');
 const isChatBooking = (booking) => ['successful', 'cancelled'].includes(booking.status);
 
 /** Every provider on every row, and the flat Requests and Bookings lists, matched by the record each one names. */
@@ -263,6 +263,8 @@ function matchWork(rows, requests, bookings, chat) {
             resource: toId(booking.resource),
             status: bookingStatus(booking.status),
             money: formatMoney(booking.agreed_price),
+            moneyLabel: 'Agreed',
+            messageUser: booking.resource_owner_username,
             open: `/booking-detail/${booking.id}`,
             cancel: booking.status === 'confirmed' ? {url: `/api/scheduling/bookings/${booking.id}/cancel/`, body: {reason: ''}, feed: 'bookings'} : null,
             when: formatWhen(startFrom(booking.start_at), endFrom(booking.end_at)),
@@ -284,7 +286,9 @@ function matchWork(rows, requests, bookings, chat) {
             resource: toId(request.resource),
             status: statusOfRequest(request),
             money: formatMoney(first(request.counter_rate, request.estimated_total_amount)),
-            note: request.provider_message || request.counter_message || '',
+            moneyLabel: request.counter_rate != null ? 'Counter offer' : 'Estimate',
+            note: [request.provider_message, request.counter_message].filter(Boolean).join(' • '),
+            messageUser: request.resource_owner_username,
             open: `/booking-request/${request.id}`,
             when: formatWhen(startFrom(request.requested_start_at), endFrom(request.requested_end_at)),
             eventName: row?.name || request.event_title || '',
@@ -315,11 +319,12 @@ function matchWork(rows, requests, bookings, chat) {
             name: booking.provider_username || `Booking ${booking.id}`,
             status: chatStatus(booking.status),
             money: formatMoney(first(booking.final_amount, booking.bid_amount), booking.currency),
+            moneyLabel: booking.final_amount !== null && booking.final_amount !== undefined && booking.final_amount !== '' ? 'Final' : 'Bid',
             note: booking.notes || '',
-            open: `/bookings/${booking.id}`,
+            open: `/legacy-bookings/${booking.id}`,
             chat: booking.chatroom_id ? `/dm/${booking.chatroom_id}` : null,
             noChat: !booking.chatroom_id,
-            cancel: booking.status === 'successful' ? {url: `/api/chat/bookings/${booking.id}/cancel/`, feed: 'chat'} : null,
+            cancel: ['draft', 'pending', 'successful'].includes(booking.status) ? {url: `/api/chat/bookings/${booking.id}/cancel/`, feed: 'chat'} : null,
             when: formatWhen(startFrom(first(booking.proposed_date, booking.event_date)), null),
             eventName: row?.name || booking.event_name || '',
             sortAt: booking.updated_at || booking.created_at || '',
@@ -428,12 +433,33 @@ function DateTile({start}) {
     return <span className="mw-tile">{MONTHS[start.date.getMonth()]}<b>{start.date.getDate()}</b></span>;
 }
 
-function PersonRow({person, onCancel}) {
+function PersonRow({person, onCancel, flat = false}) {
+    const {tokens} = useAuth();
+    const navigate = useNavigate();
+    const [messaging, setMessaging] = useState(false);
+    const [messageError, setMessageError] = useState('');
+    const message = async () => {
+        if (messaging) return;
+        setMessaging(true);
+        setMessageError('');
+        try {
+            const response = await fetch(`/api/chat/rooms/with/${encodeURIComponent(person.messageUser)}/`, {
+                method: 'POST', headers: {Authorization: `Bearer ${tokens.access}`, 'Content-Type': 'application/json'}, body: '{}',
+            });
+            if (!response.ok) throw new Error();
+            const room = await response.json();
+            if (!room.id) throw new Error();
+            navigate(`/dm/${room.id}`);
+        } catch {
+            setMessageError('The conversation could not be opened. Try again.');
+        } finally { setMessaging(false); }
+    };
     const [confirming, setConfirming] = useState(false);
     const [cancelState, setCancelState] = useState('idle');
     const [cancelError, setCancelError] = useState('');
 
     const cancel = async () => {
+        if (cancelState === 'loading') return;
         setCancelState('loading');
         setCancelError('');
         const problem = await onCancel(person.cancel);
@@ -450,20 +476,23 @@ function PersonRow({person, onCancel}) {
         <div className="mw-party" data-person={person.key}>
             <span>
                 <span className="mw-party-name">{person.name}</span><br/>
-                <span className="mw-hint">{person.kind}{person.money ? `, ${person.money}` : ''}</span>
+                <span className="mw-hint">{person.kind}{person.money ? `, ${person.moneyLabel || ''} ${person.money}` : ''}</span>
             </span>
+            {flat && <span className="mw-hint mw-full">{person.eventName || 'Event not in your list'}, {person.when}</span>}
+            {confirming && <p className="mw-hint mw-full">Cancel this booking with {person.name}?</p>}
             <span className="mw-party-tools">
                 {confirming ? (
                     <>
                         <Button variant="secondary" className="mw-danger" state={cancelState} loadingLabel="Cancelling"
                                 aria-label={`Yes, cancel ${person.name}`} onClick={cancel}>Yes, cancel</Button>
-                        <Button variant="secondary" onClick={() => { setConfirming(false); setCancelError(''); }}
+                        <Button variant="secondary" disabled={cancelState === 'loading'} onClick={() => { setConfirming(false); setCancelError(''); }}
                                 aria-label={`Keep ${person.name}`}>Keep</Button>
                     </>
                 ) : (
                     <>
-                        <Link to={person.open} className={linkLook('secondary')} aria-label={`Open, ${person.name}`}>Open</Link>
+                        <Link to={person.open} className={linkLook('secondary')} aria-label={flat ? `Open ${person.name}${person.eventName ? ` for ${person.eventName}` : ''}` : `Open, ${person.name}`}>Open</Link>
                         {person.chat && <Link to={person.chat} className={linkLook('quiet')} aria-label={`Message, ${person.name}`}>Message</Link>}
+                        {person.messageUser && <Button variant="quiet" state={messaging ? 'loading' : 'idle'} onClick={message} aria-label={`Message, ${person.name}`}>Message</Button>}
                         {person.noChat && <span className={`${linkLook('quiet')} mw-disabled`} aria-disabled="true">Chat unavailable</span>}
                         {person.cancel && (
                             <Button variant="quiet" aria-label={`Cancel, ${person.name}`} onClick={() => setConfirming(true)}>Cancel</Button>
@@ -473,12 +502,13 @@ function PersonRow({person, onCancel}) {
             </span>
             <span className="mw-full"><Chip status={person.status}/></span>
             {person.note && <span className="mw-hint mw-full">{person.note}</span>}
+            {messageError && <p role="alert" className="mw-notice mw-notice-error mw-full">{messageError}</p>}
             {cancelError && <p role="alert" className="mw-notice mw-notice-error mw-full">{cancelError}</p>}
         </div>
     );
 }
 
-function FlatList({label, rows, empty, failed, onRetry}) {
+function FlatList({label, rows, empty, failed, onRetry, onCancel}) {
     return (
         <section className="mw-card mw-rows" aria-label={label}>
             {failed && (
@@ -488,16 +518,7 @@ function FlatList({label, rows, empty, failed, onRetry}) {
                 </div>
             )}
             {rows.map((person) => (
-                <div key={person.key} className="mw-item flat" data-person={person.key}>
-                    <span>
-                        <span className="mw-item-name">{person.name}</span><br/>
-                        <span className="mw-hint">
-                            {person.kind} for {person.eventName || 'an event not in your list'}, {person.when}
-                        </span>
-                    </span>
-                    <span><Chip status={person.status}/></span>
-                    <Link to={person.open} className={linkLook('secondary')} aria-label={`Open ${person.name}${person.eventName ? ` for ${person.eventName}` : ''}`}>Open</Link>
-                </div>
+                <PersonRow key={person.key} person={person} onCancel={onCancel} flat/>
             ))}
             {rows.length === 0 && !failed && <div className="mw-empty"><p className="mw-sub">{empty}</p></div>}
         </section>
@@ -665,6 +686,7 @@ export default function MyWorkPage() {
                     </div>
                     <div className="mw-line">
                         <Link to="/scheduling" className={linkLook('secondary')}>Calendar</Link>
+                        <Link to="/dm" className={linkLook('secondary')}>Messages</Link>
                     </div>
                 </header>
 
@@ -690,7 +712,7 @@ export default function MyWorkPage() {
                     </div>
                 )}
 
-                {eventsReady && !showEmpty && (
+                {(eventsReady || tab === 'requests' || tab === 'bookings') && !showEmpty && (
                     <>
                         {failedFeeds.length > 0 && (
                             <div role="alert" className="mw-notice mw-notice-warn mw-line mw-between mw-stack-gap">
@@ -720,6 +742,7 @@ export default function MyWorkPage() {
 
                         {tab === 'requests' && (
                             <FlatList
+                                onCancel={cancelWork}
                                 label="Booking requests"
                                 rows={work.requestRows}
                                 empty={providersLoading ? 'Loading booking requests.' : 'No booking requests yet.'}
@@ -729,6 +752,7 @@ export default function MyWorkPage() {
                         )}
                         {tab === 'bookings' && (
                             <FlatList
+                                onCancel={cancelWork}
                                 label="Bookings"
                                 rows={work.bookingRows}
                                 empty={providersLoading ? 'Loading bookings.' : 'No confirmed bookings yet.'}

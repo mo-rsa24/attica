@@ -77,24 +77,20 @@ test('a published draft with an accepted request says why it cannot be deleted',
   await postOk(request, `/api/scheduling/requests/${requestId}/approve/`, artist.headers, {
     provider_message: 'Accepted',
   });
-  await postOk(request, `/api/events/event-drafts/${draft.id}/publish/`, organizer.headers, {});
+  const published = await postOk(request, `/api/events/event-drafts/${draft.id}/publish/`, organizer.headers, {});
 
   await page.addInitScript((stored) => {
     localStorage.setItem('tokens', JSON.stringify({ access: stored.access, refresh: stored.refresh }));
   }, organizer.tokens);
-  page.on('dialog', (dialog) => dialog.accept());
-  await page.goto('/my-events');
-
-  const heading = page.getByRole('heading', { name: eventName }).first();
-  await expect(heading).toBeVisible();
-  const row = heading.locator('xpath=ancestor::div[contains(@class,"rounded-2xl")][1]');
-  const refused = page.waitForResponse(
-    (res) => res.url().endsWith(`/api/events/event-drafts/${draft.id}/`) && res.request().method() === 'DELETE',
-  );
-  await row.getByTitle('Delete draft').click();
-  expect((await refused).status()).toBe(409);
-
-  await expect(page.getByText('1 accepted request(s) not yet booked')).toBeVisible();
+  // Published rows are represented once as live events, without a draft-delete action.
+  await page.goto(`/my-events?event=event-${published.published_event_id}`);
+  const details = page.getByRole('complementary', { name: 'Event details' });
+  await expect(details).toContainText(eventName);
+  await expect(details.getByRole('link', { name: 'Open event page' })).toBeVisible();
+  await expect(details.getByRole('button', { name: 'Delete draft' })).toHaveCount(0);
+  const refused = await request.delete(`${BACKEND}/api/events/event-drafts/${draft.id}/`, { headers: organizer.headers });
+  expect(refused.status()).toBe(409);
+  expect(await refused.text()).toContain('1 accepted request(s) not yet booked');
   const kept = await request.get(`${BACKEND}/api/scheduling/requests/${requestId}/`, { headers: organizer.headers });
   expect(kept.ok()).toBeTruthy();
   expect((await kept.json()).status).toBe('approved');

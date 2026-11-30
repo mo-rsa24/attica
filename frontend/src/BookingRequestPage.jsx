@@ -793,7 +793,7 @@ function ProviderQuickActions({ requestId, workflowState, organizerUsername, tok
   );
 }
 
-export default function BookingRequestPage({ schedulingOnly = false }) {
+export default function BookingRequestPage({ schedulingOnly = false, legacyOnly = false }) {
   const { id } = useParams();
   const { tokens, user } = useAuth();
   const [loading, setLoading] = useState(true);
@@ -823,12 +823,12 @@ export default function BookingRequestPage({ schedulingOnly = false }) {
       };
 
       try {
-        const schedulingResponse = await fetch(`/api/scheduling/requests/${id}/`, {
+        const schedulingResponse = legacyOnly ? null : await fetch(`/api/scheduling/requests/${id}/`, {
           headers,
           signal: controller.signal,
         });
 
-        if (schedulingResponse.ok) {
+        if (schedulingResponse?.ok) {
           const payload = await schedulingResponse.json();
           const eventPayload = await fetchEvent(payload.event);
           if (!cancelled) {
@@ -884,7 +884,7 @@ export default function BookingRequestPage({ schedulingOnly = false }) {
       cancelled = true;
       controller.abort();
     };
-  }, [id, schedulingOnly, tokens?.access]);
+  }, [id, schedulingOnly, legacyOnly, tokens?.access]);
 
   const pageData = useMemo(() => {
     if (sourceType === 'scheduling' && requestData) {
@@ -915,7 +915,7 @@ export default function BookingRequestPage({ schedulingOnly = false }) {
         ...(requestData.message ? [{ title: 'Organizer message', text: requestData.message }] : []),
         ...(requestData.provider_message ? [{ title: 'Provider response', text: requestData.provider_message }] : []),
         ...(requestData.counter_message ? [{ title: 'Counter proposal notes', text: requestData.counter_message }] : []),
-        ...(requestData.counter_rate
+        ...(requestData.counter_rate != null && requestData.counter_rate !== ''
           ? [{ title: 'Counter rate', text: formatCurrency(requestData.counter_rate, 'ZAR') || String(requestData.counter_rate) }]
           : []),
         ...(eventDetails?.refund_policy ? [{ title: 'Refund policy', text: eventDetails.refund_policy }] : []),
@@ -935,7 +935,7 @@ export default function BookingRequestPage({ schedulingOnly = false }) {
         endAt,
         bookingTimeTitle: requestData.status === 'counter_proposed' ? 'Counter-proposed time' : 'Requested time',
         attendeeCount,
-        amount: formatCurrency(requestData.counter_rate, 'ZAR'),
+        amount: formatCurrency(firstTruthy(requestData.counter_rate, requestData.estimated_total_amount), 'ZAR'),
         locationName: firstTruthy(requestData.event_location_name, eventDetails?.location?.name, eventDetails?.venue),
         locationAddress: firstTruthy(requestData.event_location_address, eventDetails?.location?.address),
         locationLat: firstTruthy(requestData.event_location_latitude, eventDetails?.location?.latitude),
@@ -979,13 +979,13 @@ export default function BookingRequestPage({ schedulingOnly = false }) {
       const thingsToKnow = [
         {
           title: 'Request status',
-          text: STATUS_LABEL[chatBooking.status] || 'Booking is in progress.',
+          text: STATUS_LABEL[chatBooking.status] || 'Status unknown.',
         },
         ...(chatBooking.notes ? [{ title: 'Booking notes', text: chatBooking.notes }] : []),
-        ...(chatBooking.bid_amount
+        ...(chatBooking.bid_amount != null && chatBooking.bid_amount !== ''
           ? [{ title: 'Bid amount', text: formatCurrency(chatBooking.bid_amount, chatBooking.currency) || `${chatBooking.currency} ${chatBooking.bid_amount}` }]
           : []),
-        ...(chatBooking.final_amount
+        ...(chatBooking.final_amount != null && chatBooking.final_amount !== ''
           ? [{ title: 'Final amount', text: formatCurrency(chatBooking.final_amount, chatBooking.currency) || `${chatBooking.currency} ${chatBooking.final_amount}` }]
           : []),
         ...(eventDetails?.refund_policy ? [{ title: 'Refund policy', text: eventDetails.refund_policy }] : []),
@@ -1004,7 +1004,7 @@ export default function BookingRequestPage({ schedulingOnly = false }) {
         endAt: proposedEnd,
         bookingTimeTitle: 'Proposed booking time',
         attendeeCount: firstTruthy(eventDetails?.guest_count, 'Not specified'),
-        amount: formatCurrency(chatBooking.final_amount || chatBooking.bid_amount, chatBooking.currency),
+        amount: formatCurrency(chatBooking.final_amount ?? chatBooking.bid_amount, chatBooking.currency),
         locationName: firstTruthy(eventDetails?.location?.name, eventDetails?.venue),
         locationAddress: eventDetails?.location?.address,
         locationLat: eventDetails?.location?.latitude,

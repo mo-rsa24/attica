@@ -47,7 +47,7 @@ function popoverPosition({ day, hour }) {
   const left = day >= 4
     ? `max(8px, calc(56px + (100% - 56px) * ${day} / 7 - var(--size-popover) - 8px))`
     : `min(calc(56px + (100% - 56px) * ${day + 1} / 7 + 8px), calc(100% - var(--size-popover) - 8px))`;
-  return { left, top: `clamp(8px, ${((hour - 10) / 14) * 100}%, calc(100% - 408px))` };
+  return { left, top: `clamp(8px, ${((hour - 10) / 14) * 100}%, calc(100% - var(--event-popover-height, 0px) - 8px))` };
 }
 
 /** The organizer's week: click a free hour, answer four questions, and a draft exists. */

@@ -55,6 +55,7 @@ const ROLE_LABELS = {
 };
 
 const CALENDAR_LINK = { to: '/scheduling', label: 'Calendar' };
+const MESSAGES_LINK = { to: '/dm', label: 'Messages' };
 
 export function getActiveRole(user, currentRole) {
     if (!user?.roles?.length) return '';
@@ -74,16 +75,17 @@ export function getRoleLabel(role) {
 export function getWorkLinks(role) {
     if (!ROLE_WORKSPACE_CONFIG[role]) return [];
     if (role === 'TICKET_BUYER') {
-        return [{ to: '/dashboard/tickets', label: 'My Tickets' }, CALENDAR_LINK];
+        return [{ to: '/dashboard/tickets', label: 'My Tickets' }, CALENDAR_LINK, MESSAGES_LINK];
     }
     const mine = { to: '/my-events', label: ROLE_WORKSPACE_CONFIG[role].myLabel };
     if (role === 'EVENT_ORGANIZER' || role === 'ORGANIZER') {
-        return [mine, { to: '/dashboard/organizer', label: 'My Bookings' }, CALENDAR_LINK];
+        return [mine, { to: '/dashboard/organizer', label: 'My Bookings' }, CALENDAR_LINK, MESSAGES_LINK];
     }
     return [
         mine,
         { to: '/provider-dashboard', label: 'My Dashboard' },
         { to: '/provider-availability', label: 'Availability' },
         CALENDAR_LINK,
+        MESSAGES_LINK,
     ];
 }
