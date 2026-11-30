@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FaCalendarAlt, FaCheckCircle, FaClock, FaSearch } from 'react-icons/fa';
 
+import './scheduling-planner.css';
+
 import { useAuth } from '../AuthContext';
 import CalendarTimeline from '../components/scheduling/CalendarTimeline';
 import { schedulingApi, schedulingFormatters } from '../api/schedulingApi';
@@ -525,7 +527,7 @@ export default function SchedulingPlannerPage() {
 
   if (!authToken) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+      <div className="scheduling-planner design-root min-h-screen bg-gray-50 flex items-center justify-center p-6">
         <div className="bg-white border border-gray-200 rounded-xl p-8 text-center max-w-lg">
           <h1 className="text-2xl font-bold text-gray-900">Scheduling Planner</h1>
           <p className="text-gray-600 mt-2">Please sign in to access booking and request workflows.</p>
@@ -541,9 +543,9 @@ export default function SchedulingPlannerPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="scheduling-planner design-root min-h-screen bg-gray-50">
+      <div className="planner-shell max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <div className="planner-header flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Scheduling Planner</h1>
             <p className="text-gray-600 mt-1">Interactive availability, booking requests, confirmations, and calendar timeline.</p>
@@ -558,13 +560,13 @@ export default function SchedulingPlannerPage() {
         </div>
 
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">{error}</div>
+          <div role="alert" className="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">{error}</div>
         )}
         {notice && (
-          <div className="bg-green-50 border border-green-200 text-green-700 rounded-xl px-4 py-3 text-sm">{notice}</div>
+          <div role="status" className="bg-green-50 border border-green-200 text-green-700 rounded-xl px-4 py-3 text-sm">{notice}</div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="planner-metrics grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="bg-white border border-gray-200 rounded-xl p-4">
             <p className="text-sm text-gray-500">Organizer Events</p>
             <p className="text-2xl font-bold text-gray-900 mt-1">{events.length}</p>
@@ -580,7 +582,7 @@ export default function SchedulingPlannerPage() {
         </div>
 
         {prefillTargetCount > 0 && (
-          <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-5">
+          <div className="planner-prefill bg-indigo-50 border border-indigo-200 rounded-xl p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold text-indigo-900">Prefilled From Listing Selection</h2>
@@ -602,12 +604,12 @@ export default function SchedulingPlannerPage() {
           </div>
         )}
 
-        <div className="bg-white border border-gray-200 rounded-xl p-5">
+        <div className="planner-panel bg-white border border-gray-200 rounded-xl p-5">
           <div className="flex items-center gap-2 mb-4">
             <FaCalendarAlt className="text-pink-600" />
             <h2 className="text-lg font-semibold text-gray-900">Range + Scope</h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="planner-fields grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
             <label className="text-sm text-gray-700">
               Start
               <input
@@ -669,13 +671,13 @@ export default function SchedulingPlannerPage() {
         </div>
 
         {roleFlags.isOrganizer && (
-          <div className="bg-white border border-gray-200 rounded-xl p-5">
+          <div className="planner-panel bg-white border border-gray-200 rounded-xl p-5">
             <div className="flex items-center gap-2 mb-4">
               <FaSearch className="text-pink-600" />
               <h2 className="text-lg font-semibold text-gray-900">Organizer Availability Search</h2>
             </div>
 
-            <form onSubmit={handleSearchAvailability} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
+            <form onSubmit={handleSearchAvailability} className="planner-search grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
               <label className="text-sm text-gray-700">
                 Resource Type
                 <select
@@ -782,7 +784,7 @@ export default function SchedulingPlannerPage() {
         )}
 
         {roleFlags.isProvider && (
-          <div className="bg-white border border-gray-200 rounded-xl p-5">
+          <div className="planner-panel bg-white border border-gray-200 rounded-xl p-5">
             <div className="flex items-center gap-2 mb-4">
               <FaClock className="text-pink-600" />
               <h2 className="text-lg font-semibold text-gray-900">Provider Request Inbox</h2>
@@ -836,7 +838,7 @@ export default function SchedulingPlannerPage() {
           </div>
         )}
 
-        <div>
+        <div className="planner-panel planner-timeline">
           <div className="flex items-center gap-2 mb-3">
             <FaCheckCircle className="text-pink-600" />
             <h2 className="text-lg font-semibold text-gray-900">Calendar Timeline</h2>
@@ -851,7 +853,7 @@ export default function SchedulingPlannerPage() {
 
         {loading && (
           <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
-            <div className="bg-white px-6 py-4 rounded-lg shadow-lg text-gray-700">Loading scheduling planner...</div>
+            <div role="status" className="bg-white px-6 py-4 rounded-lg shadow-lg text-gray-700">Loading scheduling planner...</div>
           </div>
         )}
       </div>
