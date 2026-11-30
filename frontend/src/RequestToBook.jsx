@@ -1,3 +1,4 @@
+import { BookingPage, BookingNextSteps } from './components/booking/BookingLayout';
 import React, { useEffect, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 
@@ -40,7 +41,7 @@ export default function RequestToBook() {
     ? service.vendor.name : "the provider";
 
   if (!service) return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+    <BookingPage narrow>
       <button onClick={() => navigate(-1)} aria-label="Go back" className="p-2 rounded-full hover:bg-gray-100">←</button>
       <h1 className="text-2xl font-semibold">Request to book</h1>
       <div className="bg-white rounded-2xl shadow-md p-6 space-y-5 mt-8">
@@ -55,21 +56,22 @@ export default function RequestToBook() {
           </>
         )}
       </div>
-    </div>
+    </BookingPage>
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <BookingPage>
+    <div className="booking-grid">
       <div>
         <div className="flex items-center space-x-4 mb-6">
           <button onClick={() => navigate(-1)} aria-label="Go back" className="p-2 rounded-full hover:bg-gray-100">
             ←
           </button>
           <h1 className="text-2xl font-semibold">
-            <span className="text-blue-600">Request</span> to book
+            Request to book
           </h1>
         </div>
-        <div role="status" className="bg-amber-50 border border-amber-200 rounded-2xl p-6 space-y-4">
+        <div role="status" className="booking-card space-y-4">
           <h2 className="text-lg font-bold text-amber-900">This page cannot send booking requests</h2>
           <p className="text-sm text-amber-800">
             Providers are booked inside an event, with a date and a time. Nothing has been sent to {vendorName}.
@@ -80,12 +82,17 @@ export default function RequestToBook() {
           >
             Book inside an event
           </Link>
+          <ol className="space-y-3 list-decimal pl-5">
+            <li>Create your event and choose its date and time.</li>
+            <li>Select this service inside event creation.</li>
+            <li>Follow the provider response in My Work.</li>
+          </ol>
         </div>
       </div>
       <div>
-        <div className="bg-white rounded-2xl shadow-md p-6 space-y-5 sticky top-24">
+        <div className="booking-card booking-aside space-y-5">
           {service.image && <img src={service.image} alt={service.name} className="w-full h-40 object-cover rounded-lg mb-4" />}
-          <h3 className="text-lg font-semibold">{service.name}</h3>
+          <h2 className="text-lg font-semibold">{service.name}</h2>
           <div className="flex items-center text-sm text-gray-600">
             <span>
               {service.rating != null ? `Rating: ${service.rating}` : "Rating unavailable"}
@@ -98,8 +105,10 @@ export default function RequestToBook() {
               <span>{service.price} ZAR</span>
             </div>
           )}
+          <BookingNextSteps />
         </div>
       </div>
     </div>
+    </BookingPage>
   );
 }

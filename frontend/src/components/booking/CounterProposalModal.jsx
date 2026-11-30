@@ -35,7 +35,7 @@ export default function OrganizerCounterResponseModal({ bookingRequest, onClose,
     setError('');
     try {
       const res = await schedulingApi.acceptCounter(authToken, requestId);
-      onResponse(res.request || { ...bookingRequest, status: 'approved' });
+      onResponse(res.request || { ...bookingRequest, status: 'approved' }, res.booking);
     } catch (err) {
       setError(err.message || 'Could not accept counter. Please try again.');
     } finally {
@@ -86,6 +86,7 @@ export default function OrganizerCounterResponseModal({ bookingRequest, onClose,
             </div>
             <button
               onClick={onClose}
+              aria-label="Close counter proposal"
               className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-400"
             >
               <FaTimes />
