@@ -1,6 +1,7 @@
 import React, {useEffect, useMemo, useState} from "react";
 import {Link, useNavigate, useParams} from "react-router-dom";
-import {FaCheckCircle, FaPaperPlane, FaStar, FaCalendarPlus} from "react-icons/fa";
+import {FaPaperPlane, FaStar, FaCalendarPlus} from "react-icons/fa";
+import "./vendor-profile.css";
 import {useAuth} from "./AuthContext";
 import {EventSelector, BookingModal} from "./components/booking";
 
@@ -182,16 +183,16 @@ export default function VendorProfile() {
 
     if (loading) {
         return (
-            <div className="max-w-screen-lg mx-auto mt-6 px-4">
-                <p className="text-gray-600">Loading…</p>
+            <div className="vendor-profile vp-state">
+                <p role="status">Loading…</p>
             </div>
         );
     }
 
     if (fetchError) {
         return (
-            <div className="max-w-screen-lg mx-auto mt-6 px-4">
-                <p className="text-red-600">{fetchError}</p>
+            <div className="vendor-profile vp-state">
+                <p className="vp-error" role="alert">{fetchError}</p>
             </div>
         );
     }
@@ -200,168 +201,86 @@ export default function VendorProfile() {
 
     return (
         <>
-            <div className="max-w-screen-lg mx-auto mt-6 space-y-6 px-4">
-                {/* Profile Header */}
-                <div className="bg-white rounded-lg shadow-sm p-6 flex flex-col md:flex-row">
-                    <img
-                        src={vendor.profile_image || "/static/default_profile.jpg"}
-                        alt={vendor.name}
-                        className="w-24 h-24 md:w-32 md:h-32 rounded-full object-cover mx-auto md:mx-0 md:mr-6"
-                    />
-
-                    <div className="flex-1 mt-4 md:mt-0">
-                        <div className="flex items-start justify-between">
-                            <div>
-                                <h1 className="text-2xl font-semibold text-gray-900">
-                                    {vendor.name}
-                                </h1>
-                                <p className="text-sm text-gray-500 mt-1">Joined in 2021</p>
-                            </div>
-
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={handleStartChat}
+            <div className="vendor-profile">
+                <div className="vp-banner" aria-hidden="true" />
+                <div className="vp-column">
+                    <header className="vp-header">
+                        <img src={vendor.profile_image || "/static/default_profile.jpg"}
+                             alt={vendor.name} className="vp-avatar" />
+                        <div className="vp-identity">
+                            <h1>{vendor.name}</h1>
+                            <p className="vp-meta">Joined in 2021</p>
+                            <div className="vp-rating"><FaStar aria-hidden="true" /><span>{vendor.rating}</span></div>
+                        </div>
+                        <div className="vp-actions">
+                            <button onClick={handleStartChat}
                                     disabled={!tokens?.access || !user || creatingRoom}
-                                    className="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-blue-600 text-white text-sm font-medium shadow hover:bg-blue-500 transition disabled:opacity-60 disabled:cursor-not-allowed"
-                                >
-                                    <FaPaperPlane/>
-                                    {creatingRoom ? "Opening…" : "DM"}
-                                </button>
-
-                                {user?.user_type === "organizer" && (
-                                    <button
-                                        onClick={handlePlaceBid}
+                                    className="vp-button">
+                                <FaPaperPlane aria-hidden="true" />{creatingRoom ? "Opening…" : "DM"}
+                            </button>
+                            {user?.user_type === "organizer" && (
+                                <button onClick={handlePlaceBid}
                                         disabled={!tokens?.access || creatingRoom}
-                                        className="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-pink-600 text-white text-sm font-medium shadow hover:bg-pink-500 transition disabled:opacity-60 disabled:cursor-not-allowed"
-                                    >
-                                        <FaCalendarPlus />
-                                        {creatingRoom ? "Preparing…" : "Request Booking"}
-                                    </button>
-                                )}
-                            </div>
-                            {chatError && (
-                                <p className="text-sm text-red-600 mt-2" role="status">
-                                    {chatError}
-                                </p>
+                                        className="vp-button vp-primary">
+                                    <FaCalendarPlus aria-hidden="true" />{creatingRoom ? "Preparing…" : "Request Booking"}
+                                </button>
                             )}
                         </div>
-
-                        <div className="flex flex-wrap items-center space-x-2 mt-2">
-              <span className="flex items-center text-sm text-gray-700">
-                <FaCheckCircle className="text-green-500 mr-1"/> Superhost
-              </span>
+                    </header>
+                    {chatError && <p className="vp-error" role="status">{chatError}</p>}
+                    <section className="vp-section" aria-labelledby="vendor-about-heading">
+                        <h2 id="vendor-about-heading">About</h2>
+                        <div className="vp-about">
+                            <div className="vp-bio">
+                                <p>{showFullBio || bio.length < 200 ? bio : `${bio.slice(0, 200)}...`}</p>
+                                {!showFullBio && bio.length > 200 && (
+                                    <button className="vp-more" onClick={() => setShowFullBio(true)}>Show more</button>
+                                )}
+                            </div>
+                            <div className="vp-details">
+                                <p><span aria-hidden="true">🌍</span> From Johannesburg</p>
+                                <p><span aria-hidden="true">💬</span> Speaks English</p>
+                                <p><span aria-hidden="true">❤️</span> Travel, Photography</p>
+                            </div>
                         </div>
-
-                        <div className="flex items-center space-x-1 mt-2">
-                            <FaStar className="text-yellow-500"/>
-                            <span className="text-sm font-medium">{vendor.rating}</span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Verification Badge */}
-                <div className="bg-gray-50 rounded-lg p-4 border flex items-center">
-                    <FaCheckCircle className="text-green-500 mr-2"/>
-                    <span className="text-sm text-gray-700">
-            Identity verified in May 2019
-          </span>
-                </div>
-
-                {/* About Section */}
-                <div className="border rounded-lg bg-white p-6">
-                    <p className="text-gray-800 mb-4">
-                        {showFullBio || bio.length < 200 ? bio : `${bio.slice(0, 200)}...`}
-                    </p>
-
-                    {!showFullBio && bio.length > 200 && (
-                        <button
-                            className="text-blue-600 text-sm font-medium hover:underline"
-                            onClick={() => setShowFullBio(true)}
-                        >
-                            Show more
-                        </button>
-                    )}
-
-                    <div className="mt-4 space-y-2">
-                        <div className="flex items-center">
-                            <span className="mr-2">🌍</span>
-                            <span>From Johannesburg</span>
-                        </div>
-                        <div className="flex items-center">
-                            <span className="mr-2">💬</span>
-                            <span>Speaks English</span>
-                        </div>
-                        <div className="flex items-center">
-                            <span className="mr-2">❤️</span>
-                            <span>Travel, Photography</span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Reviews Section */}
-                <div>
-                    <h2 className="text-xl font-semibold mb-4">Reviews</h2>
-
-                    {reviews.length === 0 ? (
-                        <p className="text-gray-600">No reviews yet.</p>
-                    ) : (
-                        <div className="space-y-4 md:grid md:grid-cols-2 md:gap-4 md:space-y-0">
-                            {reviews.map((r) => (
-                                <div key={r.id} className="bg-white border rounded-lg p-4 shadow-sm">
-                                    <div className="flex items-center mb-2">
-                                        <img
-                                            src={r.user_avatar || "/static/default_profile.jpg"}
-                                            alt="avatar"
-                                            className="w-10 h-10 rounded-full mr-2"
-                                        />
-                                        <div>
-                                            <p className="font-medium">{r.user}</p>
-                                            <p className="text-sm text-gray-500">{r.date}</p>
+                    </section>
+                    <section className="vp-section" aria-labelledby="vendor-reviews-heading">
+                        <h2 id="vendor-reviews-heading">Reviews</h2>
+                        {reviews.length === 0 ? <p className="vp-empty">No reviews yet.</p> : (
+                            <div className="vp-reviews">
+                                {reviews.map((r) => (
+                                    <article key={r.id} className="vp-review">
+                                        <div className="vp-review-author">
+                                            <img src={r.user_avatar || "/static/default_profile.jpg"} alt="avatar" />
+                                            <div><h3>{r.user}</h3><p className="vp-meta">{r.date}</p></div>
                                         </div>
-                                    </div>
-
-                                    <div className="flex items-center text-sm text-gray-600 mb-2">
-                                        <FaStar className="text-yellow-500 mr-1"/> {r.rating}
-                                    </div>
-
-                                    <p className="text-gray-700">{r.comment}</p>
-                                </div>
-                            ))}
-                        </div>
+                                        <div className="vp-rating"><FaStar aria-hidden="true" />{r.rating}</div>
+                                        <p>{r.comment}</p>
+                                    </article>
+                                ))}
+                            </div>
+                        )}
+                    </section>
+                    {listings.length > 0 && (
+                        <section className="vp-section" aria-labelledby="vendor-services-heading">
+                            <h2 id="vendor-services-heading">Services by {vendor.name}</h2>
+                            <div className="vp-services">
+                                {listings.map((service) => (
+                                    <Link to={`/services/${service.id}`} key={service.id} className="vp-service">
+                                        <img src={service.image} alt={service.name} />
+                                        <div className="vp-service-body">
+                                            <h3>{service.name}</h3>
+                                            <div className="vp-rating"><FaStar aria-hidden="true" />
+                                                <span>{service.rating}</span><span>·</span>
+                                                {service.price && <span>${service.price}</span>}
+                                            </div>
+                                        </div>
+                                    </Link>
+                                ))}
+                            </div>
+                        </section>
                     )}
                 </div>
-
-                {/* Listings Section */}
-                {listings.length > 0 && (
-                    <div>
-                        <h2 className="text-xl font-semibold mb-4">
-                            Places Hosted by {vendor.name}
-                        </h2>
-
-                        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-                            {listings.map((service) => (
-                                <Link
-                                    to={`/services/${service.id}`}
-                                    key={service.id}
-                                    className="group block"
-                                >
-                                    <img
-                                        src={service.image}
-                                        alt={service.name}
-                                        className="rounded-lg shadow-sm mb-2 object-cover w-full h-48 group-hover:shadow-lg group-hover:scale-105 transition"
-                                    />
-                                    <h3 className="text-lg font-semibold">{service.name}</h3>
-                                    <div className="text-sm text-gray-500 flex items-center space-x-1">
-                                        <FaStar className="text-yellow-500"/>
-                                        <span>{service.rating}</span>
-                                        <span>·</span>
-                                        {service.price && <span>${service.price}</span>}
-                                    </div>
-                                </Link>
-                            ))}
-                        </div>
-                    </div>
-                )}
             </div>
 
             {/* Event Selector Modal */}
