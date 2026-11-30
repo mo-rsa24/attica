@@ -4,22 +4,65 @@ import { Link, useParams, useNavigate } from "react-router-dom";
 export default function RequestToBook() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [service, setService] = useState(null);
+  const [result, setResult] = useState({ id, status: "loading" });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    fetch(`/api/vendors/services/${id}/`)
-      .then((res) => res.json())
-      .then((data) => setService(data))
-      .catch(() => {});
-  }, [id]);
+    const controller = new AbortController();
+    setResult({ id, status: "loading" });
+    async function loadService() {
+      try {
+        const response = await fetch(`/api/vendors/services/${id}/`, { signal: controller.signal });
+        if (controller.signal.aborted) return;
+        if (response.status === 404) {
+          setResult({ id, status: "missing" });
+          return;
+        }
+        if (!response.ok) throw new Error("Service request failed");
+        const data = await response.json();
+        // Empty or malformed success payloads are failures, not missing services.
+        if (!data || Array.isArray(data) || String(data.id) !== id ||
+            typeof data.name !== "string" || !data.name.trim()) {
+          throw new Error("Invalid service response");
+        }
+        if (!controller.signal.aborted) setResult({ id, status: "ready", service: data });
+      } catch {
+        if (!controller.signal.aborted) setResult({ id, status: "error" });
+      }
+    }
+    loadService();
+    return () => controller.abort();
+  }, [id, attempt]);
 
-  if (!service) return <div className="text-center py-20">Loading…</div>;
+  const status = result.id === id ? result.status : "loading";
+  const service = status === "ready" ? result.service : null;
+  const vendorName = typeof service?.vendor?.name === "string" && service.vendor.name.trim()
+    ? service.vendor.name : "the provider";
+
+  if (!service) return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+      <button onClick={() => navigate(-1)} aria-label="Go back" className="p-2 rounded-full hover:bg-gray-100">←</button>
+      <h1 className="text-2xl font-semibold">Request to book</h1>
+      <div className="bg-white rounded-2xl shadow-md p-6 space-y-5 mt-8">
+        {status === "loading" ? <p role="status">Loading service…</p> : (
+          <>
+            <p role={status === "error" ? "alert" : "status"}>
+              {status === "missing" ? "Service not found. It may no longer be available." : "We couldn’t load this service. Please try again."}
+            </p>
+            <button onClick={() => setAttempt((value) => value + 1)} className="bg-black text-white py-2 px-6 rounded-lg hover:bg-gray-800">
+              Try again
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
       <div>
         <div className="flex items-center space-x-4 mb-6">
-          <button onClick={() => navigate(-1)} className="p-2 rounded-full hover:bg-gray-100">
+          <button onClick={() => navigate(-1)} aria-label="Go back" className="p-2 rounded-full hover:bg-gray-100">
             ←
           </button>
           <h1 className="text-2xl font-semibold">
@@ -29,7 +72,7 @@ export default function RequestToBook() {
         <div role="status" className="bg-amber-50 border border-amber-200 rounded-2xl p-6 space-y-4">
           <h2 className="text-lg font-bold text-amber-900">This page cannot send booking requests</h2>
           <p className="text-sm text-amber-800">
-            Providers are booked inside an event, with a date and a time. Nothing has been sent to {service.vendor.name}.
+            Providers are booked inside an event, with a date and a time. Nothing has been sent to {vendorName}.
           </p>
           <Link
             to="/createEvent"
@@ -41,38 +84,20 @@ export default function RequestToBook() {
       </div>
       <div>
         <div className="bg-white rounded-2xl shadow-md p-6 space-y-5 sticky top-24">
-          <img src={service.image} className="w-full h-40 object-cover rounded-lg mb-4" />
+          {service.image && <img src={service.image} alt={service.name} className="w-full h-40 object-cover rounded-lg mb-4" />}
           <h3 className="text-lg font-semibold">{service.name}</h3>
           <div className="flex items-center text-sm text-gray-600">
-            <span className="text-yellow-400">★</span>
-            <span className="ml-1">
-              {service.rating} ({service.reviews.length})
+            <span>
+              {service.rating != null ? `Rating: ${service.rating}` : "Rating unavailable"}
+              {Array.isArray(service.reviews) ? ` (${service.reviews.length} reviews)` : " · Reviews unavailable"}
             </span>
-            <span className="ml-3">· Guest favorite</span>
           </div>
-          <p className="text-sm font-medium">Free cancellation</p>
-          <p className="text-sm text-gray-500">Cancel before arrival for a full refund.</p>
-          <div className="border-t border-gray-200 pt-4 space-y-3">
-            <div className="flex justify-between text-sm">
-              <span>Trip details</span>
-            </div>
-            <p className="text-sm text-gray-700">Dates TBD<br/>1 guest</p>
-            <div className="flex justify-between text-sm">
-              <span>{service.price} ZAR x 1 night</span>
+          {service.price != null && (
+            <div className="border-t border-gray-200 pt-4 flex justify-between text-sm">
+              <span>Listed price</span>
               <span>{service.price} ZAR</span>
             </div>
-            <div className="flex justify-between font-semibold">
-              <span>Total ZAR</span>
-              <span>{service.price} ZAR</span>
-            </div>
-          </div>
-          <div className="flex items-center mt-6 space-x-3">
-            <span className="text-pink-500">♦</span>
-            <div>
-              <p className="text-sm font-medium">This is a rare find.</p>
-              <p className="text-sm text-gray-600">{service.vendor.name}'s place is usually booked.</p>
-            </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

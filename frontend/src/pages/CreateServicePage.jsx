@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TextField, MenuItem, FormControl, InputLabel, Select, Chip, Box, Typography, OutlinedInput } from '@mui/material';
+import { Alert, Button, TextField, MenuItem, FormControl, InputLabel, Select, Chip, Box, Typography, OutlinedInput } from '@mui/material';
 import CreateWizardStepper from '../components/create/CreateWizardStepper';
 import useAxios from '../utils/useAxios';
 
@@ -9,6 +9,9 @@ export default function CreateServicePage() {
     const api = useAxios();
     const [submitting, setSubmitting] = useState(false);
     const [categories, setCategories] = useState([]);
+    const [categoryStatus, setCategoryStatus] = useState('loading');
+    const [categoryAttempt, setCategoryAttempt] = useState(0);
+    const [submitError, setSubmitError] = useState('');
     const [amenities, setAmenities] = useState([]);
 
     const [form, setForm] = useState({
@@ -27,7 +30,21 @@ export default function CreateServicePage() {
     const [imagePreview, setImagePreview] = useState(null);
 
     useEffect(() => {
-        api.get('/api/vendors/categories/').then(res => setCategories(res.data)).catch(() => {});
+        let active = true;
+        setCategoryStatus('loading');
+        api.get('/api/vendors/categories/').then(res => {
+            if (!Array.isArray(res.data)) throw new Error('Invalid category response');
+            if (active) {
+                setCategories(res.data);
+                setCategoryStatus('loaded');
+            }
+        }).catch(() => {
+            if (active) setCategoryStatus('error');
+        });
+        return () => { active = false; };
+    }, [api, categoryAttempt]);
+
+    useEffect(() => {
         // Amenities are nested under vendors — fetch if available
         api.get('/api/vendors/vendors/1/amenities/').then(res => setAmenities(res.data)).catch(() => {});
     }, []);
@@ -45,6 +62,8 @@ export default function CreateServicePage() {
     };
 
     const handleSubmit = async () => {
+        if (submitting) return;
+        setSubmitError('');
         setSubmitting(true);
         try {
             const data = new FormData();
@@ -64,15 +83,16 @@ export default function CreateServicePage() {
             });
             navigate('/dashboard/service');
         } catch (error) {
-            console.error('Failed to create service:', error);
             const responseData = error?.response?.data;
             let message = 'Failed to create service. Please check all required fields.';
 
-            if (typeof responseData === 'string') {
+            if (typeof responseData === 'string' && responseData.trim()) {
                 message = responseData;
-            } else if (responseData?.detail) {
+            } else if (typeof responseData?.detail === 'string' && responseData.detail.trim()) {
                 message = responseData.detail;
-            } else if (responseData?.vendor?.[0]) {
+            } else if (typeof responseData?.vendor === 'string' && responseData.vendor.trim()) {
+                message = responseData.vendor;
+            } else if (Array.isArray(responseData?.vendor) && typeof responseData.vendor[0] === 'string') {
                 message = responseData.vendor[0];
             } else if (responseData && typeof responseData === 'object') {
                 const firstValue = Object.values(responseData)[0];
@@ -81,7 +101,7 @@ export default function CreateServicePage() {
                 }
             }
 
-            alert(message);
+            setSubmitError(message);
         } finally {
             setSubmitting(false);
         }
@@ -97,9 +117,10 @@ export default function CreateServicePage() {
                         fullWidth label="Service Name" required
                         value={form.name} onChange={e => updateField('name', e.target.value)}
                     />
-                    <FormControl fullWidth required>
-                        <InputLabel>Category</InputLabel>
+                    <FormControl fullWidth required disabled={categoryStatus !== 'loaded' || categories.length === 0}>
+                        <InputLabel id="service-category-label">Category</InputLabel>
                         <Select
+                            labelId="service-category-label"
                             value={form.category} label="Category"
                             onChange={e => updateField('category', e.target.value)}
                         >
@@ -226,7 +247,32 @@ export default function CreateServicePage() {
         },
     ];
 
-    return <CreateWizardStepper title="Add a New Service" steps={steps} onSubmit={handleSubmit} submitting={submitting} />;
+    const notices = (
+        <div className="space-y-3">
+            {submitError && (
+                <Alert severity="error" role="alert">
+                    <strong>Service could not be created.</strong> {submitError}
+                    <div>Your entries are still here. Review them and select Publish to try again.</div>
+                </Alert>
+            )}
+            {categoryStatus === 'loading' && (
+                <Alert severity="info" role="status">Loading categories…</Alert>
+            )}
+            {(categoryStatus === 'error' || (categoryStatus === 'loaded' && categories.length === 0)) && (
+                <Alert
+                    severity={categoryStatus === 'error' ? 'error' : 'info'}
+                    role={categoryStatus === 'error' ? 'alert' : 'status'}
+                    action={<Button color="inherit" size="small" onClick={() => setCategoryAttempt(attempt => attempt + 1)}>Retry categories</Button>}
+                >
+                    {categoryStatus === 'error'
+                        ? 'Categories could not be loaded. Retry to choose a category.'
+                        : 'No categories are available. Retry to check again.'}
+                </Alert>
+            )}
+        </div>
+    );
+
+    return <CreateWizardStepper title="Add a New Service" steps={steps} onSubmit={handleSubmit} submitting={submitting} topContent={notices} />;
 }
 
 function ReviewRow({ label, value }) {
