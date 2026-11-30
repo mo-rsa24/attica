@@ -19,7 +19,7 @@ export default function CreateWizardStepper({
     const previousStep = useRef(activeStep);
 
     useEffect(() => {
-        if ((layout === 'service' || layout === 'venue') && previousStep.current !== activeStep) panel.current?.focus();
+        if ((layout === 'service' || layout === 'venue' || layout === 'artist') && previousStep.current !== activeStep) panel.current?.focus();
         previousStep.current = activeStep;
     }, [activeStep, layout]);
 
@@ -105,6 +105,41 @@ export default function CreateWizardStepper({
                         <p className="venue-create__eyebrow">Step {activeStep + 1} of {steps.length}</p>
                         {steps[activeStep].content}
                         <nav className="venue-create__actions" aria-label="Form navigation">
+                            <Button variant="outlined" onClick={handleBack}>{activeStep === 0 ? 'Cancel' : 'Back'}</Button>
+                            <Button variant="contained" onClick={handleNext} disabled={submitting}>
+                                {submitting ? submittingLabel : isLastStep ? submitLabel : 'Next'}
+                            </Button>
+                        </nav>
+                    </section>
+                    {summary}
+                </div>
+            </div>
+        </main>
+    );
+
+    if (layout === 'artist') return (
+        <main className="artist-create">
+            <div className="artist-create__container">
+                <button className="artist-create__back" onClick={() => navigate(-1)}>← Back</button>
+                <header className="artist-create__header">
+                    <p className="artist-create__eyebrow">Artist profile</p>
+                    <h1>{title}</h1>
+                    <p>Set up your identity, booking terms, and availability. Review your details before saving.</p>
+                </header>
+                {topContent}
+                <nav aria-label="Listing progress" className="artist-create__progress">
+                    <ol>{steps.map((step, index) => (
+                        <li key={step.label} aria-current={index === activeStep ? 'step' : undefined}>
+                            <span className="artist-create__number" aria-hidden="true">{index + 1}</span>
+                            <span>{step.label}</span>
+                        </li>
+                    ))}</ol>
+                </nav>
+                <div className="artist-create__layout">
+                    <section className="artist-create__panel" ref={panel} tabIndex={-1} aria-label={steps[activeStep].label}>
+                        <p className="artist-create__eyebrow">Step {activeStep + 1} of {steps.length}</p>
+                        {steps[activeStep].content}
+                        <nav className="artist-create__actions" aria-label="Form navigation">
                             <Button variant="outlined" onClick={handleBack}>{activeStep === 0 ? 'Cancel' : 'Back'}</Button>
                             <Button variant="contained" onClick={handleNext} disabled={submitting}>
                                 {submitting ? submittingLabel : isLastStep ? submitLabel : 'Next'}
