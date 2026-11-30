@@ -3,6 +3,7 @@ from datetime import date, datetime
 
 from django.db.models import Sum
 from django.utils import timezone
+from django.utils.dateparse import parse_time
 from rest_framework import serializers
 from locations.serializers import VenueSerializer
 from locations.models import Location
@@ -33,19 +34,43 @@ def _draft_schedule(payload):
         except ValueError:
             pass
 
-    start_at = None
-    # Require a time component and valid offset components before parsing.
-    if isinstance(start_value, str) and re.fullmatch(
+    return calendar_day, _parse_schedule_datetime(start_value)
+
+
+def _parse_schedule_datetime(value):
+    # Date-only values are not instants. Reject invalid offset components too.
+    if isinstance(value, str) and re.fullmatch(
         r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:[.,]\d+)?)?"
         r"(?:Z|[+-](?:[01]\d|2[0-3])(?::?[0-5]\d)?)?",
-        start_value,
+        value,
     ):
         try:
-            start_at = datetime.fromisoformat(start_value)
+            return datetime.fromisoformat(value)
         except ValueError:
             pass
+    return None
 
-    return calendar_day, start_at
+
+def _draft_summary_value(payload, key):
+    step1 = _as_dict(payload.get("steps")).get("step1")
+    if not isinstance(step1, dict):
+        step1 = _as_dict(payload.get("step1"))
+    value = step1.get(key)
+    if key == "guest_count" and value in (None, ""):
+        value = step1.get("capacity")
+    return payload.get(key) if value in (None, "") else value
+
+
+def _guest_count(value):
+    # JSON booleans and fractional numbers are not guest counts.
+    if type(value) is int:
+        return value if value >= 0 else None
+    if isinstance(value, str) and re.fullmatch(r"[0-9]+", value.strip()):
+        try:
+            return int(value)
+        except ValueError:
+            pass
+    return None
 
 
 def _format_scheduled_start(value):
@@ -305,6 +330,9 @@ class MyEventSummarySerializer(serializers.Serializer):
     scheduled_date = serializers.DateField(read_only=True, allow_null=True)
     scheduled_start_at = serializers.DateTimeField(read_only=True, allow_null=True)
     published_event_id = serializers.IntegerField(read_only=True, allow_null=True)
+    guest_count = serializers.IntegerField(read_only=True, allow_null=True)
+    scheduled_end_at = serializers.DateTimeField(read_only=True, allow_null=True)
+    reserved_ticket_count = serializers.IntegerField(read_only=True, allow_null=True)
 
     def _published_event_id(self, draft, payload):
         event_id = payload.get("published_event_id")
@@ -316,6 +344,33 @@ class MyEventSummarySerializer(serializers.Serializer):
             return None
         if Event.objects.filter(pk=event_id, organizer_id=draft.organizer_id, status="published").exists():
             return event_id
+        return None
+
+    def _event_end(self, event):
+        # Publish stores the ISO end day and a separate wall clock, but Event
+        # has no end timezone. Prefer the owning published draft's original
+        # instant when the persisted fields still match. Do not apply a
+        # different draft or silently replace a subsequently edited time.
+        drafts = self.context.get("published_drafts_by_event", {})
+        payload = drafts.get(event.pk)
+        if payload is not None and event.start_date and event.end_date:
+            start = _draft_schedule(payload)[1]
+            end = _parse_schedule_datetime(_draft_summary_value(payload, "end_date"))
+            raw_clock = _draft_summary_value(payload, "end_time")
+            clock = None
+            if isinstance(raw_clock, str):
+                try:
+                    clock = parse_time(raw_clock)
+                    if clock is None:
+                        clock_at = _parse_schedule_datetime(raw_clock)
+                        clock = clock_at.time() if clock_at else None
+                except ValueError:
+                    pass
+            if start and timezone.is_aware(start) and end and timezone.is_aware(end):
+                if start == event.start_date and end > start and end.date() == event.end_date and clock == event.end_time:
+                    return end
+        if event.end_date and event.end_time:
+            return datetime.combine(event.end_date, event.end_time)
         return None
 
     def to_representation(self, instance):
@@ -338,6 +393,11 @@ class MyEventSummarySerializer(serializers.Serializer):
                 "scheduled_date": calendar_day.isoformat() if calendar_day else None,
                 "scheduled_start_at": _format_scheduled_start(start_at),
                 "published_event_id": self._published_event_id(instance, payload),
+                "guest_count": _guest_count(_draft_summary_value(payload, "guest_count")),
+                "scheduled_end_at": _format_scheduled_start(
+                    _parse_schedule_datetime(_draft_summary_value(payload, "end_date"))
+                ),
+                "reserved_ticket_count": None,
             }
 
         if isinstance(instance, Event):
@@ -359,6 +419,13 @@ class MyEventSummarySerializer(serializers.Serializer):
                 "scheduled_date": instance.date.isoformat() if instance.date else None,
                 "scheduled_start_at": _format_scheduled_start(instance.start_date),
                 "published_event_id": None,
+                "guest_count": _guest_count(instance.guest_count),
+                "scheduled_end_at": _format_scheduled_start(self._event_end(instance)),
+                # Only the published listing queryset supplies this aggregate.
+                "reserved_ticket_count": (
+                    getattr(instance, "summary_reserved_ticket_count", None)
+                    if instance.status == "published" else None
+                ),
             }
 
         return super().to_representation(instance)

@@ -26,33 +26,42 @@ const FAKE_TOKEN = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({
   exp: Math.floor(Date.now() / 1000) + 60 * 60,
 })}.signature`;
 
+// Each row has exactly the fields MyEventSummarySerializer returns, so these mocks
+// cannot supply anything the real API does not. Unknown values are null, as the API sends them.
 // A draft and an event share the number 7 and are unrelated. Draft 9 was published as event 12.
 const DRAFT_7 = {
   id: 7, name: 'Garden Party Fundraiser', status: 'draft', record_type: 'draft', is_draft: true,
-  lifecycle_state: 'draft', current_step: 'step4', start_date: null, guest_count: null,
+  lifecycle_state: 'draft', current_step: 'step4', readiness_state: 'in_progress', organizer_id: 1, published_at: null,
+  scheduled_date: null, scheduled_start_at: null, scheduled_end_at: null, published_event_id: null,
+  guest_count: null, reserved_ticket_count: null,
   updated_at: '2026-11-20T10:00:00Z', created_at: '2026-11-20T10:00:00Z',
 };
 const DRAFT_8 = {
   id: 8, name: 'Mystery Step Draft', status: 'draft', record_type: 'draft', is_draft: true,
-  lifecycle_state: 'draft', current_step: 'somewhere-unknown', start_date: '2026-12-20', guest_count: 40,
+  lifecycle_state: 'draft', current_step: 'somewhere-unknown', readiness_state: 'in_progress', organizer_id: 1, published_at: null,
+  scheduled_date: '2026-12-20', scheduled_start_at: null, scheduled_end_at: null, published_event_id: null,
+  guest_count: 40, reserved_ticket_count: null,
   updated_at: '2026-11-21T10:00:00Z', created_at: '2026-11-21T10:00:00Z',
 };
 const DRAFT_9 = {
   id: 9, name: 'Sunday Market', status: 'published', record_type: 'draft', is_draft: true,
-  lifecycle_state: 'draft', current_step: 'review', published_event_id: 12,
-  start_date: '2026-12-13T07:00:00Z', end_date: '2026-12-13T12:00:00Z', guest_count: 300,
+  lifecycle_state: 'draft', current_step: 'review', readiness_state: 'ready', organizer_id: 1, published_at: '2026-11-22T10:00:00Z',
+  scheduled_date: '2026-12-13', scheduled_start_at: '2026-12-13T07:00:00Z', scheduled_end_at: '2026-12-13T12:00:00Z',
+  published_event_id: 12, guest_count: 300, reserved_ticket_count: null,
   updated_at: '2026-11-22T10:00:00Z', created_at: '2026-11-10T10:00:00Z',
 };
 const EVENT_7 = {
   id: 7, name: 'Jazz on the Terrace', status: 'published', record_type: 'event', is_draft: false,
-  lifecycle_state: 'published', current_step: null,
-  start_date: '2026-12-11T17:00:00Z', end_date: '2026-12-11T20:00:00Z', guest_count: 120,
+  lifecycle_state: 'published', current_step: null, readiness_state: 'published', organizer_id: 1, published_at: '2026-11-01T10:00:00Z',
+  scheduled_date: '2026-12-11', scheduled_start_at: '2026-12-11T17:00:00Z', scheduled_end_at: '2026-12-11T20:00:00Z',
+  published_event_id: null, guest_count: 120, reserved_ticket_count: 35,
   updated_at: '2026-11-18T10:00:00Z', created_at: '2026-11-01T10:00:00Z',
 };
 const EVENT_12 = {
   id: 12, name: 'Sunday Market', status: 'published', record_type: 'event', is_draft: false,
-  lifecycle_state: 'published', current_step: null,
-  start_date: '2026-12-13T07:00:00Z', end_date: '2026-12-13T12:00:00Z', guest_count: 300,
+  lifecycle_state: 'published', current_step: null, readiness_state: 'published', organizer_id: 1, published_at: '2026-11-22T10:00:00Z',
+  scheduled_date: '2026-12-13', scheduled_start_at: '2026-12-13T07:00:00Z', scheduled_end_at: '2026-12-13T12:00:00Z',
+  published_event_id: null, guest_count: 300, reserved_ticket_count: 0,
   updated_at: '2026-11-22T10:00:00Z', created_at: '2026-11-22T10:00:00Z',
 };
 const MY_EVENTS = { drafts: [DRAFT_7, DRAFT_8, DRAFT_9], published: [EVENT_7, EVENT_12] };
@@ -156,7 +165,8 @@ test.describe('organizer My work', () => {
 
     // Event 7 is selected first: its booking, never draft 7's request.
     await expect(detail(page)).toContainText('Jazz on the Terrace');
-    await expect(detail(page)).toContainText(/Fri 11 Dec( \d{4})?, 19:00 to 22:00, 120 guests/);
+    await expect(detail(page)).toContainText(/Fri 11 Dec( \d{4})?, 19:00 to 22:00, 120 guests, 35 tickets reserved/);
+    await expect(rowFor(page, 'event-7')).toContainText('120 guests, 35 reserved');
     const band = detail(page).locator('[data-person="booking-201"]');
     await expect(band).toContainText('Sample Live Band');
     await expect(band).toContainText('Booked');
@@ -170,16 +180,21 @@ test.describe('organizer My work', () => {
     await rowFor(page, 'draft-7').click();
     await expect(detail(page)).toContainText('Garden Party Fundraiser');
     await expect(detail(page)).toContainText('Date not set, guest count not set');
+    await expect(detail(page)).not.toContainText('reserved');
     await expect(detail(page)).toContainText('Sample Hall accepted. Hold the slot so it becomes a booking.');
     const hall = detail(page).locator('[data-person="request-101"]');
     await expect(hall).toContainText('Accepted, hold needed');
     await expect(hall.getByRole('link', { name: 'Open, Sample Hall' })).toHaveAttribute('href', '/booking-request/101');
     await expect(detail(page)).not.toContainText('Sample Live Band');
-    await expect(detail(page).getByRole('link', { name: 'Add providers' })).toHaveAttribute('href', '/listing/7/step3');
+    await expect(detail(page).getByRole('link', { name: 'Add providers' })).toHaveAttribute('href', '/events/new?draft=7&section=people');
+    await expect(detail(page).getByRole('link', { name: 'Continue editing' })).toHaveAttribute('href', '/events/new?draft=7');
 
     // The published draft's request reaches the live row through the draft it names.
     await rowFor(page, 'event-12').click();
     await expect(detail(page)).toContainText('Live');
+    // A real zero from the API is shown as zero, not hidden and not replaced.
+    await expect(detail(page)).toContainText(/Sun 13 Dec( \d{4})?, 09:00 to 14:00, 300 guests, 0 tickets reserved/);
+    await expect(detail(page).getByRole('link', { name: 'Continue editing' })).toHaveCount(0);
     await expect(detail(page).locator('[data-person="request-103"]')).toContainText('New time proposed');
     await expect(detail(page).getByRole('link', { name: 'Open event page' })).toHaveAttribute('href', '/events/12');
     await expect(detail(page).getByRole('button', { name: 'Delete draft' })).toHaveCount(0);
@@ -215,21 +230,21 @@ test.describe('organizer My work', () => {
       .toHaveAttribute('href', '/booking-detail/201');
   });
 
-  test('a known step resumes there, an unknown one says it opens step 1, and a stale selection falls back', async ({ page }) => {
+  test('every draft resumes in the workspace by its own id, whatever step it saved, and a stale selection falls back', async ({ page }) => {
     const api = freshApi();
     await openMyWork(page, api, '/my-events?event=draft-8');
 
     await expect(detail(page)).toContainText('Mystery Step Draft');
     await expect(detail(page)).toContainText(/Sun 20 Dec( \d{4})?, 40 guests/);
     await expect(rowFor(page, 'draft-8')).toContainText('Dec');
-    await expect(detail(page).getByRole('link', { name: 'Open at step 1' })).toHaveAttribute('href', '/listing/8/step1');
-    await expect(detail(page)).toContainText('We could not tell which step you stopped on');
-    await expect(detail(page).getByRole('link', { name: 'Continue editing' })).toHaveCount(0);
+    // An unknown saved step changes nothing: the workspace reads the draft's saved data, not its step.
+    await expect(detail(page).getByRole('link', { name: 'Continue editing' })).toHaveAttribute('href', '/events/new?draft=8');
+    await expect(detail(page).getByRole('link', { name: 'Add providers' })).toHaveAttribute('href', '/events/new?draft=8&section=people');
+    await expect(detail(page).locator('a[href*="/listing/"]')).toHaveCount(0);
 
     await rowFor(page, 'draft-7').click();
     await expect(page).toHaveURL(/event=draft-7/);
-    await expect(detail(page).getByRole('link', { name: 'Continue editing' })).toHaveAttribute('href', '/listing/7/step4');
-    await expect(detail(page)).not.toContainText('We could not tell');
+    await expect(detail(page).getByRole('link', { name: 'Continue editing' })).toHaveAttribute('href', '/events/new?draft=7');
 
     await page.goto('/my-events?event=draft-999');
     await expect(rowFor(page, 'event-7')).toHaveAttribute('aria-pressed', 'true');
@@ -344,12 +359,36 @@ test.describe('organizer My work', () => {
   });
 });
 
-test('uses the Django schedule fields without shifting the stored calendar day and warns for retired step 2', async ({page}) => {
-  const cityEvent = {...EVENT_7, start_date: undefined, end_date: undefined, scheduled_date: '2026-12-11', scheduled_start_at: '2026-12-11T23:00:00Z', published_event_id: null};
-  const oldDraft = {...DRAFT_7, current_step: 'step2', scheduled_date: null, scheduled_start_at: null, published_event_id: null};
+test('uses the Django schedule fields without shifting the stored calendar day, and a retired step 2 still resumes by id', async ({page}) => {
+  const cityEvent = {...EVENT_7, scheduled_date: '2026-12-11', scheduled_start_at: '2026-12-11T23:00:00Z', scheduled_end_at: null};
+  const oldDraft = {...DRAFT_7, current_step: 'step2'};
   await openMyWork(page, freshApi({events: ok({drafts: [oldDraft], published: [cityEvent]})}));
-  await expect(detail(page)).toContainText(/Fri 11 Dec( \d{4})?, 01:00/);
+  await expect(detail(page)).toContainText(/Fri 11 Dec( \d{4})?, 01:00, 120 guests/);
   await rowFor(page, 'draft-7').click();
   await expect(detail(page)).toContainText('Date not set');
-  await expect(detail(page).getByRole('link', {name: 'Open at step 1'})).toHaveAttribute('href', '/listing/7/step1');
+  await expect(detail(page).getByRole('link', {name: 'Continue editing'})).toHaveAttribute('href', '/events/new?draft=7');
+});
+
+test('summary values come only from guest_count, scheduled_end_at and reserved_ticket_count', async ({page}) => {
+  // Old or look-alike names carry values here; none of them may reach the screen.
+  const decoy = {
+    ...EVENT_7, guest_count: null, reserved_ticket_count: null, scheduled_end_at: null,
+    guests: 999, tickets_reserved: 77, reserved_count: 66, tickets_sold: 55, end_date: '2026-12-11T21:00:00Z',
+    end_at: '2026-12-11T21:00:00Z', start_date: '2026-01-01T10:00:00Z', data: {steps: {step1: {guest_count: 444}}},
+  };
+  await openMyWork(page, freshApi({events: ok({drafts: [], published: [decoy]}), requests: ok([]), bookings: ok([])}));
+  await expect(detail(page)).toContainText(/Fri 11 Dec( \d{4})?, 19:00, guest count not set/);
+  for (const invented of ['999', '444', '77', '66', '55', '23:00', 'reserved', '0 guests']) {
+    await expect(detail(page)).not.toContainText(invented);
+  }
+  await expect(rowFor(page, 'event-7')).toContainText('guest count not set');
+  await expect(rowFor(page, 'event-7')).not.toContainText('reserved');
+
+  // A value of the wrong type is unknown, never coerced into a count.
+  const wrongTypes = {...EVENT_7, guest_count: '120', reserved_ticket_count: -1, scheduled_end_at: 'not a time'};
+  await page.unrouteAll({behavior: 'ignoreErrors'});
+  await openMyWork(page, freshApi({events: ok({drafts: [], published: [wrongTypes]}), requests: ok([]), bookings: ok([])}));
+  await expect(detail(page)).toContainText(/Fri 11 Dec( \d{4})?, 19:00, guest count not set/);
+  await expect(detail(page)).not.toContainText('reserved');
+  await expect(page.getByText(/Invalid Date|NaN/)).toHaveCount(0);
 });

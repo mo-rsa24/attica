@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime, parse_time
 from django.db import transaction
 from django.db.models.functions import Cos, Sin, Radians
-from django.db.models import F, Q
+from django.db.models import F, Q, Sum
 from rest_framework.generics import get_object_or_404
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
@@ -728,12 +728,25 @@ class MyEventsAPIView(generics.GenericAPIView):
 
     def get(self, request, *args, **kwargs):
         organizer = request.user
-        drafts = EventDraft.objects.filter(organizer=organizer).order_by("-updated_at")
+        drafts = list(EventDraft.objects.filter(organizer=organizer).order_by("-updated_at"))
+        source_by_event = {}
+        for draft in drafts:
+            if draft.status != EventDraft.Status.PUBLISHED or not isinstance(draft.data, dict):
+                continue
+            event_id = draft.data.get("published_event_id")
+            if type(event_id) is int and event_id > 0:
+                # Multiple published draft records are ambiguous. Fall back
+                # to the Event fields rather than guessing their provenance.
+                source_by_event[event_id] = None if event_id in source_by_event else draft.data
         published = Event.objects.filter(
             Q(organizer=organizer) | Q(user=organizer)
-        ).filter(status="published").order_by("-updated_at")
+        ).filter(status="published").annotate(
+            summary_reserved_ticket_count=Sum("tickets__quantity", default=0)
+        ).order_by("-updated_at")
 
         return Response({
             "drafts": self.get_serializer(drafts, many=True).data,
-            "published": self.get_serializer(published, many=True).data,
+            "published": self.get_serializer(published, many=True, context={
+                **self.get_serializer_context(), "published_drafts_by_event": source_by_event,
+            }).data,
         })

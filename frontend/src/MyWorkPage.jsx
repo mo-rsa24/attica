@@ -5,6 +5,7 @@ import {Button} from './components/ui';
 import {focusRing} from './components/ui/classes';
 import {SkeletonLines} from './components/ui/StateContent';
 import {PROVIDER_STATUS, STATUS_LOOKS, statusOfRequest, requestByResource} from './components/workspace/providerStatus';
+import {workspaceDraftPath} from './components/workspace/resumeLink';
 import './my-work.css';
 
 /*
@@ -73,7 +74,6 @@ const toId = (value) => {
     return Number.isFinite(id) ? id : null;
 };
 const first = (...values) => values.find((value) => value !== null && value !== undefined && value !== '');
-const stepOne = (item) => item?.data?.steps?.step1 || {};
 
 /** A moment, or null. A date with no time is read as that local day, so it never moves a day. */
 function readMoment(value) {
@@ -84,47 +84,60 @@ function readMoment(value) {
     return Number.isNaN(date.getTime()) ? null : {date, hasTime: true};
 }
 
-const startOf = (item) => {
-    if ('scheduled_date' in item || 'scheduled_start_at' in item) {
-        const day = readMoment(item.scheduled_date);
-        const moment = readMoment(item.scheduled_start_at);
-        return day ? {...day, clock: moment?.hasTime ? clockOf(moment.date) : ''} : moment;
-    }
-    return readMoment(first(
-    item.start_at, item.starts_at, item.start_date, item.event_start, item.date, item.event_date,
-    stepOne(item).start_date, stepOne(item).date,
-    ));
-};
-
-function endOf(item, start) {
-    const full = [item.end_at, item.ends_at, item.end_date, stepOne(item).end_date]
-        .find((value) => typeof value === 'string' && value.includes('T'));
-    if (full) return readMoment(full);
-    const clock = first(item.end_time, stepOne(item).end_time);
-    if (start?.hasTime && typeof clock === 'string' && /^\d{2}:\d{2}/.test(clock)) {
-        const end = new Date(start.date);
-        end.setHours(Number(clock.slice(0, 2)), Number(clock.slice(3, 5)), 0, 0);
-        return {date: end, hasTime: true};
-    }
-    return null;
-}
-
 const pad = (number) => String(number).padStart(2, '0');
 const clockOf = (date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-function formatWhen(start, end) {
-    if (!start) return 'Date not set';
-    const day = start.date;
+/*
+ * A start is {date, at, clock}: date is the calendar day shown, at is the full moment
+ * when one is known (else null), and clock is its local time ('' when unknown).
+ */
+function startFrom(value) {
+    const moment = readMoment(value);
+    if (!moment) return null;
+    return {date: moment.date, at: moment.hasTime ? moment.date : null, clock: moment.hasTime ? clockOf(moment.date) : ''};
+}
+
+/** A full moment or null. A day without a time says nothing about the clock. */
+function fullMoment(value) {
+    const moment = readMoment(value);
+    return moment?.hasTime ? moment.date : null;
+}
+const endFrom = fullMoment;
+
+/**
+ * An event's start from the summary API's scheduled_date and scheduled_start_at.
+ * The stored calendar day wins, so a time zone never moves the day shown.
+ */
+function startOf(item) {
+    const day = readMoment(item.scheduled_date);
+    const at = fullMoment(item.scheduled_start_at);
+    if (day) return {date: day.date, at, clock: at ? clockOf(at) : ''};
+    return startFrom(item.scheduled_start_at);
+}
+
+const endOf = (item) => endFrom(item.scheduled_end_at);
+
+const dayText = (day) => {
     let text = `${WEEKDAYS[day.getDay()]} ${day.getDate()} ${MONTHS[day.getMonth()]}`;
     if (day.getFullYear() !== new Date().getFullYear()) text += ` ${day.getFullYear()}`;
+    return text;
+};
+
+function formatWhen(start, end) {
+    if (!start) return 'Date not set';
+    let text = dayText(start.date);
     if (start.clock) text += `, ${start.clock}`;
-    if (start.hasTime) {
-        text += `, ${clockOf(day)}`;
-        if (end?.hasTime && sameDay(day, end.date) && end.date > day) text += ` to ${clockOf(end.date)}`;
+    if (start.at && end && end > start.at) {
+        text += sameDay(start.at, end) ? ` to ${clockOf(end)}` : ` to ${dayText(end)}, ${clockOf(end)}`;
     }
     return text;
 }
+
+/** A count the API sent as a whole number, or null. Anything else is unknown, never zero. */
+const countOf = (value) => (Number.isSafeInteger(value) && value >= 0 ? value : null);
+const guestsText = (guests) => (guests === null ? 'guest count not set' : `${guests} ${guests === 1 ? 'guest' : 'guests'}`);
+const reservedText = (reserved) => `${reserved} ${reserved === 1 ? 'ticket' : 'tickets'} reserved`;
 
 const formatMoney = (amount, currency = 'ZAR') => {
     if (amount === null || amount === undefined || amount === '') return '';
@@ -136,28 +149,6 @@ const formatMoney = (amount, currency = 'ZAR') => {
         return `R ${parsed}`;
     }
 };
-
-const STEP_ROUTES = {
-    review: 'review',
-    location: 'step3/location', 'step3/location': 'step3/location',
-    artists: 'step3/artists', 'step3/artists': 'step3/artists',
-    vendors: 'step3/vendors', 'step3/vendors': 'step3/vendors',
-};
-for (const step of [1, 3, 4, 5, 6, 7, 8]) {
-    STEP_ROUTES[String(step)] = `step${step}`;
-    STEP_ROUTES[`step${step}`] = `step${step}`;
-}
-
-/** Where Continue editing opens: the saved step when it is one the wizard has, otherwise step 1, said out loud. */
-function resumeRoute(draftId, currentStep) {
-    let key = currentStep === null || currentStep === undefined ? '' : String(currentStep).trim().toLowerCase();
-    const own = `/listing/${draftId}/`;
-    if (key.startsWith(own)) key = key.slice(own.length);
-    const route = Object.hasOwn(STEP_ROUTES, key) ? STEP_ROUTES[key] : null;
-    return route
-        ? {path: `${own}${route}`, known: true}
-        : {path: `${own}step1`, known: false};
-}
 
 const linkedEventOf = (draft) => toId(first(draft.published_event_id, draft.linked_event_id, draft.event_id, draft.data?.published_event_id));
 const linkedDraftOf = (event) => toId(first(event.draft_id, event.event_draft_id, event.source_draft_id, event.event_draft));
@@ -179,12 +170,12 @@ function buildRows(payload) {
     const used = new Set();
     const rows = [];
     const rowFrom = (base, extra) => {
-        const start = startOf(base);
+        // Only the summary API's own field names are read, so nothing here is guessed or made up.
         return {
-            start,
-            end: endOf(base, start),
-            guests: toId(first(base.guest_count, base.guests, stepOne(base).guest_count)),
-            reserved: toId(first(base.tickets_reserved, base.reserved_count, base.tickets_sold)),
+            start: startOf(base),
+            end: endOf(base),
+            guests: countOf(base.guest_count),
+            reserved: countOf(base.reserved_ticket_count),
             updatedAt: base.updated_at || base.created_at || '',
             ...extra,
         };
@@ -208,7 +199,6 @@ function buildRows(payload) {
             draftId,
             eventId,
             name: draft.name,
-            currentStep: draft.current_step,
         }));
     });
     published.forEach((event) => {
@@ -275,7 +265,7 @@ function matchWork(rows, requests, bookings, chat) {
             money: formatMoney(booking.agreed_price),
             open: `/booking-detail/${booking.id}`,
             cancel: booking.status === 'confirmed' ? {url: `/api/scheduling/bookings/${booking.id}/cancel/`, body: {reason: ''}, feed: 'bookings'} : null,
-            when: formatWhen(readMoment(booking.start_at), readMoment(booking.end_at)),
+            when: formatWhen(startFrom(booking.start_at), endFrom(booking.end_at)),
             eventName: row?.name || booking.event_name || '',
             sortAt: booking.start_at || booking.created_at || '',
         };
@@ -296,7 +286,7 @@ function matchWork(rows, requests, bookings, chat) {
             money: formatMoney(first(request.counter_rate, request.estimated_total_amount)),
             note: request.provider_message || request.counter_message || '',
             open: `/booking-request/${request.id}`,
-            when: formatWhen(readMoment(request.requested_start_at), readMoment(request.requested_end_at)),
+            when: formatWhen(startFrom(request.requested_start_at), endFrom(request.requested_end_at)),
             eventName: row?.name || request.event_title || '',
             sortAt: request.created_at || '',
             request,
@@ -330,7 +320,7 @@ function matchWork(rows, requests, bookings, chat) {
             chat: booking.chatroom_id ? `/dm/${booking.chatroom_id}` : null,
             noChat: !booking.chatroom_id,
             cancel: booking.status === 'successful' ? {url: `/api/chat/bookings/${booking.id}/cancel/`, feed: 'chat'} : null,
-            when: formatWhen(readMoment(first(booking.proposed_date, booking.event_date)), null),
+            when: formatWhen(startFrom(first(booking.proposed_date, booking.event_date)), null),
             eventName: row?.name || booking.event_name || '',
             sortAt: booking.updated_at || booking.created_at || '',
         };
@@ -658,9 +648,11 @@ export default function MyWorkPage() {
         return `${counts.needs} ${counts.needs === 1 ? 'event needs' : 'events need'} you. ${base}`;
     })();
 
-    const resume = current && !current.live ? resumeRoute(current.draftId, current.currentStep) : null;
+    // A draft opens in the create workspace, found there by its own id in the owner's saved list.
+    const resumePath = current && !current.live ? workspaceDraftPath(current.draftId) : null;
+    const providersPath = current && !current.live ? workspaceDraftPath(current.draftId, 'people') : null;
     const guestsWords = current
-        ? `${current.guests ? `${current.guests} guests` : 'guest count not set'}${current.reserved ? `, ${current.reserved} tickets reserved` : ''}`
+        ? `${guestsText(current.guests)}${current.reserved !== null ? `, ${reservedText(current.reserved)}` : ''}`
         : '';
 
     return (
@@ -761,7 +753,7 @@ export default function MyWorkPage() {
                                             <span>
                                                 <span className="mw-item-name">{row.name}</span><br/>
                                                 <span className="mw-hint">
-                                                    {row.needs[0] || `${formatWhen(row.start, row.end)}, ${row.guests ? `${row.guests} guests` : 'guest count not set'}${row.reserved ? `, ${row.reserved} reserved` : ''}`}
+                                                    {row.needs[0] || `${formatWhen(row.start, row.end)}, ${guestsText(row.guests)}${row.reserved !== null ? `, ${row.reserved} reserved` : ''}`}
                                                 </span>
                                             </span>
                                             <span className="mw-item-side">
@@ -797,16 +789,14 @@ export default function MyWorkPage() {
                                         )}
 
                                         <div className="mw-line">
-                                            {resume && (
-                                                <Link to={resume.path} className={linkLook('primary')}>
-                                                    {resume.known ? 'Continue editing' : 'Open at step 1'}
-                                                </Link>
+                                            {resumePath && (
+                                                <Link to={resumePath} className={linkLook('primary')}>Continue editing</Link>
                                             )}
                                             {current.live && current.eventId !== null && (
                                                 <Link to={`/events/${current.eventId}`} className={linkLook('primary')}>Open event page</Link>
                                             )}
-                                            {!current.live && current.draftId !== null && (
-                                                <Link to={`/listing/${current.draftId}/step3`} className={linkLook('secondary')}>Add providers</Link>
+                                            {providersPath && (
+                                                <Link to={providersPath} className={linkLook('secondary')}>Add providers</Link>
                                             )}
                                             {current.live && current.eventId !== null && (
                                                 <Link to={`/services?event=${current.eventId}`} className={linkLook('secondary')}>Find providers</Link>
@@ -815,8 +805,8 @@ export default function MyWorkPage() {
                                                 <Button variant="quiet" onClick={() => { setConfirmDelete(true); setDeleteError(''); }}>Delete draft</Button>
                                             )}
                                         </div>
-                                        {resume && !resume.known && (
-                                            <p className="mw-hint">We could not tell which step you stopped on, so editing opens at the first step.</p>
+                                        {!current.live && !resumePath && (
+                                            <p className="mw-hint">This draft could not be identified, so it cannot be opened for editing from here.</p>
                                         )}
                                         {current.live && current.eventId === null && (
                                             <p className="mw-hint">This event is published, but its event page could not be found from here.</p>
