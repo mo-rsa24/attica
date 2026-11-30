@@ -101,7 +101,7 @@ test('one new organizer runs a whole event with all five parties', async ({ brow
 
   const buyer = await logIn(browser, 'e2e-buyer');
   await buyer.goto('/events');
-  await buyer.getByPlaceholder('Search by event name, location, or category').fill(name);
+  await buyer.getByLabel('Search events', { exact: true }).fill(name);
   await buyer.getByRole('link', { name: new RegExp(name) }).click();
   await expect(buyer).toHaveURL(new RegExp(`/events/${eventId}$`));
   const card = buyer.getByRole('complementary', { name: 'Tickets' });
