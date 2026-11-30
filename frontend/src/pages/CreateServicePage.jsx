@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Alert, Button, TextField, MenuItem, FormControl, InputLabel, Select, Chip, Box, Typography, OutlinedInput } from '@mui/material';
 import CreateWizardStepper from '../components/create/CreateWizardStepper';
+import './CreateServicePage.css';
 import useAxios from '../utils/useAxios';
 
 export default function CreateServicePage() {
@@ -111,8 +112,8 @@ export default function CreateServicePage() {
         {
             label: 'Service Info',
             content: (
-                <div className="space-y-5">
-                    <Typography variant="h6" fontWeight={600}>Tell us about your service</Typography>
+                <fieldset className="service-create__fields">
+                    <legend>Tell us about your service</legend>
                     <TextField
                         fullWidth label="Service Name" required
                         value={form.name} onChange={e => updateField('name', e.target.value)}
@@ -133,14 +134,14 @@ export default function CreateServicePage() {
                         fullWidth label="Description" multiline rows={4}
                         value={form.description} onChange={e => updateField('description', e.target.value)}
                     />
-                </div>
+                </fieldset>
             ),
         },
         {
             label: 'Pricing & Capacity',
             content: (
-                <div className="space-y-5">
-                    <Typography variant="h6" fontWeight={600}>Pricing and capacity details</Typography>
+                <fieldset className="service-create__fields">
+                    <legend>Pricing and capacity details</legend>
                     <TextField
                         fullWidth label="Price (ZAR)" type="number" required
                         value={form.price} onChange={e => updateField('price', e.target.value)}
@@ -154,9 +155,9 @@ export default function CreateServicePage() {
                         value={form.max_capacity} onChange={e => updateField('max_capacity', e.target.value)}
                     />
                     <FormControl fullWidth>
-                        <InputLabel>Location</InputLabel>
+                        <InputLabel id="service-location-label">Location</InputLabel>
                         <Select
-                            value={form.location_tags} label="Location"
+                            labelId="service-location-label" value={form.location_tags} label="Location"
                             onChange={e => updateField('location_tags', e.target.value)}
                         >
                             <MenuItem value="JHB">Johannesburg</MenuItem>
@@ -170,18 +171,18 @@ export default function CreateServicePage() {
                         value={form.available_timeslots}
                         onChange={e => updateField('available_timeslots', e.target.value)}
                     />
-                </div>
+                </fieldset>
             ),
         },
         {
             label: 'Media',
             content: (
-                <div className="space-y-5">
-                    <Typography variant="h6" fontWeight={600}>Add photos and amenities</Typography>
+                <fieldset className="service-create__fields">
+                    <legend>Add photos and amenities</legend>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Service Image *</label>
-                        <label className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-gray-300 rounded-2xl cursor-pointer hover:border-pink-400 hover:bg-pink-50/50 transition-colors">
+                        <label htmlFor="service-image" className="block text-sm font-medium text-gray-700 mb-2">Service Image *</label>
+                        <label className="service-create__upload">
                             {imagePreview ? (
                                 <img src={imagePreview} alt="Preview" className="h-full w-full object-cover rounded-2xl" />
                             ) : (
@@ -192,15 +193,15 @@ export default function CreateServicePage() {
                                     <p className="text-sm text-gray-500">Click to upload an image</p>
                                 </div>
                             )}
-                            <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
+                            <input id="service-image" aria-label="Service Image" type="file" accept="image/*" className="service-create__file" onChange={handleImageChange} />
                         </label>
                     </div>
 
                     {amenities.length > 0 && (
                         <FormControl fullWidth>
-                            <InputLabel>Amenities</InputLabel>
+                            <InputLabel id="service-amenities-label">Amenities</InputLabel>
                             <Select
-                                multiple value={form.amenities} label="Amenities"
+                                labelId="service-amenities-label" multiple value={form.amenities} label="Amenities"
                                 onChange={e => updateField('amenities', e.target.value)}
                                 input={<OutlinedInput label="Amenities" />}
                                 renderValue={(selected) => (
@@ -218,14 +219,14 @@ export default function CreateServicePage() {
                             </Select>
                         </FormControl>
                     )}
-                </div>
+                </fieldset>
             ),
         },
         {
             label: 'Review',
             content: (
                 <div className="space-y-4">
-                    <Typography variant="h6" fontWeight={600}>Review your service listing</Typography>
+                    <Typography component="h2" variant="h6" fontWeight={600}>Review your service listing</Typography>
                     <div className="bg-gray-50 rounded-xl p-5 space-y-3">
                         <ReviewRow label="Name" value={form.name} />
                         <ReviewRow label="Category" value={categories.find(c => c.id === form.category)?.name} />
@@ -272,13 +273,24 @@ export default function CreateServicePage() {
         </div>
     );
 
-    return <CreateWizardStepper title="Add a New Service" steps={steps} onSubmit={handleSubmit} submitting={submitting} topContent={notices} />;
+    const summary = (
+        <aside className="service-create__summary" aria-labelledby="service-summary-title">
+            <h2 id="service-summary-title">Your listing</h2>
+            <p>Details entered so far</p>
+            <ReviewRow label="Name" value={form.name} />
+            <ReviewRow label="Category" value={categories.find(c => c.id === form.category)?.name} />
+            <ReviewRow label="Price" value={form.price ? `R${form.price}` : ''} />
+            <ReviewRow label="Location" value={form.location_tags} />
+        </aside>
+    );
+
+    return <CreateWizardStepper layout="service" summary={summary} title="Add a New Service" steps={steps} onSubmit={handleSubmit} submitting={submitting} topContent={notices} />;
 }
 
 function ReviewRow({ label, value }) {
     if (!value) return null;
     return (
-        <div className="flex justify-between items-start py-1 border-b border-gray-100 last:border-0">
+        <div className="service-create__review-row">
             <span className="text-sm font-medium text-gray-500">{label}</span>
             <span className="text-sm text-gray-900 text-right max-w-xs">{value}</span>
         </div>

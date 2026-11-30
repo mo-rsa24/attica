@@ -1,0 +1,47 @@
+.service-create { min-height: 100vh; background: #f9fafb; color: #111827; padding: 24px 16px 64px; }
+.service-create__container { max-width: 1120px; margin: auto; }
+.service-create__back { min-height: 44px; color: #4b5563; font-size: 14px; }
+.service-create__header { margin: 20px 0 24px; }
+.service-create__header h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 700; letter-spacing: -.03em; margin: 6px 0 10px; }
+.service-create__header p, .service-create__summary p { color: #4b5563; }
+.service-create__eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: #4b5563; margin-bottom: 12px; }
+.service-create__progress { margin: 28px 0; }
+.service-create__progress ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; list-style: none; padding: 0; }
+.service-create__progress li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #4b5563; border-bottom: 2px solid #e5e7eb; padding-bottom: 14px; }
+.service-create__progress li[aria-current] { color: #111827; border-color: #db2777; font-weight: 600; }
+.service-create__number { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border: 1px solid #d1d5db; border-radius: 50%; }
+.service-create__progress [aria-current] .service-create__number { background: #fdf2f8; border-color: #db2777; color: #be185d; }
+.service-create__layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
+.service-create__panel, .service-create__summary { min-width: 0; background: white; border: 1px solid #e5e7eb; border-radius: 12px; padding: 28px; }
+.service-create__summary { padding: 24px; }
+.service-create__summary h2 { font-size: 18px; font-weight: 600; }
+.service-create__summary p { font-size: 13px; margin: 6px 0 20px; }
+.service-create__fields { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+.service-create__fields legend { font-size: 20px; font-weight: 600; padding: 0 0 24px; }
+.service-create__actions { display: flex; justify-content: space-between; gap: 16px; margin-top: 32px; padding-top: 24px; border-top: 1px solid #e5e7eb; }
+.service-create .MuiButton-root { text-transform: none; min-height: 44px; border-radius: 8px; padding-inline: 24px; }
+.service-create .MuiButton-contained { background: #db2777; box-shadow: none; }
+.service-create .MuiButton-contained:hover { background: #be185d; box-shadow: none; }
+.service-create .MuiButton-contained.Mui-disabled { background: #e5e7eb; color: #6b7280; }
+.service-create .MuiButton-outlined { border-color: #6b7280; color: #374151; }
+.service-create .MuiOutlinedInput-root { border-radius: 8px; }
+.service-create .MuiOutlinedInput-notchedOutline { border-color: #6b7280; }
+.service-create .Mui-focused .MuiOutlinedInput-notchedOutline { border-color: #db2777; }
+.service-create .MuiInputLabel-root.Mui-focused { color: #be185d; }
+.service-create :focus-visible { outline: 3px solid #db2777; outline-offset: 4px; }
+.service-create__upload { position: relative; display: flex; align-items: center; justify-content: center; height: 192px; border: 1px dashed #6b7280; border-radius: 12px; cursor: pointer; overflow: hidden; }
+.service-create__upload:focus-within { outline: 3px solid #db2777; outline-offset: 4px; }
+.service-create__file { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.service-create__review-row { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #e5e7eb; overflow-wrap: anywhere; }
+.service-create__review-row > :last-child { min-width: 0; }
+@media (max-width: 800px) {
+  .service-create__layout { grid-template-columns: minmax(0, 1fr); }
+  .service-create__summary { display: none; }
+}
+@media (max-width: 480px) {
+  .service-create__panel { padding: 20px 16px; }
+  .service-create__progress ol { gap: 8px; }
+  .service-create__progress li { flex-direction: column; align-items: flex-start; font-size: 12px; gap: 8px; }
+  .service-create .MuiAlert-root { flex-wrap: wrap; }
+  .service-create .MuiAlert-action { margin: 0; padding-left: 0; }
+}

@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Stepper, Step, StepLabel, Button, Box, Typography, Paper } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 
 export default function CreateWizardStepper({
+    layout,
+    summary,
     title,
     steps,
     onSubmit,
@@ -13,6 +15,13 @@ export default function CreateWizardStepper({
 }) {
     const [activeStep, setActiveStep] = useState(0);
     const navigate = useNavigate();
+    const panel = useRef(null);
+    const previousStep = useRef(activeStep);
+
+    useEffect(() => {
+        if (layout === 'service' && previousStep.current !== activeStep) panel.current?.focus();
+        previousStep.current = activeStep;
+    }, [activeStep, layout]);
 
     useEffect(() => {
         if (activeStep > steps.length - 1) {
@@ -37,6 +46,41 @@ export default function CreateWizardStepper({
             setActiveStep(prev => prev - 1);
         }
     };
+
+    if (layout === 'service') return (
+        <main className="service-create">
+            <div className="service-create__container">
+                <button className="service-create__back" onClick={() => navigate(-1)}>← Back</button>
+                <header className="service-create__header">
+                    <p className="service-create__eyebrow">Service listing</p>
+                    <h1>{title}</h1>
+                    <p>Add your details, then review your listing before publishing.</p>
+                </header>
+                {topContent}
+                <nav aria-label="Listing progress" className="service-create__progress">
+                    <ol>{steps.map((step, index) => (
+                        <li key={step.label} aria-current={index === activeStep ? 'step' : undefined}>
+                            <span className="service-create__number" aria-hidden="true">{index + 1}</span>
+                            <span>{step.label}</span>
+                        </li>
+                    ))}</ol>
+                </nav>
+                <div className="service-create__layout">
+                    <section className="service-create__panel" ref={panel} tabIndex={-1} aria-label={steps[activeStep].label}>
+                        <p className="service-create__eyebrow">Step {activeStep + 1} of {steps.length}</p>
+                        {steps[activeStep].content}
+                        <nav className="service-create__actions" aria-label="Form navigation">
+                            <Button variant="outlined" onClick={handleBack}>{activeStep === 0 ? 'Cancel' : 'Back'}</Button>
+                            <Button variant="contained" onClick={handleNext} disabled={submitting}>
+                                {submitting ? submittingLabel : isLastStep ? submitLabel : 'Next'}
+                            </Button>
+                        </nav>
+                    </section>
+                    {summary}
+                </div>
+            </div>
+        </main>
+    );
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-rose-50 via-white to-amber-50 py-8">
