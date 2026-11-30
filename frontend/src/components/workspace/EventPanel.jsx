@@ -176,7 +176,7 @@ export default function EventPanel({
   }));
 
   const close = async () => {
-    await flush();
+    if (await flush() === false) return;
     onClose();
   };
 
@@ -330,9 +330,17 @@ export default function EventPanel({
       setRequestError('Set an end after the start in When and guests before sending a request.');
       return;
     }
+    if (navigator.onLine === false) {
+      setRequestError('You are offline. Your inputs are still here. Reconnect, then use Request or Request again for this provider.');
+      return;
+    }
     setBusyProvider(resource.id);
     try {
-      await flush();
+      const stored = await flush();
+      if (stored === false) {
+        setRequestError('Your latest changes could not be saved, so no request was sent. Your inputs are still here. Use Request or Request again for this provider to retry saving and sending.');
+        return;
+      }
       await api.post('/api/scheduling/requests/create/', {
         ...(published ? { event_id: liveEventId } : { event_draft_id: draft.id }),
         resource_id: resource.id,
@@ -582,6 +590,11 @@ export default function EventPanel({
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-3 pb-4 pt-2">
+        {status === 'error' && (
+          <p role="alert" className="rounded-control bg-status-danger-surface px-3 py-2.5 text-status-danger-content">
+            Your latest changes are still here but have not been saved. Check your connection, then use Try again above. Keep this panel open until the draft is saved.
+          </p>
+        )}
         {published && (
           <div role="status" className="flex flex-none flex-wrap items-center justify-between gap-2 rounded-[10px] bg-status-success-surface py-2 pl-3 pr-2 font-medium text-status-success-content">
             <span>Your event is live. Its details are locked here.</span>
