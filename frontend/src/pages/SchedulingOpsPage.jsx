@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import './scheduling-ops.css';
+
 import { useAuth } from '../AuthContext';
 import { schedulingApi, schedulingFormatters } from '../api/schedulingApi';
 
@@ -143,7 +145,7 @@ export default function SchedulingOpsPage() {
 
   if (!authToken) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+      <div className="scheduling-ops design-root min-h-screen bg-gray-50 flex items-center justify-center p-6">
         <div className="bg-white border border-gray-200 rounded-xl p-8 text-center max-w-lg">
           <h1 className="text-2xl font-bold text-gray-900">Scheduling Ops</h1>
           <p className="text-gray-600 mt-2">Please sign in to access admin scheduling operations.</p>
@@ -160,7 +162,7 @@ export default function SchedulingOpsPage() {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+      <div className="scheduling-ops design-root min-h-screen bg-gray-50 flex items-center justify-center p-6">
         <div className="bg-white border border-gray-200 rounded-xl p-8 text-center max-w-lg">
           <h1 className="text-2xl font-bold text-gray-900">Scheduling Ops</h1>
           <p className="text-gray-600 mt-2">Admin access is required for this dashboard.</p>
@@ -174,9 +176,9 @@ export default function SchedulingOpsPage() {
   const webhookMetrics = summary?.webhooks || [];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="scheduling-ops design-root min-h-screen bg-gray-50">
+      <div className="ops-shell max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <div className="ops-header flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Scheduling Ops</h1>
             <p className="text-gray-600 mt-1">Admin tooling for outbox reliability, webhook controls, DLQ replay, and DB conflict monitoring.</p>
@@ -191,13 +193,13 @@ export default function SchedulingOpsPage() {
         </div>
 
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">{error}</div>
+          <div role="alert" className="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">{error}</div>
         )}
         {notice && (
-          <div className="bg-green-50 border border-green-200 text-green-700 rounded-xl px-4 py-3 text-sm">{notice}</div>
+          <div role="status" className="bg-green-50 border border-green-200 text-green-700 rounded-xl px-4 py-3 text-sm">{notice}</div>
         )}
 
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
+        <div className="ops-metrics grid grid-cols-2 md:grid-cols-6 gap-3">
           <div className="bg-white border border-gray-200 rounded-xl p-4">
             <p className="text-xs text-gray-500">Pending</p>
             <p className="text-xl font-bold text-gray-900">{outboxCounts.pending || 0}</p>
@@ -229,11 +231,12 @@ export default function SchedulingOpsPage() {
         </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-          <section className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
-            <h2 className="text-lg font-semibold text-gray-900">Webhook Target Config</h2>
-            <form onSubmit={handleCreateTarget} className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <section aria-labelledby="ops-targets-heading" className="ops-panel bg-white border border-gray-200 rounded-xl p-5 space-y-4">
+            <h2 id="ops-targets-heading" className="text-lg font-semibold text-gray-900">Webhook Target Config</h2>
+            <form onSubmit={handleCreateTarget} className="ops-form grid grid-cols-1 md:grid-cols-2 gap-3">
               <input
                 className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                aria-label="Webhook target URL"
                 placeholder="https://hooks.example/scheduling"
                 value={targetForm.url}
                 onChange={(event) => setTargetForm((prev) => ({ ...prev, url: event.target.value }))}
@@ -241,12 +244,14 @@ export default function SchedulingOpsPage() {
               />
               <input
                 className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                aria-label="Description"
                 placeholder="Description"
                 value={targetForm.description}
                 onChange={(event) => setTargetForm((prev) => ({ ...prev, description: event.target.value }))}
               />
               <input
                 className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                aria-label="Secret"
                 placeholder="Secret"
                 value={targetForm.secret}
                 onChange={(event) => setTargetForm((prev) => ({ ...prev, secret: event.target.value }))}
@@ -255,6 +260,7 @@ export default function SchedulingOpsPage() {
                 type="number"
                 min="1"
                 className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                aria-label="Timeout seconds"
                 placeholder="Timeout seconds"
                 value={targetForm.timeout_seconds}
                 onChange={(event) => setTargetForm((prev) => ({ ...prev, timeout_seconds: Number(event.target.value) || 1 }))}
@@ -263,6 +269,7 @@ export default function SchedulingOpsPage() {
                 type="number"
                 min="1"
                 className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                aria-label="Failure threshold"
                 placeholder="Failure threshold"
                 value={targetForm.failure_threshold}
                 onChange={(event) => setTargetForm((prev) => ({ ...prev, failure_threshold: Number(event.target.value) || 1 }))}
@@ -271,6 +278,7 @@ export default function SchedulingOpsPage() {
                 type="number"
                 min="5"
                 className="border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                aria-label="Open seconds"
                 placeholder="Open seconds"
                 value={targetForm.open_seconds}
                 onChange={(event) => setTargetForm((prev) => ({ ...prev, open_seconds: Number(event.target.value) || 5 }))}
@@ -286,7 +294,7 @@ export default function SchedulingOpsPage() {
 
             <div className="space-y-2">
               {targets.map((target) => (
-                <div key={target.id} className="border border-gray-200 rounded-lg p-3">
+                <div key={target.id} className="ops-record border border-gray-200 rounded-lg p-3">
                   <p className="font-medium text-gray-900 text-sm">{target.url}</p>
                   <p className="text-xs text-gray-500">{target.description || 'No description'} | Secret: {target.secret_preview || 'none'}</p>
                   <p className="text-xs text-gray-500">
@@ -318,11 +326,11 @@ export default function SchedulingOpsPage() {
             </div>
           </section>
 
-          <section className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
-            <h2 className="text-lg font-semibold text-gray-900">Circuit + Metrics Dashboard</h2>
+          <section aria-labelledby="ops-metrics-heading" className="ops-panel bg-white border border-gray-200 rounded-xl p-5 space-y-4">
+            <h2 id="ops-metrics-heading" className="text-lg font-semibold text-gray-900">Circuit + Metrics Dashboard</h2>
             <div className="space-y-3">
               {webhookMetrics.map((webhook) => (
-                <div key={webhook.url} className="border border-gray-200 rounded-lg p-3">
+                <div key={webhook.url} className="ops-record border border-gray-200 rounded-lg p-3">
                   <p className="font-medium text-gray-900 text-sm">{webhook.url}</p>
                   <p className="text-xs text-gray-500">
                     Source: {webhook.source} | Circuit: {webhook.circuit_open ? `OPEN (${webhook.circuit_remaining_seconds}s)` : 'CLOSED'}
@@ -338,10 +346,10 @@ export default function SchedulingOpsPage() {
         </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-          <section className="bg-white border border-gray-200 rounded-xl p-5 space-y-3">
-            <h2 className="text-lg font-semibold text-gray-900">Dead-Letter Queue</h2>
+          <section aria-labelledby="ops-dead-letters-heading" className="ops-panel bg-white border border-gray-200 rounded-xl p-5 space-y-3">
+            <h2 id="ops-dead-letters-heading" className="text-lg font-semibold text-gray-900">Dead-Letter Queue</h2>
             {deadLetters.slice(0, 25).map((item) => (
-              <div key={item.id} className="border border-gray-200 rounded-lg p-3">
+              <div key={item.id} className="ops-record border border-gray-200 rounded-lg p-3">
                 <p className="font-medium text-gray-900 text-sm">#{item.id} {item.event_type}</p>
                 <p className="text-xs text-gray-500">{item.aggregate_type}:{item.aggregate_id} | attempts: {item.attempts}</p>
                 <p className="text-xs text-red-700 mt-1">{item.error_message || 'No error message'}</p>
@@ -356,8 +364,8 @@ export default function SchedulingOpsPage() {
             {deadLetters.length === 0 && <p className="text-sm text-gray-500">No dead-letter items.</p>}
           </section>
 
-          <section className="bg-white border border-gray-200 rounded-xl p-5 space-y-3">
-            <h2 className="text-lg font-semibold text-gray-900">Postgres Constraint Monitoring</h2>
+          <section aria-labelledby="ops-constraints-heading" className="ops-panel bg-white border border-gray-200 rounded-xl p-5 space-y-3">
+            <h2 id="ops-constraints-heading" className="text-lg font-semibold text-gray-900">Postgres Constraint Monitoring</h2>
             <p className="text-sm text-gray-600">
               DB Vendor: {constraints.database_vendor || 'unknown'} | Constraint: {
                 constraints.database_vendor === 'postgresql'
@@ -370,7 +378,7 @@ export default function SchedulingOpsPage() {
             </p>
             <div className="space-y-2">
               {conflictIncidents.slice(0, 20).map((incident) => (
-                <div key={incident.id} className="border border-gray-200 rounded-lg p-3">
+                <div key={incident.id} className="ops-record border border-gray-200 rounded-lg p-3">
                   <p className="font-medium text-gray-900 text-sm">
                     #{incident.id} {incident.operation} ({incident.conflict_source})
                   </p>
@@ -388,11 +396,11 @@ export default function SchedulingOpsPage() {
           </section>
         </div>
 
-        <section className="bg-white border border-gray-200 rounded-xl p-5 space-y-3">
-          <h2 className="text-lg font-semibold text-gray-900">Recent Outbox Events</h2>
+        <section aria-labelledby="ops-outbox-heading" className="ops-panel bg-white border border-gray-200 rounded-xl p-5 space-y-3">
+          <h2 id="ops-outbox-heading" className="text-lg font-semibold text-gray-900">Recent Outbox Events</h2>
           <div className="space-y-2">
             {outboxEvents.slice(0, 25).map((eventItem) => (
-              <div key={eventItem.id} className="border border-gray-200 rounded-lg p-3">
+              <div key={eventItem.id} className="ops-record border border-gray-200 rounded-lg p-3">
                 <p className="font-medium text-gray-900 text-sm">#{eventItem.id} {eventItem.event_type}</p>
                 <p className="text-xs text-gray-500">
                   {eventItem.aggregate_type}:{eventItem.aggregate_id} | {eventItem.status} | attempts {eventItem.attempts}
