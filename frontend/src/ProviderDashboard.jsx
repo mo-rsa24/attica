@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import './provider-dashboard.css';
 import { Link } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { getActiveRole, getRoleWorkspace } from './utils/roleWorkspace';
@@ -94,7 +95,7 @@ function RequestCard({ request, token, onRefresh, now }) {
       setError(err.message || 'Could not save your reply. Please try again.');
     } finally { setBusy(false); }
   }
-  return <Card as="article" className="space-y-4 break-words">
+  return <Card as="article" className="pd-request space-y-4 break-words">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0"><h3 className="text-card-title">{request.event_title || `Request #${request.id}`}</h3>
         {request.organizer_username && <p className="text-content-muted">From {request.organizer_username}</p>}
@@ -112,7 +113,7 @@ function RequestCard({ request, token, onRefresh, now }) {
       <Button variant="secondary" disabled={busy} onClick={() => { setForm('counter'); setError(''); }}>Propose different terms</Button>
       <Button variant="quiet" disabled={busy} onClick={() => { setForm('decline'); setError(''); }}>Decline</Button>
     </div>}
-    {canAnswer && form && <form className="space-y-4 border-t border-line-subtle pt-4" onSubmit={(event) => { event.preventDefault(); act(form); }}>
+    {canAnswer && form && <form aria-label={form === 'decline' ? 'Decline request' : 'Propose different terms'} aria-busy={busy} className="pd-reply space-y-4 border-t border-line-subtle pt-4" onSubmit={(event) => { event.preventDefault(); act(form); }}>
       {form === 'counter' && <div className="grid gap-4 sm:grid-cols-3">
         <Field label="Proposed start" type="datetime-local" required value={start} onChange={(e) => setStart(e.target.value)} disabled={busy} className="min-w-0" />
         <Field label="Proposed end" type="datetime-local" required value={end} onChange={(e) => setEnd(e.target.value)} disabled={busy} className="min-w-0" />
@@ -122,16 +123,16 @@ function RequestCard({ request, token, onRefresh, now }) {
       <div className="flex flex-wrap gap-2"><Button type="submit" disabled={busy}>{busy ? 'Sending…' : form === 'decline' ? 'Confirm decline' : 'Send new terms'}</Button>
         <Button variant="quiet" disabled={busy} onClick={() => { setForm(''); setMessage(''); setError(''); }}>Cancel</Button></div>
     </form>}
-    <Link className={linkClass} to={`/booking-request/${request.id}`}>View full details</Link>
+    <Link className={linkClass} aria-label={`View full details: ${request.event_title || `Request #${request.id}`}`} to={`/booking-request/${request.id}`}>View full details</Link>
   </Card>;
 }
 
 function BookingRow({ booking }) {
-  return <Card as="article"><div className="flex flex-wrap items-start justify-between gap-3">
+  return <Card as="article" className="pd-booking"><div className="flex flex-wrap items-start justify-between gap-3">
     <div className="min-w-0 space-y-2 break-words"><h3 className="text-card-title">{booking.event_name || `Booking #${booking.id}`}</h3>
       <p>{formatDT(booking.start_at)} to {formatDT(booking.end_at)}</p>
       {hasValue(booking.agreed_price) && <p>Agreed {money(booking.agreed_price)}</p>}
-      <Link className={linkClass} to={`/booking-detail/${booking.id}`}>View booking</Link></div>
+      <Link className={linkClass} aria-label={`View booking: ${booking.event_name || `Booking #${booking.id}`}`} to={`/booking-detail/${booking.id}`}>View booking</Link></div>
     <BookingStatusBadge status={booking.status} />
   </div></Card>;
 }
@@ -173,16 +174,16 @@ function Listings({ role, user, token }) {
   const source = useList(url, token, { services: role === 'SERVICE_PROVIDER', missingIsEmpty: role === 'SERVICE_PROVIDER' });
   if (!url) return <FailureNotice message="Your account username is unavailable. Reload the page to try again." />;
   return <SourceState source={source} name={workspace.myLabel.toLowerCase()}>
-    <div className="space-y-4">
+    <div className="pd-listings space-y-4">
       {!source.rows.length && <Card><p>{artist ? 'No artist booking requests yet. Requests will appear when organizers reach out.' : venue ? 'No venues yet. Your listed venues will appear here after you add one.' : 'No offerings yet. Add your first offering.'}</p></Card>}
-      {source.rows.map((row) => <Card key={row.id} as="article" className="break-words">
+      {source.rows.map((row) => <Card key={row.id} as="article" className="pd-listing break-words">
         <div className="flex flex-wrap justify-between gap-4"><div className="min-w-0 space-y-2">
           <h3 className="text-card-title">{artist ? row.event_name || `Artist booking #${row.id}` : row.name || `${venue ? 'Venue' : 'Offering'} #${row.id}`}</h3>
           {artist ? <><p className="capitalize">{row.status || 'Status unavailable'}</p><p>Proposed date: {formatDT(row.proposed_date || row.event_date)}</p><p>Bid: {money(row.final_amount ?? row.bid_amount, row.currency || 'ZAR')}</p></>
             : venue ? <><p>{row.address || 'Address not set'}</p><p>Capacity: {row.capacity ?? 'Not set'}</p><p>{money(row.price)}</p></>
               : <><p>{row.category_name || 'Service'}</p><p>{money(row.price)}</p><p>Rating: {row.rating ?? 'Not available'}</p></>}
         </div><div>{artist ? row.chatroom_id ? <Link className={linkClass} to={`/dm/${row.chatroom_id}`}>Open chat</Link> : <span className="text-content-muted">Chat unavailable</span>
-          : <Link className={linkClass} to={`/${venue ? 'locations' : 'services'}/${row.id}`}>View</Link>}</div></div>
+          : <Link className={linkClass} aria-label={`View ${row.name || `${venue ? 'Venue' : 'Offering'} #${row.id}`}`} to={`/${venue ? 'locations' : 'services'}/${row.id}`}>View</Link>}</div></div>
       </Card>)}
       <Link className={linkClass} to={workspace.createRoute}>{workspace.createLabel}</Link>
     </div>
@@ -210,26 +211,26 @@ function ProviderWork({ token, user, role }) {
   const active = bookings.rows.filter((b) => activeBooking(b, now));
   const past = bookings.rows.filter((b) => !activeBooking(b, now));
   const tabs = [['requests', 'Requests'], ['bookings', 'Bookings'], ['calendar', 'Calendar'], ...(role ? [['listings', role === 'ARTIST' ? 'My bookings' : role === 'VENUE_MANAGER' ? 'My venues' : 'My offerings']] : [])];
-  return <main className="design-root min-h-[70vh] bg-surface-page p-4 text-content-body sm:p-8">
-    <div className="mx-auto max-w-5xl space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div><p className="text-caption text-content-muted">{ROLES[role] || 'Provider'} Workspace</p><h1 className="text-page-title text-content-primary">{ROLES[role] || 'Provider'} work</h1>
-          {requests.state === 'idle' && <p className="mt-2">{pending.length ? `${pending.length} ${pending.length === 1 ? 'request needs' : 'requests need'} your reply.` : 'No requests awaiting your reply.'}</p>}</div>
-        <Link className={linkClass} to="/provider-availability">Set Availability</Link>
+  return <main className="design-root pd-dashboard min-h-[70vh] bg-surface-page text-content-body">
+    <div className="pd-shell mx-auto max-w-5xl space-y-6">
+      <header className="pd-header flex flex-wrap items-start justify-between gap-4">
+        <div><p className="pd-eyebrow text-caption text-content-muted">{ROLES[role] || 'Provider'} Workspace</p><h1 className="text-page-title text-content-primary">{ROLES[role] || 'Provider'} work</h1>
+          {requests.state === 'idle' && <p className="pd-summary mt-2">{pending.length ? `${pending.length} ${pending.length === 1 ? 'request needs' : 'requests need'} your reply.` : 'No requests awaiting your reply.'}</p>}</div>
+        <Link className={`${linkClass} pd-availability`} to="/provider-availability">Set Availability</Link>
       </header>
       <SourceState source={resources} name="your marketplace profile">
         {!resources.rows.length && <Card title="Your marketplace profile is not set up yet."><p>Set up your profile and weekly availability.</p><Link className={`${linkClass} mt-4`} to="/provider-availability">Set up now</Link></Card>}
       </SourceState>
-      <div role="tablist" aria-label="Your work" className="flex flex-wrap gap-2 border-b border-line-subtle pb-3">
+      <div role="tablist" aria-label="Your work" className="pd-tabs flex flex-wrap gap-2">
         {tabs.map(([key, label], index) => <button key={key} id={`work-tab-${key}`} role="tab" aria-selected={tab === key} aria-controls="work-panel" tabIndex={tab === key ? 0 : -1}
           onClick={() => setTab(key)} onKeyDown={(event) => {
             const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length : event.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : null;
             if (next !== null) { event.preventDefault(); setTab(tabs[next][0]); document.getElementById(`work-tab-${tabs[next][0]}`)?.focus(); }
-          }} className={`${linkClass} ${tab === key ? 'bg-action-primary text-content-inverse hover:bg-action-primary-hover' : 'bg-surface-card'}`}>
+          }} className="pd-tab">
           {label}{key === 'requests' && requests.state === 'idle' ? ` (${pending.length})` : key === 'bookings' && bookings.state === 'idle' ? ` (${active.length})` : ''}
         </button>)}
       </div>
-      <section id="work-panel" role="tabpanel" aria-labelledby={`work-tab-${tab}`} tabIndex={0} className="space-y-4 focus-visible:outline">
+      <section id="work-panel" role="tabpanel" aria-labelledby={`work-tab-${tab}`} tabIndex={0} className="pd-panel space-y-4 focus-visible:outline">
         {tab === 'requests' && <SourceState source={requests} name="your requests">
           {!pending.length && <Card><p>No booking requests awaiting your reply.</p></Card>}
           {[[pending, 'Awaiting your reply'], [previous, 'Previous requests']].map(([rows, heading]) => rows.length > 0 && <section key={heading} className="space-y-4"><h2 className="text-section-title">{heading}</h2>{rows.map((request) => <RequestCard key={request.id} request={request} token={token} now={now} onRefresh={() => { requests.retry(); bookings.retry(); }} />)}</section>)}
