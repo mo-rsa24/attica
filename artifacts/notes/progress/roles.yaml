@@ -1,0 +1,49 @@
+# Who does what on the Attica board.
+# The supervisor reads this before it adds a step or names a step's owner.
+# Agents never message each other: they talk only through board.json and its questions.
+# Shared rules for every loop: prompts/shared-rules.md
+
+supervisor:
+  agent: claude-code
+  does: plans the work, adds steps, names each step's owner, answers loop questions, reviews results
+  never: writes application code inside a step another agent owns
+
+agents:
+  claude-loops:
+    what: the five looping Claude Code sessions in prompts/ (owner codes bug, arch, design, org, friction)
+    runs_as: a Claude Code session per loop, each in its own worktree from shared-rules.md
+    roles: [write code, design screens, design and run friction rounds, record decisions]
+    mcps: [playwright, sentry, figma, claude-design]   # figma through the claude.ai connector, Starter plan
+    reports_by: progress_board.py set, ask and decisions.md
+
+  codex:
+    what: Codex CLI, sent work by Claude through the codex queue
+    runs_as: python3 ~/.claude/skills/codex-author/scripts/codex_bridge.py enqueue, then drain
+    roles: [write code for a step Claude hands it, review a picture or a diff]
+    mcps: [playwright, sentry]   # set in ~/.codex/config.toml; design work stays with Claude
+    reports_by: a response file in the job's stage folder; Claude checks it before anything is merged
+    proven: "2026-11-30, job 20261130-190209-c81bd5: queued, answered in 13 seconds, read back by Claude"
+
+  dot:
+    what: ChatGPT's Dot, driven by the owner by voice
+    runs_as: the owner pastes a prompt into Dot and pastes Dot's answer back to Claude
+    roles: [review a design, a plan or a diff, and verify a claim from the evidence]
+    never: [edit files, claim a step, act as a second supervisor]
+    reports_by: the owner relays its answer; Claude records anything kept in decisions.md
+
+parked:
+  gemini:
+    why: "the free tier allows 20 flash requests a day and 0 pro tokens, which is about 3 to 5 tasks"
+    resume_when: billing is on for the API key in ~/.config/gemini/env
+    planned_roles: [read long material, generate and improve ideas, give a second opinion]
+
+payments:
+  provider: paystack
+  why: "Stripe does not accept businesses based in South Africa; checkout code has no provider wired yet"
+  mcp: none   # Paystack is called from code with test keys from dashboard.paystack.com
+
+cross_review:
+  rule: a result is reviewed by a different agent from the one that wrote it
+  pairs:
+    claude-loops: codex
+    codex: claude-code

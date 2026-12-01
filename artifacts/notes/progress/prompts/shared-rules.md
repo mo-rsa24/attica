@@ -55,7 +55,18 @@ the row added a dependency.
    again.
 3. If a step of yours is `doing`, continue it. Otherwise set the first ready step with no open
    question to `doing`.
-4. Do one piece of work that can be checked.
+4. Do one piece of work that can be checked. **Before the first edit to any file, claim it**, so two
+   steps never change the same file at once. Claim the main checkout's path even when you edit in a
+   worktree, because a claim is keyed by its absolute path:
+
+   ```bash
+   python3 ~/.claude/skills/codex-author/scripts/codex_bridge.py claim --path /home/molef/Work/attica/<repo path> --holder <code> --holder-id interactive-<code>-<row>
+   ```
+
+   A `refused: ... is claimed by ...` reply means another loop or a Codex job holds the file. Leave
+   the row `doing`, ask that holder through `requests.md`, and work on a row that needs other files.
+   When the row is done or held, release every file it claimed with the same command, using
+   `release` and the same `--holder-id`. A claim never expires by itself.
 5. When the step's proof is true and nothing in "When to stop and ask the owner" applies, the loop
    decides. Take the option you would have recommended, commit the row's named paths on your branch,
    tick its outcomes on its page in `report/organizer-loops/`, add one table row to
