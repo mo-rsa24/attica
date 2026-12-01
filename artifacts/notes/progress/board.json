@@ -1,8 +1,7 @@
 {
  "outcome": "One organizer runs a whole event with all five parties",
  "detours": [
-  "Machine restart 05:32: resume loops, about 20 min",
-  "Agent coordination: first Codex job 525a699 on codex/blackout-value; claims release on done"
+  "Machine restart 05:32: resume loops, about 20 min"
  ],
  "detours_join": "F-37",
  "steps": [
@@ -735,6 +734,50 @@
    "updated": "2026-11-23T05:57:59+02:00",
    "finished": "2026-11-23T05:57:59+02:00",
    "note": "commit f36c531 on loop/bugs; report page and decisions row still owed because this worktree session cannot write to the main checkout"
+  },
+  {
+   "id": "C-1",
+   "label": "C-1 Claude and Codex work from one board",
+   "owner": "setup",
+   "proof": "check passed: Claude sends Codex a job and reads its reply without help (job 20261130-190209-c81bd5, 13 seconds); two claims fired at one file 30 times give one winner every time; set done frees a row's file claims (tested on a board copy); Codex fixed a real bug in its own worktree and Claude reviewed it (commit 525a699)",
+   "needs": [
+    "F-1"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Codex takes real work without two agents ever editing the same file, and Claude reviews what it returns.",
+   "started": "2026-12-01T12:24:03+02:00",
+   "updated": "2026-12-01T12:24:03+02:00",
+   "finished": "2026-12-01T12:24:03+02:00",
+   "note": "commits 0b33c7c, 6bcf576, 525a699, 2be2e79"
+  },
+  {
+   "id": "C-2",
+   "label": "C-2 Codex's blackout fix merged and proven in a browser",
+   "owner": "codex",
+   "proof": "check passed: commit 525a699 is on the working branch, and a provider adds a blackout date in the browser and the request returns 201",
+   "needs": [
+    "C-1"
+   ],
+   "state": "todo",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A provider can add a blackout date: the page sent BLACKOUT and the API accepts only blackout."
+  },
+  {
+   "id": "C-3",
+   "label": "C-3 Codex reads the shared rules",
+   "owner": "setup",
+   "proof": "check passed: ~/.codex/AGENTS.md points at the shared rules and roles.yaml, and a codex exec run states the claim holder id rule correctly",
+   "needs": [
+    "C-1"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "~/.codex/AGENTS.md is empty, so Codex knows none of the board's rules.",
+   "started": "2026-12-01T12:36:43+02:00",
+   "updated": "2026-12-01T12:36:43+02:00",
+   "finished": "2026-12-01T12:36:43+02:00",
+   "note": "~/.codex/AGENTS.md written; cold codex exec answered 4 of 4 rules"
   }
  ],
  "blocks": [
@@ -1228,7 +1271,10 @@
     "F-31",
     "D-3",
     "D-4",
-    "F-37"
+    "F-37",
+    "C-1",
+    "C-2",
+    "C-3"
    ]
   }
  ],
@@ -1245,7 +1291,10 @@
   "The Send Request box on a service page posts to /api/services/<id>/request-book/ at frontend/src/RequestToBook2.jsx:7, which has no route, with no login header, and shows nothing when it fails. The nearest real route, /api/vendors/services/<id>/request-book/, answers 201 without saving anything (vendors/views.py RequestToBookAPIView).",
   "The site navigation covers the wizard header, so the Booking Summary button cannot be clicked on steps 3, 4, 5, 6 and 8, measured at 1280x720 and 1920x1080 with elementFromPoint. Step 7 is the only step where it works.",
   "Six notification sites in backend/main/scheduling/services.py (lines 1245, 2791, 2878, 2906, 2935, 2953) send a Booking id with link_type booking, and /bookings/:id looks that number up as a booking request first, so the link can open a different record. Read from the code and not yet reproduced in a browser.",
-  "The Request Booking button on a vendor profile (frontend/src/VendorProfile.jsx:231) stays hidden by the owner's decision on 2026-11-23, because it creates chat bookings and scheduling is the booking system that survives. Only 4 of the 7 vendors with an owner have a bookable listing on the database copy."
+  "The Request Booking button on a vendor profile (frontend/src/VendorProfile.jsx:231) stays hidden by the owner's decision on 2026-11-23, because it creates chat bookings and scheduling is the booking system that survives. Only 4 of the 7 vendors with an owner have a bookable listing on the database copy.",
+  "Codex takes real work without two agents ever editing the same file, and Claude reviews what it returns.",
+  "A provider can add a blackout date: the page sent BLACKOUT and the API accepts only blackout.",
+  "~/.codex/AGENTS.md is empty, so Codex knows none of the board's rules."
  ],
  "brief": {
   "outcome": "One organizer runs a whole event with all five parties",
