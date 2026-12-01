@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import ArtistPostsSidebar from "./ArtistPostSidebar.jsx";
 import ArtistAvatar from "./ArtistAvatar.jsx";
 import { useAuth } from './AuthContext';
+import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react';
 
 // --- Helper & Sub-Components ---
 
@@ -229,10 +230,28 @@ const TabNavigation = ({ activeTab, setActiveTab }) => {
 };
 
 // Portfolio Grid Component
+const PortfolioImage = ({ item, className }) => {
+    const [failed, setFailed] = useState(false);
+    return !item.image || failed ? (
+        <span className={`flex items-center justify-center bg-gray-900 text-white text-sm ${className}`}>Image unavailable</span>
+    ) : (
+        <img src={item.image} alt={item.caption || 'Portfolio photo'} loading="lazy" onError={() => setFailed(true)} className={className} />
+    );
+};
+
 const PortfolioGrid = ({ items, isMyProfile, artistId, authHeader, onUploaded }) => {
+    const [photoIndex, setPhotoIndex] = useState(null);
     const [uploading, setUploading] = React.useState(false);
     const [uploadError, setUploadError] = React.useState('');
     const fileRef = React.useRef(null);
+    const openingTile = React.useRef(null);
+    const closeViewer = () => {
+        setPhotoIndex(null);
+        openingTile.current?.focus({ preventScroll: true });
+    };
+    const movePhoto = (step) => setPhotoIndex(index => (index + step + items.length) % items.length);
+    const photo = items[photoIndex];
+    const viewerButton = 'min-h-11 min-w-11 rounded-lg border border-white/40 px-3 py-2 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-40';
 
     const handleUpload = async (e) => {
         const file = e.target.files?.[0];
@@ -282,13 +301,52 @@ const PortfolioGrid = ({ items, isMyProfile, artistId, authHeader, onUploaded })
                 <p className="text-gray-500 text-center py-8 text-sm">No portfolio photos yet.</p>
             ) : (
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-1 md:gap-4">
-                    {items.map(item => (
-                        <div key={item.id} className="aspect-square bg-gray-100 overflow-hidden">
-                            <img src={item.image} alt={item.caption || 'Portfolio item'} className="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
-                        </div>
+                    {items.map((item, index) => (
+                        <button key={item.id} type="button" aria-haspopup="dialog"
+                            aria-label={`Open photo ${index + 1}${item.caption ? `: ${item.caption}` : ''}`}
+                            onClick={event => {
+                                openingTile.current = event.currentTarget;
+                                event.currentTarget.focus();
+                                setPhotoIndex(index);
+                            }}
+                            className="aspect-square bg-gray-100 overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                            <PortfolioImage key={item.image} item={item} className="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
+                        </button>
                     ))}
                 </div>
             )}
+            <Dialog open={Boolean(photo)} onClose={closeViewer} className="fixed inset-0 z-50" onKeyDown={event => {
+                if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                    event.preventDefault();
+                    movePhoto(event.key === 'ArrowLeft' ? -1 : 1);
+                }
+            }}>
+                {photo && <DialogPanel className="fixed inset-0 flex flex-col gap-3 bg-gray-950 p-4 text-white overflow-y-auto">
+                    <div className="flex items-center justify-between gap-3">
+                        <DialogTitle className="text-lg font-semibold">Portfolio photos</DialogTitle>
+                        <button type="button" data-autofocus onClick={closeViewer} className={viewerButton}>Close</button>
+                    </div>
+                    <div className="flex-1 min-h-0 flex items-center justify-center">
+                        <PortfolioImage key={`${photo.id}-${photo.image}`} item={photo} className="w-full h-full min-h-24 object-contain" />
+                    </div>
+                    <div aria-live="polite" aria-atomic="true" className="text-center break-words">
+                        <p>{photoIndex + 1} of {items.length}</p>
+                        {photo.caption && <p className="mt-1 max-h-24 overflow-y-auto">{photo.caption}</p>}
+                    </div>
+                    <div className="flex justify-center gap-4">
+                        <button type="button" className={viewerButton} disabled={items.length < 2} onClick={() => movePhoto(-1)}>Previous photo</button>
+                        <button type="button" className={viewerButton} disabled={items.length < 2} onClick={() => movePhoto(1)}>Next photo</button>
+                    </div>
+                    <div aria-label="Photo thumbnails" className="flex shrink-0 gap-3 overflow-x-auto p-1">
+                        {items.map((item, index) => <button key={item.id} type="button"
+                            aria-label={`Show photo ${index + 1}`} aria-current={index === photoIndex ? 'true' : undefined}
+                            onClick={() => setPhotoIndex(index)}
+                            className={`h-16 w-16 shrink-0 overflow-hidden rounded border-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${index === photoIndex ? 'border-white' : 'border-transparent'}`}>
+                            <PortfolioImage key={item.image} item={item} className="w-full h-full object-cover" />
+                        </button>)}
+                    </div>
+                </DialogPanel>}
+            </Dialog>
         </div>
     );
 };
