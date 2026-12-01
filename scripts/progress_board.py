@@ -115,6 +115,22 @@ def cmd_ready(args):
             print(f"{s['id']}\t{s['label']}\tdone when: {s['proof']}")
 
 
+def release_row_claims(owner, row):
+    """Free the file claims a row took (holder id interactive-<owner>-<row>), so none outlives its row."""
+    queue = Path(os.environ.get("CODEX_QUEUE_DIR", Path.home() / ".claude" / "codex-queue"))
+    holder_id = f"interactive-{owner}-{row}"
+    freed = []
+    for f in sorted((queue / "claims").glob("*.json")):
+        try:
+            claim = json.loads(f.read_text())
+        except (OSError, ValueError):
+            continue
+        if claim.get("job") == holder_id:
+            f.unlink(missing_ok=True)
+            freed.append(claim.get("path", f.name))
+    return freed
+
+
 def cmd_set(args):
     if args.state not in STATES:
         sys.exit(f"state must be one of {STATES}")
@@ -159,6 +175,10 @@ def cmd_set(args):
         if args.note:
             step["note"] = args.note
         line = status_line(board)
+        owner = step["owner"]
+    if args.state == "done" or args.hold:
+        for path in release_row_claims(owner, args.id):
+            print(f"released claim: {path}")
     if not args.no_render:
         render()
     print(line)

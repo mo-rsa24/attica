@@ -65,8 +65,9 @@ the row added a dependency.
 
    A `refused: ... is claimed by ...` reply means another loop or a Codex job holds the file. Leave
    the row `doing`, ask that holder through `requests.md`, and work on a row that needs other files.
-   When the row is done or held, release every file it claimed with the same command, using
-   `release` and the same `--holder-id`. A claim never expires by itself.
+   Use exactly that holder id, `interactive-<code>-<row>`: `set <row> done` and `set <row> todo
+   --hold` release every claim carrying it and print each path they free. A claim under any other
+   holder id never expires by itself, so release it with the same command, using `release`.
 5. When the step's proof is true and nothing in "When to stop and ask the owner" applies, the loop
    decides. Take the option you would have recommended, commit the row's named paths on your branch,
    tick its outcomes on its page in `report/organizer-loops/`, add one table row to

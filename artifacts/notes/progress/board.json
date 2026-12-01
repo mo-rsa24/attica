@@ -2,7 +2,7 @@
  "outcome": "One organizer runs a whole event with all five parties",
  "detours": [
   "Machine restart 05:32: resume loops, about 20 min",
-  "Agent coordination: roles.yaml, file claims locked, Codex given Playwright and Sentry, Stripe dropped for Paystack"
+  "Agent coordination: first Codex job 525a699 on codex/blackout-value; claims release on done"
  ],
  "detours_join": "F-37",
  "steps": [
