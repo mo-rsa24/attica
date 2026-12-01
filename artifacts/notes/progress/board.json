@@ -759,9 +759,13 @@
    "needs": [
     "C-1"
    ],
-   "state": "todo",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
-   "objective": "A provider can add a blackout date: the page sent BLACKOUT and the API accepts only blackout."
+   "objective": "A provider can add a blackout date: the page sent BLACKOUT and the API accepts only blackout.",
+   "started": "2026-12-01T13:03:17+02:00",
+   "updated": "2026-12-01T13:05:00+02:00",
+   "finished": "2026-12-01T13:05:00+02:00",
+   "note": "cherry-picked as 5b66035; 201 Created as e2e-artist on a database copy"
   },
   {
    "id": "C-3",

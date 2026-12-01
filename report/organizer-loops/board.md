@@ -63,7 +63,7 @@ Stripe test payment (L-5) is planned once every finish-line row is green.
 | [L-4](l-4-harness-takes-a-loop.md) | your own harness runs one loop | todo | The harness journey has 17 plans and none started. | 7 |
 | [L-5](l-5-real-ticket-payment.md) | a ticket buyer pays with a Stripe test card | todo | Planned once every first-finish-line row is green. `checkout/views.py` simulates payment and only empties the cart. | 7 |
 | [C-1](c-1-claude-and-codex-one-board.md) | Claude and Codex work from one board without editing the same file | done | Commits `6bcf576` and `2be2e79` lock and free file claims, and Codex fixed a real bug that Claude reviewed in commit `525a699`. | 8 |
-| [C-2](c-2-codex-blackout-fix.md) | Codex's blackout fix is merged and proven in a browser | todo | Commit `525a699` is on `codex/blackout-value`, read against the code and not yet run. | 8 |
+| [C-2](c-2-codex-blackout-fix.md) | Codex's blackout fix is merged and proven in a browser | done | Commit `5b66035`: a provider adds a blackout date and the request returns 201, in [the blackout evidence](../../artifacts/results/can-a-provider-add-a-blackout-date/README.md). | 8 |
 | [C-3](c-3-codex-reads-the-shared-rules.md) | Codex reads the shared rules | done | `~/.codex/AGENTS.md` names the claim rule and the worktree, and a cold `codex exec` run answered all 4 rule questions right, against 1 of 4 without it. | 8 |
 
 ## Dropped
