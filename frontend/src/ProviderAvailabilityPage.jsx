@@ -426,7 +426,7 @@ function BlackoutStep({ resource, tokens, onFinish, onBack }) {
         headers: apiHeaders(tokens.access),
         body: JSON.stringify({
           resource: resource.id,
-          exception_type: 'BLACKOUT',
+          exception_type: 'blackout',
           start_at: form.start,
           end_at: form.end,
           reason: form.reason,
