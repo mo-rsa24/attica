@@ -491,7 +491,7 @@ function BlackoutSection({ resource, tokens }) {
           <div key={ex.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 pt-2">
             <span className="text-sm font-medium text-gray-900">
               {start} to {end}
-              {ex.reason && <span className="text-gray-600 font-normal ml-1">{ex.reason}</span>}
+              {ex.reason && <>{' '}<span className="text-gray-600 font-normal">{ex.reason}</span></>}
             </span>
             <button
               type="button"
