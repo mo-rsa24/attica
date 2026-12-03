@@ -71,6 +71,7 @@ Stripe test payment (L-5) is planned once every finish-line row is green.
 | [C-7](c-7-blackout-local-hours.md) | a blackout covers the hours the provider typed | done | Commit `f74256e`: 00:30 to 17:00 in Johannesburg is stored as those hours and shown as typed. | 8 |
 | [C-8](c-8-all-set-only-when-true.md) | the finish screen says "all set" only when it is true | done | Commit `7bebff0`: with no weekly window it names what is missing and leads back to step 3. | 8 |
 | [C-9](c-9-wide-availability-design.md) | the availability page has a wide-screen design | done | A private Claude Design board and its source in the repo. | 8 |
+| [C-10](c-10-one-page-two-columns.md) | the availability page is one page in two columns | done | Commit `495d113`: four cards at once, each saving on its own, stacked at phone width. | 8 |
 
 ## Dropped
 
