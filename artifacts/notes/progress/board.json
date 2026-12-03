@@ -862,6 +862,70 @@
    "updated": "2026-12-03T18:38:34+02:00",
    "finished": "2026-12-03T18:38:34+02:00",
    "note": "Codex commits 0dd83a8 and 84d21c7; both finish states walked at 1440 and 390, page height equals window height"
+  },
+  {
+   "id": "C-9",
+   "label": "C-9 Wide-screen Availability design",
+   "owner": "setup",
+   "proof": "file written: a private Claude Design board holds the wide-screen Availability page, with its source and card in the repo",
+   "needs": [
+    "C-8"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "The availability page uses a wide screen and has a design to be built to.",
+   "started": "2026-12-03T18:41:32+02:00",
+   "finished": "2026-12-03T18:41:32+02:00",
+   "updated": "2026-12-03T18:41:32+02:00",
+   "note": "https://claude.ai/artifact/6fU5EVPeAkTQRRE7JKi414, owner only"
+  },
+  {
+   "id": "C-10",
+   "label": "C-10 One page in two columns",
+   "owner": "codex",
+   "proof": "code ran: /provider-availability shows all four sections in two columns at 1440 pixels and stacked at 390, and each still saves",
+   "needs": [
+    "C-9"
+   ],
+   "state": "todo",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Build the wide-screen Availability design."
+  },
+  {
+   "id": "C-11",
+   "label": "C-11 The week as seven day columns",
+   "owner": "codex",
+   "proof": "code ran: windows show under their day and can be added and removed",
+   "needs": [
+    "C-10"
+   ],
+   "state": "todo",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Build the wide-screen Availability design."
+  },
+  {
+   "id": "C-12",
+   "label": "C-12 Readiness label, notice and blackout list",
+   "owner": "codex",
+   "proof": "code ran: the header label and notice follow the name and window rule, and blackouts add and remove",
+   "needs": [
+    "C-11"
+   ],
+   "state": "todo",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Build the wide-screen Availability design."
+  },
+  {
+   "id": "C-13",
+   "label": "C-13 One Save button",
+   "owner": "codex",
+   "proof": "code ran: one button saves profile and booking rules, and the database copy holds both",
+   "needs": [
+    "C-12"
+   ],
+   "state": "todo",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Build the wide-screen Availability design."
   }
  ],
  "blocks": [

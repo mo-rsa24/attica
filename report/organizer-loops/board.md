@@ -70,6 +70,7 @@ Stripe test payment (L-5) is planned once every finish-line row is green.
 | [C-6](c-6-direct-load-keeps-one-profile.md) | a direct load shows the provider's profile | done | Commit `b93ef17`: saving after a direct load updates the one profile instead of making a second. | 8 |
 | [C-7](c-7-blackout-local-hours.md) | a blackout covers the hours the provider typed | done | Commit `f74256e`: 00:30 to 17:00 in Johannesburg is stored as those hours and shown as typed. | 8 |
 | [C-8](c-8-all-set-only-when-true.md) | the finish screen says "all set" only when it is true | done | Commit `7bebff0`: with no weekly window it names what is missing and leads back to step 3. | 8 |
+| [C-9](c-9-wide-availability-design.md) | the availability page has a wide-screen design | done | A private Claude Design board and its source in the repo. | 8 |
 
 ## Dropped
 

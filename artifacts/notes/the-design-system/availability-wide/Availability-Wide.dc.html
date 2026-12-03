@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Provider availability</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#be185d}a:hover{color:#9d174d}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #f9fafb; color: #374151; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+  <header style="height: 64px; flex: none; display: flex; align-items: center; gap: 24px; padding: 0 24px; background: #ffffff; border-bottom: 1px solid #e5e7eb">
+    <span style="color: #111827; font-size: 19px; font-weight: 700">Attica</span>
+    <span style="color: #111827; font-weight: 600">My work</span>
+  </header>
+  <main style="width: 100%; max-width: 1360px; margin: 0 auto; box-sizing: border-box; padding: 20px 24px 32px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+      <div>
+        <h1 style="margin: 0; color: #111827; font-size: 26px; line-height: 1.2">Availability</h1>
+        <p style="margin: 2px 0 0">Everything organizers need to book you. All times are {{timezone}}.</p>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+        <span role="status" style="display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 999px; font-weight: 600; background: {{ready.surface}}; color: {{ready.ink}}">{{ready.label}}</span>
+        <button type="button" onClick="{{save}}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #db2777; color: #ffffff; font: inherit; font-weight: 600; cursor: pointer">Save changes</button>
+      </div>
+    </div>
+    <sc-if value="{{notReady}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 10px 14px; border-radius: 8px; background: #fef3c7; color: #92400e">{{missing}}</p></sc-if>
+    <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; padding: 10px 14px; border-radius: 8px; background: #dcfce7; color: #166534">{{toast}}</p></sc-if>
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px">
+      <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px; min-width: 0">
+        <section aria-labelledby="h-profile" style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <h2 id="h-profile" style="margin: 0; color: #111827; font-size: 17px">Your profile</h2>
+          <label style="display: flex; flex-direction: column; gap: 3px; color: #111827; font-weight: 500">Display name<input value="{{displayName}}" onChange="{{onName}}" style="min-height: 44px; padding: 0 12px; border: 1px solid #6b7280; border-radius: 8px; font: inherit"></label>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+            <label style="display: flex; flex-direction: column; gap: 3px; color: #111827; font-weight: 500">City<input value="{{city}}" onChange="{{onCity}}" style="min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid #6b7280; border-radius: 8px; font: inherit"></label>
+            <label style="display: flex; flex-direction: column; gap: 3px; color: #111827; font-weight: 500">Country<input value="{{country}}" onChange="{{onCountry}}" style="min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid #6b7280; border-radius: 8px; font: inherit"></label>
+          </div>
+          <label style="display: flex; flex-direction: column; gap: 3px; color: #111827; font-weight: 500">Timezone<select value="{{timezone}}" onChange="{{onZone}}" style="min-height: 44px; padding: 0 10px; border: 1px solid #6b7280; border-radius: 8px; font: inherit; background: #ffffff"><option value="Africa/Johannesburg">Africa/Johannesburg</option><option value="Africa/Nairobi">Africa/Nairobi</option><option value="Africa/Lagos">Africa/Lagos</option><option value="UTC">UTC</option></select></label>
+        </section>
+        <section aria-labelledby="h-rules" style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <h2 id="h-rules" style="margin: 0; color: #111827; font-size: 17px">How you take bookings</h2>
+          <label style="display: flex; flex-direction: column; gap: 3px; color: #111827; font-weight: 500">Booking mode<select value="{{mode}}" onChange="{{onMode}}" style="min-height: 44px; padding: 0 10px; border: 1px solid #6b7280; border-radius: 8px; font: inherit; background: #ffffff"><option value="approval">You review each request</option><option value="instant">Confirm automatically</option><option value="hybrid">Automatic for short, review for long</option></select></label>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end">
+            <label style="display: flex; flex-direction: column; gap: 3px; color: #111827; font-weight: 500">Notice, hours<input type="number" min="0" value="{{notice}}" onChange="{{onNotice}}" style="min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid #6b7280; border-radius: 8px; font: inherit"></label>
+            <label style="display: flex; flex-direction: column; gap: 3px; color: #111827; font-weight: 500">Ahead, days<input type="number" min="1" value="{{horizon}}" onChange="{{onHorizon}}" style="min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid #6b7280; border-radius: 8px; font: inherit"></label>
+            <label style="display: flex; flex-direction: column; gap: 3px; color: #111827; font-weight: 500">Cancel, hours<input type="number" min="0" value="{{cancelHours}}" onChange="{{onCancel}}" style="min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid #6b7280; border-radius: 8px; font: inherit"></label>
+          </div>
+          <label style="display: flex; align-items: center; gap: 10px; min-height: 44px; color: #111827"><input type="checkbox" checked="{{reschedule}}" onChange="{{onReschedule}}" style="width: 18px; height: 18px; accent-color: #db2777">Allow rescheduling</label>
+          <label style="display: flex; align-items: center; gap: 10px; min-height: 44px; color: #111827"><input type="checkbox" checked="{{needMessage}}" onChange="{{onMessage}}" style="width: 18px; height: 18px; accent-color: #db2777">Require a message with each request</label>
+        </section>
+      </div>
+      <div style="flex: 999 1 640px; display: flex; flex-direction: column; gap: 16px; min-width: 0">
+        <section aria-labelledby="h-week" style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+          <h2 id="h-week" style="margin: 0; color: #111827; font-size: 17px">Weekly availability</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px">
+            <sc-for list="{{week}}" as="d" hint-placeholder-count="7">
+              <div style="min-height: 168px; padding: 8px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb; display: flex; flex-direction: column; gap: 6px">
+                <h3 style="margin: 0; color: #111827; font-size: 13px">{{d.name}}</h3>
+                <sc-for list="{{d.windows}}" as="w" hint-placeholder-count="1">
+                  <button type="button" onClick="{{w.remove}}" aria-label="{{w.aria}}" style="min-height: 44px; padding: 4px 8px; border: 0; border-radius: 8px; background: #fdf2f8; color: #9d174d; font: inherit; font-size: 12px; font-weight: 600; text-align: left; cursor: pointer">{{w.label}}<span style="display: block; font-weight: 400">Remove</span></button>
+                </sc-for>
+                <sc-if value="{{d.empty}}" hint-placeholder-val="{{ false }}"><span style="color: #4b5563; font-size: 12px">Closed</span></sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px">
+            <label style="display: flex; flex-direction: column; gap: 3px; color: #111827; font-weight: 500">Day<select value="{{day}}" onChange="{{onDay}}" style="min-height: 44px; padding: 0 10px; border: 1px solid #6b7280; border-radius: 8px; font: inherit; background: #ffffff"><option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option><option>Sat</option><option>Sun</option></select></label>
+            <label style="display: flex; flex-direction: column; gap: 3px; color: #111827; font-weight: 500">From<input type="time" value="{{from}}" onChange="{{onFrom}}" style="min-height: 44px; padding: 0 10px; border: 1px solid #6b7280; border-radius: 8px; font: inherit"></label>
+            <label style="display: flex; flex-direction: column; gap: 3px; color: #111827; font-weight: 500">To<input type="time" value="{{to}}" onChange="{{onTo}}" style="min-height: 44px; padding: 0 10px; border: 1px solid #6b7280; border-radius: 8px; font: inherit"></label>
+            <button type="button" onClick="{{addWindow}}" style="min-height: 44px; padding: 0 18px; border: 1px solid #6b7280; border-radius: 999px; background: #ffffff; color: #111827; font: inherit; font-weight: 500; cursor: pointer">Add window</button>
+          </div>
+          <sc-if value="{{hasWindowError}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 8px 12px; border-radius: 8px; background: #fee2e2; color: #991b1b">{{windowError}}</p></sc-if>
+        </section>
+        <section aria-labelledby="h-black" style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <h2 id="h-black" style="margin: 0; color: #111827; font-size: 17px">Blackout dates</h2>
+          <sc-for list="{{blackouts}}" as="b" hint-placeholder-count="1">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid #e5e7eb">
+              <span style="color: #111827; font-weight: 500">{{b.range}} <span style="color: #4b5563; font-weight: 400">{{b.reason}}</span></span>
+              <button type="button" onClick="{{b.remove}}" aria-label="{{b.aria}}" style="min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #991b1b; font: inherit; cursor: pointer">Remove</button>
+            </div>
+          </sc-for>
+          <sc-if value="{{noBlackouts}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: #4b5563">No blackout dates. You are open on every weekly window.</p></sc-if>
+          <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px">
+            <label style="display: flex; flex-direction: column; gap: 3px; color: #111827; font-weight: 500">From<input type="datetime-local" value="{{bFrom}}" onChange="{{onBFrom}}" style="min-height: 44px; padding: 0 10px; border: 1px solid #6b7280; border-radius: 8px; font: inherit"></label>
+            <label style="display: flex; flex-direction: column; gap: 3px; color: #111827; font-weight: 500">To<input type="datetime-local" value="{{bTo}}" onChange="{{onBTo}}" style="min-height: 44px; padding: 0 10px; border: 1px solid #6b7280; border-radius: 8px; font: inherit"></label>
+            <label style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 3px; color: #111827; font-weight: 500">Reason, optional<input value="{{bReason}}" onChange="{{onBReason}}" style="min-height: 44px; padding: 0 12px; border: 1px solid #6b7280; border-radius: 8px; font: inherit"></label>
+            <button type="button" onClick="{{addBlackout}}" style="min-height: 44px; padding: 0 18px; border: 1px solid #6b7280; border-radius: 999px; background: #ffffff; color: #111827; font: inherit; font-weight: 500; cursor: pointer">Add blackout</button>
+          </div>
+          <sc-if value="{{hasBlackError}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; padding: 8px 12px; border-radius: 8px; background: #fee2e2; color: #991b1b">The end must be after the start.</p></sc-if>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["set up","new provider"],"default":"set up"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { edits: {}, day: 'Mon', from: '09:00', to: '17:00', windowError: '', bFrom: '', bTo: '', bReason: '', blackError: false, toast: '', nextId: 10 };
+  }
+  base() {
+    const fresh = this.props.start === 'new provider';
+    return {
+      displayName: fresh ? '' : 'Sample DJ', city: fresh ? '' : 'Johannesburg', country: 'ZA', timezone: 'Africa/Johannesburg',
+      mode: 'approval', notice: '24', horizon: '365', cancelHours: '24', reschedule: true, needMessage: false,
+      windows: fresh ? [] : [{ id: 1, day: 'Fri', from: '18:00', to: '23:00' }, { id: 2, day: 'Sat', from: '14:00', to: '23:00' }],
+      blackouts: fresh ? [] : [{ id: 3, from: '2026-12-24T00:00', to: '2026-12-26T23:59', reason: 'Family holiday' }]
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const v = Object.assign(this.base(), s.edits);
+    const edit = (patch, extra) => this.setState(Object.assign({ edits: Object.assign({}, s.edits, patch), toast: '' }, extra || {}));
+    const field = (key) => (e) => edit({ [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+    const local = (key) => (e) => this.setState({ [key]: e.target.value });
+    const hasName = Boolean(v.displayName.trim());
+    const hasWindow = v.windows.length > 0;
+    const ok = hasName && hasWindow;
+    const nice = (t) => t.replace('T', ' ');
+    return Object.assign({}, v, {
+      ready: ok ? { label: 'Ready for organizers', surface: '#dcfce7', ink: '#166534' } : { label: 'Not bookable yet', surface: '#fef3c7', ink: '#92400e' },
+      notReady: !ok,
+      missing: !hasName && !hasWindow ? 'Add a display name and a weekly window.' : !hasName ? 'Add a display name.' : 'Add a weekly window.',
+      onName: field('displayName'), onCity: field('city'), onCountry: field('country'), onZone: field('timezone'), onMode: field('mode'), onNotice: field('notice'), onHorizon: field('horizon'), onCancel: field('cancelHours'), onReschedule: field('reschedule'), onMessage: field('needMessage'),
+      week: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((name) => {
+        const list = v.windows.filter((w) => w.day === name);
+        return { name, empty: list.length === 0, windows: list.map((w) => ({ label: w.from + ' to ' + w.to, aria: 'Remove ' + name + ' ' + w.from + ' to ' + w.to, remove: () => edit({ windows: v.windows.filter((x) => x.id !== w.id) }) })) };
+      }),
+      day: s.day, from: s.from, to: s.to, onDay: local('day'), onFrom: local('from'), onTo: local('to'),
+      windowError: s.windowError, hasWindowError: Boolean(s.windowError),
+      addWindow: () => {
+        if (!(s.to > s.from)) { this.setState({ windowError: 'The window must end after it starts.' }); return; }
+        if (v.windows.some((w) => w.day === s.day && s.from < w.to && s.to > w.from)) { this.setState({ windowError: 'This overlaps a window you already have on that day.' }); return; }
+        edit({ windows: v.windows.concat({ id: s.nextId, day: s.day, from: s.from, to: s.to }) }, { windowError: '', nextId: s.nextId + 1 });
+      },
+      blackouts: v.blackouts.map((b) => ({ range: nice(b.from) + ' to ' + nice(b.to), reason: b.reason, aria: 'Remove blackout starting ' + nice(b.from), remove: () => edit({ blackouts: v.blackouts.filter((x) => x.id !== b.id) }) })),
+      noBlackouts: v.blackouts.length === 0, bFrom: s.bFrom, bTo: s.bTo, bReason: s.bReason, onBFrom: local('bFrom'), onBTo: local('bTo'), onBReason: local('bReason'), hasBlackError: s.blackError,
+      addBlackout: () => {
+        if (!s.bFrom || !s.bTo || !(s.bTo > s.bFrom)) { this.setState({ blackError: true }); return; }
+        edit({ blackouts: v.blackouts.concat({ id: s.nextId, from: s.bFrom, to: s.bTo, reason: s.bReason }) }, { blackError: false, bFrom: '', bTo: '', bReason: '', nextId: s.nextId + 1 });
+      },
+      toast: s.toast, hasToast: Boolean(s.toast),
+      save: () => this.setState({ toast: ok ? 'Saved. Your dates open at the next scheduled update.' : 'Saved. You are not bookable yet.' })
+    });
+  }
+}
+</script>
+</body>
+</html>
