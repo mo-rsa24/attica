@@ -265,13 +265,15 @@ function AvailabilityStep({ resource, rules, setRules, tokens, onNext, onBack })
     setSaving(true);
     setErr('');
     try {
+      const today = new Date();
       const res = await fetch('/api/scheduling/availability-rules/', {
         method: 'POST',
         headers: apiHeaders(tokens.access),
         body: JSON.stringify({
           resource: resource.id,
           name: `${newRule.day} window`,
-          frequency: 'WEEKLY',
+          frequency: 'weekly',
+          effective_start_date: `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`,
           weekdays: [DAY_INDICES[newRule.day]],
           local_start_time: newRule.start,
           local_end_time: newRule.end,
