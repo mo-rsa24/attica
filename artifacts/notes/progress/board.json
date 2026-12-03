@@ -782,6 +782,38 @@
    "updated": "2026-12-01T12:36:43+02:00",
    "finished": "2026-12-01T12:36:43+02:00",
    "note": "~/.codex/AGENTS.md written; cold codex exec answered 4 of 4 rules"
+  },
+  {
+   "id": "C-4",
+   "label": "C-4 Codex fixes weekly availability",
+   "owner": "codex",
+   "proof": "code ran: signed in as a provider, step 3 of the availability page adds a weekly window and POST /api/scheduling/availability-rules/ returns 201",
+   "needs": [
+    "C-2"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A provider can add weekly availability: the page sends WEEKLY and no effective_start_date.",
+   "started": "2026-12-03T18:17:58+02:00",
+   "updated": "2026-12-03T18:20:11+02:00",
+   "finished": "2026-12-03T18:20:11+02:00",
+   "note": "Codex commit 028593b; 201 Created as e2e-artist on a database copy"
+  },
+  {
+   "id": "C-5",
+   "label": "C-5 Weekly windows keep the provider's timezone",
+   "owner": "codex",
+   "proof": "code ran: a Johannesburg provider adds 09:00 to 17:00 and the slot for that rule is 09:00 to 17:00 Johannesburg time",
+   "needs": [
+    "C-4"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A weekly window opens at the hours the provider typed: today 09:00 to 17:00 becomes 11:00 to 19:00.",
+   "started": "2026-12-03T18:20:21+02:00",
+   "updated": "2026-12-03T18:22:06+02:00",
+   "finished": "2026-12-03T18:22:06+02:00",
+   "note": "Codex commit 1aecfa4; rule 18 stored Africa/Johannesburg, slot 09:00 to 17:00"
   }
  ],
  "blocks": [

@@ -65,6 +65,8 @@ Stripe test payment (L-5) is planned once every finish-line row is green.
 | [C-1](c-1-claude-and-codex-one-board.md) | Claude and Codex work from one board without editing the same file | done | Commits `6bcf576` and `2be2e79` lock and free file claims, and Codex fixed a real bug that Claude reviewed in commit `525a699`. | 8 |
 | [C-2](c-2-codex-blackout-fix.md) | Codex's blackout fix is merged and proven in a browser | done | Commit `5b66035`: a provider adds a blackout date and the request returns 201, in [the blackout evidence](../../artifacts/results/can-a-provider-add-a-blackout-date/README.md). | 8 |
 | [C-3](c-3-codex-reads-the-shared-rules.md) | Codex reads the shared rules | done | `~/.codex/AGENTS.md` names the claim rule and the worktree, and a cold `codex exec` run answered all 4 rule questions right, against 1 of 4 without it. | 8 |
+| [C-4](c-4-codex-weekly-availability.md) | a provider can add weekly availability | done | Commit `028593b`: step 3 of the availability page returns 201. | 8 |
+| [C-5](c-5-weekly-window-timezone.md) | a weekly window opens at the hours the provider typed | done | Commit `1aecfa4`: a Johannesburg 09:00 to 17:00 window opens at those hours, against 11:00 to 19:00 before. | 8 |
 
 ## Dropped
 
