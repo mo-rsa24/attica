@@ -4,7 +4,7 @@ Back to the [organizer loops board](board.md).
 
 A rule with no timezone is read as UTC by `_rule_slot_to_utc`, so a Johannesburg provider's 09:00
 opened at 11:00. Codex fixed it in `1aecfa4`: the page sends the timezone on the provider's profile.
-Windows saved before this commit through this page keep `UTC`.
+Before `028593b` this page could not save a window at all, so the only `UTC` window it made is the one on the test copy.
 
 ## Outcomes
 
