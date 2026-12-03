@@ -306,7 +306,7 @@ function AvailabilitySection({ resource, rules, setRules, tokens }) {
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(104px,1fr))] gap-2">
         {DAYS.map((day, index) => (
-          <div key={day} className="min-h-[168px] border border-gray-200 rounded-lg bg-gray-50 p-2 flex flex-col gap-1.5">
+          <div key={day} className="sm:min-h-[168px] border border-gray-200 rounded-lg bg-gray-50 p-2 flex flex-col gap-1.5">
             <h3 className="text-[13px] font-semibold text-gray-900">
               <span aria-hidden="true">{day.slice(0, 3)}</span>
               <span className="sr-only">{day}</span>
