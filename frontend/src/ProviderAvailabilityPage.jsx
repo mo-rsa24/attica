@@ -4,6 +4,7 @@ import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
 import { FaPlus, FaSpinner } from 'react-icons/fa';
 import { useAuth } from './AuthContext';
+import useAuthFetch from './utils/useAuthFetch';
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -30,10 +31,6 @@ const BOOKING_MODES = [
   { value: 'instant', label: 'Confirm automatically' },
   { value: 'hybrid', label: 'Automatic for short, review for long' },
 ];
-
-function apiHeaders(token) {
-  return { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
-}
 
 // ---------------------------------------------------------------------------
 // Resource profile
@@ -120,7 +117,7 @@ function PolicySection({ form, setForm, err }) {
 // ---------------------------------------------------------------------------
 // Weekly availability
 // ---------------------------------------------------------------------------
-function AvailabilitySection({ resource, rules, setRules, tokens }) {
+function AvailabilitySection({ resource, rules, setRules, authFetch }) {
   const [newRule, setNewRule] = useState({ day: 'Monday', start: '09:00', end: '17:00' });
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(null);
@@ -151,9 +148,9 @@ function AvailabilitySection({ resource, rules, setRules, tokens }) {
     setSaving(true);
     try {
       const today = new Date();
-      const res = await fetch('/api/scheduling/availability-rules/', {
+      const res = await authFetch('/api/scheduling/availability-rules/', {
         method: 'POST',
-        headers: apiHeaders(tokens.access),
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           resource: resource.id,
           name: `${newRule.day} window`,
@@ -187,9 +184,8 @@ function AvailabilitySection({ resource, rules, setRules, tokens }) {
     setErr('');
     setSaved(false);
     try {
-      const res = await fetch(`/api/scheduling/availability-rules/${id}/`, {
+      const res = await authFetch(`/api/scheduling/availability-rules/${id}/`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${tokens.access}` },
       });
       if (!res.ok) {
         setErr('Could not remove this window.');
@@ -290,7 +286,8 @@ function AvailabilitySection({ resource, rules, setRules, tokens }) {
 // ---------------------------------------------------------------------------
 // Blackout dates
 // ---------------------------------------------------------------------------
-function BlackoutSection({ resource, tokens }) {
+function BlackoutSection({ resource, authFetch }) {
+  const resourceId = resource?.id;
   const [exceptions, setExceptions] = useState([]);
   const [form, setForm] = useState({ start: '', end: '', reason: '' });
   const [saving, setSaving] = useState(false);
@@ -301,13 +298,11 @@ function BlackoutSection({ resource, tokens }) {
   const [deleting, setDeleting] = useState(null);
 
   useEffect(() => {
-    if (!resource || !tokens?.access) return;
+    if (!resourceId) return;
     let cancelled = false;
     setLoadState('loading');
     setExceptions([]);
-    fetch(`/api/scheduling/availability-exceptions/?resource=${resource.id}`, {
-      headers: { Authorization: `Bearer ${tokens.access}` },
-    })
+    authFetch(`/api/scheduling/availability-exceptions/?resource=${resourceId}`)
       .then((r) => {
         if (!r.ok) throw new Error('Could not load blackouts');
         return r.json();
@@ -321,7 +316,7 @@ function BlackoutSection({ resource, tokens }) {
         if (!cancelled) setLoadState('failed');
       });
     return () => { cancelled = true; };
-  }, [resource, tokens]);
+  }, [resourceId, authFetch]);
 
   const add = async () => {
     if (!resource) return;
@@ -333,9 +328,9 @@ function BlackoutSection({ resource, tokens }) {
     }
     setSaving(true);
     try {
-      const res = await fetch('/api/scheduling/availability-exceptions/', {
+      const res = await authFetch('/api/scheduling/availability-exceptions/', {
         method: 'POST',
-        headers: apiHeaders(tokens.access),
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           resource: resource.id,
           exception_type: 'blackout',
@@ -366,9 +361,8 @@ function BlackoutSection({ resource, tokens }) {
     setErr('');
     setSaved(false);
     try {
-      const res = await fetch(`/api/scheduling/availability-exceptions/${id}/`, {
+      const res = await authFetch(`/api/scheduling/availability-exceptions/${id}/`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${tokens.access}` },
       });
       if (!res.ok) {
         setErr('Could not remove this blackout.');
@@ -485,11 +479,12 @@ function policyForm(policy) {
 }
 
 export default function ProviderAvailabilityPage() {
-  const { tokens, user } = useAuth();
-  return <AvailabilityPage key={user?.id ?? 'signed-out'} tokens={tokens} user={user} />;
+  const { user } = useAuth();
+  const authFetch = useAuthFetch();
+  return <AvailabilityPage key={user?.id ?? 'signed-out'} user={user} authFetch={authFetch} />;
 }
 
-function AvailabilityPage({ tokens, user }) {
+function AvailabilityPage({ user, authFetch }) {
   const [resource, setResource] = useState(null);
   const [policy, setPolicy] = useState(null);
   const [rules, setRules] = useState([]);
@@ -507,13 +502,13 @@ function AvailabilityPage({ tokens, user }) {
   const editVersion = useRef(0);
 
   useEffect(() => {
-    if (!tokens?.access || !user?.id) return;
+    if (!user?.id) return;
     let cancelled = false;
     const fetchExisting = async () => {
       try {
         const [resRes, ruleRes] = await Promise.all([
-          fetch(`/api/scheduling/resources/?owner_id=${user.id}`, { headers: { Authorization: `Bearer ${tokens.access}` } }),
-          fetch('/api/scheduling/availability-rules/', { headers: { Authorization: `Bearer ${tokens.access}` } }),
+          authFetch(`/api/scheduling/resources/?owner_id=${user.id}`),
+          authFetch('/api/scheduling/availability-rules/'),
         ]);
         // A failed load must not count as "no profile": saving would then create a second one.
         if (!resRes.ok || !ruleRes.ok) throw new Error('load failed');
@@ -521,9 +516,7 @@ function AvailabilityPage({ tokens, user }) {
         const myResource = (Array.isArray(resData) ? resData[0] : resData.results?.[0]) || null;
         let myPolicy = null;
         if (myResource) {
-          const polRes = await fetch(`/api/scheduling/resource-policies/?resource=${myResource.id}`, {
-            headers: { Authorization: `Bearer ${tokens.access}` },
-          });
+          const polRes = await authFetch(`/api/scheduling/resource-policies/?resource=${myResource.id}`);
           if (!polRes.ok) throw new Error('load failed');
           const polData = await polRes.json();
           myPolicy = (Array.isArray(polData) ? polData[0] : polData.results?.[0]) || null;
@@ -548,7 +541,7 @@ function AvailabilityPage({ tokens, user }) {
     };
     fetchExisting();
     return () => { cancelled = true; };
-  }, [tokens, user, loadAttempt]);
+  }, [authFetch, user, loadAttempt]);
 
   const clearMessages = () => {
     editVersion.current += 1;
@@ -569,11 +562,11 @@ function AvailabilityPage({ tokens, user }) {
     const version = editVersion.current;
     let profileSaved = false;
     try {
-      const res = await fetch(resource
+      const res = await authFetch(resource
         ? `/api/scheduling/resources/${resource.id}/`
         : '/api/scheduling/resources/', {
         method: resource ? 'PATCH' : 'POST',
-        headers: apiHeaders(tokens.access),
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(resource ? profile : { ...profile, resource_type: deriveResourceType(user) }),
       });
       if (!res.ok) {
@@ -583,11 +576,11 @@ function AvailabilityPage({ tokens, user }) {
       const savedResource = await res.json();
       setResource(savedResource);
       profileSaved = true;
-      const polRes = await fetch(policy
+      const polRes = await authFetch(policy
         ? `/api/scheduling/resource-policies/${policy.id}/`
         : '/api/scheduling/resource-policies/', {
         method: policy ? 'PATCH' : 'POST',
-        headers: apiHeaders(tokens.access),
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(policy ? booking : { resource: savedResource.id, ...booking }),
       });
       if (!polRes.ok) {
@@ -688,8 +681,8 @@ function AvailabilityPage({ tokens, user }) {
             <PolicySection form={booking} setForm={(update) => { clearMessages(); setBooking(update); }} err={policyError} />
           </div>
           <div className="flex-[999_1_640px] min-w-0 flex flex-col gap-4">
-            <AvailabilitySection resource={resource} rules={rules} setRules={setRules} tokens={tokens} />
-            <BlackoutSection resource={resource} tokens={tokens} />
+            <AvailabilitySection resource={resource} rules={rules} setRules={setRules} authFetch={authFetch} />
+            <BlackoutSection resource={resource} authFetch={authFetch} />
           </div>
         </div>
       </div>
