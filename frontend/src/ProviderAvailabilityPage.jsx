@@ -221,11 +221,28 @@ function AvailabilitySection({ resource, rules, setRules, tokens }) {
   const [err, setErr] = useState('');
   const [saved, setSaved] = useState(false);
 
+  const activeRules = resource ? rules.filter((rule) => rule.resource === resource.id && rule.is_active) : [];
+  const rulesByDay = DAYS.map((_, day) => activeRules.filter((rule) => (
+    rule.frequency === 'daily' || (rule.frequency === 'weekly' && rule.weekdays?.includes(day))
+  )));
+
   const addRule = async () => {
     if (!resource) return;
-    setSaving(true);
     setErr('');
     setSaved(false);
+    const start = newRule.start.slice(0, 5);
+    const end = newRule.end.slice(0, 5);
+    if (!start || !end || end <= start) {
+      setErr('The window must end after it starts.');
+      return;
+    }
+    if (rulesByDay[DAY_INDICES[newRule.day]].some((rule) => (
+      start < rule.local_end_time.slice(0, 5) && end > rule.local_start_time.slice(0, 5)
+    ))) {
+      setErr('This overlaps a window you already have on that day.');
+      return;
+    }
+    setSaving(true);
     try {
       const today = new Date();
       const res = await fetch('/api/scheduling/availability-rules/', {
@@ -261,93 +278,98 @@ function AvailabilitySection({ resource, rules, setRules, tokens }) {
   const deleteRule = async (id) => {
     if (!resource) return;
     setDeleting(id);
+    setErr('');
+    setSaved(false);
     try {
-      await fetch(`/api/scheduling/availability-rules/${id}/`, {
+      const res = await fetch(`/api/scheduling/availability-rules/${id}/`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${tokens.access}` },
       });
+      if (!res.ok) {
+        setErr('Could not remove this window.');
+        return;
+      }
       setRules((prev) => prev.filter((r) => r.id !== id));
     } catch {
-      setErr('Could not delete rule.');
+      setErr('Could not remove this window.');
     } finally {
       setDeleting(null);
     }
-  };
-
-  const dayName = (indices) => {
-    if (!Array.isArray(indices)) return '—';
-    return indices.map((i) => DAYS[i]).join(', ');
   };
 
   return (
     <section aria-labelledby="h-week" className="bg-white border border-gray-200 rounded-xl p-4 space-y-3" onChange={() => setSaved(false)}>
       <h2 id="h-week" className="text-[17px] font-bold text-gray-900">Weekly availability</h2>
       {!resource && <p className="text-sm text-gray-500">Save your profile first.</p>}
-      <p className="text-sm text-gray-500">Define which days and times you are available for bookings.</p>
 
       {err && <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
 
-      {/* Existing rules */}
-      {rules.length > 0 && (
-        <div className="space-y-2">
-          {rules.map((r) => (
-            <div key={r.id} className="flex items-center justify-between gap-3 border border-gray-200 rounded-xl px-4 py-3 bg-white">
-              <div className="text-sm">
-                <span className="font-semibold text-gray-800">{dayName(r.weekdays)}</span>
-                <span className="text-gray-500 ml-2">{r.local_start_time} – {r.local_end_time}</span>
-              </div>
-              <button
-                onClick={() => deleteRule(r.id)}
-                disabled={!resource || deleting === r.id}
-                aria-label="Remove availability window" className="min-h-11 min-w-11 flex items-center justify-center text-red-400 hover:text-red-600 transition-colors p-1"
-              >
-                {deleting === r.id ? <FaSpinner className="animate-spin" /> : <FaTrash />}
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(104px,1fr))] gap-2">
+        {DAYS.map((day, index) => (
+          <div key={day} className="min-h-[168px] border border-gray-200 rounded-lg bg-gray-50 p-2 flex flex-col gap-1.5">
+            <h3 className="text-[13px] font-semibold text-gray-900">
+              <span aria-hidden="true">{day.slice(0, 3)}</span>
+              <span className="sr-only">{day}</span>
+            </h3>
+            {rulesByDay[index].length === 0 && <span className="text-xs text-gray-600">Closed</span>}
+            {rulesByDay[index].map((rule) => {
+              const times = `${rule.local_start_time.slice(0, 5)} to ${rule.local_end_time.slice(0, 5)}`;
+              const removeLabel = rule.frequency === 'daily' || new Set(rule.weekdays).size > 1 ? 'Remove all days' : 'Remove';
+              return (
+                <button
+                  key={rule.id}
+                  type="button"
+                  onClick={() => deleteRule(rule.id)}
+                  disabled={deleting !== null}
+                  aria-label={`${removeLabel}: ${day}, ${times}`}
+                  className="min-h-11 rounded-lg bg-pink-50 text-[#9d174d] px-2 py-1 text-xs font-semibold text-left disabled:opacity-60"
+                >
+                  {times}
+                  <span className="block font-normal">{removeLabel}</span>
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </div>
 
-      {/* Add new rule */}
-      <div className="border border-dashed border-gray-300 rounded-2xl p-4 space-y-3">
-        <p className="text-sm font-semibold text-gray-700">Add availability window</p>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <div>
-            <label htmlFor="weekly-day" className="block text-xs font-medium text-gray-500 mb-1">Day</label>
-            <select
-              id="weekly-day"
-              value={newRule.day}
-              onChange={(e) => setNewRule((p) => ({ ...p, day: e.target.value }))}
-              className="min-h-11 min-w-0 w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
-            >
-              {DAYS.map((d) => <option key={d}>{d}</option>)}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="weekly-from" className="block text-xs font-medium text-gray-500 mb-1">From</label>
-            <input
-              id="weekly-from"
-              type="time"
-              value={newRule.start}
-              onChange={(e) => setNewRule((p) => ({ ...p, start: e.target.value }))}
-              className="min-h-11 min-w-0 w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
-            />
-          </div>
-          <div>
-            <label htmlFor="weekly-to" className="block text-xs font-medium text-gray-500 mb-1">To</label>
-            <input
-              id="weekly-to"
-              type="time"
-              value={newRule.end}
-              onChange={(e) => setNewRule((p) => ({ ...p, end: e.target.value }))}
-              className="min-h-11 min-w-0 w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
-            />
-          </div>
+      <div className="flex flex-wrap items-end gap-2.5">
+        <div>
+          <label htmlFor="weekly-day" className="block text-xs font-medium text-gray-500 mb-1">Day</label>
+          <select
+            id="weekly-day"
+            value={newRule.day}
+            onChange={(e) => setNewRule((p) => ({ ...p, day: e.target.value }))}
+            className="h-11 min-w-0 w-full border border-gray-500 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+          >
+            {DAYS.map((d) => <option key={d}>{d}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="weekly-from" className="block text-xs font-medium text-gray-500 mb-1">From</label>
+          <input
+            id="weekly-from"
+            type="time"
+            value={newRule.start}
+            onChange={(e) => setNewRule((p) => ({ ...p, start: e.target.value }))}
+            className="h-11 min-w-0 w-full border border-gray-500 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+          />
+        </div>
+        <div>
+          <label htmlFor="weekly-to" className="block text-xs font-medium text-gray-500 mb-1">To</label>
+          <input
+            id="weekly-to"
+            type="time"
+            value={newRule.end}
+            onChange={(e) => setNewRule((p) => ({ ...p, end: e.target.value }))}
+            className="h-11 min-w-0 w-full border border-gray-500 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+          />
         </div>
         <button
+          type="button"
           onClick={addRule}
           disabled={!resource || saving}
-          className="min-h-11 flex items-center gap-2 border border-pink-300 text-pink-600 font-semibold px-4 py-2 rounded-xl hover:bg-pink-50 transition-all disabled:opacity-60 text-sm"
+          className="h-11 flex items-center gap-2 border border-gray-500 text-gray-900 font-medium px-4 py-2 rounded-full hover:bg-gray-50 disabled:opacity-60 text-sm"
         >
           {saving ? <FaSpinner className="animate-spin" /> : <FaPlus />}
           Add window
