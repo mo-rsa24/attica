@@ -938,6 +938,42 @@
    "started": "2026-12-03T19:22:12+02:00",
    "updated": "2026-12-03T19:25:32+02:00",
    "finished": "2026-12-03T19:25:32+02:00"
+  },
+  {
+   "id": "C-14",
+   "label": "C-14 A failed load says so and cannot create a second profile",
+   "owner": "codex",
+   "proof": "code ran: with the profile request forced to fail, the page shows an error, sends no save, and a retry loads the profile",
+   "needs": [
+    "C-13"
+   ],
+   "state": "todo",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Close the availability bugs left in the backlog."
+  },
+  {
+   "id": "C-15",
+   "label": "C-15 The server refuses bad weekly windows",
+   "owner": "codex",
+   "proof": "check passed: a window that ends before it starts or overlaps another returns 400, with tests",
+   "needs": [
+    "C-14"
+   ],
+   "state": "todo",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Close the availability bugs left in the backlog."
+  },
+  {
+   "id": "C-16",
+   "label": "C-16 A save still works after the sign-in token expires",
+   "owner": "codex",
+   "proof": "code ran: with an expired access token, Save changes succeeds without a reload",
+   "needs": [
+    "C-15"
+   ],
+   "state": "todo",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Close the availability bugs left in the backlog."
   }
  ],
  "blocks": [
@@ -1434,7 +1470,20 @@
     "F-37",
     "C-1",
     "C-2",
-    "C-3"
+    "C-3",
+    "C-4",
+    "C-5",
+    "C-6",
+    "C-7",
+    "C-8",
+    "C-9",
+    "C-10",
+    "C-11",
+    "C-12",
+    "C-13",
+    "C-14",
+    "C-15",
+    "C-16"
    ]
   }
  ],
@@ -1454,7 +1503,11 @@
   "The Request Booking button on a vendor profile (frontend/src/VendorProfile.jsx:231) stays hidden by the owner's decision on 2026-11-23, because it creates chat bookings and scheduling is the booking system that survives. Only 4 of the 7 vendors with an owner have a bookable listing on the database copy.",
   "Codex takes real work without two agents ever editing the same file, and Claude reviews what it returns.",
   "A provider can add a blackout date: the page sent BLACKOUT and the API accepts only blackout.",
-  "~/.codex/AGENTS.md is empty, so Codex knows none of the board's rules."
+  "~/.codex/AGENTS.md is empty, so Codex knows none of the board's rules.",
+  "A provider can add weekly availability: the page sends WEEKLY and no effective_start_date.",
+  "The availability page uses a wide screen and has a design to be built to.",
+  "Build the wide-screen Availability design.",
+  "Close the availability bugs left in the backlog."
  ],
  "brief": {
   "outcome": "One organizer runs a whole event with all five parties",
