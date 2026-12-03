@@ -272,6 +272,7 @@ function AvailabilityStep({ resource, rules, setRules, tokens, onNext, onBack })
         body: JSON.stringify({
           resource: resource.id,
           name: `${newRule.day} window`,
+          timezone: resource.timezone,
           frequency: 'weekly',
           effective_start_date: `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`,
           weekdays: [DAY_INDICES[newRule.day]],
