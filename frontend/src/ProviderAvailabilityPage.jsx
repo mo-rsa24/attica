@@ -1,6 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
 import { FaPlus, FaSave, FaSpinner, FaTrash } from 'react-icons/fa';
 import { useAuth } from './AuthContext';
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const DAY_INDICES = { Monday: 0, Tuesday: 1, Wednesday: 2, Thursday: 3, Friday: 4, Saturday: 5, Sunday: 6 };
@@ -430,8 +436,8 @@ function BlackoutStep({ resource, tokens, onFinish, onBack }) {
         body: JSON.stringify({
           resource: resource.id,
           exception_type: 'blackout',
-          start_at: form.start,
-          end_at: form.end,
+          start_at: dayjs.tz(form.start, resource.timezone).toISOString(),
+          end_at: dayjs.tz(form.end, resource.timezone).toISOString(),
           reason: form.reason,
         }),
       });
@@ -470,7 +476,7 @@ function BlackoutStep({ resource, tokens, onFinish, onBack }) {
           {exceptions.map((ex) => (
             <div key={ex.id} className="flex items-center justify-between gap-3 border border-red-200 rounded-xl px-4 py-3 bg-red-50">
               <div className="text-sm">
-                <span className="font-semibold text-red-800">{ex.start_at?.slice(0, 10)} → {ex.end_at?.slice(0, 10)}</span>
+                <span className="font-semibold text-red-800">{dayjs(ex.start_at).tz(resource.timezone).format('YYYY-MM-DD HH:mm')} → {dayjs(ex.end_at).tz(resource.timezone).format('YYYY-MM-DD HH:mm')}</span>
                 {ex.reason && <span className="text-red-600 ml-2">— {ex.reason}</span>}
               </div>
               <button onClick={() => remove(ex.id)} className="text-red-400 hover:text-red-600 p-1">
