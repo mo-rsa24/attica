@@ -78,6 +78,7 @@ Stripe test payment (L-5) is planned once every finish-line row is green.
 | [C-14](c-14-failed-load.md) | a failed load says so | done | Commit `41096c2`: an error and a retry replace the empty form, so no second profile can be saved. | 8 |
 | [C-15](c-15-server-refuses-bad-windows.md) | the server refuses bad weekly windows | done | Commit `7ada6a7`: backwards and overlapping windows get 400 and the page says why. | 8 |
 | [C-17](c-17-no-moving-records.md) | a provider cannot move a record onto another profile | done | Commit `f087fe8`: the move gets 403 for windows, blackouts, booking rules and slots. | 8 |
+| [C-16](c-16-save-after-expiry.md) | a save still works after the sign-in token expires | done | Commit `ed921bc`: the page renews the token and resends once. | 8 |
 
 ## Dropped
 
