@@ -846,6 +846,22 @@
    "updated": "2026-12-03T18:32:03+02:00",
    "finished": "2026-12-03T18:32:03+02:00",
    "note": "Codex commit c985e90; typed 00:30 to 17:00 Johannesburg, stored 22:30Z the day before to 15:00Z"
+  },
+  {
+   "id": "C-8",
+   "label": "C-8 'All set' only when it is true",
+   "owner": "codex",
+   "proof": "code ran: with no weekly window the finish screen names what is missing and links back to step 3; with a window it says the setup is complete; both fill the window at 1440 and 390 pixels",
+   "needs": [
+    "C-7"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "The finish screen says organizers can find the provider even when there is no window.",
+   "started": "2026-12-03T18:34:28+02:00",
+   "updated": "2026-12-03T18:38:34+02:00",
+   "finished": "2026-12-03T18:38:34+02:00",
+   "note": "Codex commits 0dd83a8 and 84d21c7; both finish states walked at 1440 and 390, page height equals window height"
   }
  ],
  "blocks": [
