@@ -548,7 +548,7 @@ export default function ProviderAvailabilityPage() {
 
   // Load existing resource + policy + rules on mount
   const fetchExisting = useCallback(async () => {
-    if (!tokens?.access) return;
+    if (!tokens?.access || !user?.id) return;
     setLoading(true);
     try {
       const [resRes, ruleRes] = await Promise.all([
@@ -574,7 +574,7 @@ export default function ProviderAvailabilityPage() {
     } finally {
       setLoading(false);
     }
-  }, [tokens]);
+  }, [tokens, user?.id]);
 
   useEffect(() => { fetchExisting(); }, [fetchExisting]);
 
