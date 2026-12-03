@@ -601,7 +601,7 @@ export default function ProviderAvailabilityPage() {
     const isReady = hasName && hasWindow;
 
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-gradient-to-br from-slate-50 via-white to-pink-50 flex items-center justify-center p-8">
+      <div className="min-h-[calc(100dvh-65px)] [.has-phone-tabs_&]:min-h-[calc(100dvh-65px-4rem)] bg-gradient-to-br from-slate-50 via-white to-pink-50 flex items-center justify-center p-8">
         <div className="max-w-md text-center space-y-4">
           {isReady && <div className="text-6xl">🎉</div>}
           <h2 className="text-2xl font-black text-gray-900">{isReady ? "You're all set!" : 'Finish your setup'}</h2>
@@ -614,30 +614,32 @@ export default function ProviderAvailabilityPage() {
                   ? 'Add a display name to finish your setup.'
                   : 'Add at least one active weekly availability window to finish your setup.'}
           </p>
-          {!isReady && (
-            <button
-              onClick={() => {
-                setStep(hasName ? 3 : 1);
-                setDone(false);
-              }}
-              className="bg-pink-600 text-white font-bold px-6 py-3 rounded-xl hover:bg-pink-700 transition-all"
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            {!isReady && (
+              <button
+                onClick={() => {
+                  setStep(hasName ? 3 : 1);
+                  setDone(false);
+                }}
+                className="bg-pink-600 text-white font-bold px-6 py-3 rounded-xl hover:bg-pink-700 transition-all"
+              >
+                {hasName ? 'Add a weekly window' : 'Add a display name'}
+              </button>
+            )}
+            <a
+              href="/provider-dashboard"
+              className={`inline-block px-6 py-3 rounded-xl transition-all ${isReady ? 'bg-pink-600 text-white font-bold hover:bg-pink-700' : 'border border-gray-300 text-gray-600 font-semibold hover:bg-gray-50'}`}
             >
-              {hasName ? 'Add a weekly window' : 'Add a display name'}
-            </button>
-          )}
-          <a
-            href="/provider-dashboard"
-            className={`inline-block mt-2 px-6 py-3 rounded-xl transition-all ${isReady ? 'bg-pink-600 text-white font-bold hover:bg-pink-700' : 'border border-gray-300 text-gray-600 font-semibold hover:bg-gray-50'}`}
-          >
-            Go to my dashboard
-          </a>
+              Go to my dashboard
+            </a>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-gradient-to-br from-slate-50 via-white to-pink-50 p-4 md:p-8">
+    <div className="min-h-[calc(100dvh-65px)] [.has-phone-tabs_&]:min-h-[calc(100dvh-65px-4rem)] bg-gradient-to-br from-slate-50 via-white to-pink-50 p-4 md:p-8">
       <div className="max-w-2xl mx-auto space-y-8">
         {/* Header */}
         <div>
