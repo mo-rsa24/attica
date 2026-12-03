@@ -144,6 +144,11 @@ class MarketplaceResourceViewSet(viewsets.ModelViewSet):
         serializer.save()
 
 
+def can_manage_record_update(user, serializer, current_resource):
+    destination = serializer.validated_data.get("resource", current_resource)
+    return can_manage_resource(user, current_resource) and can_manage_resource(user, destination)
+
+
 class ResourcePolicyViewSet(viewsets.ModelViewSet):
     serializer_class = ResourcePolicySerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -163,7 +168,7 @@ class ResourcePolicyViewSet(viewsets.ModelViewSet):
 
     def perform_update(self, serializer):
         policy = self.get_object()
-        if not can_manage_resource(self.request.user, policy.resource):
+        if not can_manage_record_update(self.request.user, serializer, policy.resource):
             raise PermissionDenied("You do not have permission to update this policy.")
         serializer.save(version=policy.version + 1)
 
@@ -187,7 +192,7 @@ class AvailabilityRuleViewSet(viewsets.ModelViewSet):
 
     def perform_update(self, serializer):
         rule = self.get_object()
-        if not can_manage_resource(self.request.user, rule.resource):
+        if not can_manage_record_update(self.request.user, serializer, rule.resource):
             raise PermissionDenied("You do not have permission to update this rule.")
         serializer.save(version=rule.version + 1)
 
@@ -211,7 +216,7 @@ class AvailabilityExceptionViewSet(viewsets.ModelViewSet):
 
     def perform_update(self, serializer):
         exception = self.get_object()
-        if not can_manage_resource(self.request.user, exception.resource):
+        if not can_manage_record_update(self.request.user, serializer, exception.resource):
             raise PermissionDenied("You do not have permission to update this exception.")
         serializer.save()
 
@@ -239,7 +244,7 @@ class AvailabilitySlotViewSet(viewsets.ModelViewSet):
 
     def perform_update(self, serializer):
         slot = self.get_object()
-        if not can_manage_resource(self.request.user, slot.resource):
+        if not can_manage_record_update(self.request.user, serializer, slot.resource):
             raise PermissionDenied("You do not have permission to update this slot.")
         serializer.save(version=slot.version + 1)
 
