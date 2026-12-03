@@ -830,6 +830,22 @@
    "updated": "2026-12-03T18:26:57+02:00",
    "finished": "2026-12-03T18:26:57+02:00",
    "note": "Codex commit 59cc8b4; direct load shows profile 19, save is a PATCH, still one profile"
+  },
+  {
+   "id": "C-7",
+   "label": "C-7 Blackout times keep local hours",
+   "owner": "codex",
+   "proof": "code ran: a Johannesburg provider blacks out 00:30 to 17:00, the API stores 22:30Z the day before to 15:00Z, and the list shows the typed local date and time",
+   "needs": [
+    "C-6"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A blackout covers the hours the provider typed: today they are read as UTC.",
+   "started": "2026-12-03T18:30:17+02:00",
+   "updated": "2026-12-03T18:32:03+02:00",
+   "finished": "2026-12-03T18:32:03+02:00",
+   "note": "Codex commit c985e90; typed 00:30 to 17:00 Johannesburg, stored 22:30Z the day before to 15:00Z"
   }
  ],
  "blocks": [

@@ -68,6 +68,7 @@ Stripe test payment (L-5) is planned once every finish-line row is green.
 | [C-4](c-4-codex-weekly-availability.md) | a provider can add weekly availability | done | Commit `028593b`: step 3 of the availability page returns 201. | 8 |
 | [C-5](c-5-weekly-window-timezone.md) | a weekly window opens at the hours the provider typed | done | Commit `1aecfa4`: a Johannesburg 09:00 to 17:00 window opens at those hours, against 11:00 to 19:00 before. | 8 |
 | [C-6](c-6-direct-load-keeps-one-profile.md) | a direct load shows the provider's profile | done | Commit `b93ef17`: saving after a direct load updates the one profile instead of making a second. | 8 |
+| [C-7](c-7-blackout-local-hours.md) | a blackout covers the hours the provider typed | done | Commit `f74256e`: 00:30 to 17:00 in Johannesburg is stored as those hours and shown as typed. | 8 |
 
 ## Dropped
 
