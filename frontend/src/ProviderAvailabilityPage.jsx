@@ -23,10 +23,13 @@ function deriveResourceType(user) {
   return 'artist';
 }
 
+const CONTROL_CLASS = 'mt-1 min-h-11 min-w-0 w-full border border-gray-500 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pink-300';
+const SAVE_CLASS = 'min-h-11 flex items-center gap-2 bg-pink-600 text-white font-semibold px-4 py-2 rounded-xl hover:bg-pink-700 disabled:opacity-60';
+
 const BOOKING_MODES = [
-  { value: 'approval_required', label: 'Approval required — you review each request' },
-  { value: 'instant', label: 'Instant — bookings confirm automatically' },
-  { value: 'hybrid', label: 'Hybrid — instant for short, approval for long bookings' },
+  { value: 'approval_required', label: 'You review each request' },
+  { value: 'instant', label: 'Confirm automatically' },
+  { value: 'hybrid', label: 'Automatic for short, review for long' },
 ];
 
 function apiHeaders(token) {
@@ -34,9 +37,9 @@ function apiHeaders(token) {
 }
 
 // ---------------------------------------------------------------------------
-// Step 1 — Resource profile
+// Resource profile
 // ---------------------------------------------------------------------------
-function ResourceStep({ resource, setResource, tokens, user, resourceType, onNext }) {
+function ResourceSection({ resource, setResource, tokens, user, resourceType }) {
   const [form, setForm] = useState({
     display_name: resource?.display_name || user?.first_name || user?.username || '',
     city: resource?.city || '',
@@ -45,10 +48,12 @@ function ResourceStep({ resource, setResource, tokens, user, resourceType, onNex
   });
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
+  const [saved, setSaved] = useState(false);
 
   const save = async () => {
     setSaving(true);
     setErr('');
+    setSaved(false);
     try {
       const method = resource ? 'PATCH' : 'POST';
       const url = resource
@@ -67,7 +72,7 @@ function ResourceStep({ resource, setResource, tokens, user, resourceType, onNex
       }
       const data = await res.json();
       setResource(data);
-      onNext();
+      setSaved(true);
     } catch {
       setErr('Network error.');
     } finally {
@@ -76,73 +81,53 @@ function ResourceStep({ resource, setResource, tokens, user, resourceType, onNex
   };
 
   return (
-    <div className="space-y-5">
-      <h2 className="text-xl font-bold text-gray-900">1. Marketplace profile</h2>
-      <p className="text-sm text-gray-500">
-        This is how organizers see you in search results.
-      </p>
-
-      {err && <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-1">Display name *</label>
-          <input
-            value={form.display_name}
-            onChange={(e) => setForm((p) => ({ ...p, display_name: e.target.value }))}
-            placeholder="e.g. DJ Molefe, The Warehouse, Bloom Decor"
-            className="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-1">City</label>
-          <input
-            value={form.city}
-            onChange={(e) => setForm((p) => ({ ...p, city: e.target.value }))}
-            placeholder="Johannesburg"
-            className="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-1">Country</label>
-          <input
-            value={form.country}
-            onChange={(e) => setForm((p) => ({ ...p, country: e.target.value }))}
-            placeholder="ZA"
-            className="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-1">Timezone</label>
-          <select
-            value={form.timezone}
-            onChange={(e) => setForm((p) => ({ ...p, timezone: e.target.value }))}
-            className="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
-          >
-            <option value="Africa/Johannesburg">Africa/Johannesburg (SAST)</option>
-            <option value="UTC">UTC</option>
-            <option value="Africa/Nairobi">Africa/Nairobi (EAT)</option>
-            <option value="Africa/Lagos">Africa/Lagos (WAT)</option>
-          </select>
-        </div>
+    <section aria-labelledby="h-profile" className="bg-white border border-gray-200 rounded-xl p-4 space-y-2.5" onChange={() => setSaved(false)}>
+      <h2 id="h-profile" className="text-[17px] font-bold text-gray-900">Your profile</h2>
+      {err && <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
+      <label className="block text-sm font-medium text-gray-900">
+        Display name
+        <input
+          value={form.display_name}
+          onChange={(e) => setForm((p) => ({ ...p, display_name: e.target.value }))}
+          placeholder="e.g. DJ Molefe, The Warehouse, Bloom Decor"
+          className={CONTROL_CLASS}
+        />
+      </label>
+      <div className="grid grid-cols-2 gap-2.5">
+        {['city', 'country'].map((key) => (
+          <label key={key} className="block min-w-0 text-sm font-medium text-gray-900">
+            {key === 'city' ? 'City' : 'Country'}
+            <input
+              value={form[key]}
+              onChange={(e) => setForm((p) => ({ ...p, [key]: e.target.value }))}
+              placeholder={key === 'city' ? 'Johannesburg' : 'ZA'}
+              className={CONTROL_CLASS}
+            />
+          </label>
+        ))}
       </div>
-
-      <button
-        onClick={save}
-        disabled={saving || !form.display_name.trim()}
-        className="flex items-center gap-2 bg-pink-600 text-white font-bold px-6 py-3 rounded-xl hover:bg-pink-700 transition-all disabled:opacity-60"
-      >
+      <label className="block text-sm font-medium text-gray-900">
+        Timezone
+        <select value={form.timezone} onChange={(e) => setForm((p) => ({ ...p, timezone: e.target.value }))} className={CONTROL_CLASS}>
+          <option value="Africa/Johannesburg">Africa/Johannesburg (SAST)</option>
+          <option value="UTC">UTC</option>
+          <option value="Africa/Nairobi">Africa/Nairobi (EAT)</option>
+          <option value="Africa/Lagos">Africa/Lagos (WAT)</option>
+        </select>
+      </label>
+      <button onClick={save} disabled={saving || !form.display_name.trim()} className={SAVE_CLASS}>
         {saving ? <FaSpinner className="animate-spin" /> : <FaSave />}
-        {resource ? 'Save & continue' : 'Create profile & continue'}
+        {resource ? 'Save profile' : 'Create profile'}
       </button>
-    </div>
+      {saved && <p role="status" className="text-sm text-green-700">Saved.</p>}
+    </section>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Step 2 — Policy
+// Booking rules
 // ---------------------------------------------------------------------------
-function PolicyStep({ resource, policy, setPolicy, tokens, onNext, onBack }) {
+function PolicySection({ resource, policy, setPolicy, tokens }) {
   const [form, setForm] = useState({
     booking_mode: policy?.booking_mode || 'approval_required',
     min_notice_hours: policy?.min_notice_hours ?? 24,
@@ -153,10 +138,13 @@ function PolicyStep({ resource, policy, setPolicy, tokens, onNext, onBack }) {
   });
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
+  const [saved, setSaved] = useState(false);
 
   const save = async () => {
+    if (!resource) return;
     setSaving(true);
     setErr('');
+    setSaved(false);
     try {
       const method = policy ? 'PATCH' : 'POST';
       const url = policy
@@ -174,7 +162,7 @@ function PolicyStep({ resource, policy, setPolicy, tokens, onNext, onBack }) {
         return;
       }
       setPolicy(await res.json());
-      onNext();
+      setSaved(true);
     } catch {
       setErr('Network error.');
     } finally {
@@ -182,94 +170,62 @@ function PolicyStep({ resource, policy, setPolicy, tokens, onNext, onBack }) {
     }
   };
 
-  const field = (label, key, type = 'number', min, max) => (
-    <div>
-      <label className="block text-sm font-semibold text-gray-700 mb-1">{label}</label>
-      {type === 'checkbox' ? (
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={form[key]}
-            onChange={(e) => setForm((p) => ({ ...p, [key]: e.target.checked }))}
-            className="w-4 h-4 accent-pink-600"
-          />
-          <span className="text-sm text-gray-600">Enabled</span>
-        </label>
-      ) : (
-        <input
-          type={type}
-          min={min}
-          max={max}
-          value={form[key]}
-          onChange={(e) => setForm((p) => ({ ...p, [key]: type === 'number' ? Number(e.target.value) : e.target.value }))}
-          className="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
-        />
-      )}
-    </div>
-  );
-
   return (
-    <div className="space-y-5">
-      <h2 className="text-xl font-bold text-gray-900">2. Booking policy</h2>
-
-      {err && <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
-
-      <div>
-        <label className="block text-sm font-semibold text-gray-700 mb-2">Booking mode</label>
-        <div className="space-y-2">
-          {BOOKING_MODES.map((m) => (
-            <label key={m.value} className="flex items-start gap-3 cursor-pointer border border-gray-200 rounded-xl px-4 py-3 hover:bg-gray-50 transition-colors">
-              <input
-                type="radio"
-                name="booking_mode"
-                value={m.value}
-                checked={form.booking_mode === m.value}
-                onChange={() => setForm((p) => ({ ...p, booking_mode: m.value }))}
-                className="mt-0.5 accent-pink-600"
-              />
-              <span className="text-sm text-gray-700">{m.label}</span>
-            </label>
-          ))}
-        </div>
+    <section aria-labelledby="h-rules" className="bg-white border border-gray-200 rounded-xl p-4 space-y-2.5" onChange={() => setSaved(false)}>
+      <h2 id="h-rules" className="text-[17px] font-bold text-gray-900">How you take bookings</h2>
+      {!resource && <p className="text-sm text-gray-500">Save your profile first.</p>}
+      {err && <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
+      <label className="block text-sm font-medium text-gray-900">
+        Booking mode
+        <select value={form.booking_mode} onChange={(e) => setForm((p) => ({ ...p, booking_mode: e.target.value }))} className={CONTROL_CLASS}>
+          {BOOKING_MODES.map((mode) => <option key={mode.value} value={mode.value}>{mode.label}</option>)}
+        </select>
+      </label>
+      <div className="grid grid-cols-3 items-end gap-2.5">
+        {[
+          ['Notice, hours', 'min_notice_hours', 0, 720],
+          ['Ahead, days', 'max_horizon_days', 1, 730],
+          ['Cancel, hours', 'cancellation_window_hours', 0, 720],
+        ].map(([label, key, min, max]) => (
+          <label key={key} className="block min-w-0 text-sm font-medium text-gray-900">
+            {label}
+            <input type="number" min={min} max={max} value={form[key]} onChange={(e) => setForm((p) => ({ ...p, [key]: Number(e.target.value) }))} className={CONTROL_CLASS} />
+          </label>
+        ))}
       </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        {field('Min notice (hours)', 'min_notice_hours', 'number', 0, 720)}
-        {field('Max advance booking (days)', 'max_horizon_days', 'number', 1, 730)}
-        {field('Cancellation window (hours)', 'cancellation_window_hours', 'number', 0, 720)}
-        {field('Allow rescheduling', 'allow_reschedule', 'checkbox')}
-        {field('Require message with request', 'require_message_for_request', 'checkbox')}
-      </div>
-
-      <div className="flex gap-3">
-        <button onClick={onBack} className="border border-gray-300 text-gray-600 font-semibold px-5 py-3 rounded-xl hover:bg-gray-50 transition-all">
-          Back
-        </button>
-        <button
-          onClick={save}
-          disabled={saving}
-          className="flex items-center gap-2 bg-pink-600 text-white font-bold px-6 py-3 rounded-xl hover:bg-pink-700 transition-all disabled:opacity-60"
-        >
-          {saving ? <FaSpinner className="animate-spin" /> : <FaSave />}
-          Save & continue
-        </button>
-      </div>
-    </div>
+      {[
+        ['Allow rescheduling', 'allow_reschedule'],
+        ['Require a message with each request', 'require_message_for_request'],
+      ].map(([label, key]) => (
+        <label key={key} className="flex items-center gap-2.5 min-h-11 text-sm text-gray-900 cursor-pointer">
+          <input type="checkbox" checked={form[key]} onChange={(e) => setForm((p) => ({ ...p, [key]: e.target.checked }))} className="w-[18px] h-[18px] accent-pink-600" />
+          {label}
+        </label>
+      ))}
+      <button onClick={save} disabled={!resource || saving} className={SAVE_CLASS}>
+        {saving ? <FaSpinner className="animate-spin" /> : <FaSave />}
+        Save booking rules
+      </button>
+      {saved && <p role="status" className="text-sm text-green-700">Saved.</p>}
+    </section>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Step 3 — Weekly availability
+// Weekly availability
 // ---------------------------------------------------------------------------
-function AvailabilityStep({ resource, rules, setRules, tokens, onNext, onBack }) {
+function AvailabilitySection({ resource, rules, setRules, tokens }) {
   const [newRule, setNewRule] = useState({ day: 'Monday', start: '09:00', end: '17:00' });
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(null);
   const [err, setErr] = useState('');
+  const [saved, setSaved] = useState(false);
 
   const addRule = async () => {
+    if (!resource) return;
     setSaving(true);
     setErr('');
+    setSaved(false);
     try {
       const today = new Date();
       const res = await fetch('/api/scheduling/availability-rules/', {
@@ -294,6 +250,7 @@ function AvailabilityStep({ resource, rules, setRules, tokens, onNext, onBack })
       }
       const newRuleData = await res.json();
       setRules((prev) => [...prev, newRuleData]);
+      setSaved(true);
     } catch {
       setErr('Network error.');
     } finally {
@@ -302,6 +259,7 @@ function AvailabilityStep({ resource, rules, setRules, tokens, onNext, onBack })
   };
 
   const deleteRule = async (id) => {
+    if (!resource) return;
     setDeleting(id);
     try {
       await fetch(`/api/scheduling/availability-rules/${id}/`, {
@@ -322,11 +280,12 @@ function AvailabilityStep({ resource, rules, setRules, tokens, onNext, onBack })
   };
 
   return (
-    <div className="space-y-5">
-      <h2 className="text-xl font-bold text-gray-900">3. Weekly availability</h2>
+    <section aria-labelledby="h-week" className="bg-white border border-gray-200 rounded-xl p-4 space-y-3" onChange={() => setSaved(false)}>
+      <h2 id="h-week" className="text-[17px] font-bold text-gray-900">Weekly availability</h2>
+      {!resource && <p className="text-sm text-gray-500">Save your profile first.</p>}
       <p className="text-sm text-gray-500">Define which days and times you are available for bookings.</p>
 
-      {err && <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
+      {err && <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
 
       {/* Existing rules */}
       {rules.length > 0 && (
@@ -339,8 +298,8 @@ function AvailabilityStep({ resource, rules, setRules, tokens, onNext, onBack })
               </div>
               <button
                 onClick={() => deleteRule(r.id)}
-                disabled={deleting === r.id}
-                className="text-red-400 hover:text-red-600 transition-colors p-1"
+                disabled={!resource || deleting === r.id}
+                aria-label="Remove availability window" className="min-h-11 min-w-11 flex items-center justify-center text-red-400 hover:text-red-600 transition-colors p-1"
               >
                 {deleting === r.id ? <FaSpinner className="animate-spin" /> : <FaTrash />}
               </button>
@@ -354,67 +313,61 @@ function AvailabilityStep({ resource, rules, setRules, tokens, onNext, onBack })
         <p className="text-sm font-semibold text-gray-700">Add availability window</p>
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
-            <label className="block text-xs font-medium text-gray-500 mb-1">Day</label>
+            <label htmlFor="weekly-day" className="block text-xs font-medium text-gray-500 mb-1">Day</label>
             <select
+              id="weekly-day"
               value={newRule.day}
               onChange={(e) => setNewRule((p) => ({ ...p, day: e.target.value }))}
-              className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+              className="min-h-11 min-w-0 w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
             >
               {DAYS.map((d) => <option key={d}>{d}</option>)}
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-500 mb-1">From</label>
+            <label htmlFor="weekly-from" className="block text-xs font-medium text-gray-500 mb-1">From</label>
             <input
+              id="weekly-from"
               type="time"
               value={newRule.start}
               onChange={(e) => setNewRule((p) => ({ ...p, start: e.target.value }))}
-              className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+              className="min-h-11 min-w-0 w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-500 mb-1">To</label>
+            <label htmlFor="weekly-to" className="block text-xs font-medium text-gray-500 mb-1">To</label>
             <input
+              id="weekly-to"
               type="time"
               value={newRule.end}
               onChange={(e) => setNewRule((p) => ({ ...p, end: e.target.value }))}
-              className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+              className="min-h-11 min-w-0 w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
             />
           </div>
         </div>
         <button
           onClick={addRule}
-          disabled={saving}
-          className="flex items-center gap-2 border border-pink-300 text-pink-600 font-semibold px-4 py-2 rounded-xl hover:bg-pink-50 transition-all disabled:opacity-60 text-sm"
+          disabled={!resource || saving}
+          className="min-h-11 flex items-center gap-2 border border-pink-300 text-pink-600 font-semibold px-4 py-2 rounded-xl hover:bg-pink-50 transition-all disabled:opacity-60 text-sm"
         >
           {saving ? <FaSpinner className="animate-spin" /> : <FaPlus />}
           Add window
         </button>
       </div>
 
-      <div className="flex gap-3">
-        <button onClick={onBack} className="border border-gray-300 text-gray-600 font-semibold px-5 py-3 rounded-xl hover:bg-gray-50 transition-all">
-          Back
-        </button>
-        <button
-          onClick={onNext}
-          className="bg-pink-600 text-white font-bold px-6 py-3 rounded-xl hover:bg-pink-700 transition-all"
-        >
-          Continue
-        </button>
-      </div>
-    </div>
+      {saved && <p role="status" className="text-sm text-green-700">Saved.</p>}
+    </section>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Step 4 — Blackout dates
+// Blackout dates
 // ---------------------------------------------------------------------------
-function BlackoutStep({ resource, tokens, onFinish, onBack }) {
+function BlackoutSection({ resource, tokens }) {
   const [exceptions, setExceptions] = useState([]);
   const [form, setForm] = useState({ start: '', end: '', reason: '' });
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     if (!resource || !tokens?.access) return;
@@ -427,8 +380,10 @@ function BlackoutStep({ resource, tokens, onFinish, onBack }) {
   }, [resource, tokens]);
 
   const add = async () => {
+    if (!resource) return;
     setSaving(true);
     setErr('');
+    setSaved(false);
     try {
       const res = await fetch('/api/scheduling/availability-exceptions/', {
         method: 'POST',
@@ -449,6 +404,7 @@ function BlackoutStep({ resource, tokens, onFinish, onBack }) {
       const newException = await res.json();
       setExceptions((prev) => [...prev, newException]);
       setForm({ start: '', end: '', reason: '' });
+      setSaved(true);
     } catch {
       setErr('Network error.');
     } finally {
@@ -457,6 +413,7 @@ function BlackoutStep({ resource, tokens, onFinish, onBack }) {
   };
 
   const remove = async (id) => {
+    if (!resource) return;
     await fetch(`/api/scheduling/availability-exceptions/${id}/`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${tokens.access}` },
@@ -465,13 +422,14 @@ function BlackoutStep({ resource, tokens, onFinish, onBack }) {
   };
 
   return (
-    <div className="space-y-5">
-      <h2 className="text-xl font-bold text-gray-900">4. Blackout dates</h2>
+    <section aria-labelledby="h-black" className="bg-white border border-gray-200 rounded-xl p-4 space-y-3" onChange={() => setSaved(false)}>
+      <h2 id="h-black" className="text-[17px] font-bold text-gray-900">Blackout dates</h2>
+      {!resource && <p className="text-sm text-gray-500">Save your profile first.</p>}
       <p className="text-sm text-gray-500">Mark periods when you are unavailable (holidays, personal time, etc.).</p>
 
-      {err && <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
+      {err && <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
 
-      {exceptions.length > 0 && (
+      {resource && exceptions.length > 0 && (
         <div className="space-y-2">
           {exceptions.map((ex) => (
             <div key={ex.id} className="flex items-center justify-between gap-3 border border-red-200 rounded-xl px-4 py-3 bg-red-50">
@@ -479,7 +437,7 @@ function BlackoutStep({ resource, tokens, onFinish, onBack }) {
                 <span className="font-semibold text-red-800">{dayjs(ex.start_at).tz(resource.timezone).format('YYYY-MM-DD HH:mm')} → {dayjs(ex.end_at).tz(resource.timezone).format('YYYY-MM-DD HH:mm')}</span>
                 {ex.reason && <span className="text-red-600 ml-2">— {ex.reason}</span>}
               </div>
-              <button onClick={() => remove(ex.id)} className="text-red-400 hover:text-red-600 p-1">
+              <button onClick={() => remove(ex.id)} disabled={!resource} aria-label="Remove blackout" className="min-h-11 min-w-11 flex items-center justify-center text-red-400 hover:text-red-600 p-1">
                 <FaTrash />
               </button>
             </div>
@@ -491,52 +449,46 @@ function BlackoutStep({ resource, tokens, onFinish, onBack }) {
         <p className="text-sm font-semibold text-gray-700">Add blackout period</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-medium text-gray-500 mb-1">From</label>
+            <label htmlFor="blackout-from" className="block text-xs font-medium text-gray-500 mb-1">From</label>
             <input
+              id="blackout-from"
               type="datetime-local"
               value={form.start}
               onChange={(e) => setForm((p) => ({ ...p, start: e.target.value }))}
-              className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-300"
+              className="min-h-11 min-w-0 w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-300"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-500 mb-1">To</label>
+            <label htmlFor="blackout-to" className="block text-xs font-medium text-gray-500 mb-1">To</label>
             <input
+              id="blackout-to"
               type="datetime-local"
               value={form.end}
               onChange={(e) => setForm((p) => ({ ...p, end: e.target.value }))}
-              className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-300"
+              className="min-h-11 min-w-0 w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-300"
             />
           </div>
         </div>
+        <label htmlFor="blackout-reason" className="block text-xs font-medium text-gray-500">Reason (optional)</label>
         <input
+          id="blackout-reason"
           value={form.reason}
           onChange={(e) => setForm((p) => ({ ...p, reason: e.target.value }))}
           placeholder="Reason (optional)"
-          className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-300"
+          className="min-h-11 min-w-0 w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-300"
         />
         <button
           onClick={add}
-          disabled={saving || !form.start || !form.end}
-          className="flex items-center gap-2 border border-red-300 text-red-600 font-semibold px-4 py-2 rounded-xl hover:bg-red-50 transition-all disabled:opacity-60 text-sm"
+          disabled={!resource || saving || !form.start || !form.end}
+          className="min-h-11 flex items-center gap-2 border border-red-300 text-red-600 font-semibold px-4 py-2 rounded-xl hover:bg-red-50 transition-all disabled:opacity-60 text-sm"
         >
           {saving ? <FaSpinner className="animate-spin" /> : <FaPlus />}
           Add blackout
         </button>
       </div>
 
-      <div className="flex gap-3">
-        <button onClick={onBack} className="border border-gray-300 text-gray-600 font-semibold px-5 py-3 rounded-xl hover:bg-gray-50 transition-all">
-          Back
-        </button>
-        <button
-          onClick={onFinish}
-          className="bg-emerald-600 text-white font-bold px-6 py-3 rounded-xl hover:bg-emerald-700 transition-all"
-        >
-          Finish setup
-        </button>
-      </div>
-    </div>
+      {saved && <p role="status" className="text-sm text-green-700">Saved.</p>}
+    </section>
   );
 }
 
@@ -545,11 +497,9 @@ function BlackoutStep({ resource, tokens, onFinish, onBack }) {
 // ---------------------------------------------------------------------------
 export default function ProviderAvailabilityPage() {
   const { tokens, user } = useAuth();
-  const [step, setStep] = useState(1);
   const [resource, setResource] = useState(null);
   const [policy, setPolicy] = useState(null);
   const [rules, setRules] = useState([]);
-  const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(true);
 
   // Load existing resource + policy + rules on mount
@@ -584,8 +534,6 @@ export default function ProviderAvailabilityPage() {
 
   useEffect(() => { fetchExisting(); }, [fetchExisting]);
 
-  const STEPS = ['Marketplace profile', 'Booking policy', 'Weekly availability', 'Blackout dates'];
-
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh] text-gray-400 gap-2">
@@ -595,110 +543,22 @@ export default function ProviderAvailabilityPage() {
     );
   }
 
-  if (done) {
-    const hasName = Boolean(resource?.display_name?.trim());
-    const hasWindow = Boolean(resource && rules.some((rule) => rule.is_active && rule.resource === resource.id));
-    const isReady = hasName && hasWindow;
-
-    return (
-      <div className="min-h-[calc(100dvh-65px)] [.has-phone-tabs_&]:min-h-[calc(100dvh-65px-4rem)] bg-gradient-to-br from-slate-50 via-white to-pink-50 flex items-center justify-center p-8">
-        <div className="max-w-md text-center space-y-4">
-          {isReady && <div className="text-6xl">🎉</div>}
-          <h2 className="text-2xl font-black text-gray-900">{isReady ? "You're all set!" : 'Finish your setup'}</h2>
-          <p className="text-gray-600">
-            {isReady
-              ? 'Organizers can find you in the marketplace and send booking requests once the next scheduled update has opened your dates.'
-              : !hasName && !hasWindow
-                ? 'Add a display name and at least one active weekly availability window to finish your setup.'
-                : !hasName
-                  ? 'Add a display name to finish your setup.'
-                  : 'Add at least one active weekly availability window to finish your setup.'}
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            {!isReady && (
-              <button
-                onClick={() => {
-                  setStep(hasName ? 3 : 1);
-                  setDone(false);
-                }}
-                className="bg-pink-600 text-white font-bold px-6 py-3 rounded-xl hover:bg-pink-700 transition-all"
-              >
-                {hasName ? 'Add a weekly window' : 'Add a display name'}
-              </button>
-            )}
-            <a
-              href="/provider-dashboard"
-              className={`inline-block px-6 py-3 rounded-xl transition-all ${isReady ? 'bg-pink-600 text-white font-bold hover:bg-pink-700' : 'border border-gray-300 text-gray-600 font-semibold hover:bg-gray-50'}`}
-            >
-              Go to my dashboard
-            </a>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-[calc(100dvh-65px)] [.has-phone-tabs_&]:min-h-[calc(100dvh-65px-4rem)] bg-gradient-to-br from-slate-50 via-white to-pink-50 p-4 md:p-8">
-      <div className="max-w-2xl mx-auto space-y-8">
-        {/* Header */}
-        <div>
-          <p className="text-xs font-semibold tracking-widest uppercase text-pink-500">Provider setup</p>
-          <h1 className="mt-1 text-3xl font-black text-gray-900">Availability & booking settings</h1>
-        </div>
-
-        {/* Step progress */}
-        <div className="flex gap-2">
-          {STEPS.map((s, i) => (
-            <div key={s} className="flex-1">
-              <div className={`h-1.5 rounded-full ${i < step ? 'bg-pink-500' : 'bg-gray-200'}`} />
-              <p className={`text-[10px] mt-1 font-medium hidden sm:block ${i < step ? 'text-pink-600' : 'text-gray-400'}`}>
-                {s}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        {/* Step card */}
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 md:p-8">
-          {step === 1 && (
-            <ResourceStep
-              resource={resource}
-              setResource={setResource}
-              tokens={tokens}
-              user={user}
-              resourceType={deriveResourceType(user)}
-              onNext={() => setStep(2)}
-            />
-          )}
-          {step === 2 && (
-            <PolicyStep
-              resource={resource}
-              policy={policy}
-              setPolicy={setPolicy}
-              tokens={tokens}
-              onNext={() => setStep(3)}
-              onBack={() => setStep(1)}
-            />
-          )}
-          {step === 3 && (
-            <AvailabilityStep
-              resource={resource}
-              rules={rules}
-              setRules={setRules}
-              tokens={tokens}
-              onNext={() => setStep(4)}
-              onBack={() => setStep(2)}
-            />
-          )}
-          {step === 4 && (
-            <BlackoutStep
-              resource={resource}
-              tokens={tokens}
-              onFinish={() => setDone(true)}
-              onBack={() => setStep(3)}
-            />
-          )}
+    <div className="min-h-[calc(100dvh-65px)] [.has-phone-tabs_&]:min-h-[calc(100dvh-65px-4rem)] bg-gray-50">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-5 flex flex-col gap-4">
+        <header>
+          <h1 className="text-[26px] font-bold text-gray-900">Availability</h1>
+          <p className="text-sm text-gray-700">Everything organizers need to book you. All times are {resource?.timezone || 'Africa/Johannesburg'}.</p>
+        </header>
+        <div className="flex flex-wrap items-start gap-4">
+          <div className="flex-[1_1_320px] min-w-0 flex flex-col gap-4">
+            <ResourceSection resource={resource} setResource={setResource} tokens={tokens} user={user} resourceType={deriveResourceType(user)} />
+            <PolicySection resource={resource} policy={policy} setPolicy={setPolicy} tokens={tokens} />
+          </div>
+          <div className="flex-[999_1_640px] min-w-0 flex flex-col gap-4">
+            <AvailabilitySection resource={resource} rules={rules} setRules={setRules} tokens={tokens} />
+            <BlackoutSection resource={resource} tokens={tokens} />
+          </div>
         </div>
       </div>
     </div>
