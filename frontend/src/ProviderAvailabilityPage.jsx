@@ -596,17 +596,38 @@ export default function ProviderAvailabilityPage() {
   }
 
   if (done) {
+    const hasName = Boolean(resource?.display_name?.trim());
+    const hasWindow = Boolean(resource && rules.some((rule) => rule.is_active && rule.resource === resource.id));
+    const isReady = hasName && hasWindow;
+
     return (
-      <div className="min-h-[60vh] flex items-center justify-center p-8">
+      <div className="min-h-[calc(100vh-4rem)] bg-gradient-to-br from-slate-50 via-white to-pink-50 flex items-center justify-center p-8">
         <div className="max-w-md text-center space-y-4">
-          <div className="text-6xl">🎉</div>
-          <h2 className="text-2xl font-black text-gray-900">You're all set!</h2>
+          {isReady && <div className="text-6xl">🎉</div>}
+          <h2 className="text-2xl font-black text-gray-900">{isReady ? "You're all set!" : 'Finish your setup'}</h2>
           <p className="text-gray-600">
-            Organizers can now discover you in the marketplace and send booking requests.
+            {isReady
+              ? 'Organizers can find you in the marketplace and send booking requests once the next scheduled update has opened your dates.'
+              : !hasName && !hasWindow
+                ? 'Add a display name and at least one active weekly availability window to finish your setup.'
+                : !hasName
+                  ? 'Add a display name to finish your setup.'
+                  : 'Add at least one active weekly availability window to finish your setup.'}
           </p>
+          {!isReady && (
+            <button
+              onClick={() => {
+                setStep(hasName ? 3 : 1);
+                setDone(false);
+              }}
+              className="bg-pink-600 text-white font-bold px-6 py-3 rounded-xl hover:bg-pink-700 transition-all"
+            >
+              {hasName ? 'Add a weekly window' : 'Add a display name'}
+            </button>
+          )}
           <a
             href="/provider-dashboard"
-            className="inline-block mt-2 bg-pink-600 text-white font-bold px-6 py-3 rounded-xl hover:bg-pink-700 transition-all"
+            className={`inline-block mt-2 px-6 py-3 rounded-xl transition-all ${isReady ? 'bg-pink-600 text-white font-bold hover:bg-pink-700' : 'border border-gray-300 text-gray-600 font-semibold hover:bg-gray-50'}`}
           >
             Go to my dashboard
           </a>
@@ -616,7 +637,7 @@ export default function ProviderAvailabilityPage() {
   }
 
   return (
-    <div className="min-h-[70vh] bg-gradient-to-br from-slate-50 via-white to-pink-50 p-4 md:p-8">
+    <div className="min-h-[calc(100vh-4rem)] bg-gradient-to-br from-slate-50 via-white to-pink-50 p-4 md:p-8">
       <div className="max-w-2xl mx-auto space-y-8">
         {/* Header */}
         <div>
