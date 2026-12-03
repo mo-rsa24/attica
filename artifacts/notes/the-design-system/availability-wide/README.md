@@ -17,9 +17,9 @@ checked in a browser; its logic ran in Node.
 
 ## What is left to build
 
-The page has the two columns, the four cards and the seven day columns. The rest:
+The page has the two columns, the four cards, the seven day columns, the readiness label and
+notice, and the compact blackout list. The rest:
 
 | Row | Part |
 |---|---|
-| C-12 | The readiness label, missing-item notice and blackout list |
 | C-13 | One Save button for profile and booking rules |
