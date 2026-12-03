@@ -1,8 +1,8 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
-import { FaPlus, FaSave, FaSpinner } from 'react-icons/fa';
+import { FaPlus, FaSpinner } from 'react-icons/fa';
 import { useAuth } from './AuthContext';
 
 dayjs.extend(utc);
@@ -24,7 +24,6 @@ function deriveResourceType(user) {
 }
 
 const CONTROL_CLASS = 'mt-1 min-h-11 min-w-0 w-full border border-gray-500 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pink-300';
-const SAVE_CLASS = 'min-h-11 flex items-center gap-2 bg-pink-600 text-white font-semibold px-4 py-2 rounded-xl hover:bg-pink-700 disabled:opacity-60';
 
 const BOOKING_MODES = [
   { value: 'approval_required', label: 'You review each request' },
@@ -39,49 +38,9 @@ function apiHeaders(token) {
 // ---------------------------------------------------------------------------
 // Resource profile
 // ---------------------------------------------------------------------------
-function ResourceSection({ resource, setResource, tokens, user, resourceType }) {
-  const [form, setForm] = useState({
-    display_name: resource?.display_name || user?.first_name || user?.username || '',
-    city: resource?.city || '',
-    country: resource?.country || 'ZA',
-    timezone: resource?.timezone || 'Africa/Johannesburg',
-  });
-  const [saving, setSaving] = useState(false);
-  const [err, setErr] = useState('');
-  const [saved, setSaved] = useState(false);
-
-  const save = async () => {
-    setSaving(true);
-    setErr('');
-    setSaved(false);
-    try {
-      const method = resource ? 'PATCH' : 'POST';
-      const url = resource
-        ? `/api/scheduling/resources/${resource.id}/`
-        : '/api/scheduling/resources/';
-      const body = resource ? form : { ...form, resource_type: resourceType };
-      const res = await fetch(url, {
-        method,
-        headers: apiHeaders(tokens.access),
-        body: JSON.stringify(body),
-      });
-      if (!res.ok) {
-        const d = await res.json().catch(() => ({}));
-        setErr(d.detail || JSON.stringify(d));
-        return;
-      }
-      const data = await res.json();
-      setResource(data);
-      setSaved(true);
-    } catch {
-      setErr('Network error.');
-    } finally {
-      setSaving(false);
-    }
-  };
-
+function ResourceSection({ form, setForm, err }) {
   return (
-    <section aria-labelledby="h-profile" className="bg-white border border-gray-200 rounded-xl p-4 space-y-2.5" onChange={() => setSaved(false)}>
+    <section aria-labelledby="h-profile" className="bg-white border border-gray-200 rounded-xl p-4 space-y-2.5">
       <h2 id="h-profile" className="text-[17px] font-bold text-gray-900">Your profile</h2>
       {err && <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
       <label className="block text-sm font-medium text-gray-900">
@@ -115,11 +74,6 @@ function ResourceSection({ resource, setResource, tokens, user, resourceType }) 
           <option value="Africa/Lagos">Africa/Lagos (WAT)</option>
         </select>
       </label>
-      <button onClick={save} disabled={saving || !form.display_name.trim()} className={SAVE_CLASS}>
-        {saving ? <FaSpinner className="animate-spin" /> : <FaSave />}
-        {resource ? 'Save profile' : 'Create profile'}
-      </button>
-      {saved && <p role="status" className="text-sm text-green-700">Saved.</p>}
     </section>
   );
 }
@@ -127,53 +81,10 @@ function ResourceSection({ resource, setResource, tokens, user, resourceType }) 
 // ---------------------------------------------------------------------------
 // Booking rules
 // ---------------------------------------------------------------------------
-function PolicySection({ resource, policy, setPolicy, tokens }) {
-  const [form, setForm] = useState({
-    booking_mode: policy?.booking_mode || 'approval_required',
-    min_notice_hours: policy?.min_notice_hours ?? 24,
-    max_horizon_days: policy?.max_horizon_days ?? 365,
-    cancellation_window_hours: policy?.cancellation_window_hours ?? 24,
-    allow_reschedule: policy?.allow_reschedule ?? true,
-    require_message_for_request: policy?.require_message_for_request ?? false,
-  });
-  const [saving, setSaving] = useState(false);
-  const [err, setErr] = useState('');
-  const [saved, setSaved] = useState(false);
-
-  const save = async () => {
-    if (!resource) return;
-    setSaving(true);
-    setErr('');
-    setSaved(false);
-    try {
-      const method = policy ? 'PATCH' : 'POST';
-      const url = policy
-        ? `/api/scheduling/resource-policies/${policy.id}/`
-        : '/api/scheduling/resource-policies/';
-      const body = policy ? form : { resource: resource.id, ...form };
-      const res = await fetch(url, {
-        method,
-        headers: apiHeaders(tokens.access),
-        body: JSON.stringify(body),
-      });
-      if (!res.ok) {
-        const d = await res.json().catch(() => ({}));
-        setErr(d.detail || JSON.stringify(d));
-        return;
-      }
-      setPolicy(await res.json());
-      setSaved(true);
-    } catch {
-      setErr('Network error.');
-    } finally {
-      setSaving(false);
-    }
-  };
-
+function PolicySection({ form, setForm, err }) {
   return (
-    <section aria-labelledby="h-rules" className="bg-white border border-gray-200 rounded-xl p-4 space-y-2.5" onChange={() => setSaved(false)}>
+    <section aria-labelledby="h-rules" className="bg-white border border-gray-200 rounded-xl p-4 space-y-2.5">
       <h2 id="h-rules" className="text-[17px] font-bold text-gray-900">How you take bookings</h2>
-      {!resource && <p className="text-sm text-gray-500">Save your profile first.</p>}
       {err && <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
       <label className="block text-sm font-medium text-gray-900">
         Booking mode
@@ -202,11 +113,6 @@ function PolicySection({ resource, policy, setPolicy, tokens }) {
           {label}
         </label>
       ))}
-      <button onClick={save} disabled={!resource || saving} className={SAVE_CLASS}>
-        {saving ? <FaSpinner className="animate-spin" /> : <FaSave />}
-        Save booking rules
-      </button>
-      {saved && <p role="status" className="text-sm text-green-700">Saved.</p>}
     </section>
   );
 }
@@ -558,44 +464,154 @@ function BlackoutSection({ resource, tokens }) {
 // ---------------------------------------------------------------------------
 // Main page
 // ---------------------------------------------------------------------------
+function profileForm(resource, user) {
+  return {
+    display_name: resource?.display_name || user?.first_name || user?.username || '',
+    city: resource?.city || '',
+    country: resource?.country || 'ZA',
+    timezone: resource?.timezone || 'Africa/Johannesburg',
+  };
+}
+
+function policyForm(policy) {
+  return {
+    booking_mode: policy?.booking_mode || 'approval_required',
+    min_notice_hours: policy?.min_notice_hours ?? 24,
+    max_horizon_days: policy?.max_horizon_days ?? 365,
+    cancellation_window_hours: policy?.cancellation_window_hours ?? 24,
+    allow_reschedule: policy?.allow_reschedule ?? true,
+    require_message_for_request: policy?.require_message_for_request ?? false,
+  };
+}
+
 export default function ProviderAvailabilityPage() {
   const { tokens, user } = useAuth();
+  return <AvailabilityPage key={user?.id ?? 'signed-out'} tokens={tokens} user={user} />;
+}
+
+function AvailabilityPage({ tokens, user }) {
   const [resource, setResource] = useState(null);
   const [policy, setPolicy] = useState(null);
   const [rules, setRules] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [profile, setProfile] = useState(() => profileForm(null, user));
+  const [booking, setBooking] = useState(() => policyForm(null));
+  const [saving, setSaving] = useState(false);
+  const [profileError, setProfileError] = useState('');
+  const [policyError, setPolicyError] = useState('');
+  const [message, setMessage] = useState(null);
+  const seeded = useRef(false);
+  const savingRef = useRef(false);
+  const editVersion = useRef(0);
 
-  // Load existing resource + policy + rules on mount
-  const fetchExisting = useCallback(async () => {
+  useEffect(() => {
     if (!tokens?.access || !user?.id) return;
-    setLoading(true);
-    try {
-      const [resRes, ruleRes] = await Promise.all([
-        fetch(`/api/scheduling/resources/?owner_id=${user.id}`, { headers: { Authorization: `Bearer ${tokens.access}` } }),
-        fetch('/api/scheduling/availability-rules/', { headers: { Authorization: `Bearer ${tokens.access}` } }),
-      ]);
-      const resData = await resRes.json();
-      const myResource = Array.isArray(resData) ? resData[0] : resData.results?.[0] || null;
-      setResource(myResource);
-
-      if (myResource) {
-        const polRes = await fetch(`/api/scheduling/resource-policies/?resource=${myResource.id}`, {
-          headers: { Authorization: `Bearer ${tokens.access}` },
-        });
-        const polData = await polRes.json();
-        setPolicy(Array.isArray(polData) ? polData[0] : polData.results?.[0] || null);
+    let cancelled = false;
+    const fetchExisting = async () => {
+      try {
+        const [resRes, ruleRes] = await Promise.all([
+          fetch(`/api/scheduling/resources/?owner_id=${user.id}`, { headers: { Authorization: `Bearer ${tokens.access}` } }),
+          fetch('/api/scheduling/availability-rules/', { headers: { Authorization: `Bearer ${tokens.access}` } }),
+        ]);
+        // A failed load must not count as "no profile": saving would then create a second one.
+        if (!resRes.ok || !ruleRes.ok) throw new Error('load failed');
+        const resData = await resRes.json();
+        const myResource = (Array.isArray(resData) ? resData[0] : resData.results?.[0]) || null;
+        let myPolicy = null;
+        if (myResource) {
+          const polRes = await fetch(`/api/scheduling/resource-policies/?resource=${myResource.id}`, {
+            headers: { Authorization: `Bearer ${tokens.access}` },
+          });
+          if (!polRes.ok) throw new Error('load failed');
+          const polData = await polRes.json();
+          myPolicy = (Array.isArray(polData) ? polData[0] : polData.results?.[0]) || null;
+        }
+        const ruleData = await ruleRes.json();
+        if (cancelled) return;
+        if (!seeded.current) {
+          setResource(myResource);
+          setPolicy(myPolicy);
+          setProfile(profileForm(myResource, user));
+          setBooking(policyForm(myPolicy));
+          seeded.current = true;
+        }
+        setRules(Array.isArray(ruleData) ? ruleData : ruleData.results || []);
+      } catch {
+        // Keep the current settings if a refresh fails.
+      } finally {
+        if (!cancelled) setLoading(false);
       }
+    };
+    fetchExisting();
+    return () => { cancelled = true; };
+  }, [tokens, user]);
 
-      const ruleData = await ruleRes.json();
-      setRules(Array.isArray(ruleData) ? ruleData : ruleData.results || []);
-    } catch {
-      // pass
-    } finally {
-      setLoading(false);
+  const clearMessages = () => {
+    editVersion.current += 1;
+    setProfileError('');
+    setPolicyError('');
+    setMessage(null);
+  };
+
+  const save = async () => {
+    if (savingRef.current) return;
+    clearMessages();
+    if (!profile.display_name.trim()) {
+      setProfileError('Add a display name before saving.');
+      return;
     }
-  }, [tokens, user?.id]);
-
-  useEffect(() => { fetchExisting(); }, [fetchExisting]);
+    savingRef.current = true;
+    setSaving(true);
+    const version = editVersion.current;
+    let profileSaved = false;
+    try {
+      const res = await fetch(resource
+        ? `/api/scheduling/resources/${resource.id}/`
+        : '/api/scheduling/resources/', {
+        method: resource ? 'PATCH' : 'POST',
+        headers: apiHeaders(tokens.access),
+        body: JSON.stringify(resource ? profile : { ...profile, resource_type: deriveResourceType(user) }),
+      });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        throw new Error(d.detail || JSON.stringify(d));
+      }
+      const savedResource = await res.json();
+      setResource(savedResource);
+      profileSaved = true;
+      const polRes = await fetch(policy
+        ? `/api/scheduling/resource-policies/${policy.id}/`
+        : '/api/scheduling/resource-policies/', {
+        method: policy ? 'PATCH' : 'POST',
+        headers: apiHeaders(tokens.access),
+        body: JSON.stringify(policy ? booking : { resource: savedResource.id, ...booking }),
+      });
+      if (!polRes.ok) {
+        const d = await polRes.json().catch(() => ({}));
+        throw new Error(d.detail || JSON.stringify(d));
+      }
+      setPolicy(await polRes.json());
+      const savedReady = Boolean(savedResource.display_name?.trim()
+        && rules.some((rule) => rule.resource === savedResource.id && rule.is_active));
+      if (version === editVersion.current) {
+        setMessage({ type: 'success', text: savedReady
+          ? 'Saved. Your dates open at the next scheduled update.'
+          : 'Saved. You are not bookable yet.' });
+      }
+    } catch (error) {
+      if (version === editVersion.current) {
+        if (profileSaved) {
+          setPolicyError(error instanceof TypeError ? 'Network error.' : error.message);
+          setMessage({ type: 'error', text: 'Your profile was saved. Booking rules were not saved.' });
+        } else {
+          setProfileError(error instanceof TypeError ? 'Network error.' : error.message);
+        }
+      }
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
+  };
 
   const hasName = Boolean(resource?.display_name?.trim());
   const hasWindow = Boolean(resource && rules.some((rule) => rule.resource === resource.id && rule.is_active));
@@ -621,19 +637,29 @@ export default function ProviderAvailabilityPage() {
             <h1 className="text-[26px] font-bold text-gray-900">Availability</h1>
             <p className="text-sm text-gray-700">Everything organizers need to book you. All times are {resource?.timezone || 'Africa/Johannesburg'}.</p>
           </div>
-          <span role="status" className={`inline-flex items-center min-h-8 px-3.5 rounded-full font-semibold text-sm ${ready ? 'bg-[#dcfce7] text-[#166534]' : 'bg-[#fef3c7] text-[#92400e]'}`}>
-            {ready ? 'Ready for organizers' : 'Not bookable yet'}
-          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span role="status" className={`inline-flex items-center min-h-8 px-3.5 rounded-full font-semibold text-sm ${ready ? 'bg-[#dcfce7] text-[#166534]' : 'bg-[#fef3c7] text-[#92400e]'}`}>
+              {ready ? 'Ready for organizers' : 'Not bookable yet'}
+            </span>
+            <button type="button" onClick={save} disabled={saving} className="min-h-11 px-5 rounded-full bg-[#db2777] text-white font-semibold disabled:opacity-60">
+              Save changes
+            </button>
+          </div>
         </header>
+        {message && (
+          <p role={message.type === 'success' ? 'status' : 'alert'} className={`text-sm rounded-lg px-3.5 py-2.5 ${message.type === 'success' ? 'bg-[#dcfce7] text-[#166534]' : 'bg-red-50 text-red-800'}`}>
+            {message.text}
+          </p>
+        )}
         {ready ? (
-          <p className="text-sm">Your dates open at the next scheduled update.</p>
+          message?.type !== 'success' && <p className="text-sm">Your dates open at the next scheduled update.</p>
         ) : (
           <p role="alert" className="text-sm bg-[#fef3c7] text-[#92400e] rounded-lg px-3.5 py-2.5">{missing}</p>
         )}
         <div className="flex flex-wrap items-start gap-4">
           <div className="flex-[1_1_320px] min-w-0 flex flex-col gap-4">
-            <ResourceSection resource={resource} setResource={setResource} tokens={tokens} user={user} resourceType={deriveResourceType(user)} />
-            <PolicySection resource={resource} policy={policy} setPolicy={setPolicy} tokens={tokens} />
+            <ResourceSection form={profile} setForm={(update) => { clearMessages(); setProfile(update); }} err={profileError} />
+            <PolicySection form={booking} setForm={(update) => { clearMessages(); setBooking(update); }} err={policyError} />
           </div>
           <div className="flex-[999_1_640px] min-w-0 flex flex-col gap-4">
             <AvailabilitySection resource={resource} rules={rules} setRules={setRules} tokens={tokens} />
