@@ -814,6 +814,22 @@
    "updated": "2026-12-03T18:22:06+02:00",
    "finished": "2026-12-03T18:22:06+02:00",
    "note": "Codex commit 1aecfa4; rule 18 stored Africa/Johannesburg, slot 09:00 to 17:00"
+  },
+  {
+   "id": "C-6",
+   "label": "C-6 Direct load shows the provider's profile",
+   "owner": "codex",
+   "proof": "code ran: loading /provider-availability directly shows the existing profile, and saving leaves the provider with one profile",
+   "needs": [
+    "C-5"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A direct page load asks a provider with a profile to create another one.",
+   "started": "2026-12-03T18:25:41+02:00",
+   "updated": "2026-12-03T18:26:57+02:00",
+   "finished": "2026-12-03T18:26:57+02:00",
+   "note": "Codex commit 59cc8b4; direct load shows profile 19, save is a PATCH, still one profile"
   }
  ],
  "blocks": [
