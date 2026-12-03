@@ -947,9 +947,12 @@
    "needs": [
     "C-13"
    ],
-   "state": "todo",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
-   "objective": "Close the availability bugs left in the backlog."
+   "objective": "Close the availability bugs left in the backlog.",
+   "started": "2026-12-03T19:37:09+02:00",
+   "updated": "2026-12-03T19:38:40+02:00",
+   "finished": "2026-12-03T19:38:40+02:00"
   },
   {
    "id": "C-15",
