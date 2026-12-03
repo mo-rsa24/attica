@@ -494,6 +494,8 @@ function AvailabilityPage({ tokens, user }) {
   const [policy, setPolicy] = useState(null);
   const [rules, setRules] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [profile, setProfile] = useState(() => profileForm(null, user));
   const [booking, setBooking] = useState(() => policyForm(null));
   const [saving, setSaving] = useState(false);
@@ -536,15 +538,17 @@ function AvailabilityPage({ tokens, user }) {
           seeded.current = true;
         }
         setRules(Array.isArray(ruleData) ? ruleData : ruleData.results || []);
+        setLoadFailed(false);
       } catch {
         // Keep the current settings if a refresh fails.
+        if (!cancelled && !seeded.current) setLoadFailed(true);
       } finally {
         if (!cancelled) setLoading(false);
       }
     };
     fetchExisting();
     return () => { cancelled = true; };
-  }, [tokens, user]);
+  }, [tokens, user, loadAttempt]);
 
   const clearMessages = () => {
     editVersion.current += 1;
@@ -625,6 +629,28 @@ function AvailabilityPage({ tokens, user }) {
       <div className="flex items-center justify-center min-h-[60vh] text-gray-400 gap-2">
         <FaSpinner className="animate-spin text-2xl" />
         <span>Loading your availability settings…</span>
+      </div>
+    );
+  }
+
+  if (loadFailed) {
+    return (
+      <div className="min-h-[calc(100dvh-65px)] [.has-phone-tabs_&]:min-h-[calc(100dvh-65px-4rem)] bg-gray-50 flex items-center justify-center px-4">
+        <div role="alert" className="text-center space-y-3">
+          <h1 className="text-[26px] font-bold text-gray-900">Could not load your availability</h1>
+          <p className="text-sm text-gray-700">Nothing was changed. Check your connection and try again.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setLoading(true);
+              setLoadFailed(false);
+              setLoadAttempt((attempt) => attempt + 1);
+            }}
+            className="min-h-11 px-5 rounded-full bg-[#db2777] text-white font-semibold"
+          >
+            Try again
+          </button>
+        </div>
       </div>
     );
   }
