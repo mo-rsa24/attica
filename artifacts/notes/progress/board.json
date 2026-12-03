@@ -932,9 +932,12 @@
    "needs": [
     "C-12"
    ],
-   "state": "todo",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
-   "objective": "Build the wide-screen Availability design."
+   "objective": "Build the wide-screen Availability design.",
+   "started": "2026-12-03T19:22:12+02:00",
+   "updated": "2026-12-03T19:25:32+02:00",
+   "finished": "2026-12-03T19:25:32+02:00"
   }
  ],
  "blocks": [

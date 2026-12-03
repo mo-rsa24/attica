@@ -15,11 +15,8 @@ The approved screen was a single column, at most 1040 pixels wide, opening one s
 The board has a tweak that switches between a set-up provider and a new one. Its layout has not been
 checked in a browser; its logic ran in Node.
 
-## What is left to build
+## What is built
 
-The page has the two columns, the four cards, the seven day columns, the readiness label and
-notice, and the compact blackout list. The rest:
-
-| Row | Part |
-|---|---|
-| C-13 | One Save button for profile and booking rules |
+The availability page follows this design, built by rows C-10 to C-13 on the
+[organizer loops board](../../../../report/organizer-loops/board.md). It differs in one place: under
+"Ready for organizers" the page also says that dates open at the next scheduled update.

@@ -74,6 +74,7 @@ Stripe test payment (L-5) is planned once every finish-line row is green.
 | [C-10](c-10-one-page-two-columns.md) | the availability page is one page in two columns | done | Commit `495d113`: four cards at once, each saving on its own, stacked at phone width. | 8 |
 | [C-11](c-11-week-as-day-columns.md) | the week shows each window under its day | done | Commit `eba1eea`: seven day columns, add and remove, and a refused delete keeps the window. | 8 |
 | [C-12](c-12-readiness-label-and-blackouts.md) | the header says truthfully whether the provider can be booked | done | Commit `a26785d`: label, notice and a blackout list that reports failed deletes and loads. | 8 |
+| [C-13](c-13-one-save-button.md) | one button saves the profile and booking rules | done | Commit `7f4cb2c`: both saved from one press, and a partial failure says which half was kept. | 8 |
 
 ## Dropped
 
