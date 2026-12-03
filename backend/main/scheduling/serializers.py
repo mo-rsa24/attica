@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from django.db.models import Avg, Count
+from django.db.models import Avg, Count, Q
 from django.utils import timezone
 from rest_framework import serializers
 
@@ -23,6 +23,7 @@ from .models import (
     Review,
     WebhookTarget,
 )
+from .permissions import can_manage_resource
 from .services import (
     get_booking_request_deposit_state,
     get_booking_request_workflow_state,
@@ -229,6 +230,72 @@ class CheckoutSessionSerializer(serializers.ModelSerializer):
 
 
 class AvailabilityRuleSerializer(serializers.ModelSerializer):
+    def run_validation(self, data=serializers.empty):
+        try:
+            return super().run_validation(data)
+        except serializers.ValidationError as exc:
+            # Object validation normally wraps strings in lists; the UI reads d.detail.
+            if isinstance(exc.detail, dict) and list(exc.detail) == ["detail"]:
+                detail = exc.detail["detail"]
+                if isinstance(detail, list) and len(detail) == 1:
+                    exc.detail["detail"] = detail[0]
+            raise
+
+    def validate(self, attrs):
+        fields = (
+            "resource", "timezone", "frequency", "weekdays",
+            "effective_start_date", "effective_end_date",
+            "local_start_time", "local_end_time", "is_active",
+        )
+        # A fresh model supplies defaults omitted on create; PATCH uses saved values.
+        baseline = self.instance if self.instance is not None else AvailabilityRule()
+        values = {field: getattr(baseline, field, None) for field in fields}
+        values.update(attrs)
+
+        def changed(*names):
+            return self.instance is None or any(
+                name in attrs and attrs[name] != getattr(self.instance, name) for name in names
+            )
+
+        # An old bad rule can still be renamed or switched off.
+        turning_on = values["is_active"] and changed("is_active")
+        if (turning_on or changed("local_start_time", "local_end_time")) and (
+            values["local_end_time"] <= values["local_start_time"]
+        ):
+            raise serializers.ValidationError({"detail": "The window must end after it starts."})
+
+        if not values["is_active"] or not changed(*fields):
+            return attrs
+        request = self.context.get("request")
+        if request is not None and not can_manage_resource(request.user, values["resource"]):
+            return attrs
+
+        others = AvailabilityRule.objects.filter(
+            resource=values["resource"],
+            is_active=True,
+            timezone=values["timezone"],
+            local_start_time__lt=values["local_end_time"],
+            local_end_time__gt=values["local_start_time"],
+        ).filter(
+            Q(effective_end_date__isnull=True)
+            | Q(effective_end_date__gte=values["effective_start_date"])
+        )
+        if values["effective_end_date"] is not None:
+            others = others.filter(effective_start_date__lte=values["effective_end_date"])
+        if self.instance is not None:
+            others = others.exclude(pk=self.instance.pk)
+        days = range(7) if values["frequency"] == AvailabilityRule.Frequency.DAILY else values["weekdays"]
+        for other in others:
+            other_days = range(7) if other.frequency == AvailabilityRule.Frequency.DAILY else other.weekdays
+            # weekdays is free-form JSON; a malformed value must not crash the request.
+            if not isinstance(days, (list, range)) or not isinstance(other_days, (list, range)):
+                continue
+            if any(day in other_days for day in days):
+                raise serializers.ValidationError({
+                    "detail": "This overlaps a window you already have on that day.",
+                })
+        return attrs
+
     class Meta:
         model = AvailabilityRule
         fields = [
