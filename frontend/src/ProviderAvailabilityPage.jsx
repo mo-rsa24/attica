@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
-import { FaPlus, FaSave, FaSpinner, FaTrash } from 'react-icons/fa';
+import { FaPlus, FaSave, FaSpinner } from 'react-icons/fa';
 import { useAuth } from './AuthContext';
 
 dayjs.extend(utc);
@@ -391,21 +391,41 @@ function BlackoutSection({ resource, tokens }) {
   const [err, setErr] = useState('');
   const [saved, setSaved] = useState(false);
 
+  const [loadState, setLoadState] = useState('loading');
+  const [deleting, setDeleting] = useState(null);
+
   useEffect(() => {
     if (!resource || !tokens?.access) return;
+    let cancelled = false;
+    setLoadState('loading');
+    setExceptions([]);
     fetch(`/api/scheduling/availability-exceptions/?resource=${resource.id}`, {
       headers: { Authorization: `Bearer ${tokens.access}` },
     })
-      .then((r) => r.json())
-      .then((d) => setExceptions(Array.isArray(d) ? d : d.results || []))
-      .catch(() => {});
+      .then((r) => {
+        if (!r.ok) throw new Error('Could not load blackouts');
+        return r.json();
+      })
+      .then((d) => {
+        if (cancelled) return;
+        setExceptions(Array.isArray(d) ? d : d.results || []);
+        setLoadState('loaded');
+      })
+      .catch(() => {
+        if (!cancelled) setLoadState('failed');
+      });
+    return () => { cancelled = true; };
   }, [resource, tokens]);
 
   const add = async () => {
     if (!resource) return;
-    setSaving(true);
     setErr('');
     setSaved(false);
+    if (!form.start || !form.end || form.end <= form.start) {
+      setErr('The end must be after the start.');
+      return;
+    }
+    setSaving(true);
     try {
       const res = await fetch('/api/scheduling/availability-exceptions/', {
         method: 'POST',
@@ -436,73 +456,94 @@ function BlackoutSection({ resource, tokens }) {
 
   const remove = async (id) => {
     if (!resource) return;
-    await fetch(`/api/scheduling/availability-exceptions/${id}/`, {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${tokens.access}` },
-    });
-    setExceptions((prev) => prev.filter((e) => e.id !== id));
+    setDeleting(id);
+    setErr('');
+    setSaved(false);
+    try {
+      const res = await fetch(`/api/scheduling/availability-exceptions/${id}/`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${tokens.access}` },
+      });
+      if (!res.ok) {
+        setErr('Could not remove this blackout.');
+        return;
+      }
+      setExceptions((prev) => prev.filter((e) => e.id !== id));
+    } catch {
+      setErr('Could not remove this blackout.');
+    } finally {
+      setDeleting(null);
+    }
   };
 
   return (
     <section aria-labelledby="h-black" className="bg-white border border-gray-200 rounded-xl p-4 space-y-3" onChange={() => setSaved(false)}>
       <h2 id="h-black" className="text-[17px] font-bold text-gray-900">Blackout dates</h2>
       {!resource && <p className="text-sm text-gray-500">Save your profile first.</p>}
-      <p className="text-sm text-gray-500">Mark periods when you are unavailable (holidays, personal time, etc.).</p>
 
-      {err && <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
+      {loadState === 'failed' && resource && <p role="alert" className="text-sm text-red-800">Could not load your blackout dates.</p>}
+      {err && <p role="alert" className="text-sm text-red-800 bg-red-100 rounded-lg px-3 py-2">{err}</p>}
 
-      {resource && exceptions.length > 0 && (
-        <div className="space-y-2">
-          {exceptions.map((ex) => (
-            <div key={ex.id} className="flex items-center justify-between gap-3 border border-red-200 rounded-xl px-4 py-3 bg-red-50">
-              <div className="text-sm">
-                <span className="font-semibold text-red-800">{dayjs(ex.start_at).tz(resource.timezone).format('YYYY-MM-DD HH:mm')} → {dayjs(ex.end_at).tz(resource.timezone).format('YYYY-MM-DD HH:mm')}</span>
-                {ex.reason && <span className="text-red-600 ml-2">— {ex.reason}</span>}
-              </div>
-              <button onClick={() => remove(ex.id)} disabled={!resource} aria-label="Remove blackout" className="min-h-11 min-w-11 flex items-center justify-center text-red-400 hover:text-red-600 p-1">
-                <FaTrash />
-              </button>
-            </div>
-          ))}
-        </div>
+      {resource && exceptions.map((ex) => {
+        const start = dayjs(ex.start_at).tz(resource.timezone).format('YYYY-MM-DD HH:mm');
+        const end = dayjs(ex.end_at).tz(resource.timezone).format('YYYY-MM-DD HH:mm');
+        return (
+          <div key={ex.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 pt-2">
+            <span className="text-sm font-medium text-gray-900">
+              {start} to {end}
+              {ex.reason && <span className="text-gray-600 font-normal ml-1">{ex.reason}</span>}
+            </span>
+            <button
+              type="button"
+              onClick={() => remove(ex.id)}
+              disabled={deleting !== null}
+              aria-label={`Remove blackout starting ${start}`}
+              className="min-h-11 px-3 rounded-lg text-sm text-[#991b1b] disabled:opacity-60"
+            >
+              Remove
+            </button>
+          </div>
+        );
+      })}
+      {resource && loadState === 'loaded' && exceptions.length === 0 && (
+        <p className="text-sm text-gray-600">No blackout dates. You are open on every weekly window.</p>
       )}
 
-      <div className="border border-dashed border-gray-300 rounded-2xl p-4 space-y-3">
-        <p className="text-sm font-semibold text-gray-700">Add blackout period</p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor="blackout-from" className="block text-xs font-medium text-gray-500 mb-1">From</label>
-            <input
-              id="blackout-from"
-              type="datetime-local"
-              value={form.start}
-              onChange={(e) => setForm((p) => ({ ...p, start: e.target.value }))}
-              className="min-h-11 min-w-0 w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-300"
-            />
-          </div>
-          <div>
-            <label htmlFor="blackout-to" className="block text-xs font-medium text-gray-500 mb-1">To</label>
-            <input
-              id="blackout-to"
-              type="datetime-local"
-              value={form.end}
-              onChange={(e) => setForm((p) => ({ ...p, end: e.target.value }))}
-              className="min-h-11 min-w-0 w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-300"
-            />
-          </div>
+      <div className="flex flex-wrap items-end gap-2.5">
+        <div>
+          <label htmlFor="blackout-from" className="block text-xs font-medium text-gray-500 mb-1">From</label>
+          <input
+            id="blackout-from"
+            type="datetime-local"
+            value={form.start}
+            onChange={(e) => setForm((p) => ({ ...p, start: e.target.value }))}
+            className="h-11 min-w-0 w-full border border-gray-500 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+          />
         </div>
-        <label htmlFor="blackout-reason" className="block text-xs font-medium text-gray-500">Reason (optional)</label>
-        <input
-          id="blackout-reason"
-          value={form.reason}
-          onChange={(e) => setForm((p) => ({ ...p, reason: e.target.value }))}
-          placeholder="Reason (optional)"
-          className="min-h-11 min-w-0 w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-300"
-        />
+        <div>
+          <label htmlFor="blackout-to" className="block text-xs font-medium text-gray-500 mb-1">To</label>
+          <input
+            id="blackout-to"
+            type="datetime-local"
+            value={form.end}
+            onChange={(e) => setForm((p) => ({ ...p, end: e.target.value }))}
+            className="h-11 min-w-0 w-full border border-gray-500 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+          />
+        </div>
+        <div className="flex-[1_1_200px] min-w-0">
+          <label htmlFor="blackout-reason" className="block text-xs font-medium text-gray-500 mb-1">Reason, optional</label>
+          <input
+            id="blackout-reason"
+            value={form.reason}
+            onChange={(e) => setForm((p) => ({ ...p, reason: e.target.value }))}
+            className="h-11 min-w-0 w-full border border-gray-500 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+          />
+        </div>
         <button
+          type="button"
           onClick={add}
-          disabled={!resource || saving || !form.start || !form.end}
-          className="min-h-11 flex items-center gap-2 border border-red-300 text-red-600 font-semibold px-4 py-2 rounded-xl hover:bg-red-50 transition-all disabled:opacity-60 text-sm"
+          disabled={!resource || saving}
+          className="h-11 flex items-center gap-2 border border-gray-500 text-gray-900 font-medium px-4 py-2 rounded-full hover:bg-gray-50 disabled:opacity-60 text-sm"
         >
           {saving ? <FaSpinner className="animate-spin" /> : <FaPlus />}
           Add blackout
@@ -556,6 +597,13 @@ export default function ProviderAvailabilityPage() {
 
   useEffect(() => { fetchExisting(); }, [fetchExisting]);
 
+  const hasName = Boolean(resource?.display_name?.trim());
+  const hasWindow = Boolean(resource && rules.some((rule) => rule.resource === resource.id && rule.is_active));
+  const ready = hasName && hasWindow;
+  const missing = !hasName && !hasWindow
+    ? 'Add a display name and a weekly window.'
+    : !hasName ? 'Add a display name.' : 'Add a weekly window.';
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh] text-gray-400 gap-2">
@@ -568,10 +616,20 @@ export default function ProviderAvailabilityPage() {
   return (
     <div className="min-h-[calc(100dvh-65px)] [.has-phone-tabs_&]:min-h-[calc(100dvh-65px-4rem)] bg-gray-50">
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-5 flex flex-col gap-4">
-        <header>
-          <h1 className="text-[26px] font-bold text-gray-900">Availability</h1>
-          <p className="text-sm text-gray-700">Everything organizers need to book you. All times are {resource?.timezone || 'Africa/Johannesburg'}.</p>
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-[26px] font-bold text-gray-900">Availability</h1>
+            <p className="text-sm text-gray-700">Everything organizers need to book you. All times are {resource?.timezone || 'Africa/Johannesburg'}.</p>
+          </div>
+          <span role="status" className={`inline-flex items-center min-h-8 px-3.5 rounded-full font-semibold text-sm ${ready ? 'bg-[#dcfce7] text-[#166534]' : 'bg-[#fef3c7] text-[#92400e]'}`}>
+            {ready ? 'Ready for organizers' : 'Not bookable yet'}
+          </span>
         </header>
+        {ready ? (
+          <p className="text-sm">Your dates open at the next scheduled update.</p>
+        ) : (
+          <p role="alert" className="text-sm bg-[#fef3c7] text-[#92400e] rounded-lg px-3.5 py-2.5">{missing}</p>
+        )}
         <div className="flex flex-wrap items-start gap-4">
           <div className="flex-[1_1_320px] min-w-0 flex flex-col gap-4">
             <ResourceSection resource={resource} setResource={setResource} tokens={tokens} user={user} resourceType={deriveResourceType(user)} />
