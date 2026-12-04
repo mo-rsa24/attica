@@ -150,7 +150,8 @@ class ArtistViewSet(viewsets.ModelViewSet):
         artist = self.get_object()
         bookings = (
             ArtistBooking.objects
-            .filter(artist=artist)
+            # This list is public, so it follows the public event rule: published only.
+            .filter(artist=artist, event__status='published', event__is_draft=False)
             .select_related('event', 'event__location')
             .order_by('-event__date', '-event__created_at')
         )

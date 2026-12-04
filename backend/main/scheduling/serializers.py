@@ -23,7 +23,7 @@ from .models import (
     Review,
     WebhookTarget,
 )
-from .permissions import can_manage_resource
+from .permissions import can_manage_resource, is_admin
 from .services import (
     get_booking_request_deposit_state,
     get_booking_request_workflow_state,
@@ -76,6 +76,26 @@ class MarketplaceResourceSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = ["id", "owner", "created_at", "updated_at"]
+
+    def _require_own_link(self, field, record, *owner_ids):
+        request = self.context.get("request")
+        if record is None or request is None or is_admin(request.user):
+            return record
+        # Resending the saved link is not a new claim on the record.
+        if self.instance is not None and getattr(self.instance, f"{field}_id") == record.pk:
+            return record
+        if request.user.id not in owner_ids:
+            raise serializers.ValidationError("You can only link a record you own.")
+        return record
+
+    def validate_venue(self, venue):
+        return venue and self._require_own_link("venue", venue, venue.owner_id, venue.agent_id)
+
+    def validate_artist(self, artist):
+        return artist and self._require_own_link("artist", artist, artist.owner_id, artist.user_id)
+
+    def validate_vendor(self, vendor):
+        return vendor and self._require_own_link("vendor", vendor, vendor.user_id)
 
     def get_photo_url(self, obj):
         """A real picture of the provider or nothing, so a default image never counts as a photo."""
