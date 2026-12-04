@@ -77,12 +77,13 @@
   .booking-page h1 { font-size: var(--type-page-title-size); }
   .booking-page header > p { max-width: 68ch; }
 
+  .booking-page:has(.events-controls) { min-height: calc(100vh - var(--strip-height)); background: rgb(var(--color-surface-page)); }
   .events-controls { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 16px 0; }
   .events-controls .events-search { flex: 0 1 360px; max-width: 360px; margin: 0; }
   .events-controls .booking-event-toolbar { gap: 8px; margin: 0; }
   .events-controls .events-sort { padding: 6px 18px; }
   .events-controls .events-sort-icon { display: none; }
-  .events-controls .events-sort > div { margin-left: 0; }
+  .events-controls .events-sort > div:last-child { margin-left: 0; }
   .booking-page .events-skeletons { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
 
   .booking-event-list { max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; overflow: visible; border: 0; border-radius: 0; background: transparent; }
