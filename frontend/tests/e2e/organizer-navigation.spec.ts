@@ -11,7 +11,7 @@ const WIDTHS = [
 const PARTIES = [
   {
     username: 'e2e-organizer',
-    work: [['My Events', '/my-events'], ['My Bookings', '/my-events'], ['Calendar', '/scheduling']],
+    work: [['My Events', '/my-events'], ['My Bookings', '/my-events?tab=bookings'], ['Calendar', '/scheduling']],
     create: ['Create event', '/events/new'],
   },
   {
@@ -47,11 +47,14 @@ async function logIn(page: Page, username: string) {
   await expect(navbar(page).getByRole('button', { name: 'My work' })).toBeVisible();
 }
 
+// The desktop rail opens My work in place and keeps it open on its own pages, so
+// the row is pressed only while it is closed. The phone bar opens a sheet.
 async function openWorkLink(page: Page, screen: string, label: string) {
-  await navbar(page).getByRole('button', { name: 'My work' }).click();
+  const row = navbar(page).getByRole('button', { name: 'My work' });
+  if (screen === 'phone' || await row.getAttribute('aria-expanded') === 'false') await row.click();
   const link = screen === 'phone'
     ? page.getByRole('dialog').getByRole('link', { name: label, exact: true })
-    : navbar(page).getByRole('menuitem', { name: label, exact: true });
+    : navbar(page).getByRole('link', { name: label, exact: true });
   await link.click();
 }
 
@@ -83,7 +86,7 @@ for (const screen of WIDTHS) {
 
       for (const [label, route] of party.work) {
         await openWorkLink(page, screen.name, label);
-        await expect(page, `${label} should open ${route}`).toHaveURL(new RegExp(`${route}$`));
+        await expect(page, `${label} should open ${route}`).toHaveURL(new RegExp(`${route.replace('?', '\\?')}$`));
       }
 
       if (party.create) {

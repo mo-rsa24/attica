@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {Link, useLocation, useNavigate} from 'react-router-dom';
-import {BriefcaseBusiness, CalendarDays, ChevronDown, Compass, Menu, Plus, Search} from 'lucide-react';
+import {BriefcaseBusiness, CalendarDays, ChevronDown, ChevronUp, Compass, Menu, Plus, Search} from 'lucide-react';
 import {useAuth} from './AuthContext';
 import {NotificationBell} from './components/notifications';
 import {focusRing} from './components/ui/classes';
@@ -18,12 +18,6 @@ const ARTIST_LINKS = [
     {to: '/tours', label: 'Tours'},
 ];
 
-const navLinkClass = (on) => `relative inline-flex min-h-control items-center gap-1 whitespace-nowrap rounded-control px-3 text-label transition-colors duration-state ease-standard hover:bg-surface-muted hover:text-content-primary ${focusRing} ${
-    on
-        ? 'font-semibold text-content-primary after:absolute after:inset-x-3 after:-bottom-2.5 after:h-0.5 after:rounded-pill after:bg-action-primary'
-        : 'text-content-muted'
-}`;
-
 const menuItemClass = (on) => `flex min-h-control w-full items-center justify-between gap-3 whitespace-nowrap rounded-control px-3 py-2 text-left text-label transition-colors duration-state ease-standard ${focusRing} ${
     on ? 'bg-action-primary-subtle text-action-primary-hover' : 'text-content-primary hover:bg-surface-muted'
 }`;
@@ -34,33 +28,17 @@ const profileImageSrc = (url) => {
     return `/media/${url.replace(/^\/+/, '')}`;
 };
 
-function AccountFace({imageUrl, initial}) {
+function AccountFace({imageUrl, initial, size = 'h-[34px] w-[34px]'}) {
     const src = profileImageSrc(imageUrl);
     const [failedSrc, setFailedSrc] = useState('');
 
     if (src && src !== failedSrc) {
-        return <img src={src} alt="" onError={() => setFailedSrc(src)} className="h-[34px] w-[34px] rounded-pill object-cover" />;
+        return <img src={src} alt="" onError={() => setFailedSrc(src)} className={`${size} shrink-0 rounded-pill object-cover`} />;
     }
     return (
-        <span aria-hidden="true" className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-pill bg-surface-inverse text-label text-content-inverse">
+        <span aria-hidden="true" className={`inline-flex ${size} shrink-0 items-center justify-center rounded-pill bg-surface-inverse text-label text-content-inverse`}>
             {initial}
         </span>
-    );
-}
-
-function Dropdown({label, isOn, isOpen, onToggle, alignRight = false, children}) {
-    return (
-        <div className="relative">
-            <button type="button" aria-haspopup="menu" aria-expanded={isOpen} onClick={onToggle} className={navLinkClass(isOn)}>
-                {label}
-                <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 transition-transform duration-state ease-standard ${isOpen ? 'rotate-180' : ''}`} />
-            </button>
-            {isOpen && (
-                <div role="menu" className={`absolute top-full z-40 mt-2 min-w-[216px] rounded-card border border-line-subtle bg-surface-card p-1.5 shadow-floating ${alignRight ? 'right-0' : 'left-0'}`}>
-                    {children}
-                </div>
-            )}
-        </div>
     );
 }
 
@@ -73,6 +51,46 @@ const iconActionClass = `inline-flex h-control w-control items-center justify-ce
 const tabClass = (on) => `flex flex-col items-center justify-center gap-0.5 text-caption transition-colors duration-state ease-standard ${focusRing} ${
     on ? 'font-semibold text-action-primary-hover' : 'text-content-muted'
 }`;
+
+// The selected link: pink fill, pink words and a 3 px bar on its left edge.
+const railLinkClass = (on, child = false) => `flex w-full flex-none items-center rounded-control pr-3 text-left text-body transition-colors duration-state ease-standard ${focusRing} ${
+    child ? 'min-h-9 pl-7' : 'min-h-control pl-3.5'
+} ${on
+        ? 'bg-action-primary-subtle font-semibold text-action-primary-hover shadow-[inset_3px_0_0_rgb(var(--color-action-primary))]'
+        : 'text-content-muted hover:bg-surface-muted hover:text-content-primary'
+}`;
+
+/** A rail row that opens in place and holds its own links. */
+function RailGroup({id, label, links, isOpen, onToggle, isActive}) {
+    const inside = links.some(link => isActive(link.to));
+    return (
+        <>
+            <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={id}
+                onClick={onToggle}
+                className={`flex min-h-control w-full flex-none items-center justify-between rounded-control pl-3.5 pr-3 text-left text-body transition-colors duration-state ease-standard hover:bg-surface-muted ${focusRing} ${
+                    inside ? 'font-semibold text-content-primary' : 'text-content-muted'
+                }`}
+            >
+                {label}
+                {isOpen
+                    ? <ChevronUp aria-hidden="true" className="h-4 w-4 shrink-0" />
+                    : <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0" />}
+            </button>
+            <ul id={id} hidden={!isOpen} aria-label={label} className="flex flex-none flex-col gap-0.5">
+                {links.map(link => (
+                    <li key={link.to}>
+                        <Link to={link.to} aria-current={isActive(link.to) ? 'page' : undefined} className={railLinkClass(isActive(link.to), true)}>
+                            {link.label}
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </>
+    );
+}
 
 function useIsDesktop() {
     const [isDesktop, setIsDesktop] = useState(() => window.matchMedia(DESKTOP_QUERY).matches);
@@ -232,8 +250,10 @@ function PhoneBar({
 const Navbar = ({userProfileImageUrl, onLogout}) => {
     const {user, currentRole, setCurrentRole} = useAuth();
     const [openMenu, setOpenMenu] = useState('');
+    const [openGroups, setOpenGroups] = useState({artists: false, work: false});
     const [searchQuery, setSearchQuery] = useState('');
-    const rootRef = useRef(null);
+    const accountRef = useRef(null);
+    const accountButtonRef = useRef(null);
     const searchInputRef = useRef(null);
     const location = useLocation();
     const navigate = useNavigate();
@@ -246,16 +266,36 @@ const Navbar = ({userProfileImageUrl, onLogout}) => {
     const workLinks = activeRole ? getWorkLinks(activeRole) : [];
     const isAdminUser = Boolean(user?.is_staff || user?.is_superuser || user?.roles?.includes('ADMIN'));
     const accountInitial = (user?.first_name || user?.username || '?').charAt(0).toUpperCase();
+    const roleLabel = activeRole ? getRoleLabel(activeRole) : '';
 
-    const isActive = (path) => {
-        if (path === '/') return location.pathname === '/';
-        return location.pathname === path || location.pathname.startsWith(`${path}/`);
+    // A link may carry a query, such as the Bookings tab of My Events.
+    const isActive = (to) => {
+        const [path, query] = to.split('?');
+        const {pathname, search} = location;
+        if (path === '/') return pathname === '/';
+        // Scheduling Ops lives in the account menu, so it does not select Calendar.
+        if (path === '/scheduling' && pathname.startsWith('/scheduling/ops')) return false;
+        if (query) {
+            return pathname === path && new URLSearchParams(search).get('tab') === new URLSearchParams(query).get('tab');
+        }
+        if (path === '/my-events' && workLinks.some(link => link.to.startsWith('/my-events?')) && new URLSearchParams(search).get('tab') === 'bookings') {
+            return false;
+        }
+        return pathname === path || pathname.startsWith(`${path}/`);
     };
-    const toggleMenu = (name) => setOpenMenu(current => (current === name ? '' : name));
+    const insideArtists = ARTIST_LINKS.some(link => isActive(link.to));
+    const insideWork = workLinks.some(link => isActive(link.to));
 
     useEffect(() => {
         setOpenMenu('');
     }, [location.pathname]);
+
+    // A row starts open when the current page is inside it.
+    useEffect(() => {
+        if (insideArtists || insideWork) {
+            setOpenGroups(current => ({artists: current.artists || insideArtists, work: current.work || insideWork}));
+        }
+    }, [location.pathname, location.search, insideArtists, insideWork]);
 
     useEffect(() => {
         document.body.classList.toggle('has-phone-tabs', showTabs);
@@ -264,10 +304,16 @@ const Navbar = ({userProfileImageUrl, onLogout}) => {
 
     useEffect(() => {
         const handleClickOutside = (event) => {
-            if (rootRef.current && !rootRef.current.contains(event.target)) setOpenMenu('');
+            // The phone sheets close through their own backdrop.
+            if (accountRef.current && !accountRef.current.contains(event.target)) {
+                setOpenMenu(current => (current === 'account' ? '' : current));
+            }
         };
         const handleKey = (event) => {
-            if (event.key === 'Escape') setOpenMenu('');
+            if (event.key === 'Escape') {
+                if (accountRef.current?.contains(document.activeElement)) accountButtonRef.current?.focus();
+                setOpenMenu('');
+            }
             if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
                 event.preventDefault();
                 searchInputRef.current?.focus();
@@ -297,131 +343,11 @@ const Navbar = ({userProfileImageUrl, onLogout}) => {
         onLogout?.();
     };
 
-    return (
-        <nav ref={rootRef} aria-label="Main" className="navbar-atmosphere design-root top-0 z-50 border-b border-line-subtle bg-surface-card">
-            {isDesktop ? (
-            <div className="flex h-16 items-center gap-5 px-page max-[1120px]:gap-2.5 max-[900px]:px-3">
-                <Link to="/" aria-label="Attica home" className={`inline-flex min-h-control shrink-0 items-center gap-inline rounded-control pr-1.5 text-section-title text-content-primary ${focusRing}`}>
-                    <img src={atticaTemple} alt="" className="h-[25px] w-[45px] object-contain" />
-                    <span>Attica</span>
-                </Link>
+    const toggleGroup = (name) => setOpenGroups(current => ({...current, [name]: !current[name]}));
 
-                <div className="flex shrink-0 items-center gap-0.5">
-                    {MAIN_LINKS.map(link => (
-                        <Link key={link.to} to={link.to} aria-current={isActive(link.to) ? 'page' : undefined} className={navLinkClass(isActive(link.to))}>
-                            {link.label}
-                        </Link>
-                    ))}
-                    <Dropdown
-                        label="Artists"
-                        isOn={ARTIST_LINKS.some(link => isActive(link.to))}
-                        isOpen={openMenu === 'artists'}
-                        onToggle={() => toggleMenu('artists')}
-                    >
-                        {ARTIST_LINKS.map(link => (
-                            <Link key={link.to} to={link.to} role="menuitem" className={menuItemClass(isActive(link.to))}>
-                                {link.label}
-                            </Link>
-                        ))}
-                    </Dropdown>
-                </div>
-
-                <form
-                    role="search"
-                    onSubmit={handleSearch}
-                    className="ml-auto flex h-10 min-w-0 max-w-[340px] flex-[1_1_200px] items-center gap-inline rounded-pill border border-line-subtle bg-surface-page pl-3 pr-2.5 text-content-muted transition-colors duration-state ease-standard focus-within:border-line-control focus-within:bg-surface-card"
-                >
-                    <Search aria-hidden="true" className="h-4 w-4 shrink-0" />
-                    <input
-                        ref={searchInputRef}
-                        type="search"
-                        aria-label="Search artists and events"
-                        placeholder="Search artists, events"
-                        value={searchQuery}
-                        onChange={event => setSearchQuery(event.target.value)}
-                        className="min-w-0 flex-1 border-0 bg-transparent text-body text-content-primary outline-none placeholder:text-content-muted"
-                    />
-                    <kbd className="hidden rounded border border-line-subtle bg-surface-card px-1.5 text-caption text-content-muted min-[1121px]:inline">⌘K</kbd>
-                </form>
-
-                <div className="flex shrink-0 items-center gap-1.5">
-                    {workLinks.length > 0 && (
-                        <Dropdown
-                            label="My work"
-                            alignRight
-                            isOn={workLinks.some(link => isActive(link.to))}
-                            isOpen={openMenu === 'work'}
-                            onToggle={() => toggleMenu('work')}
-                        >
-                            {workLinks.map(link => (
-                                <Link key={link.to} to={link.to} role="menuitem" className={menuItemClass(isActive(link.to))}>
-                                    {link.label}
-                                </Link>
-                            ))}
-                        </Dropdown>
-                    )}
-
-                    {workspace?.createRoute && (
-                        <Link
-                            to={workspace.createRoute}
-                            className={`inline-flex min-h-10 items-center gap-1 whitespace-nowrap rounded-pill bg-action-primary py-1.5 pl-3 pr-4 text-label text-content-inverse transition-colors duration-state ease-standard hover:bg-action-primary-hover ${focusRing}`}
-                        >
-                            <Plus aria-hidden="true" className="h-4 w-4" />
-                            {workspace.createLabel}
-                        </Link>
-                    )}
-
-                    {user && <NotificationBell />}
-
-                    <div className="relative">
-                        <button
-                            type="button"
-                            aria-label="Your account"
-                            aria-haspopup="menu"
-                            aria-expanded={openMenu === 'account'}
-                            onClick={() => toggleMenu('account')}
-                            className={`inline-flex h-control w-control items-center justify-center rounded-pill transition-colors duration-state ease-standard hover:bg-surface-muted ${focusRing}`}
-                        >
-                            <AccountFace imageUrl={userProfileImageUrl} initial={accountInitial} />
-                        </button>
-                        {openMenu === 'account' && (
-                            <div role="menu" className="absolute right-0 top-full z-40 mt-2 min-w-64 rounded-card border border-line-subtle bg-surface-card p-1.5 shadow-floating">
-                                {activeRole && <p className="px-3 pb-1 pt-2 text-caption text-content-muted">Signed in as {getRoleLabel(activeRole)}</p>}
-                                <Link to="/profile" role="menuitem" className={menuItemClass(isActive('/profile'))}>Profile</Link>
-                                {user?.roles?.length > 1 && (
-                                    <>
-                                        <div className="m-1.5 h-px bg-line-subtle" />
-                                        <p className="px-3 pb-1 pt-2 text-caption text-content-muted">Switch role</p>
-                                        {user.roles.map(role => (
-                                            <button
-                                                key={role}
-                                                type="button"
-                                                role="menuitemradio"
-                                                aria-checked={role === activeRole}
-                                                onClick={() => switchRole(role)}
-                                                className={menuItemClass(role === activeRole)}
-                                            >
-                                                <span>{getRoleLabel(role) || role}</span>
-                                                {role === activeRole && <span className="text-caption">Active</span>}
-                                            </button>
-                                        ))}
-                                    </>
-                                )}
-                                <div className="m-1.5 h-px bg-line-subtle" />
-                                {isAdminUser && (
-                                    <Link to="/scheduling/ops" role="menuitem" className={menuItemClass(isActive('/scheduling/ops'))}>
-                                        Scheduling Ops
-                                    </Link>
-                                )}
-                                <button type="button" role="menuitem" onClick={logOut} className={menuItemClass(false)}>
-                                    Log out
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            </div>
-            ) : (
+    if (!isDesktop) {
+        return (
+            <nav aria-label="Main" className="navbar-atmosphere design-root top-0 z-50 border-b border-line-subtle bg-surface-card">
                 <PhoneBar
                     user={user}
                     activeRole={activeRole}
@@ -440,8 +366,112 @@ const Navbar = ({userProfileImageUrl, onLogout}) => {
                     switchRole={switchRole}
                     logOut={logOut}
                 />
-            )}
-        </nav>
+            </nav>
+        );
+    }
+
+    return (
+        <>
+            <nav aria-label="Main" className="navbar-atmosphere side-rail design-root border-r border-line-subtle bg-surface-card px-4 py-3.5">
+                <Link to="/" aria-label="Attica home" className={`flex min-h-control flex-none items-center gap-2.5 rounded-control px-2 text-content-primary ${focusRing}`}>
+                    <img src={atticaTemple} alt="" className="h-[25px] w-[45px] object-contain" />
+                    <span className="text-section-title font-bold">Attica</span>
+                </Link>
+
+                {workspace?.createRoute && (
+                    <Link
+                        to={workspace.createRoute}
+                        className={`mt-3 flex min-h-control flex-none items-center justify-center gap-1.5 rounded-pill bg-action-primary px-3 text-label font-semibold text-content-inverse transition-colors duration-state ease-standard hover:bg-action-primary-hover ${focusRing}`}
+                    >
+                        <Plus aria-hidden="true" className="h-4 w-4 shrink-0" />
+                        {workspace.createLabel}
+                    </Link>
+                )}
+
+                <div className="mt-4 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto" data-rail-links>
+                    {MAIN_LINKS.map(link => (
+                        <Link key={link.to} to={link.to} aria-current={isActive(link.to) ? 'page' : undefined} className={railLinkClass(isActive(link.to))}>
+                            {link.label}
+                        </Link>
+                    ))}
+                    <RailGroup id="rail-artists" label="Artists" links={ARTIST_LINKS} isOpen={openGroups.artists} onToggle={() => toggleGroup('artists')} isActive={isActive} />
+                    {workLinks.length > 0 && (
+                        <RailGroup id="rail-work" label="My work" links={workLinks} isOpen={openGroups.work} onToggle={() => toggleGroup('work')} isActive={isActive} />
+                    )}
+                </div>
+
+                <div ref={accountRef} className="relative mt-2 flex-none">
+                    {openMenu === 'account' && (
+                        <div role="menu" aria-label="Your account" className="absolute bottom-full left-0 z-40 mb-1 max-h-[calc(100vh-96px)] w-[216px] overflow-y-auto rounded-card border border-line-subtle bg-surface-card p-1.5 shadow-floating">
+                            {roleLabel && <p className="px-3 pb-1 pt-2 text-caption text-content-muted">Signed in as {roleLabel}</p>}
+                            <Link to="/profile" role="menuitem" onClick={() => setOpenMenu('')} className={menuItemClass(isActive('/profile'))}>Profile</Link>
+                            {user?.roles?.length > 1 && (
+                                <>
+                                    <div className="m-1.5 h-px bg-line-subtle" />
+                                    <p className="px-3 pb-1 pt-2 text-caption text-content-muted">Switch role</p>
+                                    {user.roles.map(role => (
+                                        <button
+                                            key={role}
+                                            type="button"
+                                            role="menuitemradio"
+                                            aria-checked={role === activeRole}
+                                            onClick={() => switchRole(role)}
+                                            className={menuItemClass(role === activeRole)}
+                                        >
+                                            <span>{getRoleLabel(role) || role}</span>
+                                            {role === activeRole && <span className="text-caption">Active</span>}
+                                        </button>
+                                    ))}
+                                </>
+                            )}
+                            <div className="m-1.5 h-px bg-line-subtle" />
+                            {isAdminUser && (
+                                <Link to="/scheduling/ops" role="menuitem" onClick={() => setOpenMenu('')} className={menuItemClass(isActive('/scheduling/ops'))}>
+                                    Scheduling Ops
+                                </Link>
+                            )}
+                            <button type="button" role="menuitem" onClick={logOut} className={menuItemClass(false)}>
+                                Log out
+                            </button>
+                        </div>
+                    )}
+                    <button
+                        ref={accountButtonRef}
+                        type="button"
+                        aria-label={roleLabel ? `Your account, ${roleLabel}` : 'Your account'}
+                        aria-haspopup="menu"
+                        aria-expanded={openMenu === 'account'}
+                        onClick={() => setOpenMenu(current => (current === 'account' ? '' : 'account'))}
+                        className={`flex min-h-12 w-full items-center gap-2.5 rounded-control px-1.5 text-left text-body text-content-primary transition-colors duration-state ease-standard hover:bg-surface-muted ${focusRing}`}
+                    >
+                        <AccountFace imageUrl={userProfileImageUrl} initial={accountInitial} size="h-9 w-9" />
+                        <span className="min-w-0 flex-1 truncate">{roleLabel || 'Your account'}</span>
+                        <ChevronUp aria-hidden="true" className="h-4 w-4 shrink-0" />
+                    </button>
+                </div>
+            </nav>
+
+            <header className="top-strip design-root border-b border-line-subtle bg-surface-card px-8">
+                <form
+                    role="search"
+                    onSubmit={handleSearch}
+                    className="flex h-10 w-[460px] max-w-[60%] items-center gap-inline rounded-pill bg-surface-muted pl-3.5 pr-2 text-content-muted focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-line-focus"
+                >
+                    <Search aria-hidden="true" className="h-4 w-4 shrink-0" />
+                    <input
+                        ref={searchInputRef}
+                        type="search"
+                        aria-label="Search artists and events"
+                        placeholder="Search artists, events"
+                        value={searchQuery}
+                        onChange={event => setSearchQuery(event.target.value)}
+                        className="h-7 min-w-0 flex-1 border-0 bg-transparent text-body text-content-primary outline-none placeholder:text-content-muted"
+                    />
+                    <kbd className="rounded border border-line-subtle bg-surface-card px-1.5 font-sans text-caption text-content-muted">⌘K</kbd>
+                </form>
+                {user && <NotificationBell variant="pill" />}
+            </header>
+        </>
     );
 };
 

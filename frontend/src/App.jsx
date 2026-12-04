@@ -70,6 +70,7 @@ function App() {
     const location = useLocation();
     const isAuthenticated = Boolean(tokens);
     const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
+    const showNav = isAuthenticated && !isAuthPage;
 
     const requireAuth = (element) => (
         isAuthenticated
@@ -97,12 +98,15 @@ function App() {
     return (
         <ThemeProvider theme={theme}>
             <CssBaseline/>
-            {isAuthenticated && !isAuthPage && (
+            {/* The wrappers stay in place at every width so a resize never remounts a page. */}
+            <div className={`app-shell${showNav ? ' app-shell--nav' : ''}`}>
+            {showNav && (
                 <Navbar
                     userProfileImageUrl={profileImageUrl}
                     onLogout={logout}
                 />
             )}
+            <div className="app-content">
             <EventCreationProvider>
                 <Routes>
                     <Route path="/" element={isAuthenticated ? <HomePage/> : <SplashPage/>}/>
@@ -170,6 +174,8 @@ function App() {
                     <Route path="*" element={<Navigate to={isAuthenticated ? "/" : "/login"} replace/>}/>
                 </Routes>
             </EventCreationProvider>
+            </div>
+            </div>
         </ThemeProvider>
     )
 }

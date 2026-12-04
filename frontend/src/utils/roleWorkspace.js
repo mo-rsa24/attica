@@ -79,7 +79,7 @@ export function getWorkLinks(role) {
     }
     const mine = { to: '/my-events', label: ROLE_WORKSPACE_CONFIG[role].myLabel };
     if (role === 'EVENT_ORGANIZER' || role === 'ORGANIZER') {
-        return [mine, { to: '/dashboard/organizer', label: 'My Bookings' }, CALENDAR_LINK, MESSAGES_LINK];
+        return [mine, { to: '/my-events?tab=bookings', label: 'My Bookings' }, CALENDAR_LINK, MESSAGES_LINK];
     }
     return [
         mine,

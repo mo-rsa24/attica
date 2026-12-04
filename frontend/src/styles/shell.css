@@ -1,0 +1,77 @@
+/*
+ * The desktop shell: a 232 px rail down the left, a 68 px top strip, and pages
+ * that use all the width that is left. At 860 px and narrower the wrappers take
+ * no box, so the phone layout is the one NavBar.jsx and each page already draw.
+ *
+ * Screen-width queries measure the window, which is 232 px wider than the room a
+ * page gets, so a page breakpoint written for the content adds 232.
+ */
+:root {
+  --rail-width: 0px;
+  --strip-height: 0px;
+}
+
+.app-shell,
+.app-content {
+  display: contents;
+}
+
+@media (min-width: 861px) {
+  .app-shell--nav {
+    --rail-width: 232px;
+    --strip-height: 68px;
+    display: grid;
+    flex: 1 0 auto;
+    grid-template-columns: var(--rail-width) minmax(0, 1fr);
+    grid-template-rows: var(--strip-height) 1fr;
+    min-height: 100vh;
+  }
+
+  .app-shell--nav > .side-rail {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    height: 100vh;
+    height: 100dvh;
+    text-align: left;
+  }
+
+  .app-shell--nav > .top-strip {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .app-shell--nav > .app-content {
+    display: flow-root;
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+  }
+
+  /* A page that fills the window fills what is under the top strip. */
+  .app-shell--nav > .app-content .min-h-screen {
+    min-height: calc(100vh - var(--strip-height));
+  }
+
+  /* The padding every desktop page shares. */
+  .app-shell--nav > .app-content .page-pad {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding: 28px 32px 32px;
+  }
+}

@@ -479,10 +479,11 @@ for (const role of ['EVENT_ORGANIZER', 'ORGANIZER', 'ARTIST', 'SERVICE_PROVIDER'
 test('switching roles replaces My work without leaving its route', async ({page}) => {
   await page.setViewportSize({width: 1280, height: 800});
   await openMyWork(page, freshApi({me: ok({id: 1, username: 'synthetic-multi', roles: ['EVENT_ORGANIZER', 'ARTIST']})}));
-  await page.getByRole('button', {name: 'Your account', exact: true}).click();
+  await page.getByRole('button', {name: 'Your account, Organizer', exact: true}).click();
   await page.getByRole('menuitemradio', {name: 'Artist', exact: true}).click();
   await expect(page.getByRole('heading', {name: 'My work', exact: true})).toHaveCount(0);
-  await page.getByRole('button', {name: 'Your account', exact: true}).click();
+  // The rail's account button is named after the role in use.
+  await page.getByRole('button', {name: 'Your account, Artist', exact: true}).click();
   await page.getByRole('menuitemradio', {name: 'Organizer', exact: true}).click();
   await expect(page.getByRole('heading', {name: 'My work', exact: true})).toBeVisible();
   await expect(page).toHaveURL(/my-events/);
