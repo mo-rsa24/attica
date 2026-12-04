@@ -31,7 +31,9 @@ class VenueBookingAccessTests(Base):
 
     def setUp(self):
         super().setUp()
-        self.venue = Location.objects.create(name="Hall", owner=self.owner, address="1 St", capacity=10)
+        self.agent = get_user_model().objects.create_user(username="ow-agent", email="agent@example.test")
+        self.venue = Location.objects.create(
+            name="Hall", owner=self.owner, agent=self.agent, address="1 St", capacity=10)
         self.event = self.event_for(self.booker)
         self.booking = VenueBooking.objects.create(
             location=self.venue, user=self.booker, event=self.event,
@@ -62,15 +64,33 @@ class VenueBookingAccessTests(Base):
         self.assertEqual(self.client.delete(self.detail).status_code, 404)
 
     def test_booker_venue_owner_and_staff_see_it(self):
-        for user in (self.booker, self.owner, self.staff):
+        for user in (self.booker, self.owner, self.agent, self.staff):
             self.as_user(user)
             self.assertEqual(len(self.rows()), 1, user.username)
 
     def test_only_the_venue_side_sets_the_status(self):
         self.as_user(self.booker)
         self.assertEqual(self.client.patch(self.detail, {"status": "confirmed"}).status_code, 400)
-        self.as_user(self.owner)
-        self.assertEqual(self.client.patch(self.detail, {"status": "confirmed"}).status_code, 200)
+        for user, status in ((self.owner, "confirmed"), (self.agent, "held"), (self.staff, "cancelled")):
+            self.as_user(user)
+            self.assertEqual(self.client.patch(self.detail, {"status": status}).status_code, 200)
+            self.booking.refresh_from_db()
+            self.assertEqual(self.booking.status, status)
+
+    def test_the_venue_may_create_a_confirmed_booking_for_its_own_event(self):
+        for user in (self.owner, self.agent):
+            self.as_user(user)
+            data = self.new(event=self.event_for(user).pk, status="confirmed")
+            self.assertEqual(self.client.post(self.url, data, format="json").status_code, 201)
+            action = f"/api/locations/locations/{self.venue.pk}/book/"
+            self.assertEqual(self.client.post(action, data, format="json").status_code, 201)
+
+    def test_naming_your_own_venue_in_the_body_does_not_confirm_at_another(self):
+        mine = Location.objects.create(name="Mine", owner=self.booker, address="2 St", capacity=5)
+        self.as_user(self.booker)
+        action = f"/api/locations/locations/{self.venue.pk}/book/"
+        data = self.new(location=mine.pk, status="confirmed")
+        self.assertEqual(self.client.post(action, data, format="json").status_code, 400)
 
     def test_creating_uses_the_caller_and_their_own_event(self):
         self.as_user(self.booker)
@@ -90,7 +110,8 @@ class VenueBookingAccessTests(Base):
 class ArtistPostAccessTests(Base):
     def setUp(self):
         super().setUp()
-        self.artist = Artist.objects.create(name="Act", owner=self.owner, user=self.owner)
+        # Two different accounts, so each half of the rule is proven on its own.
+        self.artist = Artist.objects.create(name="Act", owner=self.owner, user=self.booker)
         self.post = ArtistPost.objects.create(artist=self.artist, content="mine")
         self.url = f"/api/artists/artists/{self.artist.pk}/posts/"
 
@@ -104,13 +125,16 @@ class ArtistPostAccessTests(Base):
         self.assertEqual(self.post.content, "mine")
         self.assertEqual(ArtistPost.objects.count(), 1)
 
-    def test_the_artist_still_can_and_anyone_can_read(self):
+    def test_the_artist_and_staff_still_can_and_anyone_can_read(self):
         self.assertEqual(self.client.get(self.url).status_code, 200)
-        self.as_user(self.owner)
-        self.assertEqual(self.client.post(self.url, {"content": "new"}).status_code, 201)
-        self.assertEqual(
-            self.client.patch(f"{self.url}{self.post.pk}/", {"content": "x"}).status_code, 200)
-        self.assertEqual(self.client.delete(f"{self.url}{self.post.pk}/").status_code, 204)
+        for user in (self.owner, self.booker, self.staff):
+            self.as_user(user)
+            created = self.client.post(self.url, {"content": "new"})
+            self.assertEqual(created.status_code, 201, user.username)
+            detail = f"{self.url}{created.data['id']}/"
+            self.assertEqual(self.client.patch(detail, {"content": "x"}).status_code, 200)
+            self.assertEqual(ArtistPost.objects.get(pk=created.data["id"]).content, "x")
+            self.assertEqual(self.client.delete(detail).status_code, 204)
 
 
 class ChatBidRoomTests(Base):

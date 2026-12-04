@@ -99,7 +99,9 @@ class VenueViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'])
     def book(self, request, pk=None):
         location = self.get_object()
-        serializer = VenueBookingSerializer(data=request.data, context=self.get_serializer_context())
+        # The URL names the venue that is saved, so rules are checked against it, not the body.
+        context = {**self.get_serializer_context(), 'location': location}
+        serializer = VenueBookingSerializer(data=request.data, context=context)
         if serializer.is_valid():
             serializer.save(user=request.user, location=location)
             return Response(serializer.data, status=status.HTTP_201_CREATED)

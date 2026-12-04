@@ -131,14 +131,17 @@ class VenueBookingSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("A booking cannot move to another venue.")
         return location
 
-    def validate_status(self, status):
+    def validate(self, attrs):
         current = self.instance.status if self.instance else 'pending'
-        venue = self.instance.location if self.instance else None
-        caller = self._caller()
-        runs_venue = venue is not None and caller.pk in (venue.owner_id, venue.agent_id)
-        if status != current and not (caller.is_staff or runs_venue):
-            raise serializers.ValidationError("Only the venue can change the status.")
-        return status
+        if attrs.get('status', current) != current:
+            # On create the venue is the one being booked.
+            venue = self.instance.location if self.instance else (
+                self.context.get('location') or attrs.get('location'))
+            caller = self._caller()
+            runs_venue = venue is not None and caller.pk in (venue.owner_id, venue.agent_id)
+            if not (caller.is_staff or runs_venue):
+                raise serializers.ValidationError({'status': 'Only the venue can change the status.'})
+        return attrs
 
 class WaitlistEntrySerializer(serializers.ModelSerializer):
     class Meta:
