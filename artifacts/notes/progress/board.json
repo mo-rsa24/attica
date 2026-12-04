@@ -976,7 +976,8 @@
    "proof": "code ran: with an expired access token, Save changes succeeds without a reload",
    "needs": [
     "C-15",
-    "C-17"
+    "C-17",
+    "C-18"
    ],
    "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
@@ -999,6 +1000,21 @@
    "started": "2026-12-03T19:58:05+02:00",
    "updated": "2026-12-03T20:02:59+02:00",
    "finished": "2026-12-03T20:02:59+02:00"
+  },
+  {
+   "id": "C-18",
+   "label": "C-18 Only a review's author can change or delete it",
+   "owner": "codex",
+   "proof": "check passed: another signed-in user gets 403 on editing or deleting a review, with tests",
+   "needs": [
+    "C-16"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Close the review ownership hole.",
+   "started": "2026-12-04T04:09:02+02:00",
+   "updated": "2026-12-04T04:17:09+02:00",
+   "finished": "2026-12-04T04:17:09+02:00"
   }
  ],
  "blocks": [
@@ -1509,7 +1525,8 @@
     "C-14",
     "C-15",
     "C-16",
-    "C-17"
+    "C-17",
+    "C-18"
    ]
   }
  ],
