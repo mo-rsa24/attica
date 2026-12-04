@@ -24,10 +24,10 @@ test('an artist proposes a price from their own login, and it is on the confirme
   const card = await openRequestCard(artist, name);
   await expect(card).toContainText('150 guests');
   await card.getByRole('button', { name: 'Propose different terms' }).click();
-  await artist.getByPlaceholder('e.g. 5000').fill('6500');
+  await artist.getByLabel('Rate (ZAR, optional)').fill('6500');
   await shot(artist, 'artist-2-proposes-a-price');
   const countered = artist.waitForResponse((r) => r.url().includes('/counter/'));
-  await artist.getByRole('button', { name: 'Send Counter' }).click();
+  await artist.getByRole('button', { name: 'Send new terms' }).click();
   expect((await countered).status()).toBe(200);
 
   await wake(organizer);
@@ -48,9 +48,9 @@ test('an artist proposes a price from their own login, and it is on the confirme
   expect(Number(artistView[0].agreed_price)).toBe(6500);
   await artist.goto('/provider-dashboard');
   await expect(artist.getByText('Loading your dashboard')).toHaveCount(0);
-  await artist.getByRole('button', { name: /^Bookings/ }).click();
-  const booking = artist.getByRole('link', { name: new RegExp(name) });
-  await expect(booking).toContainText(/Agreed R\s6\s500/);
+  await artist.getByRole('tab', { name: /^Bookings/ }).click();
+  const booking = artist.getByRole('article').filter({ has: artist.getByRole('heading', { name, exact: true }) });
+  await expect(booking).toContainText(/Agreed ZAR\s6\s500/);
   await booking.scrollIntoViewIfNeeded();
   await shot(artist, 'artist-4-artist-sees-the-agreed-price');
 });

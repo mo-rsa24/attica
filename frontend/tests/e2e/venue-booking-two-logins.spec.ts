@@ -36,8 +36,8 @@ test('an organizer requests a venue for 200 guests and its manager accepts from 
   expect(managerView.map((booking) => booking.id)).toEqual([bookings[0].id]);
   await manager.goto('/provider-dashboard');
   await expect(manager.getByText('Loading your dashboard')).toHaveCount(0);
-  await manager.getByRole('button', { name: /^Bookings/ }).click();
-  await expect(manager.getByRole('link', { name: new RegExp(name) })).toBeVisible();
+  await manager.getByRole('tab', { name: /^Bookings/ }).click();
+  await expect(manager.getByRole('article').filter({ has: manager.getByRole('heading', { name, exact: true }) })).toBeVisible();
   await shot(manager, 'tuesday-6-manager-sees-the-booking');
 });
 
@@ -58,10 +58,10 @@ test('a new time the manager proposes is the time that gets booked', async ({ br
   // Before the calendar's first hour, so no other test's event can share this window.
   await start.fill(`${day}T07:00`);
   await end.fill(`${day}T09:00`);
-  await manager.getByPlaceholder('e.g. 5000').fill('6500');
+  await manager.getByLabel('Rate (ZAR, optional)').fill('6500');
   await shot(manager, 'thursday-3-manager-proposes-a-new-time');
   const countered = manager.waitForResponse((r) => r.url().includes('/counter/'));
-  await manager.getByRole('button', { name: 'Send Counter' }).click();
+  await manager.getByRole('button', { name: 'Send new terms' }).click();
   expect((await countered).status()).toBe(200);
   const newStart = await manager.evaluate((local) => new Date(local).toISOString(), `${day}T07:00`);
   const newEnd = await manager.evaluate((local) => new Date(local).toISOString(), `${day}T09:00`);
