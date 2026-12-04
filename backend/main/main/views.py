@@ -23,11 +23,16 @@ class GlobalSearchAPIView(APIView):
         response_data = {"query": query}
 
         if search_type in ('all', 'events'):
+            # Search is public, so it may only find published events.
             events = Event.objects.filter(
                 Q(name__icontains=query) |
-                Q(location__icontains=query) |
-                Q(category__icontains=query)
-            )[:20]
+                Q(venue__icontains=query) |
+                Q(location__name__icontains=query) |
+                Q(location__address__icontains=query) |
+                Q(category__icontains=query),
+                status="published",
+                is_draft=False,
+            ).order_by('-date', '-id')[:20]
             response_data['events'] = EventSerializer(events, many=True, context={'request': request}).data
 
         if search_type in ('all', 'artists'):

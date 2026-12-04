@@ -34,12 +34,12 @@ const EventCard = ({ event }) => (
         to={`/events/${event.id}`}
         className="flex items-center gap-4 p-4 rounded-2xl border border-slate-100 bg-white hover:shadow-md transition-shadow"
     >
-        {event.image && (
-            <img src={event.image} alt={event.name} className="w-14 h-14 rounded-xl object-cover flex-shrink-0" />
+        {(event.banner_image || event.image_url) && (
+            <img src={event.banner_image || event.image_url} alt="" className="w-14 h-14 rounded-xl object-cover flex-shrink-0" />
         )}
         <div className="min-w-0">
             <p className="font-semibold text-slate-900 truncate">{event.name}</p>
-            <p className="text-sm text-slate-500 truncate">{event.date} · {event.location || event.venue || 'Location TBA'}</p>
+            <p className="text-sm text-slate-500 truncate">{event.date} · {event.venue || 'Venue to be announced'}</p>
             {event.category && <span className="text-xs bg-slate-100 text-slate-600 rounded-full px-2 py-0.5 mt-1 inline-block">{event.category}</span>}
         </div>
     </Link>

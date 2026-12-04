@@ -8,6 +8,8 @@ import { schedulingApi, schedulingFormatters } from './api/schedulingApi.js';
 const { toIsoFromLocalInput } = schedulingFormatters;
 
 function ArtistCard({ artist }) {
+  // The API sends genres as one comma separated line of text.
+  const genres = String(artist.genres || '').split(',').map((g) => g.trim()).filter(Boolean);
   return (
     <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl border border-gray-200">
       {artist.profile_image ? <img src={artist.profile_image} alt="" className="w-16 h-16 rounded-full object-cover" /> :
@@ -15,9 +17,9 @@ function ArtistCard({ artist }) {
       <div>
         <h3 className="font-bold text-gray-900 text-lg">{artist.name}</h3>
         <p className="text-sm text-gray-500">@{artist.user?.username || 'artist'}</p>
-        {artist.genres?.length > 0 && (
+        {genres.length > 0 && (
           <div className="flex flex-wrap gap-1 mt-1">
-            {artist.genres.slice(0, 3).map((g) => (
+            {genres.slice(0, 3).map((g) => (
               <span key={g} className="text-xs bg-rose-100 text-rose-700 rounded-full px-2 py-0.5 font-medium">
                 {g}
               </span>
