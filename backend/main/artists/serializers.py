@@ -54,6 +54,18 @@ class ArtistSerializer(serializers.ModelSerializer):
             'rating', 'events_participated'
         ]
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Email and phone are the artist's own; everyone else reaches them through Messages.
+        user = getattr(self.context.get('request'), 'user', None)
+        allowed = bool(user and user.is_authenticated and (
+            user.is_staff or user.id in (instance.owner_id, instance.user_id)
+        ))
+        if not allowed:
+            data.pop('contact_email', None)
+            data.pop('phone_number', None)
+        return data
+
     def get_follower_count(self, obj):
         return obj.followers.count()
 

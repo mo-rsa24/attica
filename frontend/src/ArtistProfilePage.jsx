@@ -101,8 +101,9 @@ const BookingOverview = ({ artist }) => {
                 <InfoRow label="Fee range" value={feeRange} />
                 <InfoRow label="General ticket" value={artist.general_ticket_price ? `R${artist.general_ticket_price}` : null} />
                 <InfoRow label="Tour dates" value={artist.tour_start_date || artist.tour_end_date ? `${artist.tour_start_date || '?'} to ${artist.tour_end_date || '?'}` : null} />
-                <InfoRow label="Contact email" value={artist.contact_email || null} />
-                <InfoRow label="Phone" value={artist.phone_number || null} />
+                {/* The server sends these only to the artist. */}
+                {artist.contact_email && <InfoRow label="Contact email" value={artist.contact_email} />}
+                {artist.phone_number && <InfoRow label="Phone" value={artist.phone_number} />}
                 <InfoRow label="Instagram" value={artist.instagram_handle ? `@${artist.instagram_handle.replace(/^@/, '')}` : null} />
             </div>
 
