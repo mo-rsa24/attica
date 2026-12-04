@@ -45,7 +45,7 @@ function ResourceSection({ form, setForm, err }) {
         <input
           value={form.display_name}
           onChange={(e) => setForm((p) => ({ ...p, display_name: e.target.value }))}
-          placeholder="e.g. DJ Molefe, The Warehouse, Bloom Decor"
+          placeholder="e.g. The Warehouse, Bloom Decor"
           className={CONTROL_CLASS}
         />
       </label>
@@ -206,7 +206,7 @@ function AvailabilitySection({ resource, rules, setRules, authFetch }) {
 
       {err && <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>}
 
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(104px,1fr))] gap-2">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(104px,1fr))] gap-2 min-[1280px]:grid-cols-7">
         {DAYS.map((day, index) => (
           <div key={day} className="sm:min-h-[168px] border border-gray-200 rounded-lg bg-gray-50 p-2 flex flex-col gap-1.5">
             <h3 className="text-[13px] font-semibold text-gray-900">
@@ -409,7 +409,7 @@ function BlackoutSection({ resource, authFetch }) {
         <p className="text-sm text-gray-600">No blackout dates. You are open on every weekly window.</p>
       )}
 
-      <div className="flex flex-wrap items-end gap-2.5">
+      <div className="flex flex-wrap items-end gap-2.5 min-[1440px]:grid min-[1440px]:grid-cols-[repeat(2,minmax(0,230px))_minmax(180px,1fr)_auto]">
         <div>
           <label htmlFor="blackout-from" className="block text-xs font-medium text-gray-500 mb-1">From</label>
           <input
@@ -628,7 +628,7 @@ function AvailabilityPage({ user, authFetch }) {
 
   if (loadFailed) {
     return (
-      <div className="min-h-[calc(100dvh-65px)] [.has-phone-tabs_&]:min-h-[calc(100dvh-65px-4rem)] bg-gray-50 flex items-center justify-center px-4">
+      <div className="min-h-[calc(100dvh-65px)] [.has-phone-tabs_&]:min-h-[calc(100dvh-65px-4rem)] min-[861px]:min-h-[calc(100dvh-68px)] bg-gray-50 flex items-center justify-center px-4">
         <div role="alert" className="text-center space-y-3">
           <h1 className="text-[26px] font-bold text-gray-900">Could not load your availability</h1>
           <p className="text-sm text-gray-700">Nothing was changed. Check your connection and try again.</p>
@@ -649,11 +649,11 @@ function AvailabilityPage({ user, authFetch }) {
   }
 
   return (
-    <div className="min-h-[calc(100dvh-65px)] [.has-phone-tabs_&]:min-h-[calc(100dvh-65px-4rem)] bg-gray-50">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-5 flex flex-col gap-4">
+    <div className="min-h-[calc(100dvh-65px)] [.has-phone-tabs_&]:min-h-[calc(100dvh-65px-4rem)] min-[861px]:min-h-[calc(100dvh-68px)] bg-gray-50">
+      <div className="page-pad max-w-[1360px] mx-auto px-4 sm:px-6 py-5 flex flex-col gap-4">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-[26px] font-bold text-gray-900">Availability</h1>
+            <h1 className="text-[26px] font-bold text-gray-900 min-[861px]:text-page-title">Availability</h1>
             <p className="text-sm text-gray-700">Everything organizers need to book you. All times are {resource?.timezone || 'Africa/Johannesburg'}.</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -675,7 +675,7 @@ function AvailabilityPage({ user, authFetch }) {
         ) : (
           <p role="alert" className="text-sm bg-[#fef3c7] text-[#92400e] rounded-lg px-3.5 py-2.5">{missing}</p>
         )}
-        <div className="flex flex-wrap items-start gap-4">
+        <div className="flex flex-wrap items-start gap-4 min-[1160px]:grid min-[1160px]:grid-cols-[clamp(340px,26%,420px)_minmax(0,1fr)]">
           <div className="flex-[1_1_320px] min-w-0 flex flex-col gap-4">
             <ResourceSection form={profile} setForm={(update) => { clearMessages(); setProfile(update); }} err={profileError} />
             <PolicySection form={booking} setForm={(update) => { clearMessages(); setBooking(update); }} err={policyError} />

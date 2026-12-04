@@ -40,10 +40,10 @@ export default function BidModal({ room, open, onClose, tokens, onSubmit }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
+      <div className="design-root mx-4 w-full max-w-md rounded-overlay bg-surface-card p-card shadow-overlay text-left">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold">Place Bid / Request Booking</h3>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+          <button type="button" aria-label="Close" onClick={onClose} className="inline-flex h-control w-control items-center justify-center rounded-pill text-content-muted hover:bg-surface-muted">
             ✕
           </button>
         </div>
@@ -55,7 +55,7 @@ export default function BidModal({ room, open, onClose, tokens, onSubmit }) {
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               required
-              className="w-full border rounded px-3 py-2"
+              className="w-full border border-line-control rounded-control px-3 py-2"
             />
           </div>
           <div>
@@ -64,7 +64,7 @@ export default function BidModal({ room, open, onClose, tokens, onSubmit }) {
               type="text"
               value={tier}
               onChange={(e) => setTier(e.target.value)}
-              className="w-full border rounded px-3 py-2"
+              className="w-full border border-line-control rounded-control px-3 py-2"
             />
           </div>
           <div>
@@ -73,15 +73,15 @@ export default function BidModal({ room, open, onClose, tokens, onSubmit }) {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows="3"
-              className="w-full border rounded px-3 py-2"
+              className="w-full border border-line-control rounded-control px-3 py-2"
             />
           </div>
           {error && <p className="text-sm text-red-600">{error}</p>}
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={onClose} className="px-4 py-2 rounded border">
+            <button type="button" onClick={onClose} className="min-h-control rounded-pill border border-line-control px-4 text-label hover:bg-surface-muted">
               Cancel
             </button>
-            <button type="submit" className="px-4 py-2 rounded bg-blue-600 text-white">
+            <button type="submit" className="min-h-control rounded-pill bg-action-primary px-4 text-label text-content-inverse hover:bg-action-primary-hover">
               Submit
             </button>
           </div>

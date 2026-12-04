@@ -11,3 +11,20 @@
 .message-inbox-name { font-weight: 600; }
 .message-inbox-open { font-size: 12px; text-decoration: underline; }
 @media (max-width: 860px) { .message-inbox { padding-bottom: 124px; } }
+
+/* Desktop: the list beside the open conversation, as tall as the room under the top strip. */
+@media (min-width: 861px) {
+  .dm-split { display: grid; grid-template-columns: clamp(320px, 26%, 420px) minmax(0, 1fr); height: calc(100vh - var(--strip-height)); height: calc(100dvh - var(--strip-height)); min-height: 480px; text-align: left; }
+  .dm-split > .message-inbox { max-width: none; width: 100%; min-width: 0; margin: 0; padding: 0; overflow-y: auto; background: rgb(var(--color-surface-card)); border-right: 1px solid rgb(var(--color-line-subtle)); }
+  .dm-split .message-inbox-head { margin: 0; padding: 18px 16px 14px; border-bottom: 1px solid rgb(var(--color-line-subtle)); }
+  .dm-split > .message-inbox > :not(.message-inbox-head) { border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+  .dm-split > .message-inbox > [aria-busy="true"], .dm-split > .message-inbox [role="alert"] { margin: 16px; }
+  .dm-split .message-inbox-empty { padding: 28px 16px; }
+  .dm-split .message-inbox-list li + li { border-top: 0; }
+  .dm-split .message-inbox-list li { border-bottom: 1px solid rgb(var(--color-line-subtle)); }
+  .dm-split .message-inbox-room { padding: 16px; border-radius: 0; }
+  .dm-split .message-inbox-room:focus-visible { outline: 2px solid rgb(var(--color-line-focus)); outline-offset: -2px; }
+  .dm-split .message-inbox-room[aria-current="page"] { background: rgb(var(--color-action-primary-subtle)); box-shadow: inset 3px 0 0 rgb(var(--color-action-primary)); }
+  .dm-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: rgb(var(--color-surface-page)); }
+  .dm-none { margin: auto; padding: 32px; color: rgb(var(--color-content-muted)); text-align: center; }
+}

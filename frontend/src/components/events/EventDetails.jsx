@@ -22,7 +22,8 @@ function EventPhoto({ src, name }) {
  */
 export default function EventDetails({ about, photo, name, features, facts, venue, className = '' }) {
   return (
-    <div className={`flex min-w-0 flex-col gap-5 ${className}`}>
+    /* On a wide screen the sections sit two across; the About text keeps its reading width. */
+    <div className={`flex min-w-0 flex-col gap-5 min-[861px]:grid min-[861px]:grid-cols-[repeat(auto-fit,minmax(min(440px,100%),1fr))] min-[861px]:items-start ${className}`}>
       {about && (
         <section aria-labelledby="event-about">
           <h2 id="event-about" className={sectionTitle}>About this event</h2>

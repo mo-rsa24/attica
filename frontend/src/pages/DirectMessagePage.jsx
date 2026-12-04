@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useNavigate, useParams, useSearchParams} from 'react-router-dom';
-import {FaArrowLeft, FaImage, FaPaperPlane, FaPaperclip, FaCalendarAlt} from 'react-icons/fa';
+import {FaArrowLeft, FaPaperPlane, FaPaperclip, FaCalendarAlt} from 'react-icons/fa';
 import {useDebouncedCallback} from 'use-debounce';
 import {useAuth} from '../AuthContext';
 import BidModal from '../components/chat/BidModal';
@@ -9,18 +9,19 @@ import {BookingStatusBadge} from '../components/booking';
 const MessageBubble = ({message, isMe, canActOnBid, onBidAction}) => {
     const attachments = message.attachments || [];
     const bid = message.bid_details;
-    const bidTextClass = isMe ? 'text-gray-100' : 'text-gray-700';
+    const bidTextClass = 'text-content-body';
 
     return (
         <div className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
             <div
-                className={`min-w-0 max-w-[80%] [overflow-wrap:anywhere] px-4 py-3 rounded-2xl shadow-sm ${
-                    isMe ? 'bg-blue-600 text-white rounded-br-none' : 'bg-white text-gray-900 border rounded-bl-none'
+                data-bubble={isMe ? 'mine' : 'theirs'}
+                className={`min-w-0 max-w-[80%] min-[861px]:max-w-[min(68ch,80%)] border [overflow-wrap:anywhere] px-4 py-3 rounded-2xl shadow-sm text-content-primary ${
+                    isMe ? 'bg-action-primary-subtle border-action-primary rounded-br-none' : 'bg-surface-card border-line-subtle rounded-bl-none'
                 } space-y-2`}
             >
                 {bid && (
                     <div
-                        className={`rounded-lg border p-3 space-y-2 ${isMe ? 'bg-blue-700/60 border-blue-100' : 'bg-gray-50'}`}>
+                        className={`rounded-lg border border-line-subtle p-3 space-y-2 ${isMe ? 'bg-surface-card' : 'bg-surface-page'}`}>
                         <p className="text-sm font-semibold">Bid: {bid.currency} {bid.amount}</p>
                         {bid.tier && <p className={`text-xs ${bidTextClass}`}>{bid.tier}</p>}
                         {bid.notes && <p className={`text-xs mt-1 ${bidTextClass}`}>{bid.notes}</p>}
@@ -31,14 +32,14 @@ const MessageBubble = ({message, isMe, canActOnBid, onBidAction}) => {
                             <div className="flex flex-wrap gap-2">
                                 <button
                                     type="button"
-                                    className="px-3 py-1 rounded bg-green-600 text-white text-xs"
+                                    className="min-h-control rounded-pill bg-action-primary px-4 text-label text-content-inverse hover:bg-action-primary-hover"
                                     onClick={() => onBidAction?.(bid.id, 'accept')}
                                 >
                                     Accept
                                 </button>
                                 <button
                                     type="button"
-                                    className="px-3 py-1 rounded bg-red-600 text-white text-xs"
+                                    className="min-h-control rounded-pill border border-action-danger bg-surface-card px-4 text-label text-action-danger hover:bg-status-danger-surface"
                                     onClick={() => onBidAction?.(bid.id, 'decline')}
                                 >
                                     Decline
@@ -55,7 +56,7 @@ const MessageBubble = ({message, isMe, canActOnBid, onBidAction}) => {
                         ))}
                     </div>
                 )}
-                <p className={`text-[11px] ${isMe ? 'text-blue-100' : 'text-gray-500'}`}>
+                <p className="text-[11px] text-content-muted">
                     {new Date(message.created_at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}
                     {message.read_at && ' • Read'}
                 </p>
@@ -73,7 +74,7 @@ const AttachmentPreview = ({attachment}) => {
                      className="max-h-52 rounded-lg"/>
             ) : (
                 <a href={attachment.file} target="_blank" rel="noreferrer"
-                   className="text-xs underline flex items-center gap-2">
+                   className="min-h-6 text-xs text-action-primary-hover underline flex items-center gap-2">
                     <FaPaperclip/>
                     {attachment.original_name || 'Download file'}
                 </a>
@@ -425,7 +426,7 @@ export default function DirectMessagePage() {
 
     if (loading) {
         return (
-            <div className="max-w-5xl mx-auto p-4">
+            <div className="max-w-5xl mx-auto p-4 min-[861px]:m-0 min-[861px]:p-6">
                 <p className="text-gray-600">Loading chat…</p>
             </div>
         );
@@ -433,8 +434,8 @@ export default function DirectMessagePage() {
 
     if (error) {
         return (
-            <div className="max-w-5xl mx-auto p-4">
-                <button onClick={() => navigate(-1)} className="text-blue-600 text-sm mb-2 flex items-center gap-2">
+            <div className="max-w-5xl mx-auto p-4 min-[861px]:m-0 min-[861px]:p-6">
+                <button onClick={() => navigate(-1)} className="text-content-primary text-sm mb-2 flex min-h-control items-center gap-2">
                     <FaArrowLeft/> Back
                 </button>
                 <p className="text-red-600">{error}</p>
@@ -443,11 +444,11 @@ export default function DirectMessagePage() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-100">
-            <div className="max-w-5xl mx-auto py-4 px-4 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-h-screen bg-gray-100 min-[861px]:!min-h-0 min-[861px]:flex min-[861px]:flex-1 min-[861px]:flex-col min-[861px]:bg-surface-page">
+            <div className="max-w-5xl mx-auto py-4 px-4 space-y-4 min-[861px]:m-0 min-[861px]:flex min-[861px]:min-h-0 min-[861px]:w-full min-[861px]:max-w-none min-[861px]:flex-1 min-[861px]:flex-col min-[861px]:space-y-0 min-[861px]:p-0">
+                <div className="flex flex-wrap items-center justify-between gap-3 min-[861px]:border-b min-[861px]:border-line-subtle min-[861px]:bg-surface-card min-[861px]:px-6 min-[861px]:py-3">
                     <div className="flex min-w-0 items-center gap-3">
-                        <button onClick={() => navigate(-1)} className="text-blue-600 text-sm flex items-center gap-2">
+                        <button onClick={() => navigate(-1)} className="text-content-primary text-sm flex min-h-control items-center gap-2">
                             <FaArrowLeft/> Back
                         </button>
                         <div className="min-w-0 [overflow-wrap:anywhere]">
@@ -479,14 +480,13 @@ export default function DirectMessagePage() {
                     )}
                 </div>
                 {socketError && (
-                    <div className="p-3 rounded-lg bg-orange-50 text-orange-800 border border-orange-200 text-sm">
+                    <div className="p-3 rounded-lg bg-status-waiting-surface text-status-waiting-content text-sm min-[861px]:mx-6 min-[861px]:mt-3">
                         Realtime updates are temporarily unavailable. Your messages are still delivered, and we will
-                        refresh
-                        periodically—manually refresh to see the latest if needed.
+                        refresh periodically. Manually refresh to see the latest if needed.
                     </div>
                 )}
-                <div className="bg-white rounded-xl shadow border flex flex-col h-[75vh]">
-                    <div ref={listRef} className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50">
+                <div className="bg-white rounded-xl shadow border flex flex-col h-[75vh] min-[861px]:h-auto min-[861px]:min-h-0 min-[861px]:flex-1 min-[861px]:rounded-none min-[861px]:border-0 min-[861px]:shadow-none">
+                    <div ref={listRef} className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50 min-[861px]:bg-surface-page min-[861px]:px-6">
                         {messages.map(renderMessage)}
                         {isTyping && typingUser && (
                             <div className="flex justify-start">
@@ -497,18 +497,18 @@ export default function DirectMessagePage() {
                         )}
                     </div>
 
-                    <form onSubmit={sendMessage} className="border-t bg-white p-3">
+                    <form onSubmit={sendMessage} className="border-t bg-white p-3 min-[861px]:px-6">
                         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap">
                             <button
                                 type="button"
-                                className="px-3 py-2 rounded-lg border text-sm font-semibold hover:bg-gray-50"
+                                className="min-h-control rounded-pill border border-line-control px-4 py-2 text-sm font-semibold hover:bg-gray-50"
                                 onClick={() => setShowBidModal(true)}
                             >
                                 Request to Book / Bid
                             </button>
                             <label
-                                className="flex items-center gap-1 px-3 py-2 rounded-lg border cursor-pointer hover:bg-gray-50">
-                                <FaImage/>
+                                className="flex min-h-control items-center gap-1 rounded-pill border border-line-control px-4 py-2 cursor-pointer hover:bg-gray-50">
+                                <FaPaperclip/>
                                 <span className="text-sm">Attach</span>
                                 <input type="file" className="hidden" multiple onChange={handleFileChange}/>
                             </label>
@@ -517,12 +517,12 @@ export default function DirectMessagePage() {
                                 value={composerText}
                                 onChange={handleInputChange}
                                 placeholder="Type a message..."
-                                className="min-w-0 w-full sm:w-auto sm:flex-1 rounded-full border border-gray-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                className="min-w-0 w-full sm:w-auto sm:flex-1 rounded-full border border-line-control px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-line-focus focus:border-line-focus"
                             />
                             <button
                                 type="submit"
                                 disabled={uploading}
-                                className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-blue-600 text-white font-semibold shadow hover:bg-blue-500 transition disabled:opacity-50"
+                                className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-action-primary text-content-inverse font-semibold shadow hover:bg-action-primary-hover transition disabled:opacity-50"
                             >
                                 <FaPaperPlane/>
                                 Send

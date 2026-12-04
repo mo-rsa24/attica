@@ -25,8 +25,7 @@ import {getActiveRole} from "./utils/roleWorkspace.js";
 import CreateEventPage from "./CreateEventPage.jsx";
 import CreateEventWorkspace from "./pages/CreateEventWorkspace.jsx";
 import Events from "./Events.jsx";
-import DirectMessagePage from "./pages/DirectMessagePage.jsx";
-import MessageInboxPage from "./pages/MessageInboxPage.jsx";
+import MessagesPage from "./pages/MessagesPage.jsx";
 import ListingStep1 from "./ListingStep1.jsx";
 import ListingStep3 from "./ListingStep3.jsx";
 import ListingStep4 from "./ListingStep4.jsx";
@@ -166,8 +165,7 @@ function App() {
                     <Route path="/provider-availability" element={requireAuth(<ProviderAvailabilityPage/>)} />
                     <Route path="/review/:bookingId" element={requireAuth(<ReviewPage/>)} />
                     <Route path="/logout" element={requireAuth(<Logout/>)} />
-                    <Route path="/dm" element={requireAuth(<MessageInboxPage/>)} />
-                    <Route path="/dm/:roomId" element={requireAuth(<DirectMessagePage/>)} />
+                    <Route path="/dm/:roomId?" element={requireAuth(<MessagesPage/>)} />
                     <Route path="/search" element={requireAuth(<SearchPage/>)} />
                     <Route path="/organizers/:id" element={requireAuth(<OrganizerProfilePage/>)} />
                     <Route path="/onboarding" element={requireAuth(<OnboardingPage/>)} />

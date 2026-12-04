@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { focusRing } from '../ui/classes';
 import { FailureNotice, SkeletonLines } from '../ui/StateContent';
 
-const frame = 'mx-auto w-full max-w-[1184px] px-4 py-5 min-[861px]:px-6';
+const frame = 'mx-auto w-full max-w-[1184px] px-4 py-5 min-[861px]:max-w-none min-[861px]:px-8 min-[861px]:py-7';
 const card = 'rounded-card border border-line-subtle bg-surface-card p-card shadow-raised';
 
 export function EventLoading() {

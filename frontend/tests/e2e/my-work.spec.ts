@@ -149,6 +149,8 @@ test.use({ timezoneId: 'Africa/Johannesburg' });
 test.describe('organizer My work', () => {
   test('one row per event, providers matched by the record they name, and no invented dates', async ({ page }) => {
     const api = freshApi();
+    // Beside the 232 px rail, the two columns start above a 1392 px window.
+    await page.setViewportSize({ width: 1440, height: 900 });
     await openMyWork(page, api);
 
     const rows = eventList(page).locator('[data-row]');
@@ -166,6 +168,12 @@ test.describe('organizer My work', () => {
     const detailBox = await detail(page).boundingBox();
     expect(detailBox!.x).toBeGreaterThanOrEqual(listBox!.x + listBox!.width - 1);
     await shot(page, 'my-work-desktop');
+    // One column on a 1280 px window: the detail sits under the list.
+    await page.setViewportSize({ width: 1280, height: 720 });
+    const stackedList = await eventList(page).boundingBox();
+    const stackedDetail = await detail(page).boundingBox();
+    expect(stackedDetail!.y).toBeGreaterThanOrEqual(stackedList!.y + stackedList!.height - 1);
+    await page.setViewportSize({ width: 1440, height: 900 });
 
     // Event 7 is selected first: its booking, never draft 7's request.
     await expect(detail(page)).toContainText('Jazz on the Terrace');

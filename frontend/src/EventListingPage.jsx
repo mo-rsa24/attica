@@ -83,8 +83,8 @@ export default function EventListingPage() {
         banner={banner}
       />
       {/* The ticket card comes first in the page so a phone shows Reserve straight after the poster. */}
-      <div className="mx-auto grid w-full max-w-[1184px] grid-cols-1 items-start gap-6 px-4 pb-9 pt-5 min-[861px]:px-6 min-[1161px]:grid-cols-[minmax(0,1fr)_368px]">
-        <div className="min-w-0 min-[1161px]:sticky min-[1161px]:top-20 min-[1161px]:col-start-2 min-[1161px]:row-start-1 [&>aside]:mb-0 [&>aside]:max-w-none">
+      <div className="mx-auto grid w-full max-w-[1184px] grid-cols-1 items-start gap-6 px-4 pb-9 pt-5 min-[861px]:max-w-none min-[861px]:px-8 min-[861px]:pt-6 min-[1161px]:grid-cols-[minmax(0,1fr)_clamp(368px,26%,420px)]">
+        <div className="min-w-0 min-[1161px]:sticky min-[1161px]:top-[84px] min-[1161px]:col-start-2 min-[1161px]:row-start-1 [&>aside]:mb-0 [&>aside]:max-w-none">
           <ReserveCard api={api} event={event} onReserved={onReserved} />
         </div>
         <EventDetails

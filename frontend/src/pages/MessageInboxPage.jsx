@@ -5,8 +5,8 @@ import Card from '../components/ui/Card';
 import {focusRing} from '../components/ui/classes';
 import './message-inbox.css';
 
-// Mount at /dm behind App's requireAuth. The server owns room visibility.
-export default function MessageInboxPage() {
+// The list at /dm, and the left column of a conversation on a desktop. The server owns room visibility.
+export default function MessageInboxPage({selectedId}) {
     const {tokens, user} = useAuth();
     const access = tokens?.access;
     const [attempt, setAttempt] = useState(0);
@@ -63,7 +63,7 @@ export default function MessageInboxPage() {
                                     ? room.vendor_username : room.organizer_username) : null;
                                 return (
                                     <li key={room.id}>
-                                        <Link to={`/dm/${room.id}`} className={`message-inbox-room ${focusRing}`}>
+                                        <Link to={`/dm/${room.id}`} aria-current={String(room.id) === selectedId ? 'page' : undefined} className={`message-inbox-room ${focusRing}`}>
                                             <span className="message-inbox-name">{name || 'Conversation'}</span>
                                             {room.event_name && <span className="message-inbox-event">{room.event_name}</span>}
                                             <span className="message-inbox-open">Open conversation</span>

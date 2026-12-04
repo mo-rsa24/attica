@@ -49,7 +49,7 @@ export default function WeekCalendar({
 
   return (
     <main aria-label="Week calendar" className="relative flex min-h-0 min-w-0 flex-col bg-surface-card">
-      <div className="flex h-11 flex-none items-center gap-inline border-b border-line-subtle px-2">
+      <div className="flex h-11 flex-none items-center gap-inline border-b border-line-subtle px-2 min-[861px]:h-auto min-[861px]:min-h-11 min-[861px]:flex-wrap">
         <button type="button" aria-label="Previous week" disabled={!canGoBack} onClick={() => onChangeWeek(-1)} className={weekButton}>
           <ChevronLeft aria-hidden="true" size={18} />
         </button>
@@ -57,7 +57,7 @@ export default function WeekCalendar({
           <ChevronRight aria-hidden="true" size={18} />
         </button>
         <h1 className="truncate text-card-title text-content-primary">{weekTitle(weekStart)}</h1>
-        <span className="ml-auto truncate pr-2 text-caption text-content-muted max-[860px]:hidden">{hint}</span>
+        <span className="ml-auto truncate pr-2 text-caption text-content-muted max-[860px]:hidden min-[861px]:whitespace-normal min-[861px]:py-1 min-[861px]:text-right">{hint}</span>
       </div>
 
       <div className="grid flex-none grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-line-subtle max-[860px]:grid-cols-7">

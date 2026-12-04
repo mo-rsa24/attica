@@ -174,7 +174,7 @@ function Listings({ role, user, token }) {
   const source = useList(url, token, { services: role === 'SERVICE_PROVIDER', missingIsEmpty: role === 'SERVICE_PROVIDER' });
   if (!url) return <FailureNotice message="Your account username is unavailable. Reload the page to try again." />;
   return <SourceState source={source} name={workspace.myLabel.toLowerCase()}>
-    <div className="pd-listings space-y-4">
+    <div className="pd-listings pd-cards">
       {!source.rows.length && <Card><p>{artist ? 'No artist booking requests yet. Requests will appear when organizers reach out.' : venue ? 'No venues yet. Your listed venues will appear here after you add one.' : 'No offerings yet. Add your first offering.'}</p></Card>}
       {source.rows.map((row) => <Card key={row.id} as="article" className="pd-listing break-words">
         <div className="flex flex-wrap justify-between gap-4"><div className="min-w-0 space-y-2">
@@ -233,11 +233,11 @@ function ProviderWork({ token, user, role }) {
       <section id="work-panel" role="tabpanel" aria-labelledby={`work-tab-${tab}`} tabIndex={0} className="pd-panel space-y-4 focus-visible:outline">
         {tab === 'requests' && <SourceState source={requests} name="your requests">
           {!pending.length && <Card><p>No booking requests awaiting your reply.</p></Card>}
-          {[[pending, 'Awaiting your reply'], [previous, 'Previous requests']].map(([rows, heading]) => rows.length > 0 && <section key={heading} className="space-y-4"><h2 className="text-section-title">{heading}</h2>{rows.map((request) => <RequestCard key={request.id} request={request} token={token} now={now} onRefresh={() => { requests.retry(); bookings.retry(); }} />)}</section>)}
+          <div className="pd-columns">{[[pending, 'Awaiting your reply'], [previous, 'Previous requests']].map(([rows, heading]) => rows.length > 0 && <section key={heading} className="space-y-4"><h2 className="text-section-title">{heading}</h2><div className="pd-cards">{rows.map((request) => <RequestCard key={request.id} request={request} token={token} now={now} onRefresh={() => { requests.retry(); bookings.retry(); }} />)}</div></section>)}</div>
         </SourceState>}
         {tab === 'bookings' && <SourceState source={bookings} name="your bookings">
           {!active.length && <Card><p>No active bookings.</p></Card>}
-          {[[active, 'Active bookings'], [past, 'Past and inactive bookings']].map(([rows, heading]) => rows.length > 0 && <section key={heading} className="space-y-4"><h2 className="text-section-title">{heading}</h2>{rows.map((booking) => <BookingRow key={booking.id} booking={booking} />)}</section>)}
+          {[[active, 'Active bookings'], [past, 'Past and inactive bookings']].map(([rows, heading]) => rows.length > 0 && <section key={heading} className="space-y-4"><h2 className="text-section-title">{heading}</h2><div className="pd-cards">{rows.map((booking) => <BookingRow key={booking.id} booking={booking} />)}</div></section>)}
         </SourceState>}
         {tab === 'calendar' && resources.state === 'idle' && <CalendarView resources={resources.rows} token={token} />}
         {tab === 'listings' && role && user && <Listings role={role} user={user} token={token} />}

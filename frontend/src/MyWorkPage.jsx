@@ -599,7 +599,7 @@ export default function MyWorkPage() {
         setConfirmDelete(false);
         setDeleteError('');
         setParams({event: key});
-        if (window.matchMedia('(max-width: 1160px)').matches) {
+        if (window.matchMedia('(max-width: 1392px)').matches) {
             requestAnimationFrame(() => detailRef.current?.scrollIntoView({block: 'start'}));
         }
     };

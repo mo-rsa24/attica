@@ -65,7 +65,15 @@
 .mw-toast { position: fixed; left: 50%; bottom: 24px; z-index: 60; max-width: calc(100vw - 32px); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 9px 10px 9px 16px; border-radius: 12px; background: rgb(var(--color-surface-inverse)); color: rgb(var(--color-content-inverse)); box-shadow: var(--shadow-overlay); }
 .mw-toast button { min-height: 32px; padding: 2px 10px; border: 0; border-radius: 8px; background: rgb(255 255 255 / .14); color: inherit; cursor: pointer; }
 
-@media (max-width: 1160px) {
+/* Desktop, beside the rail: no maximum width. Breakpoints measure the window, which
+   is 232 px wider than the room this page has. */
+@media (min-width: 861px) {
+  .mw-wrap { max-width: none; padding: 28px 32px 32px; }
+  .mw-title { font-size: var(--type-page-title-size); }
+  .mw-split { grid-template-columns: minmax(0, 1fr) clamp(460px, 36%, 600px); }
+  .mw-detail { top: 84px; max-height: calc(100vh - 100px); }
+}
+@media (max-width: 1392px) {
   .mw-split { grid-template-columns: minmax(0, 1fr); }
   .mw-detail { position: static; max-height: none; }
 }

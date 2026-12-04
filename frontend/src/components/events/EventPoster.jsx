@@ -19,7 +19,7 @@ export default function EventPoster({ category, name, when, venue, banner }) {
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/85 to-black/25" />
         </>
       )}
-      <div className="relative mx-auto flex w-full max-w-[1184px] flex-col gap-1.5 px-4 py-8 min-[861px]:px-6">
+      <div className="relative mx-auto flex w-full max-w-[1184px] flex-col gap-1.5 px-4 py-8 min-[861px]:max-w-none min-[861px]:px-8">
         {category && <p className="text-caption font-semibold uppercase tracking-wide">{category}</p>}
         <h1 className="text-[clamp(32px,5vw,56px)] font-bold leading-[1.05] tracking-[-0.02em] [overflow-wrap:anywhere]">{name}</h1>
         {when && <p>{when}</p>}

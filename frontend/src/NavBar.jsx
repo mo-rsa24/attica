@@ -6,6 +6,7 @@ import {NotificationBell} from './components/notifications';
 import {focusRing} from './components/ui/classes';
 import atticaTemple from './assets/attica-temple.png';
 import {getActiveRole, getRoleLabel, getRoleWorkspace, getWorkLinks} from './utils/roleWorkspace';
+import useIsDesktop from './utils/useIsDesktop';
 
 const MAIN_LINKS = [
     {to: '/', label: 'Explore'},
@@ -41,8 +42,6 @@ function AccountFace({imageUrl, initial, size = 'h-[34px] w-[34px]'}) {
         </span>
     );
 }
-
-const DESKTOP_QUERY = '(min-width: 861px)';
 
 const MORE_LINKS = [{to: '/services', label: 'Services'}, ...ARTIST_LINKS];
 
@@ -90,20 +89,6 @@ function RailGroup({id, label, links, isOpen, onToggle, isActive}) {
             </ul>
         </>
     );
-}
-
-function useIsDesktop() {
-    const [isDesktop, setIsDesktop] = useState(() => window.matchMedia(DESKTOP_QUERY).matches);
-
-    useEffect(() => {
-        const query = window.matchMedia(DESKTOP_QUERY);
-        const update = () => setIsDesktop(query.matches);
-        update();
-        query.addEventListener('change', update);
-        return () => query.removeEventListener('change', update);
-    }, []);
-
-    return isDesktop;
 }
 
 function Sheet({title, onClose, children}) {

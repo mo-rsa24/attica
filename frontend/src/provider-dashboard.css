@@ -51,7 +51,10 @@
   outline-offset: 3px;
 }
 .pd-dashboard .pd-panel { border-radius: var(--radius-control); }
-.pd-dashboard .pd-panel > section + section { margin-top: calc(var(--space-section) * 1.5); }
+.pd-dashboard .pd-panel > section + section,
+.pd-dashboard .pd-columns > section + section { margin-top: calc(var(--space-section) * 1.5); }
+.pd-dashboard .pd-cards { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-field); }
+.pd-dashboard .pd-cards > * { min-width: 0; }
 .pd-dashboard .pd-panel h2 { color: rgb(var(--color-content-primary)); }
 .pd-dashboard :is(.pd-request, .pd-booking, .pd-listing) { padding: var(--space-card); }
 .pd-dashboard .pd-request > p { max-width: 75ch; }
@@ -78,4 +81,16 @@
 }
 @media (forced-colors: active) {
   .pd-dashboard .pd-tab[aria-selected="true"] { border: 2px solid Highlight; }
+}
+
+/* Desktop, beside the rail: no maximum width, columns where there is room. */
+@media (min-width: 861px) {
+  main.pd-dashboard { min-height: calc(100vh - var(--strip-height)); padding: 28px 32px 32px; }
+  .pd-dashboard .pd-shell { max-width: none; }
+  .pd-dashboard .pd-tab { flex: 0 1 200px; max-width: 200px; }
+  .pd-dashboard .pd-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(500px, 100%), 1fr)); align-items: start; gap: var(--space-field); }
+  .pd-dashboard .pd-columns:empty { display: none; }
+  .pd-dashboard .pd-columns > section + section { margin-top: 0; }
+  .pd-dashboard .pd-cards { grid-template-columns: repeat(auto-fill, minmax(min(500px, 100%), 1fr)); }
+  .pd-dashboard .pd-listings > a { justify-self: start; align-self: center; }
 }

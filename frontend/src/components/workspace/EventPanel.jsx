@@ -580,7 +580,7 @@ export default function EventPanel({
       ref={panelRef}
       aria-label="Event details"
       onKeyDown={onKeyDown}
-      className="relative z-[6] flex min-h-0 min-w-0 flex-col border-l border-line-subtle bg-surface-card shadow-floating max-[1160px]:absolute max-[1160px]:inset-y-0 max-[1160px]:right-0 max-[1160px]:z-30 max-[1160px]:w-[min(540px,100%)] max-[860px]:fixed max-[860px]:inset-0 max-[860px]:z-[55] max-[860px]:w-full max-[860px]:border-l-0"
+      className="relative z-[6] flex min-h-0 min-w-0 flex-col border-l border-line-subtle bg-surface-card shadow-floating max-[1392px]:absolute max-[1392px]:inset-y-0 max-[1392px]:right-0 max-[1392px]:z-30 max-[1392px]:w-[min(540px,100%)] max-[860px]:fixed max-[860px]:inset-0 max-[860px]:z-[55] max-[860px]:w-full max-[860px]:border-l-0"
     >
       <div className="flex flex-none flex-col gap-1.5 border-b border-line-subtle py-2 pl-4 pr-3">
         <div className="flex items-center gap-2">
@@ -658,7 +658,7 @@ export default function EventPanel({
           </div>
         )}
         <Section title="When and guests" summary={whenSummary(form)} done={whenDone} needed={!whenDone} open={section === 'when'} locked={published} onToggle={toggle('when')}>
-          <div className="grid grid-cols-4 gap-2 max-[860px]:grid-cols-2">
+          <div className="grid grid-cols-2 gap-2">
             <Field label="Start date" type="date" value={form.startDate} onChange={set('startDate')} style={{ padding: '8px 6px' }} />
             <Field label="Start time" type="time" value={form.startTime} onChange={set('startTime')} style={{ padding: '8px 6px' }} />
             <Field label="End date" type="date" value={form.endDate} onChange={set('endDate')} style={{ padding: '8px 6px' }} />

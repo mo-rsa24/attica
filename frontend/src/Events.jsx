@@ -9,13 +9,13 @@ const SortPill = ({ isActive, label, description, onClick, icon }) => {
         <button
             onClick={onClick}
             aria-pressed={isActive}
-            className={`flex items-center space-x-3 px-4 py-3 rounded-full border transition ${
+            className={`events-sort flex items-center space-x-3 px-4 py-3 rounded-full border transition ${
                 isActive
                     ? 'bg-pink-50 border-pink-500 text-pink-700 shadow-sm'
                 : 'bg-white border-gray-200 text-gray-700 hover:border-pink-300'
         }`}
     >
-            <div className={`p-2 rounded-full ${isActive ? 'bg-pink-100 text-pink-700' : 'bg-gray-100 text-gray-600'}`}>
+            <div className={`events-sort-icon p-2 rounded-full ${isActive ? 'bg-pink-100 text-pink-700' : 'bg-gray-100 text-gray-600'}`}>
                 <IconComponent />
             </div>
             <div className="text-left">
@@ -185,7 +185,8 @@ export default function Events() {
                 <h1>Events</h1>
                 <p className="text-gray-600 mt-2">Discover live events, explore the details, and find your next experience.</p>
             </header>
-            <div className="mt-5 max-w-md">
+            <div className="events-controls">
+            <div className="events-search mt-5 max-w-md">
                 <label htmlFor="events-search" className="block text-sm font-medium mb-1">Search events</label>
                 <input id="events-search" value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
                     placeholder="Event name, location, or category" className="w-full border px-3 py-2" />
@@ -193,6 +194,7 @@ export default function Events() {
             <div className="booking-event-toolbar" aria-label="Sort events">
                 {Object.entries(SORT_OPTIONS).map(([key, option]) => <SortPill key={key}
                     isActive={selectedSort === key} {...option} onClick={() => setSelectedSort(key)} />)}
+            </div>
             </div>
             {locationStatus && <p role="status" className="text-sm text-gray-600 mb-4">{locationStatus}</p>}
             <section aria-label="Discovered events">
@@ -204,7 +206,7 @@ export default function Events() {
                 )}
 
                 {isLoading ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="events-skeletons grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                         {Array.from({ length: 6 }).map((_, idx) => (
                             <EventCardSkeleton key={idx} />
                         ))}

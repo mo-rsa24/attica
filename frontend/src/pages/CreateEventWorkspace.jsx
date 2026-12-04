@@ -263,7 +263,7 @@ export default function CreateEventWorkspace() {
   };
 
   return (
-    <div className="design-root flex h-[calc(100dvh-65px)] flex-col overflow-hidden bg-surface-page max-[860px]:h-[calc(100dvh-57px-4rem)]">
+    <div className="design-root flex h-[calc(100dvh-68px)] flex-col overflow-hidden bg-surface-page max-[860px]:h-[calc(100dvh-57px-4rem)]">
       {loadError && <p role="alert" className="flex-none bg-status-danger-surface px-4 py-2 text-caption text-status-danger-content">{loadError}</p>}
       {resumeNotice && (
         <div
@@ -281,7 +281,7 @@ export default function CreateEventWorkspace() {
           </button>
         </div>
       )}
-      <div className={`relative grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] ${panelOpen ? 'min-[1161px]:grid-cols-[minmax(0,1fr)_540px]' : ''}`}>
+      <div className={`relative grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] ${panelOpen ? 'min-[1393px]:grid-cols-[minmax(0,1fr)_clamp(540px,32%,640px)]' : ''}`}>
         <WeekCalendar
           weekStart={weekStart}
           canGoBack={weekStart > thisWeek}

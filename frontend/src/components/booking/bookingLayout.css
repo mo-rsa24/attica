@@ -69,3 +69,29 @@
 @media (prefers-reduced-motion: reduce) {
   .booking-page *, .booking-page *::before, .booking-page *::after { animation: none !important; transition: none !important; }
 }
+
+/* Desktop, beside the rail: no maximum width, and the events list is a picture card grid. */
+@media (min-width: 861px) {
+  .booking-page, .booking-page--narrow { max-width: none; padding: 28px 32px 32px; }
+  .booking-message { padding-top: 56px; }
+  .booking-page h1 { font-size: var(--type-page-title-size); }
+  .booking-page header > p { max-width: 68ch; }
+
+  .events-controls { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 16px 0; }
+  .events-controls .events-search { flex: 0 1 360px; max-width: 360px; margin: 0; }
+  .events-controls .booking-event-toolbar { gap: 8px; margin: 0; }
+  .events-controls .events-sort { padding: 6px 18px; }
+  .events-controls .events-sort-icon { display: none; }
+  .events-controls .events-sort > div { margin-left: 0; }
+  .booking-page .events-skeletons { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+
+  .booking-event-list { max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; overflow: visible; border: 0; border-radius: 0; background: transparent; }
+  .booking-event-row { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; min-width: 0; padding: 0 0 16px; overflow: hidden; border: 1px solid rgb(var(--color-line-subtle)); border-radius: var(--radius-card); background: rgb(var(--color-surface-card)); box-shadow: var(--shadow-raised); text-align: left; overflow-wrap: anywhere; }
+  .booking-event-row:last-child { border-bottom: 1px solid rgb(var(--color-line-subtle)); }
+  .booking-event-row:hover { background: rgb(var(--color-surface-card)); box-shadow: var(--shadow-floating); }
+  .booking-event-thumb { order: -1; flex: none; height: 160px; aspect-ratio: auto; border-radius: 0; }
+  .booking-event-date { position: absolute; top: 12px; left: 12px; flex-direction: row; gap: 4px; width: auto; min-height: 24px; padding: 2px 9px; border-radius: var(--radius-control); background: rgb(var(--color-surface-card)); color: rgb(var(--color-content-primary)); font-weight: 700; text-transform: uppercase; }
+  .booking-event-date b { font-size: inherit; }
+  .booking-event-row > span:not([class]) { padding: 14px 16px 0; }
+  .booking-event-side { padding: 2px 16px 0; text-align: left; color: rgb(var(--color-content-muted)); font-size: 13px; }
+}
