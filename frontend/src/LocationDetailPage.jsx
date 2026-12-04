@@ -1,5 +1,6 @@
 import React, { useState, useEffect, Fragment } from 'react';
 import { useParams } from 'react-router-dom';
+import useAuthFetch from './utils/useAuthFetch';
 import { Dialog, DialogPanel, DialogTitle, Tab } from '@headlessui/react';
 import { motion } from 'framer-motion';
 import { w3cwebsocket as W3CWebSocket } from "websocket";
@@ -14,9 +15,6 @@ function classNames(...classes) {
 
 // Mock API functions - replace with your actual API calls
 const api = {
-  fetchLocation: (id) => fetch(`/api/locations/locations/${id}/`).then(res => res.json()),
-  fetchSimilar: (id) => fetch(`/api/locations/locations/${id}/similar/`).then(res => res.json()),
-  fetchRecommendations: (id) => fetch(`/api/locations/locations/${id}/recommendations/`).then(res => res.json()),
   toggleWishlist: (id, isWished) => {
     console.log(`Toggling wishlist for location ${id}. Currently wished: ${isWished}`);
     // Replace with actual fetch POST/DELETE request
@@ -31,6 +29,17 @@ const api = {
     return Promise.resolve({ success: true });
   }
 };
+
+// The venue reads need a sign-in. A refused read must never be treated as venue data.
+const readJson = async (send, url) => {
+    const response = await send(url);
+    if (!response.ok) throw Object.assign(new Error('Venue request failed'), { status: response.status });
+    return response.json();
+};
+// The two side lists are extras: if either cannot be read, the venue itself still shows.
+const readList = (send, url) => readJson(send, url)
+    .then(data => (Array.isArray(data) ? data : data?.results || []))
+    .catch(() => []);
 
 const FeatureIcon = ({ name }) => {
     // This component maps feature names to icons.
@@ -56,6 +65,8 @@ const VenuePhoto = ({ photo, className }) => {
 
 const LocationDetailPage = () => {
     const { id } = useParams();
+    const authFetch = useAuthFetch();
+    const [loadError, setLoadError] = useState('');
     const [location, setLocation] = useState(null);
     const [photoIndex, setPhotoIndex] = useState(0);
     const [similarLocations, setSimilarLocations] = useState([]);
@@ -67,13 +78,18 @@ const LocationDetailPage = () => {
 
     useEffect(() => {
         // Fetch all data for the location page
+        let current = true;
+        setLocation(null);
+        setLoadError('');
+        const base = `/api/locations/locations/${id}/`;
         const loadLocationData = async () => {
             try {
                 const [locData, simData, recData] = await Promise.all([
-                    api.fetchLocation(id),
-                    api.fetchSimilar(id),
-                    api.fetchRecommendations(id)
+                    readJson(authFetch, base),
+                    readList(authFetch, `${base}similar/`),
+                    readList(authFetch, `${base}recommendations/`)
                 ]);
+                if (!current) return;
                 setLocation(locData);
                 setPhotoIndex(0);
                 setIsLightboxOpen(false);
@@ -82,12 +98,15 @@ const LocationDetailPage = () => {
                 // In a real app, you'd fetch the user's wishlist status
                 // setIsWished(locData.is_wished_by_user);
             } catch (error) {
-                console.error("Failed to load location data:", error);
-                toast.error("Could not load location details.");
+                if (!current) return;
+                setLoadError(error.status === 404 ? 'We could not find that venue.'
+                    : error.status === 401 ? 'Your sign-in ended. Sign in again to see this venue.'
+                    : 'We could not load this venue. Please try again.');
             }
         };
         loadLocationData();
-    }, [id]);
+        return () => { current = false; };
+    }, [id, authFetch]);
 
     useEffect(() => {
         // Set up WebSocket for real-time notifications
@@ -139,6 +158,10 @@ const LocationDetailPage = () => {
             toast.error("Failed to submit your question.");
         }
     };
+
+    if (loadError) {
+        return <div role="alert" className="max-w-md mx-auto text-center px-4 py-24 text-gray-700">{loadError}</div>;
+    }
 
     if (!location) {
         return <div className="flex justify-center items-center h-screen">Loading...</div>;
@@ -228,7 +251,7 @@ const LocationDetailPage = () => {
                             >
                                 {isOnWaitlist ? 'You are on the waitlist' : 'Join Waitlist'}
                             </button>
-                             <p className="text-xs text-center text-gray-400">Listed on {new Date(location.listed_date).toLocaleDateString()}</p>
+                             {location.listed_date && <p className="text-xs text-center text-gray-400">Listed on {new Date(location.listed_date).toLocaleDateString()}</p>}
                         </div>
                     </div>
                 </div>
@@ -310,16 +333,18 @@ const LocationDetailPage = () => {
                     <div className="min-w-0 lg:col-span-2 [overflow-wrap:anywhere]">
                          {/* Agent Info */}
                         <div className="sticky top-8 space-y-8">
-                             <div className="p-6 bg-white rounded-xl shadow-lg flex items-center gap-4">
-                                <img src={location.agent_avatar_url || 'https://placehold.co/80x80/e2e8f0/4a5568?text=Agent'} className="w-20 h-20 rounded-full shadow-md" alt={location.agent_name}/>
-                                <div>
-                                    <h3 className="text-xl font-semibold">Hosted by {location.agent_name}</h3>
-                                    <p className="text-gray-600">{location.agent_organization}</p>
-                                    <button className="mt-3 text-sm bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-md transition">
-                                        Message Organizer
-                                    </button>
+                             {location.agent_name && (
+                                 <div className="p-6 bg-white rounded-xl shadow-lg flex items-center gap-4">
+                                    <img src={location.agent_avatar_url || 'https://placehold.co/80x80/e2e8f0/4a5568?text=Agent'} className="w-20 h-20 rounded-full shadow-md" alt={location.agent_name}/>
+                                    <div>
+                                        <h3 className="text-xl font-semibold">Hosted by {location.agent_name}</h3>
+                                        <p className="text-gray-600">{location.agent_organization}</p>
+                                        <button className="mt-3 text-sm bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-md transition">
+                                            Message Organizer
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
+                             )}
                             {/* Embedded Map */}
                             <div className="rounded-xl shadow-lg overflow-hidden">
                                 <iframe

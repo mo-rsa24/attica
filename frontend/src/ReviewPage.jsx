@@ -156,10 +156,12 @@ export default function ReviewPage() {
   if (error) {
     return (
       <BookingPage narrow>
-        <p className="text-red-600 font-semibold">{error}</p>
-        <button onClick={() => navigate(-1)} className="mt-4 text-sm text-pink-600 hover:underline">
-          Go back
-        </button>
+        <div className="booking-message">
+          <p className="text-red-600 font-semibold">{error}</p>
+          <button onClick={() => navigate(-1)} className="mt-4 text-sm text-pink-600 hover:underline">
+            Go back
+          </button>
+        </div>
       </BookingPage>
     );
   }
@@ -169,10 +171,12 @@ export default function ReviewPage() {
   if (!reviewerType) {
     return (
       <BookingPage narrow>
-        <div className="text-5xl mb-4">🔒</div>
-        <h1>Not your booking</h1>
-        <p className="text-gray-500 mt-2 text-sm">Only the organizer or provider on this booking can leave a review.</p>
-        <button onClick={() => navigate(-1)} className="mt-5 text-sm text-pink-600 hover:underline">← Back</button>
+        <div className="booking-message">
+          <div className="text-5xl mb-4">🔒</div>
+          <h1>Not your booking</h1>
+          <p className="text-gray-500 mt-2 text-sm">Only the organizer or provider on this booking can leave a review.</p>
+          <button onClick={() => navigate(-1)} className="mt-5 text-sm text-pink-600 hover:underline">← Back</button>
+        </div>
       </BookingPage>
     );
   }
@@ -180,15 +184,17 @@ export default function ReviewPage() {
   if (booking.status !== 'completed') {
     return (
       <BookingPage narrow>
-        <div className="text-5xl mb-4">🔒</div>
-        <h1>Reviews are available after completion</h1>
-        <p className="text-gray-500 mt-2 text-sm">
-          This booking is <span className="font-semibold capitalize">{booking.status}</span>.
-          Reviews can only be submitted once the booking is marked complete.
-        </p>
-        <button onClick={() => navigate(-1)} className="mt-5 text-sm text-pink-600 hover:underline">
-          ← Back
-        </button>
+        <div className="booking-message">
+          <div className="text-5xl mb-4">🔒</div>
+          <h1>Reviews are available after completion</h1>
+          <p className="text-gray-500 mt-2 text-sm">
+            This booking is <span className="font-semibold capitalize">{booking.status}</span>.
+            Reviews can only be submitted once the booking is marked complete.
+          </p>
+          <button onClick={() => navigate(-1)} className="mt-5 text-sm text-pink-600 hover:underline">
+            ← Back
+          </button>
+        </div>
       </BookingPage>
     );
   }
@@ -196,16 +202,18 @@ export default function ReviewPage() {
   if (submitted) {
     return (
       <BookingPage narrow>
-        <div className="text-5xl mb-4">🌟</div>
-        <h1>{reviewCopy.thankYou}</h1>
-        <div className="booking-card mt-4"><StarRating value={rating} disabled />{comment && <p className="mt-3">{comment}</p>}</div>
-        <p className="text-gray-500 mt-2 text-sm">{reviewCopy.thankYouSub}</p>
-        <button
-          onClick={() => navigate(`/booking-detail/${bookingId}`)}
-          className="mt-6 inline-flex items-center gap-2 bg-gray-900 text-white font-bold px-6 py-3 rounded-xl hover:bg-gray-800 transition-colors"
-        >
-          Back to booking
-        </button>
+        <div className="booking-message">
+          <div className="text-5xl mb-4">🌟</div>
+          <h1>{reviewCopy.thankYou}</h1>
+          <div className="booking-card mt-4"><StarRating value={rating} disabled />{comment && <p className="mt-3">{comment}</p>}</div>
+          <p className="text-gray-500 mt-2 text-sm">{reviewCopy.thankYouSub}</p>
+          <button
+            onClick={() => navigate(`/booking-detail/${bookingId}`)}
+            className="mt-6 inline-flex items-center gap-2 bg-gray-900 text-white font-bold px-6 py-3 rounded-xl hover:bg-gray-800 transition-colors"
+          >
+            Back to booking
+          </button>
+        </div>
       </BookingPage>
     );
   }

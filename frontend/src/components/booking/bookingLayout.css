@@ -5,6 +5,8 @@
   color: rgb(var(--color-content-body));
 }
 .booking-page--narrow { max-width: 640px; }
+/* A page that is only a message: centred, with room under the navigation bar. */
+.booking-message { text-align: center; padding: 56px 0 24px; }
 .booking-page h1 { font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; color: rgb(var(--color-content-primary)); }
 .booking-page h2 { font-size: 18px; line-height: 1.3; font-weight: 600; }
 .booking-page h3 { font-size: 16px; font-weight: 600; }
@@ -43,20 +45,21 @@
 .booking-review-stars .selected { color: rgb(var(--color-action-primary)); }
 .booking-review-stars .unselected { color: rgb(var(--color-line-control)); }
 .booking-event-list { display: flex; flex-direction: column; max-width: 880px; overflow: hidden; border-radius: 12px; border: 1px solid rgb(var(--color-line-subtle)); background: white; }
-.booking-event-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px; border-bottom: 1px solid rgb(var(--color-line-subtle)); }
+.booking-event-row { display: grid; grid-template-columns: 52px 96px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px; border-bottom: 1px solid rgb(var(--color-line-subtle)); }
 .booking-event-row:last-child { border-bottom: 0; }
 .booking-event-row:hover { background: rgb(var(--color-surface-muted)); }
 .booking-event-date { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 52px; min-height: 52px; border-radius: 10px; background: rgb(var(--color-surface-muted)); font-size: 12px; }
 .booking-event-date b { font-size: 20px; }
 .booking-event-side { text-align: right; font-size: 12px; }
+.booking-event-thumb { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; background: rgb(var(--color-surface-inverse)); }
 .booking-event-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
 @media (max-width: 860px) {
   .booking-grid { grid-template-columns: minmax(0, 1fr); }
   .booking-aside { position: static; }
 }
 @media (max-width: 520px) {
-  .booking-event-row { grid-template-columns: 52px minmax(0, 1fr); }
-  .booking-event-side { grid-column: 2; text-align: left; }
+  .booking-event-row { grid-template-columns: 52px 72px minmax(0, 1fr); gap: 10px; }
+  .booking-event-side { grid-column: 3; text-align: left; }
   .booking-page { overflow-wrap: anywhere; }
 }
 .booking-page .text-gray-400 { color: rgb(var(--color-content-muted)); }

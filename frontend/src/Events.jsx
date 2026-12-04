@@ -37,6 +37,15 @@ const EventCardSkeleton = () => (
     </div>
 );
 
+// The organizer's own picture when there is one that loads, and a plain dark block
+// otherwise, never a stock photo.
+const EventThumb = ({ src }) => {
+    const [broken, setBroken] = useState(false);
+    return src && !broken
+        ? <img src={src} alt="" loading="lazy" onError={() => setBroken(true)} className="booking-event-thumb" />
+        : <span className="booking-event-thumb" aria-hidden="true" />;
+};
+
 const SORT_OPTIONS = {
     popular: {
         label: 'Most Popular',
@@ -227,6 +236,7 @@ export default function Events() {
                                     {validDate ? date.toLocaleDateString('en-US', {month: 'short'}) : 'Date'}
                                     <b>{validDate ? date.getDate() : '—'}</b>
                                 </span>
+                                <EventThumb src={event.banner_image || event.image_url} />
                                 <span><span className="block font-semibold text-gray-900">{event.name}</span>
                                     <span className="text-sm text-gray-600">{event.category || 'Event'} · {location}</span>
                                     <span className="sr-only">{validDate ? date.toLocaleDateString('en-US') : 'Date to be announced'}</span>
