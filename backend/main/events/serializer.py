@@ -173,6 +173,21 @@ class EventSerializer(serializers.ModelSerializer):
         validated_data['user'] = self.context['request'].user
         return super().create(validated_data)
 
+    def _require_self(self, field, person):
+        # Naming someone as organizer or partner gives them rights over the event.
+        request = self.context.get('request')
+        if person is None or request is None or request.user.is_staff or person == request.user:
+            return person
+        if self.instance is not None and getattr(self.instance, field) == person:
+            return person
+        raise serializers.ValidationError("You can only name yourself here.")
+
+    def validate_organizer(self, person):
+        return self._require_self('organizer', person)
+
+    def validate_partner_user(self, person):
+        return self._require_self('partner_user', person)
+
     def validate_base_price(self, value):
         if value < 0:
             raise serializers.ValidationError("The ticket price cannot be negative.")

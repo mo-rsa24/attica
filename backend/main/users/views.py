@@ -13,6 +13,7 @@ from users.models import CustomUser, UserProfile, SocialPost, SocialPostComment
 from users.serializers import (
     RegisterSerializer,
     UserSerializer,
+    PublicUserSerializer,
     UserProfileSerializer,
     SocialPostSerializer,
     SocialPostCommentSerializer,
@@ -285,7 +286,7 @@ class SocialPostCommentListCreateAPIView(generics.ListCreateAPIView):
 
 class PublicUserProfileAPIView(generics.RetrieveAPIView):
     """Public profile for any user (organizer, artist, etc.)."""
-    serializer_class = UserSerializer
+    serializer_class = PublicUserSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
     queryset = CustomUser.objects.prefetch_related('roles')
 

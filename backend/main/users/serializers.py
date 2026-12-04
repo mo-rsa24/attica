@@ -22,6 +22,17 @@ class UserSerializer(serializers.ModelSerializer):
         ]
 
 
+class PublicUserSerializer(UserSerializer):
+    """Anyone may read a profile; the email is for the account holder and staff."""
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        viewer = self.context["request"].user
+        if not (viewer.is_staff or viewer.pk == instance.pk):
+            data.pop("email", None)
+        return data
+
+
 class RegisterSerializer(serializers.ModelSerializer):
     """Serializer used for user registration from the React app."""
 

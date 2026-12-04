@@ -94,6 +94,9 @@ class MessageSerializer(serializers.ModelSerializer):
             for attachment in attachments:
                 if attachment.room_id != room.id:
                     raise serializers.ValidationError("Attachments must belong to the same room.")
+        bid = attrs.get('bid')
+        if bid and (room is None or bid.room_id != room.id):
+            raise serializers.ValidationError({"bid": "The bid must belong to the same room."})
         return attrs
 
 class ChatRoomSerializer(serializers.ModelSerializer):

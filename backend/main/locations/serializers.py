@@ -114,6 +114,31 @@ class VenueBookingSerializer(serializers.ModelSerializer):
     class Meta:
         model = VenueBooking
         fields = '__all__'
+        read_only_fields = ['user']
+
+    def _caller(self):
+        return self.context['request'].user
+
+    def validate_event(self, event):
+        if self.instance is not None and event.pk != self.instance.event_id:
+            raise serializers.ValidationError("A booking cannot move to another event.")
+        if self.instance is None and self._caller().pk not in (event.user_id, event.organizer_id):
+            raise serializers.ValidationError("You can only book for your own event.")
+        return event
+
+    def validate_location(self, location):
+        if self.instance is not None and location != self.instance.location:
+            raise serializers.ValidationError("A booking cannot move to another venue.")
+        return location
+
+    def validate_status(self, status):
+        current = self.instance.status if self.instance else 'pending'
+        venue = self.instance.location if self.instance else None
+        caller = self._caller()
+        runs_venue = venue is not None and caller.pk in (venue.owner_id, venue.agent_id)
+        if status != current and not (caller.is_staff or runs_venue):
+            raise serializers.ValidationError("Only the venue can change the status.")
+        return status
 
 class WaitlistEntrySerializer(serializers.ModelSerializer):
     class Meta:

@@ -1,6 +1,8 @@
+from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets, permissions, generics, status
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from .models import Artist, ArtistBooking, Follow, ArtistPost
@@ -221,14 +223,19 @@ class ArtistPostViewSet(viewsets.ModelViewSet):
         artist_pk = self.kwargs['artist_pk']
         return ArtistPost.objects.filter(artist_id=artist_pk)
 
+    def _require_artist(self, artist):
+        user = self.request.user
+        if not (user.is_staff or user.id in (artist.owner_id, artist.user_id)):
+            raise PermissionDenied("Only the artist can change these posts.")
+
+    def check_object_permissions(self, request, obj):
+        super().check_object_permissions(request, obj)
+        if request.method not in permissions.SAFE_METHODS:
+            self._require_artist(obj.artist)
+
     def perform_create(self, serializer):
-        """
-        Only allow an artist to post to their own profile.
-        """
-        artist = Artist.objects.get(pk=self.kwargs['artist_pk'])
-        # In a real app, you would verify that request.user is linked to this artist
-        # if artist.user != self.request.user:
-        #     raise permissions.PermissionDenied("You can only create posts for your own artist profile.")
+        artist = get_object_or_404(Artist, pk=self.kwargs['artist_pk'])
+        self._require_artist(artist)
         serializer.save(artist=artist)
 
 class PopularArtistsAPIView(generics.ListAPIView):

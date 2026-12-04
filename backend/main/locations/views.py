@@ -99,7 +99,7 @@ class VenueViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'])
     def book(self, request, pk=None):
         location = self.get_object()
-        serializer = VenueBookingSerializer(data=request.data)
+        serializer = VenueBookingSerializer(data=request.data, context=self.get_serializer_context())
         if serializer.is_valid():
             serializer.save(user=request.user, location=location)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
@@ -190,10 +190,19 @@ class PopularLocationsAPIView(generics.ListAPIView):
 class VenueBookingViewSet(viewsets.ModelViewSet):
     queryset = VenueBooking.objects.all()
     serializer_class = VenueBookingSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_staff:
+            return self.queryset.all()
+        # The person who booked, and whoever runs the venue.
+        return self.queryset.filter(
+            Q(user=user) | Q(location__owner=user) | Q(location__agent=user)
+        )
 
     def perform_create(self, serializer):
-        serializer.save()
+        serializer.save(user=self.request.user)
 
 class WaitlistEntryViewSet(viewsets.ModelViewSet):
     queryset = WaitlistEntry.objects.all()
