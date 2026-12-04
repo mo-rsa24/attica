@@ -53,15 +53,15 @@ export default function ListingStep6_Event() {
       {/* Main Content */}
       <main className="flex-grow flex items-center justify-center pt-20 pb-28">
         <div className="w-full max-w-6xl mx-auto px-8">
-          <div className="flex items-center justify-between space-x-16">
-            <div className="w-1/2">
+          <div className="flex items-center justify-between space-x-16 min-[861px]:max-[1160px]:flex-col min-[861px]:max-[1160px]:space-x-0 min-[861px]:max-[1160px]:gap-8">
+            <div className="w-1/2 min-[861px]:max-[1160px]:w-full">
               <p className="text-lg font-semibold text-gray-600 mb-2">Step 2</p>
               <h1 className="text-5xl font-bold text-gray-800 mb-6">Make your event stand out</h1>
               <p className="text-xl text-gray-600 leading-relaxed">
                   In this step, you’ll add your event's key features, plus 5 or more photos. Then, you’ll create a catchy title and a compelling description.
               </p>
             </div>
-            <div className="w-1/2">
+            <div className="w-1/2 min-[861px]:max-[1160px]:w-full">
               <img
                 src="https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3"
                 alt="A crowd enjoying a live music event"

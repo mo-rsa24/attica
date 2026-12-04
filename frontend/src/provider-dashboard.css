@@ -51,8 +51,8 @@
   outline-offset: 3px;
 }
 .pd-dashboard .pd-panel { border-radius: var(--radius-control); }
-.pd-dashboard .pd-panel > section + section,
-.pd-dashboard .pd-columns > section + section { margin-top: calc(var(--space-section) * 1.5); }
+.pd-dashboard .pd-panel > section + section { margin-top: calc(var(--space-section) * 1.5); }
+.pd-dashboard .pd-columns > section + section { margin-top: 1rem; }
 .pd-dashboard .pd-cards { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-field); }
 .pd-dashboard .pd-cards > * { min-width: 0; }
 .pd-dashboard .pd-panel h2 { color: rgb(var(--color-content-primary)); }

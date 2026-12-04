@@ -73,7 +73,7 @@ export default function EventListingPage() {
   const photo = image && image !== banner ? image : '';
 
   return (
-    <main className="design-root bg-surface-page text-content-body">
+    <main className="design-root bg-surface-page text-content-body min-[861px]:min-h-[calc(100vh-var(--strip-height))]">
       <EventPoster
         key={banner}
         category={textOf(event.category)}

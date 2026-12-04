@@ -20,7 +20,7 @@ const HEIGHTS = { 390: 844, 860: 900, 861: 900, 1024: 800, 1440: 900, 1920: 1080
 
 const PLAN = {
   visitor: ['/', '/login', '/register'],
-  'e2e-organizer': ['/', '/events', `/events/${I.event}`, '/events/new', '/my-events', '/my-events?tab=requests', '/dashboard/organizer',
+  'e2e-organizer': ['/', '/events', `/events/${I.event}`, '/events/new', ...(I.draft ? [`/events/new?draft=${I.draft}`] : []), '/my-events', '/my-events?tab=requests', '/dashboard/organizer',
     '/dm', `/dm/${I.room}`, '/search?q=E2E', `/organizers/${I.organizerId}`, '/services', `/services/${I.service}`,
     `/services/${I.service}/request`, '/artists', `/artists/${I.artist}`, `/artists/${I.bookArtist || I.artist}/book`, '/tours', `/tours/${I.tour}`,
     `/locations/${I.location}`, `/vendor/${I.vendorUser}`, '/profile', '/profile/edit', '/me', '/scheduling', '/createEvent',
@@ -36,7 +36,7 @@ const PLAN = {
 };
 
 const nameOf = (who, route) => `${who.replace('e2e-', '').replace('sweep-', '')}${route.replace('LISTING:', '/listing/')
-  .replace(/\?tab=(\w+)/, '_$1').replace(/\?.*/, '').replace(/\/\d+/g, '/id').replace(/\//g, '_')}`.replace(/_$/, '_home');
+  .replace(/\?tab=(\w+)/, '_$1').replace(/\?draft=\d+/, '_draft').replace(/\?.*/, '').replace(/\/\d+/g, '/id').replace(/\//g, '_')}`.replace(/_$/, '_home');
 
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
@@ -53,6 +53,9 @@ const nameOf = (who, route) => `${who.replace('e2e-', '').replace('sweep-', '')}
       });
     }
     const page = await context.newPage();
+    // SWEEP_ONLY=<pattern> measures just the routes that match it.
+    const wanted = routes.filter((route) => !process.env.SWEEP_ONLY || new RegExp(process.env.SWEEP_ONLY).test(route));
+    if (!wanted.length) { await context.close(); continue; }
     let errors = [];
     page.on('console', (message) => {
       if (message.type() === 'error' && !/Failed to load resource/.test(message.text())) errors.push(message.text().slice(0, 200));
@@ -69,7 +72,7 @@ const nameOf = (who, route) => `${who.replace('e2e-', '').replace('sweep-', '')}
       await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 20000 });
     }
     let listing = '';
-    for (let route of routes) {
+    for (let route of wanted) {
       const name = nameOf(who, route);
       if (route.startsWith('LISTING:')) {
         if (!listing) {

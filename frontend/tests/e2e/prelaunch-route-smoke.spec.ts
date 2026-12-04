@@ -17,6 +17,8 @@ type Smoke = {
   role: Role;
   destination?: string;
   api?: Replies;
+  /** Also asked for above 860 px, where the desktop layout shows more on the same route. */
+  wide?: Replies;
   ready: (page: Page) => Promise<void>;
 };
 const heading = (name: string) => async (page: Page) => {
@@ -84,6 +86,7 @@ const part1: Smoke[] = [
     }) },
   { route: '/dm/:roomId', path: '/dm/901', role: 'EVENT_ORGANIZER',
     api: { '/api/chat/rooms/901/': room, '/api/chat/rooms/901/messages/': [] },
+    wide: { '/api/chat/rooms/list/': [room] },
     ready: both(heading('fixture-provider'), async page => {
       await expect(page.getByPlaceholder('Type a message...')).toBeVisible();
     }) },
@@ -118,7 +121,8 @@ const part1: Smoke[] = [
       '/api/scheduling/resource-policies/': [], '/api/scheduling/availability-rules/': [],
       '/api/scheduling/availability-exceptions/': [] },
       ready: both(heading('Availability'), async page => {
-        await expect(page.getByRole('button', { name: /Your profile/ })).toContainText('Synthetic Sound, Testville');
+        await expect(page.getByLabel('Display name', { exact: true })).toHaveValue('Synthetic Sound');
+        await expect(page.getByLabel('City', { exact: true })).toHaveValue('Testville');
       }) },
     { route: '/provider-dashboard', path: '/provider-dashboard', role,
       api: { '/api/scheduling/resources/': [{ id: 81, display_name: 'Fixture resource' }],
@@ -183,7 +187,8 @@ for (const width of [1440, 1000, 390]) {
           '/api/accounts/me/': { id: 71, username: 'fixture-self', roles: [smoke.role] },
           '/api/notifications/': [], '/api/notifications/unread-count/': { unread_count: 0 },
         };
-        Object.assign(replies, smoke.api);
+        const asked = { ...smoke.api, ...(width > 860 ? smoke.wide : {}) };
+        Object.assign(replies, asked);
         await context.route('**/*', async route => {
           const request = route.request();
           const url = new URL(request.url());
@@ -220,7 +225,7 @@ for (const width of [1440, 1000, 390]) {
           expect(response?.ok(), 'Frontend route document must load successfully').toBe(true);
           await expect(page).toHaveURL(new URL(smoke.destination ?? smoke.path, origin).href);
           await smoke.ready(page);
-          for (const path of Object.keys(smoke.api ?? {})) {
+          for (const path of Object.keys(asked)) {
             await expect.poll(() => seen.has(path), { message: `Missing synthetic route evidence: GET ${path}` }).toBe(true);
           }
           await page.evaluate(async () => {

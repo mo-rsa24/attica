@@ -486,7 +486,7 @@ export default function DirectMessagePage() {
                     </div>
                 )}
                 <div className="bg-white rounded-xl shadow border flex flex-col h-[75vh] min-[861px]:h-auto min-[861px]:min-h-0 min-[861px]:flex-1 min-[861px]:rounded-none min-[861px]:border-0 min-[861px]:shadow-none">
-                    <div ref={listRef} className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50 min-[861px]:bg-surface-page min-[861px]:px-6">
+                    <div ref={listRef} className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50 min-[861px]:bg-surface-page min-[861px]:px-6 min-[861px]:flex min-[861px]:flex-col min-[861px]:[&>*]:shrink-0 min-[861px]:[&>*:first-child]:mt-auto">
                         {messages.map(renderMessage)}
                         {isTyping && typingUser && (
                             <div className="flex justify-start">

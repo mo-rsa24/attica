@@ -33,7 +33,7 @@ export default function ReservationWidget({ service, userRole, onRequestToBookCl
     // ✅ FIX: Add a guard clause to prevent crash if service is not yet loaded.
     if (!service) {
         return (
-            <div className="sticky top-24 w-full md:w-96 lg:w-[400px] p-6 bg-white border rounded-2xl shadow-xl space-y-5 animate-pulse">
+            <div className="sticky top-24 w-full md:w-96 lg:w-[400px] min-[861px]:w-full p-6 bg-white border rounded-2xl shadow-xl space-y-5 animate-pulse">
                 <div className="h-8 bg-gray-200 rounded w-1/2"></div>
                 <div className="h-40 bg-gray-200 rounded"></div>
                 <div className="h-12 bg-gray-200 rounded"></div>
@@ -100,7 +100,7 @@ export default function ReservationWidget({ service, userRole, onRequestToBookCl
 
     return (
         // ✅ UI: Larger, sticky widget with modern styling
-        <div className="sticky top-24 w-full md:w-96 lg:w-[400px] p-6 bg-white border rounded-2xl shadow-xl space-y-5">
+        <div className="sticky top-24 w-full md:w-96 lg:w-[400px] min-[861px]:w-full p-6 bg-white border rounded-2xl shadow-xl space-y-5">
             <p className="text-2xl font-bold text-gray-900">
                 R {service.price} <span className="text-base font-normal text-gray-500">/ day</span>
             </p>
