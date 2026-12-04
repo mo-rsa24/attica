@@ -17,6 +17,7 @@ import {
 import CreateWizardStepper from '../components/create/CreateWizardStepper';
 import useAxios from '../utils/useAxios';
 import { useAuth } from '../AuthContext';
+import './CreateArtistPage.css';
 
 const SA_CITIES = [
     'Johannesburg',
@@ -95,10 +96,10 @@ const hasValue = (value) => {
 };
 
 const SectionCard = ({ title, subtitle, children }) => (
-    <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-        <Typography variant="h6" fontWeight={700}>{title}</Typography>
-        {subtitle ? <p className="text-sm text-gray-500 mt-1 mb-4">{subtitle}</p> : null}
-        <div className="space-y-4">{children}</div>
+    <div className="artist-create__section">
+        <Typography component="h2" variant="h6" fontWeight={600}>{title}</Typography>
+        {subtitle ? <p className="artist-create__hint">{subtitle}</p> : null}
+        <div className="artist-create__fields">{children}</div>
     </div>
 );
 
@@ -319,14 +320,14 @@ export default function CreateArtistPage() {
                 label: 'Branding',
                 content: (
                     <SectionCard title="Profile Branding" subtitle="A recognizable image improves trust and booking conversion.">
-                        <label className="block text-sm font-medium text-gray-700">Profile Image</label>
-                        <label className="flex flex-col items-center justify-center w-full h-56 border-2 border-dashed border-gray-300 rounded-2xl cursor-pointer hover:border-rose-400 hover:bg-rose-50/60 transition-colors overflow-hidden">
+                        <span className="artist-create__image-label" id="artist-image-label">Profile Image</span>
+                        <label className="artist-create__upload">
                             {imagePreview ? (
-                                <img src={imagePreview} alt="Preview" className="h-full w-full object-cover" />
+                                <img src={imagePreview} alt="Artist profile preview" className="artist-create__image" />
                             ) : (
                                 <p className="text-sm text-gray-500">Click to upload image</p>
                             )}
-                            <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
+                            <input type="file" accept="image/*" className="artist-create__file" aria-labelledby="artist-image-label" onChange={handleImageChange} />
                         </label>
                     </SectionCard>
                 ),
@@ -340,8 +341,8 @@ export default function CreateArtistPage() {
                     <SectionCard title="Booking Terms" subtitle="Set your pricing logic once and reuse it consistently.">
                         {shouldAsk('booking_fee_option') && (
                             <FormControl>
-                                <Typography variant="body2" className="mb-2 text-gray-600">Booking Fee Option</Typography>
-                                <RadioGroup
+                                <Typography id="artist-fee-label" variant="body2">Booking Fee Option</Typography>
+                                <RadioGroup aria-labelledby="artist-fee-label"
                                     value={form.booking_fee_option}
                                     onChange={(e) => updateField('booking_fee_option', e.target.value)}
                                 >
@@ -502,8 +503,8 @@ export default function CreateArtistPage() {
 
     if (loadingInitial) {
         return (
-            <div className="min-h-screen grid place-items-center bg-gray-50">
-                <CircularProgress />
+            <div className="artist-create artist-create__loading" role="status" aria-label="Loading artist profile">
+                <CircularProgress aria-label="Loading artist profile" />
             </div>
         );
     }
@@ -512,6 +513,17 @@ export default function CreateArtistPage() {
 
     return (
         <CreateWizardStepper
+            layout="artist"
+            summary={(
+                <aside className="artist-create__summary" aria-label="Profile setup">
+                    <p className="artist-create__eyebrow">Artist profile</p>
+                    <h2>{existingArtistId ? 'Update your profile' : 'Introduce your act'}</h2>
+                    <p>Your identity, booking terms, and availability help organisers plan a booking.</p>
+                    <p className="artist-create__save-note">{existingArtistId
+                        ? 'Review your details, then select Save Profile to update your existing artist profile.'
+                        : 'Review your details, then select Create Profile to create your artist profile.'}</p>
+                </aside>
+            )}
             title={title}
             steps={stepContent}
             onSubmit={handleSubmit}
@@ -519,7 +531,7 @@ export default function CreateArtistPage() {
             submitLabel={existingArtistId ? 'Save Profile' : 'Create Profile'}
             submittingLabel="Saving profile..."
             topContent={(
-                <div className="space-y-3">
+                <div className="artist-create__preferences">
                     <Alert severity="info">
                         Smart mode hides questions already answered in your profile. Toggle it off to edit everything.
                     </Alert>
@@ -536,9 +548,9 @@ export default function CreateArtistPage() {
 function ReviewRow({ label, value }) {
     if (!value) return null;
     return (
-        <div className="flex justify-between items-start py-1 border-b border-gray-100 last:border-0">
-            <span className="text-sm font-medium text-gray-500">{label}</span>
-            <span className="text-sm text-gray-900 text-right max-w-xs">{value}</span>
+        <div className="artist-create__review-row">
+            <span className="artist-create__review-label">{label}</span>
+            <span className="artist-create__review-value">{value}</span>
         </div>
     );
 }

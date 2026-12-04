@@ -1,12 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { FaBolt, FaClock, FaMapMarkerAlt } from 'react-icons/fa';
-import EventCard from './EventCard.jsx';
+import { Link } from 'react-router-dom';
+import { BookingPage } from './components/booking/BookingLayout';
 
 const SortPill = ({ isActive, label, description, onClick, icon }) => {
     const IconComponent = icon;
     return (
         <button
             onClick={onClick}
+            aria-pressed={isActive}
             className={`flex items-center space-x-3 px-4 py-3 rounded-full border transition ${
                 isActive
                     ? 'bg-pink-50 border-pink-500 text-pink-700 shadow-sm'
@@ -169,63 +171,25 @@ export default function Events() {
     }, [selectedSort, userLocation]);
 
     return (
-        <div className="bg-gray-50 min-h-screen">
-            <section className="bg-gradient-to-r from-pink-600 via-pink-500 to-rose-400 text-white">
-                <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-                    <p className="uppercase text-xs tracking-[0.3em] font-semibold text-white/80 mb-2">Events</p>
-                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-                        <div>
-                            <h1 className="text-4xl md:text-5xl font-black mb-3">Discover events made for you</h1>
-                            <p className="text-white/85 text-lg max-w-2xl">
-                                Browse trending experiences, see what&apos;s coming up next, or let us surface the
-                                closest happenings near you.
-                            </p>
-                        </div>
-                        <div className="bg-white/15 border border-white/30 rounded-2xl p-4 backdrop-blur-lg w-full lg:w-[420px]">
-                            <p className="text-sm text-white/80 mb-2">Quick search</p>
-                            <input
-                                value={searchTerm}
-                                onChange={e => setSearchTerm(e.target.value)}
-                                placeholder="Search by event name, location, or category"
-                                className="w-full px-4 py-3 rounded-xl bg-white text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-pink-200"
-                            />
-                        </div>
-                    </div>
-                    <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
-                        {Object.entries(SORT_OPTIONS).map(([key, option]) => (
-                            <SortPill
-                                key={key}
-                                isActive={selectedSort === key}
-                                label={option.label}
-                                description={option.description}
-                                icon={option.icon}
-                                onClick={() => setSelectedSort(key)}
-                            />
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            <section className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-                    <div>
-                        <p className="text-sm uppercase tracking-wide text-gray-500 font-semibold">
-                            {SORT_OPTIONS[selectedSort].label}
-                        </p>
-                        <h2 className="text-2xl font-bold text-gray-900">Curated for you</h2>
-                        {locationStatus && (
-                            <p className="text-sm text-pink-700 mt-1 bg-pink-50 inline-block px-3 py-2 rounded-full">
-                                {locationStatus}
-                            </p>
-                        )}
-                    </div>
-                    <div className="text-sm text-gray-600">
-                        Showing {filteredEvents.length} {filteredEvents.length === 1 ? 'event' : 'events'}
-                    </div>
-                </div>
-
+        <BookingPage>
+            <header>
+                <h1>Events</h1>
+                <p className="text-gray-600 mt-2">Discover live events, explore the details, and find your next experience.</p>
+            </header>
+            <div className="mt-5 max-w-md">
+                <label htmlFor="events-search" className="block text-sm font-medium mb-1">Search events</label>
+                <input id="events-search" value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
+                    placeholder="Event name, location, or category" className="w-full border px-3 py-2" />
+            </div>
+            <div className="booking-event-toolbar" aria-label="Sort events">
+                {Object.entries(SORT_OPTIONS).map(([key, option]) => <SortPill key={key}
+                    isActive={selectedSort === key} {...option} onClick={() => setSelectedSort(key)} />)}
+            </div>
+            {locationStatus && <p role="status" className="text-sm text-gray-600 mb-4">{locationStatus}</p>}
+            <section aria-label="Discovered events">
+                <p role="status" className="text-sm text-gray-600 mb-4">{isLoading ? 'Loading events…' : `Showing ${filteredEvents.length} events`}</p>
                 {error && (
-                    <div className="mb-6 p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-700">
+                    <div role="alert" className="mb-6 p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-700">
                         {error}
                     </div>
                 )}
@@ -253,13 +217,29 @@ export default function Events() {
                         </button>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {filteredEvents.map(event => (
-                            <EventCard key={event.id} event={event} />
-                        ))}
+                    <div className="booking-event-list">
+                        {filteredEvents.map(event => {
+                            const date = new Date(event.date);
+                            const validDate = !Number.isNaN(date.getTime());
+                            const location = event.location_detail?.name || event.location?.name || event.location?.address || event.venue || (typeof event.location === 'string' ? event.location : 'Location to be announced');
+                            return <Link className="booking-event-row" key={event.id} to={`/events/${event.id}`}>
+                                <span className="booking-event-date" aria-hidden="true">
+                                    {validDate ? date.toLocaleDateString('en-US', {month: 'short'}) : 'Date'}
+                                    <b>{validDate ? date.getDate() : '—'}</b>
+                                </span>
+                                <span><span className="block font-semibold text-gray-900">{event.name}</span>
+                                    <span className="text-sm text-gray-600">{event.category || 'Event'} · {location}</span>
+                                    <span className="sr-only">{validDate ? date.toLocaleDateString('en-US') : 'Date to be announced'}</span>
+                                </span>
+                                <span className="booking-event-side">
+                                    {event.guest_count != null && <span className="block">About {event.guest_count} guests planned</span>}
+                                    {typeof event.distance_km === 'number' && <span>{event.distance_km.toFixed(1)} km away</span>}
+                                </span>
+                            </Link>;
+                        })}
                     </div>
                 )}
             </section>
-        </div>
+        </BookingPage>
     );
 }

@@ -1,0 +1,81 @@
+/* Provider workspace only. All visual values extend the shared Attica tokens. */
+.pd-dashboard {
+  padding: var(--space-page);
+  overflow-wrap: anywhere;
+}
+.pd-dashboard .pd-shell { max-width: 72rem; }
+.pd-dashboard .pd-header {
+  padding: var(--space-card);
+  border: 1px solid rgb(var(--color-line-subtle));
+  border-top: 4px solid rgb(var(--color-action-primary));
+  border-radius: var(--radius-card);
+  background: rgb(var(--color-surface-card));
+  box-shadow: var(--shadow-raised);
+  align-items: center;
+}
+.pd-dashboard .pd-header > div { min-width: 0; }
+.pd-dashboard .pd-eyebrow { margin-bottom: var(--space-inline); font-weight: var(--type-label-weight); }
+.pd-dashboard .pd-summary { color: rgb(var(--color-content-muted)); }
+.pd-dashboard .pd-availability {
+  background: rgb(var(--color-action-primary));
+  border-color: transparent;
+  color: rgb(var(--color-content-inverse));
+}
+.pd-dashboard .pd-availability:hover { background: rgb(var(--color-action-primary-hover)); }
+.pd-dashboard .pd-tabs {
+  padding: var(--space-inline);
+  border: 1px solid rgb(var(--color-line-subtle));
+  border-radius: var(--radius-card);
+  background: rgb(var(--color-surface-card));
+}
+.pd-dashboard .pd-tab {
+  flex: 1 1 auto;
+  min-height: var(--size-control);
+  padding: var(--space-control-y) var(--space-control-x);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: rgb(var(--color-content-muted));
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line);
+}
+.pd-dashboard .pd-tab:hover { background: rgb(var(--color-surface-muted)); }
+.pd-dashboard .pd-tab[aria-selected="true"] {
+  background: rgb(var(--color-action-primary-subtle));
+  color: rgb(var(--color-action-primary-hover));
+  border-color: currentColor;
+  font-weight: var(--type-section-title-weight);
+}
+.pd-dashboard :is(a, button, input, select, textarea, [role="tabpanel"]):focus-visible {
+  outline: 2px solid rgb(var(--color-line-focus));
+  outline-offset: 3px;
+}
+.pd-dashboard .pd-panel { border-radius: var(--radius-control); }
+.pd-dashboard .pd-panel > section + section { margin-top: calc(var(--space-section) * 1.5); }
+.pd-dashboard .pd-panel h2 { color: rgb(var(--color-content-primary)); }
+.pd-dashboard :is(.pd-request, .pd-booking, .pd-listing) { padding: var(--space-card); }
+.pd-dashboard .pd-request > p { max-width: 75ch; }
+.pd-dashboard .pd-request > p:first-of-type {
+  padding: var(--space-control-y) var(--space-control-x);
+  background: rgb(var(--color-surface-muted));
+  border-radius: var(--radius-control);
+}
+.pd-dashboard .pd-reply {
+  padding: var(--space-field);
+  background: rgb(var(--color-surface-page));
+  border-radius: var(--radius-control);
+}
+.pd-dashboard .pd-reply input { min-width: 0; max-width: 100%; }
+.pd-dashboard .pd-reply textarea { min-height: calc(var(--size-control) * 2); resize: vertical; }
+.pd-dashboard .pd-panel li a { display: inline-flex; align-items: center; min-height: var(--size-control); }
+@media (max-width: 640px) {
+  .pd-dashboard { padding-bottom: calc(var(--space-page) + 7rem); }
+  .pd-dashboard .pd-header { padding: var(--space-field); }
+  .pd-dashboard .pd-availability { width: 100%; }
+  .pd-dashboard .pd-tab { flex-basis: calc(50% - var(--space-inline)); }
+  .pd-dashboard :is(.pd-request, .pd-booking, .pd-listing) { padding: var(--space-field); }
+  .pd-dashboard .pd-reply > .grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (forced-colors: active) {
+  .pd-dashboard .pd-tab[aria-selected="true"] { border: 2px solid Highlight; }
+}

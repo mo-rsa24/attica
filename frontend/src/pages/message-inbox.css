@@ -1,0 +1,13 @@
+.message-inbox { max-width: 1360px; margin: 0 auto; padding: 16px clamp(16px, 2vw, 24px) 28px; color: rgb(var(--color-content-primary)); }
+.message-inbox-head { margin-bottom: 16px; }
+.message-inbox-head h1 { font-size: 24px; font-weight: 700; line-height: 1.2; }
+.message-inbox-head p, .message-inbox-empty p, .message-inbox-event { color: rgb(var(--color-content-muted)); }
+.message-inbox-empty { padding: 28px 0; text-align: center; }
+.message-inbox-empty h2 { font-size: 18px; font-weight: 600; }
+.message-inbox-list { list-style: none; margin: 0; padding: 0; }
+.message-inbox-list li + li { border-top: 1px solid rgb(var(--color-line-subtle)); }
+.message-inbox-room { display: flex; flex-direction: column; gap: 4px; min-height: 44px; padding: 14px 8px; border-radius: var(--radius-control); overflow-wrap: anywhere; }
+.message-inbox-room:hover { background: rgb(var(--color-surface-muted)); }
+.message-inbox-name { font-weight: 600; }
+.message-inbox-open { font-size: 12px; text-decoration: underline; }
+@media (max-width: 860px) { .message-inbox { padding-bottom: 124px; } }

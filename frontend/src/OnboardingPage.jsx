@@ -245,6 +245,20 @@ export default function OnboardingPage() {
             setIsSaving(false);
         }
 
+        if (['Bio & Genres', 'Your Service', 'Venue Details'].includes(steps[step])) {
+            setIsSaving(true);
+            try {
+                const formData = new FormData();
+                formData.append('bio', form.bio);
+                await api.put('/api/accounts/profile/', formData);
+            } catch {
+                setError('Failed to save. Please try again.');
+                setIsSaving(false);
+                return;
+            }
+            setIsSaving(false);
+        }
+
         if (nextStep < steps.length) {
             setStep(nextStep);
         }

@@ -1,507 +1,247 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import {
-  FaCalendarAlt,
-  FaCheck,
-  FaClock,
-  FaExclamationTriangle,
-  FaSpinner,
-  FaTimes,
-  FaTools,
-} from 'react-icons/fa';
+import { useEffect, useState } from 'react';
+import './provider-dashboard.css';
+import { Link } from 'react-router-dom';
 import { useAuth } from './AuthContext';
-import { getActiveRole } from './utils/roleWorkspace';
+import { getActiveRole, getRoleWorkspace } from './utils/roleWorkspace';
+import { schedulingApi, schedulingFormatters } from './api/schedulingApi';
 import BookingStatusBadge from './components/booking/BookingStatusBadge';
-import ProviderCounterModal from './components/booking/ProviderCounterModal';
+import Button from './components/ui/Button';
+import Card from './components/ui/Card';
+import Field from './components/ui/Field';
+import StateContent, { FailureNotice } from './components/ui/StateContent';
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-function formatDT(value) {
-  if (!value) return '—';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return value;
-  return d.toLocaleString('en-ZA', {
-    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
-  });
-}
+const ROLES = { ARTIST: 'Artist', SERVICE_PROVIDER: 'Service Provider', VENUE_MANAGER: 'Venue Manager' };
+const linkClass = 'inline-flex min-h-control items-center justify-center rounded-pill border border-line-control px-4 py-2 text-label hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus';
+const formatDT = schedulingFormatters.formatDateTime;
+const hasValue = (value) => value !== null && value !== undefined && value !== '';
+const money = (value, currency = 'ZAR') => hasValue(value) ? `${currency} ${Number(value).toLocaleString('en-ZA')}` : 'Price not set';
+const expired = (value, now) => Boolean(value && new Date(value).getTime() <= now);
+const awaiting = (request, now) => request.status === 'pending' && !expired(request.expires_at, now);
+const activeBooking = (booking, now) => ['hold', 'confirmed', 'in_progress'].includes(booking.status)
+  && !expired(booking.end_at, now) && !(booking.status === 'hold' && expired(booking.hold_expires_at, now));
 
-function timeUntilExpiry(expiresAt) {
-  if (!expiresAt) return null;
-  const diff = new Date(expiresAt) - Date.now();
-  if (diff <= 0) return 'Expired';
-  const h = Math.floor(diff / 3_600_000);
-  const m = Math.floor((diff % 3_600_000) / 60_000);
-  if (h > 0) return `Expires in ${h}h ${m}m`;
-  return `Expires in ${m}m`;
-}
-
-const PROVIDER_ROLE_LABELS = {
-  ARTIST: 'Artist',
-  SERVICE_PROVIDER: 'Service Provider',
-  VENUE_MANAGER: 'Venue Manager',
-};
-
-function roleLabel(user, currentRole) {
-  const activeRole = getActiveRole(user, currentRole);
-  const providerRole = PROVIDER_ROLE_LABELS[activeRole]
-    ? activeRole
-    : (user?.roles || []).find((role) => PROVIDER_ROLE_LABELS[role]);
-  return PROVIDER_ROLE_LABELS[providerRole] || 'Provider';
-}
-
-// ---------------------------------------------------------------------------
-// Pending request card
-// ---------------------------------------------------------------------------
-function RequestCard({ request, tokens, onRefresh }) {
-  const [declining, setDeclining] = useState(false);
-  const [declineMsg, setDeclineMsg] = useState('');
-  const [busy, setBusy] = useState(null);
-  const [counterOpen, setCounterOpen] = useState(false);
-  const [err, setErr] = useState('');
-  const navigate = useNavigate();
-
-  const act = async (endpoint, body = {}) => {
-    setBusy(endpoint);
-    setErr('');
-    try {
-      const res = await fetch(`/api/scheduling/requests/${request.id}/${endpoint}/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokens?.access}` },
-        body: JSON.stringify(body),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        setErr(data.detail || 'Action failed.');
-        return;
-      }
-      onRefresh();
-    } catch {
-      setErr('Network error.');
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const expiry = timeUntilExpiry(request.expires_at);
-  const isExpiringSoon = expiry && !expiry.startsWith('Expires in') === false &&
-    new Date(request.expires_at) - Date.now() < 6 * 3_600_000;
-
-  return (
-    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 flex flex-col gap-4">
-      {/* Header */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          <p className="font-bold text-gray-900 truncate">
-            {request.event_title || `Request #${request.id}`}
-          </p>
-          <p className="text-sm text-gray-500 mt-0.5">
-            by <span className="font-medium text-gray-700">{request.organizer_username}</span>
-          </p>
-        </div>
-        <BookingStatusBadge status={request.status} />
-      </div>
-
-      {/* Time */}
-      <div className="flex items-center gap-2 text-sm text-gray-600">
-        <FaCalendarAlt className="text-gray-400 flex-shrink-0" />
-        <span>{formatDT(request.requested_start_at)} — {formatDT(request.requested_end_at)}</span>
-      </div>
-      <p className="text-sm font-medium text-gray-700">{request.attendee_count} guests</p>
-
-      {/* Expiry warning */}
-      {expiry && (
-        <div className={`flex items-center gap-2 text-xs font-medium rounded-lg px-3 py-1.5 ${
-          isExpiringSoon ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-700'
-        }`}>
-          <FaClock className="flex-shrink-0" />
-          {expiry}
-        </div>
-      )}
-
-      {request.message && (
-        <p className="text-sm text-gray-600 bg-gray-50 rounded-xl px-3 py-2 italic">
-          "{request.message}"
-        </p>
-      )}
-
-      {err && (
-        <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{err}</p>
-      )}
-
-      {/* Actions */}
-      {request.status === 'pending' && !declining && (
-        <div className="flex flex-col gap-2">
-          <button
-            onClick={() => act('approve')}
-            disabled={busy !== null}
-            className="w-full flex items-center justify-center gap-2 bg-emerald-600 text-white font-bold py-2.5 rounded-xl hover:bg-emerald-700 transition-all disabled:opacity-60 text-sm"
-          >
-            {busy === 'approve' ? <FaSpinner className="animate-spin" /> : <FaCheck />}
-            Accept
-          </button>
-          <button
-            onClick={() => setCounterOpen(true)}
-            disabled={busy !== null}
-            className="w-full flex items-center justify-center gap-2 border border-amber-400 text-amber-700 bg-amber-50 font-semibold py-2.5 rounded-xl hover:bg-amber-100 transition-all disabled:opacity-60 text-sm"
-          >
-            Propose different terms
-          </button>
-          <button
-            onClick={() => setDeclining(true)}
-            disabled={busy !== null}
-            className="w-full flex items-center justify-center gap-2 border border-gray-300 text-gray-600 font-semibold py-2.5 rounded-xl hover:bg-gray-50 transition-all disabled:opacity-60 text-sm"
-          >
-            <FaTimes /> Decline
-          </button>
-        </div>
-      )}
-
-      {request.status === 'pending' && declining && (
-        <div className="flex flex-col gap-2">
-          <textarea
-            rows={2}
-            value={declineMsg}
-            onChange={(e) => setDeclineMsg(e.target.value)}
-            placeholder="Reason (optional)…"
-            className="border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-300"
-          />
-          <div className="flex gap-2">
-            <button
-              onClick={() => act('decline', { message: declineMsg })}
-              disabled={busy !== null}
-              className="flex-1 bg-red-600 text-white font-bold py-2.5 rounded-xl hover:bg-red-700 transition-all disabled:opacity-60 text-sm"
-            >
-              {busy === 'decline' ? 'Declining…' : 'Confirm decline'}
-            </button>
-            <button
-              onClick={() => { setDeclining(false); setDeclineMsg(''); }}
-              className="flex-1 border border-gray-300 text-gray-600 font-semibold py-2.5 rounded-xl hover:bg-gray-50 transition-all text-sm"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
-
-      {request.status !== 'pending' && (
-        <button
-          onClick={() => navigate(`/bookings/${request.id}`)}
-          className="w-full text-center text-sm font-semibold text-pink-600 hover:text-pink-700 py-2"
-        >
-          View full details →
-        </button>
-      )}
-
-      {counterOpen && (
-        <ProviderCounterModal
-          bookingRequest={request}
-          onClose={() => setCounterOpen(false)}
-          onSuccess={() => { setCounterOpen(false); onRefresh(); }}
-        />
-      )}
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Confirmed booking row
-// ---------------------------------------------------------------------------
-function BookingRow({ booking }) {
-  return (
-    <Link
-      to={`/booking-detail/${booking.id}`}
-      className="flex items-center justify-between gap-4 bg-white border border-gray-200 rounded-2xl px-5 py-4 hover:bg-gray-50 transition-colors"
-    >
-      <div className="flex-1 min-w-0">
-        <p className="font-semibold text-gray-900 truncate">
-          {booking.event_name || `Booking #${booking.id}`}
-        </p>
-        <p className="text-sm text-gray-500 mt-0.5">{formatDT(booking.start_at)}</p>
-        {booking.agreed_price && (
-          <p className="text-sm font-medium text-gray-700 mt-0.5">
-            Agreed R {Number(booking.agreed_price).toLocaleString('en-ZA')}
-          </p>
-        )}
-      </div>
-      <BookingStatusBadge status={booking.status} />
-    </Link>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Calendar mini-view
-// ---------------------------------------------------------------------------
-function CalendarView({ resourceId, tokens }) {
-  const [events, setEvents] = useState([]);
-  const [loading, setLoading] = useState(true);
-
+// Each source owns its failure state. A failed profile read is never a setup verdict.
+function useList(url, token, { services = false, missingIsEmpty = false } = {}) {
+  const [result, setResult] = useState({ state: 'loading', rows: [], url: null });
+  const [revision, setRevision] = useState(0);
   useEffect(() => {
-    if (!resourceId || !tokens?.access) return;
-    const today = new Date();
-    const startDate = today.toISOString().slice(0, 10);
-    const endDate = new Date(today.setDate(today.getDate() + 30)).toISOString().slice(0, 10);
-
-    fetch(`/api/scheduling/calendar/?scope=resource&resource_id=${resourceId}&start_date=${startDate}&end_date=${endDate}`, {
-      headers: { Authorization: `Bearer ${tokens.access}` },
-    })
-      .then((r) => r.json())
-      .then((data) => { setEvents(Array.isArray(data) ? data : data.results || []); })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [resourceId, tokens]);
-
-  const STATUS_COLORS = {
-    AVAILABLE: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-    PENDING: 'bg-amber-100 text-amber-800 border-amber-200',
-    BOOKED: 'bg-pink-100 text-pink-800 border-pink-200',
-    BLACKOUT: 'bg-gray-200 text-gray-600 border-gray-300',
-    HOLD: 'bg-blue-100 text-blue-800 border-blue-200',
-  };
-
-  if (loading) return (
-    <div className="flex items-center justify-center py-12 text-gray-400 gap-2">
-      <FaSpinner className="animate-spin" /> Loading calendar…
-    </div>
-  );
-
-  if (!events.length) return (
-    <p className="text-center py-8 text-sm text-gray-400">No calendar events in the next 30 days.</p>
-  );
-
-  return (
-    <div className="space-y-2">
-      {events.slice(0, 20).map((ev) => (
-        <div
-          key={ev.id}
-          className={`flex items-center justify-between gap-3 border rounded-xl px-4 py-3 text-sm ${STATUS_COLORS[ev.type] || 'bg-gray-50 border-gray-200 text-gray-700'}`}
-        >
-          <span className="font-medium truncate">{ev.title || ev.type}</span>
-          <span className="flex-shrink-0 text-xs">{formatDT(ev.start_at)}</span>
-        </div>
-      ))}
-    </div>
-  );
+    if (!url || !token) return;
+    const controller = new AbortController();
+    setResult({ state: 'loading', rows: [], url });
+    (async () => {
+      try {
+        let next = url;
+        const rows = [];
+        const visited = new Set();
+        while (next) {
+          if (visited.has(next)) throw new Error('Repeated page');
+          visited.add(next);
+          const response = await fetch(next, { headers: { Authorization: `Bearer ${token}` }, signal: controller.signal });
+          if (missingIsEmpty && response.status === 404) break;
+          if (!response.ok) throw new Error('Request failed');
+          const data = await response.json();
+          const page = services ? data.services : Array.isArray(data) ? data : data.results;
+          if (!Array.isArray(page)) throw new Error('Unexpected response');
+          rows.push(...page);
+          next = !services && data.next ? new URL(data.next, window.location.origin) : null;
+          if (next) {
+            if (next.origin !== window.location.origin || next.pathname !== new URL(url, window.location.origin).pathname) throw new Error('Unexpected next page');
+            next = `${next.pathname}${next.search}`;
+          }
+        }
+        if (!controller.signal.aborted) setResult({ state: 'idle', rows, url });
+      } catch {
+        if (!controller.signal.aborted) setResult({ state: 'error', rows: [], url });
+      }
+    })();
+    return () => controller.abort();
+  }, [url, token, revision, services, missingIsEmpty]);
+  return { ...(result.url === url ? result : { state: 'loading', rows: [] }), retry: () => setRevision((value) => value + 1) };
 }
 
-// ---------------------------------------------------------------------------
-// Main dashboard
-// ---------------------------------------------------------------------------
+function SourceState({ source, name, children }) {
+  return <StateContent state={source.state} loadingLabel={`Loading ${name}`} errorMessage={`Could not load ${name}. Please try again.`} onRetry={source.retry}>{children}</StateContent>;
+}
+
+function RequestCard({ request, token, onRefresh, now }) {
+  const [form, setForm] = useState('');
+  const [message, setMessage] = useState('');
+  const [start, setStart] = useState(schedulingFormatters.toLocalInputValue(request.requested_start_at));
+  const [end, setEnd] = useState(schedulingFormatters.toLocalInputValue(request.requested_end_at));
+  const [rate, setRate] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const canAnswer = awaiting(request, now);
+  const minutes = Math.max(0, Math.ceil((new Date(request.expires_at).getTime() - now) / 60000));
+  async function act(action) {
+    if (busy || !awaiting(request, Date.now())) return;
+    if (action === 'counter' && (!start || !end || new Date(end) <= new Date(start))) {
+      setError('The proposed end must be after the start.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      if (action === 'approve') await schedulingApi.approveRequest(token, request.id);
+      if (action === 'decline') await schedulingApi.declineRequest(token, request.id, message);
+      if (action === 'counter') await schedulingApi.counterPropose(token, request.id, {
+        counter_start_at: schedulingFormatters.toIsoFromLocalInput(start),
+        counter_end_at: schedulingFormatters.toIsoFromLocalInput(end),
+        ...(rate !== '' ? { counter_rate: Number(rate) } : {}), counter_message: message,
+      });
+      setForm('');
+      onRefresh();
+    } catch (err) {
+      setError(err.message || 'Could not save your reply. Please try again.');
+    } finally { setBusy(false); }
+  }
+  return <Card as="article" className="pd-request space-y-4 break-words">
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="min-w-0"><h3 className="text-card-title">{request.event_title || `Request #${request.id}`}</h3>
+        {request.organizer_username && <p className="text-content-muted">From {request.organizer_username}</p>}
+      </div>
+      <BookingStatusBadge status={request.status === 'pending' && !canAnswer ? 'expired' : request.status} />
+    </div>
+    <p>{formatDT(request.requested_start_at)} to {formatDT(request.requested_end_at)}</p>
+    {hasValue(request.attendee_count) && <p>{request.attendee_count} {request.attendee_count === 1 ? 'guest' : 'guests'}</p>}
+    {canAnswer && request.expires_at && Number.isFinite(minutes) && <p className="text-status-waiting-content">Expires in {Math.floor(minutes / 60)}h {minutes % 60}m</p>}
+    {request.message && <p className="whitespace-pre-wrap">{request.message}</p>}
+    {request.provider_message && <p className="whitespace-pre-wrap">Your reply: {request.provider_message}</p>}
+    {error && <FailureNotice message={error} />}
+    {canAnswer && !form && <div className="flex flex-wrap gap-2">
+      <Button disabled={busy} onClick={() => act('approve')}>{busy ? 'Accepting…' : 'Accept'}</Button>
+      <Button variant="secondary" disabled={busy} onClick={() => { setForm('counter'); setError(''); }}>Propose different terms</Button>
+      <Button variant="quiet" disabled={busy} onClick={() => { setForm('decline'); setError(''); }}>Decline</Button>
+    </div>}
+    {canAnswer && form && <form aria-label={form === 'decline' ? 'Decline request' : 'Propose different terms'} aria-busy={busy} className="pd-reply space-y-4 border-t border-line-subtle pt-4" onSubmit={(event) => { event.preventDefault(); act(form); }}>
+      {form === 'counter' && <div className="grid gap-4 sm:grid-cols-3">
+        <Field label="Proposed start" type="datetime-local" required value={start} onChange={(e) => setStart(e.target.value)} disabled={busy} className="min-w-0" />
+        <Field label="Proposed end" type="datetime-local" required value={end} onChange={(e) => setEnd(e.target.value)} disabled={busy} className="min-w-0" />
+        <Field label="Rate (ZAR, optional)" type="number" min="0" step="0.01" value={rate} onChange={(e) => setRate(e.target.value)} disabled={busy} />
+      </div>}
+      <Field as="textarea" label={form === 'decline' ? 'Reason for the organizer (optional)' : 'Message (optional)'} value={message} onChange={(e) => setMessage(e.target.value)} disabled={busy} />
+      <div className="flex flex-wrap gap-2"><Button type="submit" disabled={busy}>{busy ? 'Sending…' : form === 'decline' ? 'Confirm decline' : 'Send new terms'}</Button>
+        <Button variant="quiet" disabled={busy} onClick={() => { setForm(''); setMessage(''); setError(''); }}>Cancel</Button></div>
+    </form>}
+    <Link className={linkClass} aria-label={`View full details: ${request.event_title || `Request #${request.id}`}`} to={`/booking-request/${request.id}`}>View full details</Link>
+  </Card>;
+}
+
+function BookingRow({ booking }) {
+  return <Card as="article" className="pd-booking"><div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="min-w-0 space-y-2 break-words"><h3 className="text-card-title">{booking.event_name || `Booking #${booking.id}`}</h3>
+      <p>{formatDT(booking.start_at)} to {formatDT(booking.end_at)}</p>
+      {hasValue(booking.agreed_price) && <p>Agreed {money(booking.agreed_price)}</p>}
+      <Link className={linkClass} aria-label={`View booking: ${booking.event_name || `Booking #${booking.id}`}`} to={`/booking-detail/${booking.id}`}>View booking</Link></div>
+    <BookingStatusBadge status={booking.status} />
+  </div></Card>;
+}
+
+function CalendarView({ resources, token }) {
+  const [selected, setSelected] = useState('');
+  const resourceId = resources.some((r) => String(r.id) === selected) ? selected : resources[0]?.id;
+  const [range] = useState(() => {
+    const start = new Date();
+    const end = new Date(start);
+    end.setDate(end.getDate() + 30);
+    return { start_at: start.toISOString(), end_at: end.toISOString() };
+  });
+  const query = new URLSearchParams({ scope: 'resource', resource_id: resourceId, ...range });
+  const source = useList(resourceId ? `/api/scheduling/calendar/?${query}` : null, token);
+  if (!resourceId) return <Card><p>Set up your availability to use your resource calendar.</p><Link className={`${linkClass} mt-4`} to="/provider-availability">Set availability</Link></Card>;
+  return <Card title="Next 30 days">
+    {resources.length > 1 && <Field as="select" label="Resource" value={resourceId} onChange={(e) => setSelected(e.target.value)} className="mb-4">
+      {resources.map((r) => <option key={r.id} value={r.id}>{r.display_name || `Resource #${r.id}`}</option>)}
+    </Field>}
+    <p className="mb-4 text-content-muted">Requests and bookings, including their current status. Times are shown in your local timezone.</p>
+    <SourceState source={source} name="your calendar">
+      {!source.rows.length && <p>No calendar events in the next 30 days.</p>}
+      <ul className="divide-y divide-line-subtle">{source.rows.map((event) => <li key={`${event.type}-${event.id}`} className="flex flex-wrap items-start justify-between gap-3 py-4">
+        <div className="min-w-0 break-words"><Link className="underline focus-visible:outline" to={event.type === 'booking' ? `/booking-detail/${event.id}` : `/booking-request/${event.id}`}>{event.title || `${event.type} #${event.id}`}</Link>
+          <p>{formatDT(event.start_at)} to {formatDT(event.end_at)}</p></div><BookingStatusBadge status={event.status} />
+      </li>)}</ul>
+    </SourceState>
+  </Card>;
+}
+
+function Listings({ role, user, token }) {
+  const workspace = getRoleWorkspace(role);
+  const artist = role === 'ARTIST';
+  const venue = role === 'VENUE_MANAGER';
+  const url = artist ? '/api/chat/bookings/?role=provider&provider_type=artist'
+    : venue ? `/api/locations/locations/?owner=${user.id}`
+      : user.username ? `/api/vendors/by-username/${encodeURIComponent(user.username)}/` : null;
+  const source = useList(url, token, { services: role === 'SERVICE_PROVIDER', missingIsEmpty: role === 'SERVICE_PROVIDER' });
+  if (!url) return <FailureNotice message="Your account username is unavailable. Reload the page to try again." />;
+  return <SourceState source={source} name={workspace.myLabel.toLowerCase()}>
+    <div className="pd-listings space-y-4">
+      {!source.rows.length && <Card><p>{artist ? 'No artist booking requests yet. Requests will appear when organizers reach out.' : venue ? 'No venues yet. Your listed venues will appear here after you add one.' : 'No offerings yet. Add your first offering.'}</p></Card>}
+      {source.rows.map((row) => <Card key={row.id} as="article" className="pd-listing break-words">
+        <div className="flex flex-wrap justify-between gap-4"><div className="min-w-0 space-y-2">
+          <h3 className="text-card-title">{artist ? row.event_name || `Artist booking #${row.id}` : row.name || `${venue ? 'Venue' : 'Offering'} #${row.id}`}</h3>
+          {artist ? <><p className="capitalize">{row.status || 'Status unavailable'}</p><p>Proposed date: {formatDT(row.proposed_date || row.event_date)}</p><p>Bid: {money(row.final_amount ?? row.bid_amount, row.currency || 'ZAR')}</p></>
+            : venue ? <><p>{row.address || 'Address not set'}</p><p>Capacity: {row.capacity ?? 'Not set'}</p><p>{money(row.price)}</p></>
+              : <><p>{row.category_name || 'Service'}</p><p>{money(row.price)}</p><p>Rating: {row.rating ?? 'Not available'}</p></>}
+        </div><div>{artist ? row.chatroom_id ? <Link className={linkClass} to={`/dm/${row.chatroom_id}`}>Open chat</Link> : <span className="text-content-muted">Chat unavailable</span>
+          : <Link className={linkClass} aria-label={`View ${row.name || `${venue ? 'Venue' : 'Offering'} #${row.id}`}`} to={`/${venue ? 'locations' : 'services'}/${row.id}`}>View</Link>}</div></div>
+      </Card>)}
+      <Link className={linkClass} to={workspace.createRoute}>{workspace.createLabel}</Link>
+    </div>
+  </SourceState>;
+}
+
 export default function ProviderDashboard() {
   const { tokens, user, currentRole } = useAuth();
-  const [resource, setResource] = useState(null);
-  const [requests, setRequests] = useState([]);
-  const [bookings, setBookings] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('requests');
+  const activeRole = getActiveRole(user, currentRole);
+  const role = { VENDOR: 'SERVICE_PROVIDER', VENUE: 'VENUE_MANAGER' }[activeRole] || activeRole;
+  // Retain the dashboard's provider-role fallback without changing route access policy.
+  const providerRole = ROLES[role] ? role : user?.roles?.find((item) => ROLES[item]);
+  return <ProviderWork key={`${user?.id}-${providerRole}`} token={tokens?.access} user={user} role={providerRole} />;
+}
 
-  const label = roleLabel(user, currentRole);
-
-  const load = useCallback(async () => {
-    if (!tokens?.access || !user?.id) return;
-    setLoading(true);
-    try {
-      // Fetch user's own resource
-      const resRes = await fetch(`/api/scheduling/resources/?owner_id=${user?.id}`, {
-        headers: { Authorization: `Bearer ${tokens.access}` },
-      });
-      const resData = await resRes.json();
-      const myResource = Array.isArray(resData)
-        ? resData[0]
-        : resData.results?.[0] || null;
-      setResource(myResource);
-
-      // Fetch incoming booking requests (as provider)
-      const reqRes = await fetch('/api/scheduling/requests/?role=provider', {
-        headers: { Authorization: `Bearer ${tokens.access}` },
-      });
-      const reqData = await reqRes.json();
-      setRequests(Array.isArray(reqData) ? reqData : reqData.results || []);
-
-      // Fetch confirmed bookings (as provider)
-      const bookRes = await fetch('/api/scheduling/bookings/?role=provider', {
-        headers: { Authorization: `Bearer ${tokens.access}` },
-      });
-      const bookData = await bookRes.json();
-      setBookings(Array.isArray(bookData) ? bookData : bookData.results || []);
-    } catch {
-      // silently fail — data partial is still useful
-    } finally {
-      setLoading(false);
-    }
-  }, [tokens, user?.id]);
-
-  useEffect(() => { load(); }, [load]);
-
-  const pendingRequests = requests.filter((r) => r.status === 'pending');
-  const otherRequests = requests.filter((r) => r.status !== 'pending');
-  const upcomingBookings = bookings.filter((b) =>
-    ['hold', 'confirmed', 'in_progress'].includes(b.status)
-  );
-
-  const TABS = [
-    { key: 'requests', label: 'Requests', count: pendingRequests.length },
-    { key: 'bookings', label: 'Bookings', count: upcomingBookings.length },
-    { key: 'calendar', label: 'Calendar', count: null },
-  ];
-
-  return (
-    <div className="min-h-[70vh] bg-gradient-to-br from-slate-50 via-white to-pink-50 p-4 md:p-8">
-      <div className="max-w-5xl mx-auto space-y-6">
-
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold tracking-widest uppercase text-pink-500">{label} Workspace</p>
-            <h1 className="mt-1 text-3xl font-black text-gray-900">My Dashboard</h1>
-          </div>
-          <div className="flex gap-3">
-            <Link
-              to="/provider-availability"
-              className="flex items-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
-            >
-              <FaTools className="text-gray-400" />
-              Set Availability
-            </Link>
-          </div>
-        </div>
-
-        {/* Summary cards */}
-        {!loading && (
-          <div className="grid grid-cols-3 gap-4">
-            {[
-              { label: 'Pending requests', value: pendingRequests.length, color: 'text-amber-600' },
-              { label: 'Active bookings', value: upcomingBookings.length, color: 'text-emerald-600' },
-              { label: 'Total requests', value: requests.length, color: 'text-pink-600' },
-            ].map((s) => (
-              <div key={s.label} className="bg-white rounded-2xl border border-gray-200 p-5 text-center shadow-sm">
-                <p className={`text-3xl font-black ${s.color}`}>{s.value}</p>
-                <p className="text-xs text-gray-500 mt-1 font-medium">{s.label}</p>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* No resource warning */}
-        {!loading && !resource && (
-          <div className="rounded-2xl bg-amber-50 border border-amber-200 px-5 py-4 flex items-start gap-3">
-            <FaExclamationTriangle className="text-amber-500 flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="font-semibold text-amber-800">Your marketplace profile is not set up yet.</p>
-              <p className="text-sm text-amber-700 mt-1">
-                Set up your availability so organizers can find and book you.{' '}
-                <Link to="/provider-availability" className="underline font-semibold">Set up now →</Link>
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Tab bar */}
-        <div className="flex border-b border-gray-200">
-          {TABS.map((tab) => (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              className={`flex items-center gap-2 px-5 py-3 text-sm font-semibold border-b-2 transition-all ${
-                activeTab === tab.key
-                  ? 'border-pink-500 text-pink-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              {tab.label}
-              {tab.count !== null && tab.count > 0 && (
-                <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                  activeTab === tab.key ? 'bg-pink-100 text-pink-600' : 'bg-gray-200 text-gray-600'
-                }`}>
-                  {tab.count}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-
-        {/* Tab content */}
-        {loading ? (
-          <div className="flex items-center justify-center py-16 text-gray-400 gap-2">
-            <FaSpinner className="animate-spin text-xl" /> Loading your dashboard…
-          </div>
-        ) : (
-          <>
-            {/* Requests tab */}
-            {activeTab === 'requests' && (
-              <div className="space-y-4">
-                {pendingRequests.length > 0 && (
-                  <>
-                    <h2 className="text-base font-bold text-gray-800">Awaiting your response</h2>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      {pendingRequests.map((r) => (
-                        <RequestCard key={r.id} request={r} tokens={tokens} onRefresh={load} />
-                      ))}
-                    </div>
-                  </>
-                )}
-
-                {otherRequests.length > 0 && (
-                  <>
-                    <h2 className="text-base font-bold text-gray-800 mt-6">Previous requests</h2>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      {otherRequests.map((r) => (
-                        <RequestCard key={r.id} request={r} tokens={tokens} onRefresh={load} />
-                      ))}
-                    </div>
-                  </>
-                )}
-
-                {requests.length === 0 && (
-                  <div className="text-center py-16 text-gray-400">
-                    <div className="text-4xl mb-3">📭</div>
-                    <p className="font-medium">No booking requests yet.</p>
-                    <p className="text-sm mt-1">Once organizers find you in search, requests will appear here.</p>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Bookings tab */}
-            {activeTab === 'bookings' && (
-              <div className="space-y-3">
-                {upcomingBookings.length === 0 && (
-                  <div className="text-center py-16 text-gray-400">
-                    <div className="text-4xl mb-3">📅</div>
-                    <p className="font-medium">No active bookings.</p>
-                  </div>
-                )}
-                {upcomingBookings.map((b) => (
-                  <BookingRow key={b.id} booking={b} />
-                ))}
-                {bookings.filter((b) => !['hold', 'confirmed', 'in_progress'].includes(b.status)).length > 0 && (
-                  <>
-                    <h2 className="text-base font-bold text-gray-800 pt-4">Past bookings</h2>
-                    {bookings
-                      .filter((b) => !['hold', 'confirmed', 'in_progress'].includes(b.status))
-                      .map((b) => <BookingRow key={b.id} booking={b} />)}
-                  </>
-                )}
-              </div>
-            )}
-
-            {/* Calendar tab */}
-            {activeTab === 'calendar' && (
-              <div>
-                <h2 className="text-base font-bold text-gray-800 mb-4">Next 30 days</h2>
-                {resource ? (
-                  <CalendarView resourceId={resource.id} tokens={tokens} />
-                ) : (
-                  <p className="text-center py-8 text-sm text-gray-400">
-                    Set up your availability profile to see your calendar.
-                  </p>
-                )}
-              </div>
-            )}
-          </>
-        )}
+function ProviderWork({ token, user, role }) {
+  const [tab, setTab] = useState('requests');
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(timer); }, []);
+  const resources = useList(user?.id ? `/api/scheduling/resources/?owner_id=${user.id}` : null, token);
+  const requests = useList(user?.id ? '/api/scheduling/requests/?role=provider' : null, token);
+  const bookings = useList(user?.id ? '/api/scheduling/bookings/?role=provider' : null, token);
+  const pending = requests.rows.filter((r) => awaiting(r, now));
+  const previous = requests.rows.filter((r) => !awaiting(r, now));
+  const active = bookings.rows.filter((b) => activeBooking(b, now));
+  const past = bookings.rows.filter((b) => !activeBooking(b, now));
+  const tabs = [['requests', 'Requests'], ['bookings', 'Bookings'], ['calendar', 'Calendar'], ...(role ? [['listings', role === 'ARTIST' ? 'My bookings' : role === 'VENUE_MANAGER' ? 'My venues' : 'My offerings']] : [])];
+  return <main className="design-root pd-dashboard min-h-[70vh] bg-surface-page text-content-body">
+    <div className="pd-shell mx-auto max-w-5xl space-y-6">
+      <header className="pd-header flex flex-wrap items-start justify-between gap-4">
+        <div><p className="pd-eyebrow text-caption text-content-muted">{ROLES[role] || 'Provider'} Workspace</p><h1 className="text-page-title text-content-primary">{ROLES[role] || 'Provider'} work</h1>
+          {requests.state === 'idle' && <p className="pd-summary mt-2">{pending.length ? `${pending.length} ${pending.length === 1 ? 'request needs' : 'requests need'} your reply.` : 'No requests awaiting your reply.'}</p>}</div>
+        <Link className={`${linkClass} pd-availability`} to="/provider-availability">Set Availability</Link>
+      </header>
+      <SourceState source={resources} name="your marketplace profile">
+        {!resources.rows.length && <Card title="Your marketplace profile is not set up yet."><p>Set up your profile and weekly availability.</p><Link className={`${linkClass} mt-4`} to="/provider-availability">Set up now</Link></Card>}
+      </SourceState>
+      <div role="tablist" aria-label="Your work" className="pd-tabs flex flex-wrap gap-2">
+        {tabs.map(([key, label], index) => <button key={key} id={`work-tab-${key}`} role="tab" aria-selected={tab === key} aria-controls="work-panel" tabIndex={tab === key ? 0 : -1}
+          onClick={() => setTab(key)} onKeyDown={(event) => {
+            const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length : event.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : null;
+            if (next !== null) { event.preventDefault(); setTab(tabs[next][0]); document.getElementById(`work-tab-${tabs[next][0]}`)?.focus(); }
+          }} className="pd-tab">
+          {label}{key === 'requests' && requests.state === 'idle' ? ` (${pending.length})` : key === 'bookings' && bookings.state === 'idle' ? ` (${active.length})` : ''}
+        </button>)}
       </div>
+      <section id="work-panel" role="tabpanel" aria-labelledby={`work-tab-${tab}`} tabIndex={0} className="pd-panel space-y-4 focus-visible:outline">
+        {tab === 'requests' && <SourceState source={requests} name="your requests">
+          {!pending.length && <Card><p>No booking requests awaiting your reply.</p></Card>}
+          {[[pending, 'Awaiting your reply'], [previous, 'Previous requests']].map(([rows, heading]) => rows.length > 0 && <section key={heading} className="space-y-4"><h2 className="text-section-title">{heading}</h2>{rows.map((request) => <RequestCard key={request.id} request={request} token={token} now={now} onRefresh={() => { requests.retry(); bookings.retry(); }} />)}</section>)}
+        </SourceState>}
+        {tab === 'bookings' && <SourceState source={bookings} name="your bookings">
+          {!active.length && <Card><p>No active bookings.</p></Card>}
+          {[[active, 'Active bookings'], [past, 'Past and inactive bookings']].map(([rows, heading]) => rows.length > 0 && <section key={heading} className="space-y-4"><h2 className="text-section-title">{heading}</h2>{rows.map((booking) => <BookingRow key={booking.id} booking={booking} />)}</section>)}
+        </SourceState>}
+        {tab === 'calendar' && resources.state === 'idle' && <CalendarView resources={resources.rows} token={token} />}
+        {tab === 'listings' && role && user && <Listings role={role} user={user} token={token} />}
+      </section>
     </div>
-  );
+  </main>;
 }

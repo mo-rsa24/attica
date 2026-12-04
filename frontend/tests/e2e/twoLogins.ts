@@ -99,7 +99,7 @@ export async function reservedOn(manager: Page, slotId: number) {
 
 export async function openRequestCard(manager: Page, eventName: string) {
   await manager.goto('/provider-dashboard');
-  const card = manager.locator('div.rounded-2xl').filter({ hasText: eventName }).filter({
+  const card = manager.getByRole('article').filter({ has: manager.getByRole('heading', { name: eventName, exact: true }) }).filter({
     has: manager.getByRole('button', { name: 'Accept' }),
   }).last();
   await expect(card).toBeVisible();

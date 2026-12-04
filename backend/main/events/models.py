@@ -146,3 +146,16 @@ class EventDraftAsset(models.Model):
 
     class Meta:
         ordering = ["created_at", "id"]
+
+
+class RunOfShow(models.Model):
+    """Owner-private planning data retained on its draft through publication."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    event_draft = models.OneToOneField(EventDraft, on_delete=models.PROTECT, related_name='run_of_show')
+    schema_version = models.PositiveSmallIntegerField(default=1, editable=False)
+    revision = models.PositiveBigIntegerField(default=1)
+    timezone = models.CharField(max_length=64)
+    items = models.JSONField(default=list)
+    template_applied = models.JSONField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)

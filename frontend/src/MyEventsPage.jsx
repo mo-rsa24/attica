@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
-import {Link, useNavigate} from 'react-router-dom';
+import {Link, Navigate, useNavigate} from 'react-router-dom';
 import {
     FaCalendarAlt,
     FaClock,
@@ -13,6 +13,8 @@ import {
 } from 'react-icons/fa';
 import {useAuth} from './AuthContext';
 import {getActiveRole, getRoleWorkspace} from './utils/roleWorkspace';
+import {SkeletonLines} from './components/ui/StateContent';
+import MyWorkPage from './MyWorkPage';
 
 const STEP_ROUTE_MAP = {
     1: 'step1',
@@ -324,7 +326,27 @@ const ArtistBookingRow = ({booking}) => {
     );
 };
 
+/**
+ * /my-events. An organizer gets My work; the provider roles keep the screen below unchanged.
+ * Until the account has loaded, neither is chosen, so no role's lists are fetched for the wrong one.
+ */
 export default function MyEventsPage() {
+    const {tokens, user, currentRole} = useAuth();
+    if (tokens?.access && !user) {
+        return (
+            <div className="design-root mx-auto max-w-screen-xl p-page" aria-busy="true">
+                <SkeletonLines lines={4} label="Loading your work"/>
+            </div>
+        );
+    }
+    const role = getActiveRole(user, currentRole);
+    if (role === 'TICKET_BUYER') return <Navigate to="/dashboard/tickets" replace/>;
+    if (!role) return <p role="status">Choose a workspace role to view your work.</p>;
+    if (canonicalRole(role) === 'EVENT_ORGANIZER') return <MyWorkPage/>;
+    return <RoleMyEventsPage/>;
+}
+
+function RoleMyEventsPage() {
     const {tokens, user, currentRole} = useAuth();
     const navigate = useNavigate();
     const activeRole = getActiveRole(user, currentRole);

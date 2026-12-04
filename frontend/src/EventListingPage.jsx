@@ -1,196 +1,102 @@
-// mo-rsa24/attica/mo-rsa24-attica-66d10b0638c288bd6fb1974da25940e312773070/frontend/src/EventListingPage.jsx
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import ReserveCard from './components/tickets/ReserveCard';
+import EventDetails from './components/events/EventDetails';
+import EventPoster from './components/events/EventPoster';
+import { EventLoadFailed, EventLoading, EventMissing } from './components/events/EventPageStates';
+import { featuresOf, goodToKnow, textOf, venueOf, whenText } from './components/events/eventFacts';
 import useAxios from './utils/useAxios';
-import { FaCalendarAlt, FaClock, FaMapMarkerAlt, FaTicketAlt, FaUsers, FaChevronDown, FaChevronUp } from 'react-icons/fa';
 
-// Reusable FAQ Item Component
-const FAQItem = ({ question, answer }) => {
-    const [isOpen, setIsOpen] = useState(false);
-    return (
-        <div className="border-b border-gray-200 py-4">
-            <button
-                onClick={() => setIsOpen(!isOpen)}
-                className="w-full flex justify-between items-center text-left"
-            >
-                <h3 className="text-lg font-semibold text-gray-800">{question}</h3>
-                {isOpen ? <FaChevronUp className="text-gray-500"/> : <FaChevronDown className="text-gray-500"/>}
-            </button>
-            {isOpen && (
-                <p className="mt-2 text-gray-600 animate-fade-in-down">
-                    {answer}
-                </p>
-            )}
-        </div>
-    );
-};
+/*
+ * The public event page, built from the approved design
+ * artifacts/notes/the-design-system/other-screens-design/Event-Page.dc.html.
+ * It reads only fields EventDetailSerializer returns and never lists other buyers.
+ */
+
+function failureText(error) {
+  if (error?.response?.status === 401) return 'Your login has ended. Refresh the page to log in again.';
+  return 'This event could not be loaded. Check your connection and try again.';
+}
 
 export default function EventListingPage() {
-    const { id } = useParams();
-    const api = useAxios();
-    const [event, setEvents] = useState(null);
-    const [isLoading, setIsLoading] = useState(true);
+  const { id } = useParams();
+  const api = useAxios();
+  const [event, setEvent] = useState(null);
+  const [state, setState] = useState('loading');
+  const [failure, setFailure] = useState('');
+  const latest = useRef(0);
 
-    // Sample FAQ data as requested. In a real application, this would come from the backend.
-    const faqs = [
-        {
-            question: "Are Viagogo tickets valid?",
-            answer: "We do not recommend purchasing tickets from third-party resellers like Viagogo as we cannot guarantee their validity. Official tickets should be purchased through our designated ticket portal."
-        },
-        {
-            question: "I'd like to make a group booking, how do I do this?",
-            answer: "For group bookings of 10 or more, please contact our support team directly through the 'Contact Us' page. We offer special packages and discounts for large groups."
-        },
-        {
-            question: "Is there an age limit?",
-            answer: "This event is open to all ages unless otherwise specified. However, attendees under 18 must be accompanied by an adult. Please check the event details for any specific age restrictions."
-        },
-        {
-            question: "How do digital tickets work?",
-            answer: "Your digital tickets will be sent to your email address as a QR code. You can either print them or show the QR code on your mobile device at the event entrance for scanning."
-        }
-    ];
-
-    useEffect(() => {
-        const fetchEventData = async () => {
-            setIsLoading(true);
-            try {
-                const { data } = await api.get(`/api/events/events/${id}/`);
-                setEvents(data);
-            } catch (error) {
-                setEvents(null);
-                if (error.response?.status !== 404) console.error("Failed to fetch the event:", error);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        fetchEventData();
-    }, [id, api]);
-
-
-    if (isLoading) {
-        return <div className="text-center py-40 text-2xl font-semibold">Loading Event...</div>;
+  const load = useCallback(async () => {
+    latest.current += 1;
+    const asked = latest.current;
+    setState('loading');
+    try {
+      const { data } = await api.get(`/api/events/events/${id}/`);
+      if (asked !== latest.current) return;
+      if (!data || typeof data !== 'object' || data.id === undefined) {
+        setEvent(null);
+        setFailure(failureText(null));
+        setState('error');
+        return;
+      }
+      setEvent(data);
+      setState('ready');
+    } catch (error) {
+      if (asked !== latest.current) return;
+      setEvent(null);
+      if (error?.response?.status === 404) {
+        setState('missing');
+      } else {
+        setFailure(failureText(error));
+        setState('error');
+      }
     }
+  }, [api, id]);
 
-    if (!event) {
-        return <div className="text-center py-40 text-2xl font-semibold text-red-500">Event Not Found</div>;
-    }
+  useEffect(() => {
+    load();
+  }, [load]);
 
-    const eventDate = new Date(event.date).toLocaleDateString('en-US', {
-        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-    });
+  const onReserved = useCallback((count) => setEvent((current) => ({
+    ...current,
+    your_reserved_count: (current.your_reserved_count || 0) + count,
+  })), []);
 
-    const startTime = event.start_time ? new Date(event.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'N/A';
+  if (state === 'loading') return <main className="design-root"><EventLoading /></main>;
+  if (state === 'missing') return <main className="design-root"><EventMissing /></main>;
+  if (state === 'error') return <main className="design-root"><EventLoadFailed message={failure} onRetry={load} /></main>;
 
-   return (
-        <div className="bg-gray-100 text-gray-800">
-            {/* Hero Section */}
-            <div
-                className="relative h-[500px] bg-cover bg-center text-white"
-                style={{ backgroundImage: `url(${event.banner_image || 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4'})` }}
-            >
-                <div className="absolute inset-0 bg-black/60"></div>
-                <div className="relative h-full flex flex-col justify-center p-8 lg:px-24">
-                    <p className="text-sm font-bold text-pink-400 uppercase tracking-widest">{event.category || 'EVENT'}</p>
-                    <h1 className="text-6xl font-extrabold mt-2 leading-tight">{event.name}</h1>
-                    <div className="flex items-center space-x-6 mt-4 text-lg">
-                        <div className="flex items-center"><FaCalendarAlt className="mr-2"/> {eventDate}</div>
-                        <div className="flex items-center"><FaMapMarkerAlt className="mr-2"/> {event.location?.name || event.venue || 'Venue TBD'}</div>
-                    </div>
-                </div>
-            </div>
+  const venue = venueOf(event);
+  const banner = textOf(event.banner_image);
+  const image = textOf(event.image_url);
+  // Publishing copies the only photo into both fields, so the same picture is shown once.
+  const photo = image && image !== banner ? image : '';
 
-            {/* Main Content */}
-            <div className="w-full grid grid-cols-1 lg:grid-cols-5 gap-x-8 px-8 py-8">
-                {/* Left Column (80%) */}
-                <div className="lg:col-span-4 bg-white p-8 rounded-xl shadow-lg">
-                    <ReserveCard
-                        api={api}
-                        event={event}
-                        onReserved={(count) => setEvents((current) => ({
-                            ...current,
-                            your_reserved_count: (current.your_reserved_count || 0) + count,
-                        }))}
-                    />
-
-                    <section id="about" className="mb-12">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-                            <div>
-                                <h2 className="text-3xl font-bold mb-4">About The Event</h2>
-                                <p className="text-gray-600 leading-relaxed">{event.notes || 'No additional information available.'}</p>
-                            </div>
-                            <img
-                                src={event.image_url || 'https://placehold.co/600x400/333/fff?text=Event+Image'}
-                                alt={event.name}
-                                className="w-full h-auto object-cover rounded-lg shadow-md"
-                            />
-                        </div>
-                    </section>
-
-                     {event.features && event.features.length > 0 && (
-                        <section id="features" className="mb-12">
-                            <h2 className="text-3xl font-bold mb-6">What's Included</h2>
-                            <div className="flex flex-wrap gap-3">
-                                {event.features.map((feature) => (
-                                    <span
-                                        key={feature}
-                                        className="inline-flex items-center gap-2 px-4 py-2 bg-pink-50 border border-pink-200 text-pink-800 text-sm font-semibold rounded-full"
-                                    >
-                                        {feature}
-                                    </span>
-                                ))}
-                            </div>
-                        </section>
-                    )}
-
-                    <section id="faqs">
-                        <h2 className="text-3xl font-bold mb-4">Frequently Asked Questions</h2>
-                        <div className="space-y-2">
-                           {faqs.map((faq, index) => (
-                               <FAQItem key={index} question={faq.question} answer={faq.answer} />
-                           ))}
-                        </div>
-                    </section>
-                </div>
-
-                {/* Right Column (20%) */}
-                <div className="lg:col-span-1 space-y-4 sticky top-8 h-fit">
-                    <div className="bg-white p-6 rounded-xl shadow-lg border">
-                        <h3 className="text-xl font-bold mb-4">Date & Time</h3>
-                        <div className="flex items-center space-x-3 mb-3">
-                            <FaCalendarAlt className="text-pink-500 text-xl" />
-                            <span>{eventDate}</span>
-                        </div>
-                        <div className="flex items-center space-x-3">
-                            <FaClock className="text-pink-500 text-xl" />
-                            <span>Starts at {startTime}</span>
-                        </div>
-                    </div>
-                    <div className="bg-white p-6 rounded-xl shadow-lg border">
-                        <h3 className="text-xl font-bold mb-4">Venue</h3>
-                        <div className="flex items-start space-x-3 mb-2">
-                            <FaMapMarkerAlt className="text-pink-500 text-xl mt-1" />
-                            <div>
-                                <span className="font-semibold">{event.location?.name || event.venue || 'Venue TBD'}</span>
-                                <p className="text-sm text-gray-500">{event.location?.address}</p>
-                            </div>
-                        </div>
-                    </div>
-                     <div className="bg-white p-6 rounded-xl shadow-lg border">
-                        <h3 className="text-xl font-bold mb-4">Event Info</h3>
-                         <div className="flex items-center space-x-3 mb-3">
-                            <FaUsers className="text-pink-500 text-xl" />
-                            <span>{event.guest_count} Guests Attending</span>
-                        </div>
-                        <div className="flex items-center space-x-3">
-                            <FaTicketAlt className="text-pink-500 text-xl" />
-                            <span>Theme: {event.theme || 'Not specified'}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  return (
+    <main className="design-root bg-surface-page text-content-body">
+      <EventPoster
+        key={banner}
+        category={textOf(event.category)}
+        name={event.name}
+        when={whenText(event)}
+        venue={venue.line}
+        banner={banner}
+      />
+      {/* The ticket card comes first in the page so a phone shows Reserve straight after the poster. */}
+      <div className="mx-auto grid w-full max-w-[1184px] grid-cols-1 items-start gap-6 px-4 pb-9 pt-5 min-[861px]:px-6 min-[1161px]:grid-cols-[minmax(0,1fr)_368px]">
+        <div className="min-w-0 min-[1161px]:sticky min-[1161px]:top-20 min-[1161px]:col-start-2 min-[1161px]:row-start-1 [&>aside]:mb-0 [&>aside]:max-w-none">
+          <ReserveCard api={api} event={event} onReserved={onReserved} />
         </div>
-    );
+        <EventDetails
+          className="min-[1161px]:col-start-1 min-[1161px]:row-start-1"
+          about={textOf(event.notes)}
+          photo={photo}
+          name={event.name}
+          features={featuresOf(event)}
+          facts={goodToKnow(event)}
+          venue={venue}
+        />
+      </div>
+    </main>
+  );
 }

@@ -4,6 +4,7 @@ import { TextField, Typography, FormControlLabel, Switch, Chip, Box, FormControl
 import CreateWizardStepper from '../components/create/CreateWizardStepper';
 import useAxios from '../utils/useAxios';
 import { useAuth } from '../AuthContext';
+import './CreateVenuePage.css';
 
 export default function CreateVenuePage() {
     const navigate = useNavigate();
@@ -130,8 +131,8 @@ export default function CreateVenuePage() {
         {
             label: 'Venue Info',
             content: (
-                <div className="space-y-5">
-                    <Typography variant="h6" fontWeight={600}>Basic venue details</Typography>
+                <div className="venue-create__fields">
+                    <Typography variant="h6" component="h2" fontWeight={600}>Basic venue details</Typography>
                     <TextField
                         fullWidth label="Venue Name" required
                         value={form.name} onChange={e => updateField('name', e.target.value)}
@@ -156,12 +157,12 @@ export default function CreateVenuePage() {
         {
             label: 'Media',
             content: (
-                <div className="space-y-5">
-                    <Typography variant="h6" fontWeight={600}>Upload venue images</Typography>
+                <div className="venue-create__fields">
+                    <Typography variant="h6" component="h2" fontWeight={600}>Add a photo of your space</Typography>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Main Image</label>
-                        <label className="flex flex-col items-center justify-center w-full h-56 border-2 border-dashed border-gray-300 rounded-2xl cursor-pointer hover:border-pink-400 hover:bg-pink-50/50 transition-colors">
+                        <label htmlFor="venue-image" className="venue-create__image-label">Main Image</label>
+                        <label className="venue-create__upload">
                             {imagePreview ? (
                                 <img src={imagePreview} alt="Preview" className="h-full w-full object-cover rounded-2xl" />
                             ) : (
@@ -172,11 +173,11 @@ export default function CreateVenuePage() {
                                     <p className="text-sm text-gray-500">Click to upload a venue photo</p>
                                 </div>
                             )}
-                            <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
+                            <input id="venue-image" aria-label="Main Image" type="file" accept="image/*" className="venue-create__file" onChange={handleImageChange} />
                         </label>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="venue-create__coordinates">
                         <TextField
                             fullWidth label="Latitude" type="number"
                             inputProps={{ step: "0.000001" }}
@@ -194,8 +195,8 @@ export default function CreateVenuePage() {
         {
             label: 'Amenities',
             content: (
-                <div className="space-y-5">
-                    <Typography variant="h6" fontWeight={600}>Features and accessibility</Typography>
+                <div className="venue-create__fields">
+                    <Typography variant="h6" component="h2" fontWeight={600}>Features and accessibility</Typography>
 
                     <TextField
                         fullWidth label="Parking Info"
@@ -203,7 +204,7 @@ export default function CreateVenuePage() {
                         value={form.parking_info} onChange={e => updateField('parking_info', e.target.value)}
                     />
 
-                    <div className="space-y-2">
+                    <div className="venue-create__switches">
                         <FormControlLabel
                             control={
                                 <Switch
@@ -238,9 +239,9 @@ export default function CreateVenuePage() {
 
                     {availableAmenities.length > 0 && (
                         <FormControl fullWidth>
-                            <InputLabel>Amenities</InputLabel>
+                            <InputLabel id="venue-amenities-label">Amenities</InputLabel>
                             <Select
-                                multiple value={form.amenities} label="Amenities"
+                                labelId="venue-amenities-label" multiple value={form.amenities} label="Amenities"
                                 onChange={e => updateField('amenities', e.target.value)}
                                 input={<OutlinedInput label="Amenities" />}
                                 renderValue={(selected) => (
@@ -265,8 +266,9 @@ export default function CreateVenuePage() {
             label: 'Review',
             content: (
                 <div className="space-y-4">
-                    <Typography variant="h6" fontWeight={600}>Review your venue listing</Typography>
-                    <div className="bg-gray-50 rounded-xl p-5 space-y-3">
+                    <Typography variant="h6" component="h2" fontWeight={600}>Review your venue listing</Typography>
+                    <p className="venue-create__hint">Check your details. Publish makes this listing live.</p>
+                    <div className="venue-create__review">
                         <ReviewRow label="Name" value={form.name} />
                         <ReviewRow label="Address" value={form.address} />
                         <ReviewRow label="Capacity" value={form.capacity} />
@@ -290,13 +292,26 @@ export default function CreateVenuePage() {
         },
     ];
 
-    return <CreateWizardStepper title="Add a New Venue" steps={steps} onSubmit={handleSubmit} submitting={submitting} />;
+    const summary = (
+        <aside className="venue-create__summary" aria-labelledby="venue-summary-title">
+            <h2 id="venue-summary-title">Your venue</h2>
+            <p>Details entered so far</p>
+            {imagePreview && <img className="venue-create__summary-image" src={imagePreview} alt="Selected venue" />}
+            <ReviewRow label="Name" value={form.name || 'Not added yet'} />
+            <ReviewRow label="Address" value={form.address || 'Not added yet'} />
+            <ReviewRow label="Capacity" value={form.capacity ? `${form.capacity} guests` : 'Not added yet'} />
+            <ReviewRow label="Price" value={`R${form.price || '0'}/day`} />
+            <p className="venue-create__publish-note">Publish makes your venue listing live.</p>
+        </aside>
+    );
+
+    return <CreateWizardStepper layout="venue" summary={summary} title="Add a New Venue" steps={steps} onSubmit={handleSubmit} submitting={submitting} />;
 }
 
 function ReviewRow({ label, value }) {
     if (!value) return null;
     return (
-        <div className="flex justify-between items-start py-1 border-b border-gray-100 last:border-0">
+        <div className="venue-create__review-row">
             <span className="text-sm font-medium text-gray-500">{label}</span>
             <span className="text-sm text-gray-900 text-right max-w-xs">{value}</span>
         </div>

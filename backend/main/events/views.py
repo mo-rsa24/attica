@@ -4,7 +4,8 @@ from decimal import Decimal, InvalidOperation
 from rest_framework import viewsets, permissions, generics, status
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAuthenticatedOrReadOnly
-from .models import Event, PromoCode, EventDraft
+from .models import Event, PromoCode, EventDraft, RunOfShow
+from .run_of_show import AgendaJSONParser, endpoint as run_of_show_endpoint
 from .serializer import EventSerializer, SimilarEventSerializer, EventDetailSerializer, PromoCodeSerializer, \
     EventListSerializer, EventDraftSerializer, EventDraftAssetSerializer, MyEventSummarySerializer
 from rest_framework.decorators import action
@@ -14,7 +15,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime, parse_time
 from django.db import transaction
 from django.db.models.functions import Cos, Sin, Radians
-from django.db.models import F, Q
+from django.db.models import F, Q, Sum
 from rest_framework.generics import get_object_or_404
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
@@ -311,6 +312,16 @@ class EventDraftViewSet(viewsets.ModelViewSet):
     queryset = EventDraft.objects.all()
     FIRST_STEP = "step1"
 
+    def finalize_response(self, request, response, *args, **kwargs):
+        response = super().finalize_response(request, response, *args, **kwargs)
+        if self.action == "run_of_show":
+            response["Cache-Control"] = "private, no-store"
+        return response
+
+    @action(detail=True, methods=["get", "put"], url_path="run-of-show", parser_classes=[AgendaJSONParser])
+    def run_of_show(self, request, pk=None):
+        return run_of_show_endpoint(request, pk)
+
     @staticmethod
     def _draft_asset_model():
         return EventDraft._meta.get_field("assets").related_model
@@ -331,7 +342,13 @@ class EventDraftViewSet(viewsets.ModelViewSet):
 
         draft = self.get_object()
         with transaction.atomic():
-            EventDraft.objects.select_for_update().get(pk=draft.pk)
+            draft = EventDraft.objects.select_for_update().get(pk=draft.pk)
+            if RunOfShow.objects.filter(event_draft=draft).exists():
+                return Response(
+                    {"error": {"code": "agenda_exists"},
+                     "detail": "This draft has a saved run of show and cannot be deleted."},
+                    status=status.HTTP_409_CONFLICT,
+                )
             accepted = draft.scheduling_requests.filter(status=BookingRequest.Status.APPROVED).count()
             if draft.status == EventDraft.Status.PUBLISHED and accepted:
                 return Response(
@@ -711,12 +728,25 @@ class MyEventsAPIView(generics.GenericAPIView):
 
     def get(self, request, *args, **kwargs):
         organizer = request.user
-        drafts = EventDraft.objects.filter(organizer=organizer).order_by("-updated_at")
+        drafts = list(EventDraft.objects.filter(organizer=organizer).order_by("-updated_at"))
+        source_by_event = {}
+        for draft in drafts:
+            if draft.status != EventDraft.Status.PUBLISHED or not isinstance(draft.data, dict):
+                continue
+            event_id = draft.data.get("published_event_id")
+            if type(event_id) is int and event_id > 0:
+                # Multiple published draft records are ambiguous. Fall back
+                # to the Event fields rather than guessing their provenance.
+                source_by_event[event_id] = None if event_id in source_by_event else draft.data
         published = Event.objects.filter(
             Q(organizer=organizer) | Q(user=organizer)
-        ).filter(status="published").order_by("-updated_at")
+        ).filter(status="published").annotate(
+            summary_reserved_ticket_count=Sum("tickets__quantity", default=0)
+        ).order_by("-updated_at")
 
         return Response({
             "drafts": self.get_serializer(drafts, many=True).data,
-            "published": self.get_serializer(published, many=True).data,
+            "published": self.get_serializer(published, many=True, context={
+                **self.get_serializer_context(), "published_drafts_by_event": source_by_event,
+            }).data,
         })

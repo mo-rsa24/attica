@@ -1,7 +1,7 @@
 import React, { useState, useEffect, Fragment } from 'react';
 import { useParams } from 'react-router-dom';
-import { Tab } from '@headlessui/react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { Dialog, DialogPanel, DialogTitle, Tab } from '@headlessui/react';
+import { motion } from 'framer-motion';
 import { w3cwebsocket as W3CWebSocket } from "websocket";
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -45,10 +45,19 @@ const FeatureIcon = ({ name }) => {
 };
 
 
+const VenuePhoto = ({ photo, className }) => {
+    const [failed, setFailed] = useState(false);
+    return !photo.image_url || failed ? (
+        <span role="img" aria-label={`${photo.caption || photo.alt || 'Venue photo'} — Image unavailable`}
+            className={`flex items-center justify-center bg-gray-900 text-white text-sm ${className}`}>Image unavailable</span>
+    ) : <img src={photo.image_url} alt={photo.caption || photo.alt || 'Venue photo'}
+        onError={() => setFailed(true)} className={className} />;
+};
+
 const LocationDetailPage = () => {
     const { id } = useParams();
     const [location, setLocation] = useState(null);
-    const [mainImage, setMainImage] = useState('');
+    const [photoIndex, setPhotoIndex] = useState(0);
     const [similarLocations, setSimilarLocations] = useState([]);
     const [recommendations, setRecommendations] = useState([]);
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
@@ -66,7 +75,8 @@ const LocationDetailPage = () => {
                     api.fetchRecommendations(id)
                 ]);
                 setLocation(locData);
-                setMainImage(locData.image_url || 'https://placehold.co/1200x800/e2e8f0/4a5568?text=Venue');
+                setPhotoIndex(0);
+                setIsLightboxOpen(false);
                 setSimilarLocations(simData);
                 setRecommendations(recData);
                 // In a real app, you'd fetch the user's wishlist status
@@ -136,13 +146,23 @@ const LocationDetailPage = () => {
 
     const galleryImages = location.images?.filter(img => img.image_type === 'gallery') || [];
 
+    // Keep the hero once when it also occurs in the existing gallery.
+    const photos = location.image_url
+        ? [galleryImages.find(photo => photo.image_url === location.image_url) || { image_url: location.image_url, alt: location.name },
+            ...galleryImages.filter(photo => photo.image_url !== location.image_url)]
+        : galleryImages.length ? galleryImages : [{ image_url: null, alt: location.name }];
+    const selectedIndex = Math.min(photoIndex, photos.length - 1);
+    const photo = photos[selectedIndex];
+    const movePhoto = delta => setPhotoIndex((selectedIndex + delta + photos.length) % photos.length);
+    const viewerButton = 'rounded px-3 py-2 border border-white/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:opacity-40';
+
     return (
         <>
             <ToastContainer position="bottom-right" autoClose={5000} hideProgressBar={false} />
             <div className="max-w-screen-xl mx-auto p-4 sm:p-6 lg:p-8">
                 {/* Breadcrumbs and Actions */}
-                <div className="flex justify-between items-center mb-4">
-                    <nav className="text-sm text-gray-500">
+                <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
+                    <nav className="min-w-0 [overflow-wrap:anywhere] text-sm text-gray-500">
                         <span>Home</span> → <span>Locations</span> → <span className="font-medium text-gray-700">{location.name}</span>
                     </nav>
                     <div className="flex items-center gap-4">
@@ -160,23 +180,23 @@ const LocationDetailPage = () => {
                 {/* Main Content Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
                     {/* Left Column */}
-                    <div className="lg:col-span-3">
+                    <div className="min-w-0 lg:col-span-3 [overflow-wrap:anywhere]">
                         {/* Hero Gallery */}
                         <div className="relative">
-                            <motion.img
-                                key={mainImage}
-                                src={mainImage}
-                                className="rounded-xl shadow-lg w-full h-[450px] object-cover cursor-pointer"
-                                onClick={() => setIsLightboxOpen(true)}
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                transition={{ duration: 0.5 }}
-                            />
+                            <button type="button" aria-haspopup="dialog" aria-label="Open venue photos"
+                                className="block w-full rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-500"
+                                onClick={event => { event.currentTarget.focus(); setIsLightboxOpen(true); }}>
+                                <VenuePhoto key={photo.image_url} photo={photo}
+                                    className="rounded-xl shadow-lg w-full h-[450px] object-cover" />
+                            </button>
                             <div className="absolute bottom-4 left-0 right-0 px-4">
                                 <div className="flex gap-2 bg-black/30 backdrop-blur-sm p-2 rounded-xl overflow-x-auto">
-                                    {galleryImages.slice(0, 7).map(t => (
-                                        <img key={t.id} src={t.image_url} onClick={(e) => { e.stopPropagation(); setMainImage(t.image_url); }}
-                                             className={`w-20 h-20 rounded-lg object-cover shadow-sm cursor-pointer border-2 transition ${mainImage === t.image_url ? 'border-rose-500' : 'border-transparent hover:border-white/50'}`}/>
+                                    {galleryImages.slice(0, 7).map((item, index) => (
+                                        <button key={item.id ?? index} type="button" aria-label={`Select venue photo ${index + 1}`}
+                                            aria-pressed={photo === item} onClick={() => setPhotoIndex(photos.findIndex(candidate => candidate === item || (item.image_url && candidate.image_url === item.image_url)))}
+                                            className={`shrink-0 rounded-lg border-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${photo === item ? 'border-rose-500' : 'border-transparent hover:border-white/50'}`}>
+                                            <VenuePhoto key={item.image_url} photo={item} className="w-20 h-20 rounded-lg object-cover shadow-sm" />
+                                        </button>
                                     ))}
                                 </div>
                             </div>
@@ -184,7 +204,7 @@ const LocationDetailPage = () => {
                     </div>
 
                     {/* Right Column (Summary Panel) */}
-                    <div className="lg:col-span-2">
+                    <div className="min-w-0 lg:col-span-2 [overflow-wrap:anywhere]">
                         <div className="sticky top-8 bg-white p-6 rounded-xl shadow-lg space-y-6">
                             <h1 className="text-3xl lg:text-4xl font-bold">{location.name}</h1>
                             <div className="flex items-center gap-2 text-gray-600">
@@ -215,7 +235,7 @@ const LocationDetailPage = () => {
 
                 {/* Details Section */}
                 <div className="mt-12 grid grid-cols-1 lg:grid-cols-5 gap-8">
-                    <div className="lg:col-span-3">
+                    <div className="min-w-0 lg:col-span-3 [overflow-wrap:anywhere]">
                         {/* Description */}
                         <div className="mb-12">
                             <h2 className="text-2xl font-bold mb-4">About this Venue</h2>
@@ -287,7 +307,7 @@ const LocationDetailPage = () => {
                         </div>
 
                     </div>
-                    <div className="lg:col-span-2">
+                    <div className="min-w-0 lg:col-span-2 [overflow-wrap:anywhere]">
                          {/* Agent Info */}
                         <div className="sticky top-8 space-y-8">
                              <div className="p-6 bg-white rounded-xl shadow-lg flex items-center gap-4">
@@ -315,7 +335,7 @@ const LocationDetailPage = () => {
                 {/* Carousels */}
                 <div className="mt-16 border-t pt-12">
                     <h2 className="text-2xl font-bold mb-6">Similar Venues</h2>
-                    <div className="flex overflow-x-auto gap-6 pb-4 -mx-8 px-8">
+                    <div className="flex overflow-x-auto gap-6 pb-4 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
                         {similarLocations.map(item => (
                             <div key={item.id} className="flex-shrink-0 w-64 bg-white rounded-lg shadow-md transform hover:-translate-y-1 transition">
                                 <img src={item.image_url || 'https://placehold.co/300x200/e2e8f0/4a5568?text=Venue'} className="h-40 w-full object-cover rounded-t-lg" alt={item.name}/>
@@ -329,7 +349,7 @@ const LocationDetailPage = () => {
                 </div>
                  <div className="mt-12">
                     <h2 className="text-2xl font-bold mb-6">You May Also Like</h2>
-                    <div className="flex overflow-x-auto gap-6 pb-4 -mx-8 px-8">
+                    <div className="flex overflow-x-auto gap-6 pb-4 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
                         {recommendations.map(item => (
                             <div key={item.id} className="flex-shrink-0 w-64 bg-white rounded-lg shadow-md transform hover:-translate-y-1 transition">
                                 <img src={item.image_url || 'https://placehold.co/300x200/e2e8f0/4a5568?text=Venue'} className="h-40 w-full object-cover rounded-t-lg" alt={item.name}/>
@@ -344,28 +364,38 @@ const LocationDetailPage = () => {
             </div>
 
             {/* Lightbox */}
-            <AnimatePresence>
-                {isLightboxOpen && (
-                    <motion.div
-                        className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50"
-                        onClick={() => setIsLightboxOpen(false)}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                    >
-                        <motion.img
-                            src={mainImage}
-                            className="max-w-4xl max-h-[90vh] rounded-lg shadow-2xl"
-                            initial={{ scale: 0.8, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.8, opacity: 0 }}
-                            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                            onClick={(e) => e.stopPropagation()} // Prevent closing when clicking on the image
-                        />
-                         <button onClick={() => setIsLightboxOpen(false)} className="absolute top-4 right-4 text-white text-4xl">&times;</button>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            <Dialog open={isLightboxOpen} onClose={() => setIsLightboxOpen(false)} className="fixed inset-0 z-50"
+                onKeyDown={event => {
+                    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                        event.preventDefault();
+                        movePhoto(event.key === 'ArrowLeft' ? -1 : 1);
+                    }
+                }}>
+                <DialogPanel className="fixed inset-0 flex flex-col gap-3 bg-gray-950 p-4 text-white overflow-y-auto">
+                    <div className="flex items-center justify-between gap-3">
+                        <DialogTitle className="text-lg font-semibold">Photos of {location.name}</DialogTitle>
+                        <button type="button" data-autofocus className={viewerButton} onClick={() => setIsLightboxOpen(false)}>Close photos</button>
+                    </div>
+                    <div className="flex-1 min-h-0 flex items-center justify-center" data-testid="venue-photo-stage">
+                        <VenuePhoto key={`${selectedIndex}-${photo.image_url}`} photo={photo} className="w-full h-full min-h-24 object-contain" />
+                    </div>
+                    <div aria-live="polite" aria-atomic="true" className="text-center break-words">
+                        <p>{selectedIndex + 1} of {photos.length}</p>
+                        <p className="max-h-24 overflow-y-auto">{photo.caption || photo.alt || 'Venue photo'}</p>
+                    </div>
+                    <div className="flex justify-center gap-4">
+                        <button type="button" className={viewerButton} disabled={photos.length < 2} onClick={() => movePhoto(-1)}>Previous photo</button>
+                        <button type="button" className={viewerButton} disabled={photos.length < 2} onClick={() => movePhoto(1)}>Next photo</button>
+                    </div>
+                    <div aria-label="Photo thumbnails" className="flex shrink-0 gap-3 overflow-x-auto p-1">
+                        {photos.map((item, index) => <button key={index} type="button" aria-label={`Show photo ${index + 1}`}
+                            aria-current={index === selectedIndex ? 'true' : undefined} onClick={() => setPhotoIndex(index)}
+                            className={`h-16 w-16 shrink-0 overflow-hidden rounded border-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${index === selectedIndex ? 'border-white' : 'border-transparent'}`}>
+                            <VenuePhoto key={item.image_url} photo={item} className="w-full h-full object-cover" />
+                        </button>)}
+                    </div>
+                </DialogPanel>
+            </Dialog>
         </>
     );
 };

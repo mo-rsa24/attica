@@ -1,0 +1,67 @@
+/* Attica's shared vocabulary, scoped to Scheduling Ops. */
+.scheduling-ops {
+  background: rgb(var(--color-surface-page));
+  color: rgb(var(--color-content-body));
+}
+
+.scheduling-ops .ops-shell { max-width: 1280px; padding: var(--space-page); }
+.scheduling-ops .ops-header { padding-bottom: 24px; border-bottom: 1px solid rgb(var(--color-line-subtle)); }
+.scheduling-ops .ops-header > div { min-width: 0; flex: 1 1 32rem; }
+.scheduling-ops h1 { font-size: var(--type-page-title-size); line-height: var(--type-page-title-line); letter-spacing: -.025em; }
+.scheduling-ops h2 { font-size: var(--type-section-title-size); line-height: var(--type-section-title-line); }
+.scheduling-ops .text-gray-500 { color: rgb(var(--color-content-muted)); }
+
+.scheduling-ops .ops-panel {
+  min-width: 0;
+  padding: var(--space-card);
+  border: 1px solid rgb(var(--color-line-subtle));
+  border-radius: var(--radius-card);
+  background: rgb(var(--color-surface-card));
+  box-shadow: var(--shadow-raised);
+}
+
+.scheduling-ops .ops-metrics {
+  gap: 0;
+  border: 1px solid rgb(var(--color-line-subtle));
+  border-radius: var(--radius-card);
+  background: rgb(var(--color-surface-card));
+}
+.scheduling-ops .ops-metrics > div { min-width: 0; border: 0; border-radius: 0; padding: 20px 24px; background: transparent; }
+.scheduling-ops .ops-metrics > div:nth-child(even) { border-left: 1px solid rgb(var(--color-line-subtle)); }
+.scheduling-ops .ops-metrics > div:nth-child(n+3) { border-top: 1px solid rgb(var(--color-line-subtle)); }
+.scheduling-ops .ops-metrics .text-xl { margin-top: 4px; font-size: 30px; font-variant-numeric: tabular-nums; }
+.scheduling-ops .ops-record { padding: 16px; border-color: rgb(var(--color-line-subtle)); }
+.scheduling-ops :is(p, h1, h2, button) { overflow-wrap: anywhere; }
+.scheduling-ops .ops-record p + p { margin-top: 4px; }
+.scheduling-ops .ops-form { gap: var(--space-field); }
+.scheduling-ops input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--size-control);
+  background: rgb(var(--color-surface-card));
+  border-color: rgb(var(--color-line-control));
+  color: rgb(var(--color-content-primary));
+  border-radius: var(--radius-control);
+}
+.scheduling-ops input::placeholder { color: rgb(var(--color-content-muted)); opacity: 1; }
+.scheduling-ops button {
+  min-height: var(--size-control);
+  max-width: 100%;
+  border-radius: var(--radius-control);
+  transition: background-color var(--motion-state) var(--ease-standard);
+}
+.scheduling-ops button:disabled { cursor: not-allowed; opacity: var(--opacity-disabled); }
+.scheduling-ops :is(button, input):focus-visible { outline: 3px solid rgb(var(--color-line-focus)); outline-offset: 3px; }
+
+@media (min-width: 768px) {
+  .scheduling-ops .ops-metrics > div:nth-child(n) { border-top: 0; border-left: 0; }
+  .scheduling-ops .ops-metrics > div + div { border-left: 1px solid rgb(var(--color-line-subtle)); }
+}
+
+@media (max-width: 640px) {
+  .scheduling-ops .ops-shell { padding: 20px 16px 124px; }
+  .scheduling-ops .ops-panel { padding: 18px; }
+  .scheduling-ops .ops-metrics > div { padding: 16px; }
+  .scheduling-ops h1 { font-size: 26px; }
+  .scheduling-ops .ops-header > button { width: 100%; }
+}

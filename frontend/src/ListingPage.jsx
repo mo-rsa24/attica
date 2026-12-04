@@ -1,50 +1,122 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { FaStar, FaMapMarkerAlt, FaRegHeart, FaHeart, FaShareSquare, FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import { useAuth } from './AuthContext';
 import ReservationWidget from './ReservationWidget';
 import RequestToBookModal from './RequestToBook2.jsx'
 
-// 1. Image Gallery: Now with a modal for viewing all images
-function ImageGallery({ images }) {
-    const [isModalOpen, setIsModalOpen] = useState(false);
+// The public service gallery uses only photos from the existing detail response.
+function ServicePhoto({ src, label, className }) {
+    const [failed, setFailed] = useState(false);
+    return failed ? (
+        <span role="img" aria-label={`${label}: Image unavailable`} className={`${className} flex items-center justify-center bg-gray-800 text-white text-sm p-2`}>
+            Image unavailable
+        </span>
+    ) : <img src={src} alt={label} className={className} onError={() => setFailed(true)} />;
+}
+
+function ImageGallery({ images, name }) {
+    const [isOpen, setIsOpen] = useState(false);
     const [selectedIndex, setSelectedIndex] = useState(0);
+    const dialogRef = useRef(null);
+    const openerRef = useRef(null);
+    const thumbnailsRef = useRef(null);
+    const scrollRef = useRef(null);
+    const label = index => `${name || 'Service'} — photo ${index + 1}`;
+    const focusStyle = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500';
 
-    const openModal = (index) => {
-        setSelectedIndex(index);
-        setIsModalOpen(true);
+    const restorePage = () => {
+        if (scrollRef.current !== null) {
+            document.body.style.overflow = scrollRef.current;
+            scrollRef.current = null;
+        }
     };
+    useEffect(() => () => {
+        if (scrollRef.current !== null) document.body.style.overflow = scrollRef.current;
+        openerRef.current?.focus();
+    }, []);
+    useEffect(() => {
+        if (dialogRef.current?.open) {
+            thumbnailsRef.current?.children[selectedIndex]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+    }, [selectedIndex, isOpen]);
 
-    const closeModal = () => setIsModalOpen(false);
+    const openModal = (index, event) => {
+        openerRef.current = event.currentTarget;
+        setSelectedIndex(index);
+        setIsOpen(true);
+        scrollRef.current = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        dialogRef.current.showModal();
+    };
+    const closeModal = () => dialogRef.current.close();
+    const move = delta => setSelectedIndex(index => (index + delta + images.length) % images.length);
 
-    if (!images || images.length === 0) {
-        return <div className="h-96 bg-gray-200 rounded-xl flex items-center justify-center text-gray-500">No Images Available</div>;
+    if (images.length === 0) {
+        return <div className="h-96 bg-gray-800 rounded-xl flex items-center justify-center text-white">No photos available</div>;
     }
-
-    const heroImage = images[0];
-    const thumbnailImages = images.slice(1, 5);
 
     return (
         <div className="relative">
             <div className="grid grid-cols-4 grid-rows-2 gap-2 h-96 rounded-2xl overflow-hidden">
-                <div className="col-span-2 row-span-2 cursor-pointer" onClick={() => openModal(0)}>
-                    <img src={heroImage} alt="Main service" className="h-full w-full object-cover hover:opacity-90 transition-opacity" />
-                </div>
-                {thumbnailImages.map((img, i) => (
-                    <div key={i} className="col-span-1 row-span-1 cursor-pointer" onClick={() => openModal(i + 1)}>
-                        <img src={img} alt={`Thumbnail ${i + 1}`} className="h-full w-full object-cover hover:opacity-90 transition-opacity" />
-                    </div>
+                {images.slice(0, 5).map((src, index) => (
+                    <button type="button" key={`${index}:${src}`} aria-label={`Open ${label(index)}`} aria-haspopup="dialog"
+                        className={`${index === 0 ? 'col-span-2 row-span-2' : 'col-span-1 row-span-1'} min-h-0 min-w-0 ${focusStyle.replace('focus-visible:outline-offset-2', 'focus-visible:outline-offset-[-3px]')}`}
+                        onClick={event => openModal(index, event)}>
+                        <ServicePhoto src={src} label={label(index)} className="h-full w-full object-cover hover:opacity-90 transition-opacity" />
+                    </button>
                 ))}
             </div>
-            <button onClick={() => openModal(0)} className="absolute bottom-4 right-4 bg-white text-gray-800 px-4 py-2 rounded-lg shadow-md text-sm font-semibold hover:bg-gray-100 transition">
-                Show all photos
+            <button type="button" onClick={event => openModal(0, event)} aria-haspopup="dialog"
+                className={`absolute bottom-4 right-4 bg-white text-gray-800 px-4 py-2 rounded-lg shadow-md text-sm font-semibold hover:bg-gray-100 transition ${focusStyle}`}>
+                Show all photos ({images.length})
             </button>
-            {isModalOpen && (
-                <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50">
-                    <button onClick={closeModal} className="absolute top-4 right-4 text-white text-3xl font-bold">✕</button>
-                    <img src={images[selectedIndex]} alt="Full view" className="max-h-[90vh] max-w-[90vw] object-contain" />
+            <dialog ref={dialogRef} aria-label={`${name || 'Service'} photos`}
+                className="fixed inset-0 m-auto bg-gray-950 text-white rounded-xl p-4 backdrop:bg-black/90"
+                style={{ width: 'min(960px, 100%)', maxWidth: '100vw', maxHeight: '100dvh' }}
+                onClose={() => { setIsOpen(false); restorePage(); openerRef.current?.focus(); }}
+                onKeyDown={event => {
+                    if (event.key === 'Tab') {
+                        const buttons = [...event.currentTarget.querySelectorAll('button:not(:disabled)')];
+                        const first = buttons[0];
+                        const last = buttons[buttons.length - 1];
+                        if (event.shiftKey && document.activeElement === first) {
+                            event.preventDefault();
+                            last?.focus();
+                        } else if (!event.shiftKey && document.activeElement === last) {
+                            event.preventDefault();
+                            first?.focus();
+                        }
+                        return;
+                    }
+                    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                        event.preventDefault();
+                        move(event.key === 'ArrowLeft' ? -1 : 1);
+                    }
+                }}>
+                <div className="flex justify-end">
+                    <button type="button" autoFocus onClick={closeModal} className={`px-4 py-2 rounded border ${focusStyle}`}>Close photos</button>
                 </div>
-            )}
+                {isOpen && <>
+                <div className="h-[50dvh] my-3">
+                    <ServicePhoto key={images[selectedIndex]} src={images[selectedIndex]} label={label(selectedIndex)} className="h-full w-full object-contain" />
+                </div>
+                <p aria-live="polite" aria-atomic="true" className="text-center break-words">{selectedIndex + 1} of {images.length} · {label(selectedIndex)}</p>
+                <div className="flex justify-between gap-2 my-3">
+                    <button type="button" disabled={images.length === 1} onClick={() => move(-1)} className={`px-4 py-2 border rounded disabled:opacity-50 ${focusStyle}`}>Previous photo</button>
+                    <button type="button" disabled={images.length === 1} onClick={() => move(1)} className={`px-4 py-2 border rounded disabled:opacity-50 ${focusStyle}`}>Next photo</button>
+                </div>
+                <div ref={thumbnailsRef} role="group" aria-label="Photo thumbnails" className="flex gap-2 overflow-x-auto p-1">
+                    {images.map((src, index) => (
+                        <button type="button" key={`${index}:${src}`} aria-label={`View ${label(index)}`} aria-pressed={selectedIndex === index}
+                            onClick={() => setSelectedIndex(index)}
+                            className={`shrink-0 w-20 h-16 rounded overflow-hidden border-2 ${selectedIndex === index ? 'border-white' : 'border-transparent'} ${focusStyle}`}>
+                            <ServicePhoto src={src} label={label(index)} className="w-full h-full object-cover" />
+                        </button>
+                    ))}
+                </div>
+                </>}
+            </dialog>
         </div>
     );
 }
@@ -54,7 +126,7 @@ function TitleMetadata({ name, rating, reviewsCount, location, vendor }) {
     return (
         <div className="py-6">
             <h1 className="text-4xl font-bold text-gray-900">{name}</h1>
-            <div className="flex items-center text-gray-600 text-md mt-2 space-x-4">
+            <div className="flex flex-wrap items-center text-gray-600 text-md mt-2 gap-x-4 gap-y-2">
                 <div className="flex items-center">
                     <FaStar className="text-yellow-500 mr-1" />
                     <span>{rating} ({reviewsCount} reviews)</span>
@@ -321,7 +393,8 @@ export default function ListingPage() {
     }
 
     // Prepare data for child components
-    const images = [service.image, ...(service.gallery?.map(g => g.image) || [])];
+    const images = [service.image, ...(service.gallery?.map(g => g?.image) || [])]
+        .filter(image => typeof image === 'string' && image.trim());
     const userRole = user?.roles?.includes('EVENT_ORGANIZER') ? 'EVENT_ORGANIZER' : 'GUEST';
 
 
@@ -331,10 +404,10 @@ export default function ListingPage() {
 
     return (
         <div className="max-w-screen-lg mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <ImageGallery images={images} />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mt-8">
+            <ImageGallery key={id} images={images} name={service.name} />
+            <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_24rem] lg:grid-cols-[minmax(0,1fr)_400px] gap-12 mt-8">
                 {/* Main Content Column */}
-                <div className="md:col-span-2">
+                <div className="min-w-0 [overflow-wrap:anywhere]">
                     <TitleMetadata
                         name={service.name}
                         rating={service.rating}
@@ -350,7 +423,7 @@ export default function ListingPage() {
                 </div>
 
                 {/* Sticky Reservation Column */}
-                <div className="md:col-span-1">
+                <div className="min-w-0">
                      <ReservationWidget
                         service={service}
                         userRole={"organizer"} // This would be fetched dynamically

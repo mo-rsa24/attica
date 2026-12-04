@@ -1,0 +1,32 @@
+.post-create { min-height: calc(100vh - 72px); background: rgb(var(--color-surface-page)); color: rgb(var(--color-content-primary)); font-family: var(--font-body); }
+.post-create .post-create__wrap { max-width: 800px; margin: 0 auto; padding: 48px 24px 64px; }
+.post-create .post-create__heading { margin-bottom: 28px; }
+.post-create .post-create__eyebrow { color: rgb(var(--color-action-primary-hover)); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 10px; }
+.post-create h1 { font-size: clamp(28px, 4vw, 36px); line-height: 1.2; font-weight: 700; letter-spacing: -.025em; margin: 0 0 12px; }
+.post-create p { color: rgb(var(--color-content-muted)); line-height: 1.6; }
+.post-create .post-create__card { display: flex; flex-direction: column; gap: 24px; padding: 32px; background: rgb(var(--color-surface-card)); border: 1px solid rgb(var(--color-line-subtle)); border-radius: var(--radius-card); box-shadow: var(--shadow-raised); }
+.post-create .post-create__intro { display: flex; align-items: center; gap: 14px; padding-bottom: 24px; border-bottom: 1px solid rgb(var(--color-line-subtle)); }
+.post-create .post-create__mark { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 12px; background: rgb(var(--color-action-primary-subtle)); color: rgb(var(--color-action-primary-hover)); font-size: 25px; }
+.post-create h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.post-create .post-create__intro p { margin: 4px 0 0; font-size: 14px; }
+.post-create label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.post-create textarea { display: block; width: 100%; min-height: 190px; resize: vertical; padding: 14px 16px; border: 1px solid rgb(var(--color-line-control)); border-radius: var(--radius-control); background: rgb(var(--color-surface-card)); color: inherit; font: inherit; line-height: 1.6; }
+.post-create textarea::placeholder { color: rgb(var(--color-content-muted)); opacity: 1; }
+.post-create .post-create__attachment { min-width: 0; padding: 20px; background: rgb(var(--color-surface-page)); border: 1px dashed rgb(var(--color-line-control)); border-radius: var(--radius-control); }
+.post-create label span { margin-left: 8px; color: rgb(var(--color-content-muted)); font-size: 12px; font-weight: 400; }
+.post-create .post-create__attachment p { font-size: 14px; margin: 0 0 16px; }
+.post-create input[type=file] { width: 100%; min-width: 0; font: inherit; font-size: 14px; color: rgb(var(--color-content-body)); border-radius: 6px; }
+.post-create input::file-selector-button { min-height: 44px; margin-right: 12px; padding: 8px 14px; background: rgb(var(--color-surface-card)); color: rgb(var(--color-content-primary)); border: 1px solid rgb(var(--color-line-control)); border-radius: var(--radius-control); font: inherit; cursor: pointer; }
+.post-create .post-create__footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; border-top: 1px solid rgb(var(--color-line-subtle)); }
+.post-create .post-create__footer p { margin: 0; font-size: 13px; }
+.post-create button[type=submit] { min-height: 44px; min-width: 120px; padding: 10px 24px; border: 0; border-radius: var(--radius-control); background: rgb(var(--color-action-primary)); color: rgb(var(--color-content-inverse)); font: inherit; font-weight: 600; cursor: pointer; }
+.post-create button[type=submit]:hover { background: rgb(var(--color-action-primary-hover)); }
+.post-create button[type=submit]:disabled { background: rgb(var(--color-content-muted)); cursor: wait; }
+.post-create :is(textarea, input, button):focus-visible { outline: 3px solid rgb(var(--color-line-focus)); outline-offset: 3px; }
+@media (max-width: 600px) {
+  .post-create .post-create__wrap { padding: 28px 16px 124px; }
+  .post-create .post-create__card { padding: 20px; gap: 20px; }
+  .post-create .post-create__attachment { padding: 16px; }
+  .post-create .post-create__footer { flex-direction: column; align-items: stretch; }
+  .post-create .post-create__footer p { text-align: center; }
+}

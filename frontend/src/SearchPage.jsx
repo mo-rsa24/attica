@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useSearchParams, useLocation, Link } from 'react-router-dom';
 import useAxios from './utils/useAxios';
 
 const TABS = [
@@ -77,45 +77,64 @@ export default function SearchPage() {
     const [searchParams, setSearchParams] = useSearchParams();
     const api = useAxios();
 
+    const location = useLocation();
     const query = searchParams.get('q') || '';
-    const activeTab = searchParams.get('type') || 'all';
+    const requestedTab = searchParams.get('type');
+    const activeTab = TABS.some(tab => tab.key === requestedTab) ? requestedTab : 'all';
+    const hasQuery = Boolean(query.trim());
 
     const [inputValue, setInputValue] = useState(query);
-    const [results, setResults] = useState({ artists: [], events: [], services: [] });
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState('');
+    const [attempt, setAttempt] = useState(0);
+    const [search, setSearch] = useState(null);
+    // A navigation/retry must never display the previous request's outcome,
+    // including the render before the effect starts the next request.
+    const isCurrent = search?.key === location.key && search?.attempt === attempt && search?.api === api;
+    const results = isCurrent && search.status === 'success'
+        ? search.results : { artists: [], events: [], services: [] };
+    const isLoading = hasQuery && (!isCurrent || search.status === 'loading');
+    const error = hasQuery && isCurrent && search.status === 'error';
+    const succeeded = hasQuery && isCurrent && search.status === 'success';
 
-    const doSearch = useCallback(async (q, type) => {
-        if (!q.trim()) return;
-        setIsLoading(true);
-        setError('');
-        try {
-            const { data } = await api.get('/api/search/', { params: { q: q.trim(), type } });
-            setResults({
+    useEffect(() => {
+        setInputValue(query);
+    }, [query, location.key]);
+
+    useEffect(() => {
+        if (!hasQuery) return;
+        let current = true;
+        const controller = new AbortController();
+        const request = { key: location.key, attempt, api };
+        setSearch({ ...request, status: 'loading' });
+        api.get('/api/search/', {
+            params: { q: query.trim(), type: activeTab },
+            signal: controller.signal,
+        }).then(({ data }) => {
+            if (!current) return;
+            setSearch({ ...request, status: 'success', results: {
                 artists: data.artists || [],
                 events: data.events || [],
                 services: data.services || [],
-            });
-        } catch {
-            setError('Search failed. Please try again.');
-        } finally {
-            setIsLoading(false);
-        }
-    }, [api]);
-
-    useEffect(() => {
-        if (query) doSearch(query, activeTab);
-    }, [query, activeTab, doSearch]);
+            } });
+        }).catch(() => {
+            if (current) setSearch({ ...request, status: 'error' });
+        });
+        return () => {
+            current = false;
+            controller.abort();
+        };
+    }, [query, activeTab, hasQuery, location.key, attempt, api]);
 
     const handleSubmit = (e) => {
         e.preventDefault();
         const q = inputValue.trim();
-        if (q) setSearchParams({ q, type: activeTab });
+        setSearchParams(q ? { q, type: activeTab } : { type: activeTab });
     };
 
     const setTab = (tab) => setSearchParams({ q: query, type: tab });
 
-    const totalResults = results.artists.length + results.events.length + results.services.length;
+    const totalResults = activeTab === 'all'
+        ? results.artists.length + results.events.length + results.services.length
+        : results[activeTab].length;
 
     return (
         <div className="min-h-screen bg-gray-50">
@@ -139,13 +158,14 @@ export default function SearchPage() {
                 </form>
 
                 {/* Tabs */}
-                {query && (
+                {hasQuery && (
                     <div className="flex gap-1 mb-6 border-b border-slate-200">
                         {TABS.map(tab => (
                             <button
                                 key={tab.key}
                                 type="button"
                                 onClick={() => setTab(tab.key)}
+                                aria-pressed={activeTab === tab.key}
                                 className={`px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors ${
                                     activeTab === tab.key
                                         ? 'border-slate-900 text-slate-900'
@@ -164,7 +184,7 @@ export default function SearchPage() {
                 )}
 
                 {isLoading && (
-                    <div className="space-y-3">
+                    <div role="status" aria-label="Searching" className="space-y-3">
                         {[1, 2, 3].map(i => (
                             <div key={i} className="h-20 rounded-2xl bg-white border border-slate-100 animate-pulse" />
                         ))}
@@ -172,10 +192,16 @@ export default function SearchPage() {
                 )}
 
                 {error && (
-                    <div className="text-center py-8 text-rose-600">{error}</div>
+                    <div role="alert" className="text-center py-8 text-rose-600">
+                        <p>Search failed. Please try again.</p>
+                        <button type="button" onClick={() => setAttempt(value => value + 1)}
+                            className="mt-3 px-6 py-3 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800 transition-colors">
+                            Try again
+                        </button>
+                    </div>
                 )}
 
-                {!isLoading && query && totalResults === 0 && (
+                {succeeded && totalResults === 0 && (
                     <div className="text-center py-16">
                         <p className="text-3xl mb-3">🔍</p>
                         <h2 className="text-lg font-semibold text-slate-900">No results for "{query}"</h2>
@@ -183,7 +209,7 @@ export default function SearchPage() {
                     </div>
                 )}
 
-                {!isLoading && !error && (
+                {succeeded && (
                     <>
                         {(activeTab === 'all' || activeTab === 'artists') && results.artists.length > 0 && (
                             <Section title="Artists" count={results.artists.length}>
@@ -203,7 +229,7 @@ export default function SearchPage() {
                     </>
                 )}
 
-                {!query && (
+                {!hasQuery && (
                     <div className="text-center py-16">
                         <p className="text-3xl mb-3">✨</p>
                         <h2 className="text-lg font-semibold text-slate-900">Search Attica</h2>

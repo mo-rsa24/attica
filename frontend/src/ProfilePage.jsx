@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import './profile-edit.css';
 import { useAuth } from './AuthContext';
 import { FaCamera, FaCheckCircle, FaUserCircle } from 'react-icons/fa';
 
@@ -652,16 +653,16 @@ const ProfilePage = () => {
     };
 
     if (loading) {
-        return <div className="min-h-screen bg-stone-100 p-8 text-center text-gray-600">Loading profile...</div>;
+        return <div className="profile-edit pe-state" role="status">Loading profile...</div>;
     }
     if (error && !profileData.email) {
-        return <div className="min-h-screen bg-stone-100 p-8 text-center text-red-600">{error}</div>;
+        return <div className="profile-edit pe-state pe-error" role="alert">{error}</div>;
     }
 
     return (
-        <div className="min-h-screen bg-stone-100 px-4 py-8 md:px-8">
-            <div className="mx-auto max-w-5xl">
-                <div className="mb-6 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+        <div className="profile-edit">
+            <div className="pe-shell">
+                <div className="pe-header">
                     <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                         <div>
                             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-amber-700">Account</p>
@@ -677,19 +678,19 @@ const ProfilePage = () => {
                 </div>
 
                 {error && (
-                    <div ref={errorBannerRef} className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    <div ref={errorBannerRef} role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                         {error}
                     </div>
                 )}
                 {successMessage && (
-                    <div className="mb-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+                    <div role="status" className="mb-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
                         <FaCheckCircle className="h-4 w-4" />
                         <span>{successMessage}</span>
                     </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-[320px_1fr]">
-                    <section ref={accountSectionRef} className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+                <form onSubmit={handleSubmit} className="pe-form">
+                    <section ref={accountSectionRef} className="pe-card pe-photo">
                         <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">Profile Photo</h2>
                         <div className="mt-6 flex flex-col items-center">
                             <div className="relative">
@@ -721,7 +722,8 @@ const ProfilePage = () => {
                                 name="profile_picture"
                                 accept="image/*"
                                 onChange={handleImageChange}
-                                className="hidden"
+                                className="pe-file"
+                                aria-label="Change picture"
                             />
 
                             <p className="mt-4 text-center text-sm text-gray-500">
@@ -730,7 +732,7 @@ const ProfilePage = () => {
                         </div>
                     </section>
 
-                    <section className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+                    <section className="pe-card pe-details">
                         <div className="mb-4 flex items-center gap-2 text-gray-800">
                             <FaUserCircle className="h-5 w-5 text-amber-700" />
                             <h2 className="text-lg font-semibold">Personal Details</h2>
@@ -790,7 +792,7 @@ const ProfilePage = () => {
                         <div className="mt-8 flex justify-end">
                             <button
                                 type="submit"
-                                className="rounded-full bg-gray-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-gray-800"
+                                className="pe-save"
                             >
                                 Save changes
                             </button>
@@ -798,7 +800,7 @@ const ProfilePage = () => {
                     </section>
 
                     {isArtistRole && (
-                        <section ref={artistSectionRef} className="rounded-3xl border border-rose-200 bg-gradient-to-br from-white via-rose-50/40 to-amber-50/40 p-6 shadow-sm lg:col-span-2">
+                        <section ref={artistSectionRef} className="pe-card pe-role">
                             <div className="mb-5 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                                 <div>
                                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-rose-700">Artist Defaults</p>
@@ -946,6 +948,7 @@ const ProfilePage = () => {
                                                     key={day}
                                                     type="button"
                                                     onClick={() => handleDayToggle(day)}
+                                                    aria-pressed={active}
                                                     className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                                                         active
                                                             ? 'bg-emerald-100 text-emerald-700 border border-emerald-200'
@@ -1024,7 +1027,7 @@ const ProfilePage = () => {
                                 <button
                                     type="button"
                                     onClick={handleSaveArtistOnly}
-                                    className="rounded-full bg-rose-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-rose-700"
+                                    className="pe-save"
                                 >
                                     Save Gig & Booking Profile
                                 </button>
@@ -1033,7 +1036,7 @@ const ProfilePage = () => {
                     )}
 
                     {isVenueRole && (
-                        <section className="rounded-3xl border border-sky-200 bg-gradient-to-br from-white via-sky-50/40 to-cyan-50/40 p-6 shadow-sm lg:col-span-2">
+                        <section className="pe-card pe-role">
                             <div className="mb-5 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                                 <div>
                                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-700">Venue Defaults</p>
@@ -1158,7 +1161,7 @@ const ProfilePage = () => {
                                 <button
                                     type="button"
                                     onClick={handleSaveVenueOnly}
-                                    className="rounded-full bg-sky-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-sky-700"
+                                    className="pe-save"
                                 >
                                     Save Venue Defaults
                                 </button>

@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { Button, Field, PopoverPanel } from '../ui';
 import { pad } from './weekDates';
 
@@ -21,6 +21,52 @@ export default function EventPopover({ dayLabel, hour, style, onClose, onSave })
   const [guests, setGuests] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(null);
+  const savePending = useRef(false);
+  const restoreFocus = useRef(null);
+  useLayoutEffect(() => {
+    if (saving || !restoreFocus.current) return;
+    const target = restoreFocus.current;
+    restoreFocus.current = null;
+    if (!panelRef.current?.contains(document.activeElement) && target.isConnected) target.focus();
+  }, [saving]);
+
+  // Measure the content again after errors and keyboard/viewport changes.
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    const viewport = window.visualViewport;
+    const place = () => {
+      const phone = window.matchMedia('(max-width: 860px)').matches;
+      const bounds = panel.offsetParent?.getBoundingClientRect();
+      const viewTop = viewport?.offsetTop || 0;
+      const viewBottom = viewTop + (viewport?.height || window.innerHeight);
+      const top = phone ? viewTop : Math.max(viewTop, bounds?.top || 0);
+      const bottom = phone ? viewBottom : Math.min(viewBottom, bounds?.bottom || viewBottom);
+      panel.style.maxHeight = `${Math.max(0, bottom - top - 16)}px`;
+      panel.style.setProperty('--event-popover-height', `${panel.getBoundingClientRect().height}px`);
+      if (phone) {
+        panel.style.bottom = `${Math.max(0, window.innerHeight - viewBottom) + 8}px`;
+      } else {
+        panel.style.top = style.top;
+        const rect = panel.getBoundingClientRect();
+        const delta = Math.max(top + 8 - rect.top, Math.min(0, bottom - 8 - rect.bottom));
+        panel.style.top = `${panel.offsetTop + delta}px`;
+      }
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(panel);
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    viewport?.addEventListener('resize', place);
+    viewport?.addEventListener('scroll', place);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+      viewport?.removeEventListener('resize', place);
+      viewport?.removeEventListener('scroll', place);
+    };
+  }, [style.top, error]);
 
   const edit = (setter) => (event) => {
     setter(event.target.value);
@@ -28,15 +74,23 @@ export default function EventPopover({ dayLabel, hour, style, onClose, onSave })
   };
 
   const save = async (openPanel) => {
-    if (saving) return;
+    if (savePending.current) return;
     const problem = checkValues({ name, start, end, guests });
     if (problem) {
       setError(problem);
       return;
     }
+    restoreFocus.current = panelRef.current?.contains(document.activeElement) ? document.activeElement : null;
+    savePending.current = true;
     setSaving(openPanel ? 'continue' : 'later');
-    const failure = await onSave({ name: name.trim(), start, end, guests }, openPanel);
+    let failure;
+    try {
+      failure = await onSave({ name: name.trim(), start, end, guests }, openPanel);
+    } catch {
+      failure = 'This event could not be saved. Try again.';
+    }
     if (failure) {
+      savePending.current = false;
       setError(failure);
       setSaving(null);
     }
@@ -76,7 +130,7 @@ export default function EventPopover({ dayLabel, hour, style, onClose, onSave })
       onClose={closeIfIdle}
       onKeyDown={onKeyDown}
       style={style}
-      className="absolute z-20 max-[860px]:fixed max-[860px]:!left-0 max-[860px]:!top-auto max-[860px]:bottom-0 max-[860px]:z-[60] max-[860px]:max-h-[88vh] max-[860px]:w-full max-[860px]:overflow-auto max-[860px]:rounded-b-none"
+      className="absolute z-20 overflow-auto overscroll-contain max-[860px]:fixed max-[860px]:!left-0 max-[860px]:!top-auto max-[860px]:bottom-0 max-[860px]:z-[60] max-[860px]:max-h-[88vh] max-[860px]:w-full max-[860px]:overflow-auto max-[860px]:rounded-b-none"
     >
       <div className="flex flex-col gap-field">
         <Field label="Event name" type="text" maxLength={70} autoFocus placeholder="e.g., Afrobeat Summer Fest" value={name} onChange={edit(setName)} />

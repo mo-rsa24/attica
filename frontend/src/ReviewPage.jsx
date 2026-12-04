@@ -1,42 +1,27 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { FaArrowLeft, FaStar, FaSpinner } from 'react-icons/fa';
+import { BookingPage } from './components/booking/BookingLayout';
 import { useAuth } from './AuthContext';
 import { schedulingFormatters } from './api/schedulingApi';
 
 const { formatDateTime } = schedulingFormatters;
 
 function StarRating({ value, onChange, disabled }) {
-  const [hover, setHover] = useState(0);
-  return (
-    <div className="flex items-center gap-1">
-      {[1, 2, 3, 4, 5].map((star) => (
-        <button
-          key={star}
-          type="button"
-          disabled={disabled}
-          onClick={() => onChange && onChange(star)}
-          onMouseEnter={() => !disabled && setHover(star)}
-          onMouseLeave={() => !disabled && setHover(0)}
-          className="text-3xl transition-colors disabled:cursor-default"
-          aria-label={`${star} star${star !== 1 ? 's' : ''}`}
-        >
-          <FaStar
-            className={
-              star <= (hover || value)
-                ? 'text-amber-400'
-                : 'text-gray-200'
-            }
-          />
-        </button>
-      ))}
-      {value > 0 && (
-        <span className="ml-2 text-sm font-semibold text-amber-600">
-          {['', 'Poor', 'Fair', 'Good', 'Great', 'Excellent'][value]}
-        </span>
-      )}
+  if (disabled) return <p className="text-pink-700" aria-label={`${value} out of 5 stars`}>
+    <span aria-hidden="true">{'★'.repeat(value)}{'☆'.repeat(5 - value)}</span>
+  </p>;
+  return <fieldset>
+    <legend className="text-sm font-medium">Rating</legend>
+    <div className="booking-review-stars">
+      {[1, 2, 3, 4, 5].map(star => <label key={star}>
+        <input type="radio" name="review-rating" value={star} checked={value === star}
+          onChange={() => onChange(star)} aria-label={`${star} star${star === 1 ? '' : 's'}`} />
+        <span aria-hidden="true" className={star <= value ? 'selected' : 'unselected'}>★</span>
+      </label>)}
     </div>
-  );
+    <p className="text-sm text-pink-700" aria-live="polite">{['Choose a rating', 'Poor', 'Fair', 'Good', 'Great', 'Excellent'][value]}</p>
+  </fieldset>;
 }
 
 export default function ReviewPage() {
@@ -170,12 +155,12 @@ export default function ReviewPage() {
 
   if (error) {
     return (
-      <div className="max-w-lg mx-auto px-4 py-16 text-center">
+      <BookingPage narrow>
         <p className="text-red-600 font-semibold">{error}</p>
         <button onClick={() => navigate(-1)} className="mt-4 text-sm text-pink-600 hover:underline">
           Go back
         </button>
-      </div>
+      </BookingPage>
     );
   }
 
@@ -183,20 +168,20 @@ export default function ReviewPage() {
 
   if (!reviewerType) {
     return (
-      <div className="max-w-lg mx-auto px-4 py-16 text-center">
+      <BookingPage narrow>
         <div className="text-5xl mb-4">🔒</div>
-        <h2 className="text-xl font-black text-gray-900">Not your booking</h2>
+        <h1>Not your booking</h1>
         <p className="text-gray-500 mt-2 text-sm">Only the organizer or provider on this booking can leave a review.</p>
         <button onClick={() => navigate(-1)} className="mt-5 text-sm text-pink-600 hover:underline">← Back</button>
-      </div>
+      </BookingPage>
     );
   }
 
   if (booking.status !== 'completed') {
     return (
-      <div className="max-w-lg mx-auto px-4 py-16 text-center">
+      <BookingPage narrow>
         <div className="text-5xl mb-4">🔒</div>
-        <h2 className="text-xl font-black text-gray-900">Reviews are available after completion</h2>
+        <h1>Reviews are available after completion</h1>
         <p className="text-gray-500 mt-2 text-sm">
           This booking is <span className="font-semibold capitalize">{booking.status}</span>.
           Reviews can only be submitted once the booking is marked complete.
@@ -204,15 +189,16 @@ export default function ReviewPage() {
         <button onClick={() => navigate(-1)} className="mt-5 text-sm text-pink-600 hover:underline">
           ← Back
         </button>
-      </div>
+      </BookingPage>
     );
   }
 
   if (submitted) {
     return (
-      <div className="max-w-lg mx-auto px-4 py-16 text-center">
+      <BookingPage narrow>
         <div className="text-5xl mb-4">🌟</div>
-        <h2 className="text-2xl font-black text-gray-900">{reviewCopy.thankYou}</h2>
+        <h1>{reviewCopy.thankYou}</h1>
+        <div className="booking-card mt-4"><StarRating value={rating} disabled />{comment && <p className="mt-3">{comment}</p>}</div>
         <p className="text-gray-500 mt-2 text-sm">{reviewCopy.thankYouSub}</p>
         <button
           onClick={() => navigate(`/booking-detail/${bookingId}`)}
@@ -220,12 +206,12 @@ export default function ReviewPage() {
         >
           Back to booking
         </button>
-      </div>
+      </BookingPage>
     );
   }
 
   return (
-    <div className="min-h-[70vh] bg-gradient-to-br from-amber-50 via-white to-pink-50 p-4 md:p-8">
+    <BookingPage narrow>
       <div className="max-w-xl mx-auto space-y-6">
 
         {/* Back */}
@@ -282,9 +268,9 @@ export default function ReviewPage() {
         ) : (
           <form onSubmit={handleSubmit} className="bg-white rounded-3xl border border-gray-200 shadow-sm p-6 space-y-5">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-3">
+              <p className="block text-sm font-semibold text-gray-700 mb-3">
                 {reviewCopy.prompt}
-              </label>
+              </p>
               <StarRating value={rating} onChange={setRating} />
             </div>
 
@@ -303,7 +289,7 @@ export default function ReviewPage() {
             </div>
 
             {submitError && (
-              <p className="text-sm text-red-600 bg-red-50 rounded-xl px-4 py-2.5">{submitError}</p>
+              <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-xl px-4 py-2.5">{submitError}</p>
             )}
 
             <button
@@ -317,6 +303,6 @@ export default function ReviewPage() {
           </form>
         )}
       </div>
-    </div>
+    </BookingPage>
   );
 }

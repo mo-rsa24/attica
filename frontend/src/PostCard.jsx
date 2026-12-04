@@ -1,4 +1,5 @@
 import React from 'react';
+import ArtistAvatar from './ArtistAvatar.jsx';
 
 const PostCard = ({ post, artist }) => {
     // Format the timestamp to be more user-friendly (e.g., "2h ago")
@@ -20,10 +21,11 @@ const PostCard = ({ post, artist }) => {
     return (
         <div className="p-4 border rounded-lg shadow-sm bg-white hover:shadow-lg transition-shadow duration-300 animate-fade-in">
             <div className="flex items-center space-x-3 mb-3">
-                <img
+                <ArtistAvatar
                     src={artist.profile_image}
-                    alt={artist.name}
-                    className="w-10 h-10 rounded-full object-cover"
+                    name={artist.name}
+                    className="w-10 h-10"
+                    textClassName="text-xs"
                 />
                 <div>
                     <p className="font-semibold text-gray-900">{artist.name}</p>

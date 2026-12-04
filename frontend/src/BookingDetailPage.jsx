@@ -9,6 +9,7 @@ import {
   FaTimes,
   FaUser,
 } from 'react-icons/fa';
+import { BookingPage } from './components/booking/BookingLayout';
 import { useAuth } from './AuthContext';
 import BookingStatusBadge from './components/booking/BookingStatusBadge';
 import { schedulingApi, schedulingFormatters } from './api/schedulingApi';
@@ -24,40 +25,18 @@ function StatusTimeline({ status }) {
   const isCancelled = status === 'cancelled' || status === 'expired';
   const isReschedulePending = status === 'reschedule_pending';
 
-  return (
-    <div className="flex items-center gap-2 flex-wrap">
-      {STATUS_ORDER.map((s, i) => {
-        const currentIdx = STATUS_ORDER.indexOf(status);
-        const isDone = currentIdx > i;
-        const isActive = s === status || (isReschedulePending && s === 'confirmed');
-        return (
-          <React.Fragment key={s}>
-            <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border ${
-              isCancelled && s === status
-                ? 'bg-red-100 border-red-300 text-red-700'
-                : isActive
-                  ? 'bg-pink-100 border-pink-300 text-pink-700'
-                  : isDone
-                    ? 'bg-emerald-100 border-emerald-300 text-emerald-700'
-                    : 'bg-gray-100 border-gray-200 text-gray-400'
-            }`}>
-              {isDone && <FaCheck className="text-[10px]" />}
-              {s.replace('_', ' ')}
-            </div>
-            {i < STATUS_ORDER.length - 1 && (
-              <span className={`text-xs ${isDone ? 'text-emerald-400' : 'text-gray-300'}`}>→</span>
-            )}
-          </React.Fragment>
-        );
-      })}
-      {isCancelled && (
-        <div className="px-3 py-1.5 rounded-full text-xs font-semibold border bg-red-100 border-red-300 text-red-700 flex items-center gap-1.5">
-          <FaTimes className="text-[10px]" />
-          {status}
-        </div>
-      )}
-    </div>
-  );
+  const currentIdx = STATUS_ORDER.indexOf(isReschedulePending ? 'confirmed' : status);
+  return <>
+    <ol className="booking-track" aria-label="Booking progress">
+      {STATUS_ORDER.map((step, index) => <li key={step}
+        className={currentIdx > index ? 'done' : ''}
+        aria-current={index === currentIdx ? 'step' : undefined}>
+        {{hold: 'Held', confirmed: 'Confirmed', in_progress: 'In progress', completed: 'Completed'}[step]}
+      </li>)}
+    </ol>
+    {isCancelled && <p className="text-sm text-red-700">This booking is {status}.</p>}
+    {isReschedulePending && <p className="text-sm text-amber-800">A new time has been requested. The existing time remains until the change is accepted.</p>}
+  </>;
 }
 
 // ---------------------------------------------------------------------------
@@ -94,18 +73,18 @@ function RescheduleForm({ booking, tokens, onDone, onCancel }) {
       <h3 className="font-bold text-amber-900">Propose new time</h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-gray-600 mb-1">New start</label>
+          <label htmlFor="reschedule-start" className="block text-xs font-semibold text-gray-600 mb-1">New start</label>
           <input
-            type="datetime-local"
+            id="reschedule-start" type="datetime-local"
             value={newStart}
             onChange={(e) => setNewStart(e.target.value)}
             className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-gray-600 mb-1">New end</label>
+          <label htmlFor="reschedule-end" className="block text-xs font-semibold text-gray-600 mb-1">New end</label>
           <input
-            type="datetime-local"
+            id="reschedule-end" type="datetime-local"
             value={newEnd}
             onChange={(e) => setNewEnd(e.target.value)}
             className="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
@@ -119,7 +98,7 @@ function RescheduleForm({ booking, tokens, onDone, onCancel }) {
           disabled={loading}
           className="flex-1 bg-amber-600 text-white font-bold py-2.5 rounded-xl hover:bg-amber-700 transition-all disabled:opacity-60 text-sm"
         >
-          {loading ? 'Rescheduling…' : 'Confirm reschedule'}
+          {loading ? 'Rescheduling…' : 'Send new time'}
         </button>
         <button
           onClick={onCancel}
@@ -156,9 +135,10 @@ function CancelForm({ booking, tokens, onDone, onCancel }) {
   return (
     <div className="border border-red-200 bg-red-50 rounded-2xl p-5 space-y-4">
       <h3 className="font-bold text-red-900">Cancel booking</h3>
-      <p className="text-sm text-red-700">This action cannot be undone. Please provide a reason.</p>
+      <p className="text-sm text-red-700">Cancellation is subject to the provider’s policy and cancellation window. Please provide a reason.</p>
+      <label htmlFor="cancel-reason" className="block text-sm font-medium">Reason</label>
       <textarea
-        rows={3}
+        id="cancel-reason" rows={3}
         value={reason}
         onChange={(e) => setReason(e.target.value)}
         placeholder="Reason for cancellation…"
@@ -287,13 +267,13 @@ export default function BookingDetailPage() {
   };
 
   return (
-    <div className="min-h-[70vh] bg-gradient-to-br from-slate-50 via-white to-pink-50 p-4 md:p-8">
-      <div className="max-w-3xl mx-auto space-y-6">
+    <BookingPage>
+      <div className="booking-grid booking-detail-grid">
 
         {/* Back */}
         <button
           onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-800 transition-colors"
+          className="booking-crumb booking-detail-heading"
         >
           <FaArrowLeft className="text-xs" /> Back
         </button>
@@ -303,7 +283,7 @@ export default function BookingDetailPage() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-xs font-semibold tracking-widest uppercase text-pink-500">
-                Confirmed Booking #{booking.id}
+                Booking #{booking.id}
               </p>
               <h1 className="mt-1 text-2xl font-black text-gray-900">
                 {booking.resource_display_name || `Resource #${booking.resource}`}
@@ -383,6 +363,7 @@ export default function BookingDetailPage() {
           )}
         </div>
 
+        <aside className="booking-aside booking-detail-actions" aria-label="Booking actions">
         {/* Actions */}
         {isActive && action === null && (
           <div className="bg-white rounded-3xl border border-gray-200 shadow-sm p-6">
@@ -467,6 +448,7 @@ export default function BookingDetailPage() {
           </div>
         )}
 
+        </aside>
         {/* Provider dashboard link */}
         {isProvider && (
           <div className="text-center">
@@ -476,6 +458,6 @@ export default function BookingDetailPage() {
           </div>
         )}
       </div>
-    </div>
+    </BookingPage>
   );
 }

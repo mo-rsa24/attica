@@ -1,19 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { FaArrowLeft, FaCalendarAlt, FaUsers, FaMoneyBillWave } from 'react-icons/fa';
+import { BookingPage, BookingNextSteps } from './components/booking/BookingLayout';
 import { useAuth } from './AuthContext';
 import { schedulingApi, schedulingFormatters } from './api/schedulingApi.js';
 
-const { toLocalInputValue, toIsoFromLocalInput } = schedulingFormatters;
+const { toIsoFromLocalInput } = schedulingFormatters;
 
 function ArtistCard({ artist }) {
   return (
     <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl border border-gray-200">
-      <img
-        src={artist.profile_image || 'https://placehold.co/80x80/e2e8f0/94a3b8?text=A'}
-        alt={artist.name}
-        className="w-16 h-16 rounded-full object-cover border-2 border-white shadow"
-      />
+      {artist.profile_image ? <img src={artist.profile_image} alt="" className="w-16 h-16 rounded-full object-cover" /> :
+        <span className="booking-avatar" aria-hidden="true">{artist.name?.slice(0, 1)}</span>}
       <div>
         <h3 className="font-bold text-gray-900 text-lg">{artist.name}</h3>
         <p className="text-sm text-gray-500">@{artist.user?.username || 'artist'}</p>
@@ -90,7 +88,7 @@ export default function BookArtistPage() {
             setEvents(Array.isArray(eventsData) ? eventsData : (eventsData?.results ?? []));
           }
         }
-      } catch (err) {
+      } catch {
         if (!cancelled) setPageError('Failed to load booking form.');
       } finally {
         if (!cancelled) setLoadingPage(false);
@@ -103,7 +101,9 @@ export default function BookArtistPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!resource) return;
+    if (!resource || submitting) return;
+    if (!selectedEventId) { setSubmitError('Choose an owned event before sending a request.'); return; }
+    if (attendeeCount && (!Number.isInteger(Number(attendeeCount)) || Number(attendeeCount) < 1)) { setSubmitError('Attendees must be a positive whole number.'); return; }
     if (!startAt || !endAt) {
       setSubmitError('Please select both start and end date/time.');
       return;
@@ -115,12 +115,12 @@ export default function BookArtistPage() {
         resource_id: resource.id,
         start_at: toIsoFromLocalInput(startAt),
         end_at: toIsoFromLocalInput(endAt),
-        attendee_count: attendeeCount ? parseInt(attendeeCount, 10) : null,
+        attendee_count: attendeeCount ? Number(attendeeCount) : 1,
         message,
         ...(selectedEventId ? { event_id: parseInt(selectedEventId, 10) } : {}),
       };
       const result = await schedulingApi.createRequest(tokens.access, body);
-      navigate(`/bookings/${result.id}`);
+      navigate(`/booking-request/${result.id}`);
     } catch (err) {
       setSubmitError(err.message || 'Could not submit booking request. Please try again.');
     } finally {
@@ -170,7 +170,7 @@ export default function BookArtistPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-10">
+    <BookingPage>
       <Link
         to={`/artists/${id}`}
         className="inline-flex items-center gap-2 text-gray-500 hover:text-gray-700 mb-6 text-sm font-medium"
@@ -178,24 +178,24 @@ export default function BookArtistPage() {
         <FaArrowLeft /> Back to profile
       </Link>
 
-      <h1 className="text-3xl font-black text-gray-900 mb-2">Request a booking</h1>
+      <h1 className="text-3xl font-black text-gray-900 mb-2">Request {artist.name}</h1>
       <p className="text-gray-500 mb-8">Fill in your event details and send a booking request to the artist.</p>
 
-      <ArtistCard artist={artist} />
-
-      <form onSubmit={handleSubmit} className="mt-8 space-y-6">
+      <div className="booking-grid">
+      <form onSubmit={handleSubmit} aria-busy={submitting} className="booking-card space-y-6">
         {/* Event select */}
         <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+          <label htmlFor="artist-event" className="block text-sm font-semibold text-gray-700 mb-1.5">
             <FaCalendarAlt className="inline mr-2 text-gray-400" />
-            Link to an event <span className="text-gray-400 font-normal">(optional)</span>
+            Event
           </label>
           <select
+            id="artist-event" required
             value={selectedEventId}
             onChange={(e) => setSelectedEventId(e.target.value)}
             className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-300 bg-white"
           >
-            <option value="">— No specific event (one-off booking) —</option>
+            <option value="">Choose your event</option>
             {events.map((ev) => (
               <option key={ev.id} value={ev.id}>
                 {ev.name || ev.title || `Event #${ev.id}`}
@@ -213,9 +213,9 @@ export default function BookArtistPage() {
         {/* Date/time */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Start date &amp; time</label>
+            <label htmlFor="artist-start" className="block text-sm font-semibold text-gray-700 mb-1.5">Start date &amp; time</label>
             <input
-              type="datetime-local"
+              id="artist-start" type="datetime-local"
               value={startAt}
               onChange={(e) => setStartAt(e.target.value)}
               required
@@ -223,9 +223,9 @@ export default function BookArtistPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">End date &amp; time</label>
+            <label htmlFor="artist-end" className="block text-sm font-semibold text-gray-700 mb-1.5">End date &amp; time</label>
             <input
-              type="datetime-local"
+              id="artist-end" type="datetime-local"
               value={endAt}
               onChange={(e) => setEndAt(e.target.value)}
               required
@@ -236,12 +236,12 @@ export default function BookArtistPage() {
 
         {/* Attendee count */}
         <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+          <label htmlFor="artist-attendees" className="block text-sm font-semibold text-gray-700 mb-1.5">
             <FaUsers className="inline mr-2 text-gray-400" />
             Expected attendees <span className="text-gray-400 font-normal">(optional)</span>
           </label>
           <input
-            type="number"
+            id="artist-attendees" type="number"
             min="1"
             value={attendeeCount}
             onChange={(e) => setAttendeeCount(e.target.value)}
@@ -252,10 +252,11 @@ export default function BookArtistPage() {
 
         {/* Message */}
         <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+          <label htmlFor="artist-message" className="block text-sm font-semibold text-gray-700 mb-1.5">
             Message to artist <span className="text-gray-400 font-normal">(optional)</span>
           </label>
           <textarea
+            id="artist-message"
             rows={4}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
@@ -280,7 +281,7 @@ export default function BookArtistPage() {
         )}
 
         {submitError && (
-          <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700">
+          <div role="alert" className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700">
             {submitError}
           </div>
         )}
@@ -297,6 +298,11 @@ export default function BookArtistPage() {
           The artist will review your request and can accept, decline, or propose different terms.
         </p>
       </form>
-    </div>
+      <aside className="booking-card booking-aside" aria-label="Who you are requesting">
+        <ArtistCard artist={artist} />
+        <BookingNextSteps />
+      </aside>
+      </div>
+    </BookingPage>
   );
 }

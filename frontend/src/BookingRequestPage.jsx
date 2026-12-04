@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   FaBell,
@@ -12,6 +12,8 @@ import {
   FaTimes,
   FaUsers,
 } from 'react-icons/fa';
+import { BookingPage } from './components/booking/BookingLayout';
+import atticaTemple from './assets/attica-temple.png';
 import { useAuth } from './AuthContext';
 import BookingStatusBadge from './components/booking/BookingStatusBadge';
 import OrganizerCounterResponseModal from './components/booking/CounterProposalModal';
@@ -19,12 +21,11 @@ import ProviderCounterModal from './components/booking/ProviderCounterModal';
 import { formatHoldTimer, formatZAR, getRequestPrimaryState, getRequestSecondaryStates } from './components/booking/bookingState.js';
 import { schedulingApi } from './api/schedulingApi.js';
 
-const DEFAULT_EVENT_IMAGE =
-  'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=80';
+const DEFAULT_EVENT_IMAGE = atticaTemple;
 
 const STATUS_LABEL = {
   pending: 'Awaiting provider response',
-  approved: 'Confirmed for publish',
+  approved: 'Accepted',
   declined: 'Declined by provider',
   counter_proposed: 'Counter proposal received',
   expired: 'Request expired',
@@ -123,6 +124,10 @@ function prettyType(resourceType) {
 function ImageGallery({ images }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const galleryDialog = useRef(null);
+  useEffect(() => {
+    if (isModalOpen) galleryDialog.current?.showModal();
+  }, [isModalOpen]);
 
   if (!images || images.length === 0) {
     return (
@@ -143,13 +148,13 @@ function ImageGallery({ images }) {
   return (
     <div className="relative">
       <div className="grid grid-cols-4 grid-rows-2 gap-2 h-96 rounded-2xl overflow-hidden">
-        <div className="col-span-2 row-span-2 cursor-pointer" onClick={() => openModal(0)}>
+        <button type="button" aria-label="Open event photo" className="col-span-2 row-span-2 cursor-pointer" onClick={() => openModal(0)}>
           <img src={heroImage} alt="Event hero" className="h-full w-full object-cover hover:opacity-90 transition-opacity" />
-        </div>
+        </button>
         {thumbnailImages.map((image, index) => (
-          <div key={image + index} className="col-span-1 row-span-1 cursor-pointer" onClick={() => openModal(index + 1)}>
+          <button type="button" aria-label={`Open event photo ${index + 2}`} key={image + index} className="col-span-1 row-span-1 cursor-pointer" onClick={() => openModal(index + 1)}>
             <img src={image} alt={`Event image ${index + 2}`} className="h-full w-full object-cover hover:opacity-90 transition-opacity" />
-          </div>
+          </button>
         ))}
       </div>
 
@@ -161,12 +166,12 @@ function ImageGallery({ images }) {
       </button>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50">
-          <button onClick={() => setIsModalOpen(false)} className="absolute top-4 right-4 text-white text-3xl font-bold">
+        <dialog ref={galleryDialog} onCancel={() => setIsModalOpen(false)} aria-label="Event photo" className="booking-gallery-dialog">
+          <button aria-label="Close event photo" onClick={() => setIsModalOpen(false)} className="absolute top-4 right-4 text-white text-3xl font-bold">
             x
           </button>
           <img src={images[selectedIndex]} alt="Event full view" className="max-h-[90vh] max-w-[90vw] object-contain" />
-        </div>
+        </dialog>
       )}
     </div>
   );
@@ -189,7 +194,7 @@ function TitleMetadata({ title, category, location, resourceName, status }) {
             {resourceName && <span>Requested for {resourceName}</span>}
           </div>
         </div>
-        {status && <BookingStatusBadge status={status} />}
+        {status && <BookingStatusBadge status={status} label={status === 'approved' ? 'Accepted' : undefined} />}
       </div>
     </div>
   );
@@ -461,6 +466,7 @@ function ProviderActionPanel({ requestId, status, requestData, tokens, onActionD
 // Organizer counter-response panel (shown to organizer when counter_proposed)
 // ---------------------------------------------------------------------------
 function OrganizerCounterPanel({ requestData, onDone }) {
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   return (
     <div className="mt-6 bg-violet-50 rounded-2xl border border-violet-200 p-6">
@@ -483,7 +489,11 @@ function OrganizerCounterPanel({ requestData, onDone }) {
         <OrganizerCounterResponseModal
           bookingRequest={requestData}
           onClose={() => setOpen(false)}
-          onResponse={() => { setOpen(false); onDone(); }}
+          onResponse={(_request, booking) => {
+            setOpen(false);
+            if (booking?.id) navigate(`/booking-detail/${booking.id}`);
+            else onDone();
+          }}
         />
       )}
     </div>
@@ -564,6 +574,22 @@ function WithdrawPanel({ requestId, tokens, onDone }) {
 // ---------------------------------------------------------------------------
 // Checkout workflow banner — shown for draft-linked approved scheduling requests
 // ---------------------------------------------------------------------------
+function RequestProgress({ request }) {
+  const isDraft = Boolean(request.event_draft);
+  const workflow = request.workflow_state;
+  const stopped = ['declined', 'withdrawn', 'expired'].includes(request.status);
+  const stages = isDraft ? ['Requested', 'Response', 'Checkout', 'Publication'] : ['Requested', 'Response'];
+  let current = request.status === 'pending' || request.status === 'draft' ? 0 : 1;
+  if (isDraft && ['checkout_hold_active', 'checkout_hold_expired', 'released'].includes(workflow)) current = 2;
+  if (isDraft && ['ready_for_publish', 'booked'].includes(workflow)) current = 3;
+  return <ol className="booking-track" aria-label="Request progress">
+    {stages.map((stage, index) => <li key={stage} className={index < current ? 'done' : ''}
+      aria-current={index === current ? 'step' : undefined}>
+      {index === current && stopped ? getRequestPrimaryState(request).label : stage}
+    </li>)}
+  </ol>;
+}
+
 function CheckoutWorkflowBanner({ requestData, isProvider }) {
   const [remainingSeconds, setRemainingSeconds] = useState(
     () => Math.max(0, Number(requestData?.hold_remaining_seconds || 0)),
@@ -679,10 +705,10 @@ function CheckoutWorkflowBanner({ requestData, isProvider }) {
 
 function BookingSummary({ status, createdAt, expiresAt, chatroomId, bookingId }) {
   return (
-    <div className="sticky top-24">
+    <div className="space-y-3">
       <div className="bg-white p-6 rounded-2xl shadow-lg border">
         <h3 className="text-lg font-semibold text-gray-900 mb-3">Request summary</h3>
-        {status && <BookingStatusBadge status={status} />}
+        {status && <BookingStatusBadge status={status} label={status === 'approved' ? 'Accepted' : undefined} />}
         <div className="mt-4 space-y-3 text-sm text-gray-700">
           <div className="flex items-start gap-2">
             <FaClock className="mt-0.5 text-gray-400" />
@@ -752,7 +778,7 @@ function ProviderQuickActions({ requestId, workflowState, organizerUsername, tok
       if (!res.ok) throw new Error('Could not open chat.');
       const room = await res.json();
       navigate(`/dm/${room.id}`);
-    } catch (e) {
+    } catch {
       // silently ignore
     } finally {
       setOpeningChat(false);
@@ -793,7 +819,7 @@ function ProviderQuickActions({ requestId, workflowState, organizerUsername, tok
   );
 }
 
-export default function BookingRequestPage({ schedulingOnly = false }) {
+export default function BookingRequestPage({ schedulingOnly = false, legacyOnly = false }) {
   const { id } = useParams();
   const { tokens, user } = useAuth();
   const [loading, setLoading] = useState(true);
@@ -802,6 +828,7 @@ export default function BookingRequestPage({ schedulingOnly = false }) {
   const [chatBooking, setChatBooking] = useState(null);
   const [eventDetails, setEventDetails] = useState(null);
   const [sourceType, setSourceType] = useState(null);
+  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -823,12 +850,12 @@ export default function BookingRequestPage({ schedulingOnly = false }) {
       };
 
       try {
-        const schedulingResponse = await fetch(`/api/scheduling/requests/${id}/`, {
+        const schedulingResponse = legacyOnly ? null : await fetch(`/api/scheduling/requests/${id}/`, {
           headers,
           signal: controller.signal,
         });
 
-        if (schedulingResponse.ok) {
+        if (schedulingResponse?.ok) {
           const payload = await schedulingResponse.json();
           const eventPayload = await fetchEvent(payload.event);
           if (!cancelled) {
@@ -884,7 +911,7 @@ export default function BookingRequestPage({ schedulingOnly = false }) {
       cancelled = true;
       controller.abort();
     };
-  }, [id, schedulingOnly, tokens?.access]);
+  }, [id, schedulingOnly, legacyOnly, tokens?.access, revision]);
 
   const pageData = useMemo(() => {
     if (sourceType === 'scheduling' && requestData) {
@@ -915,7 +942,7 @@ export default function BookingRequestPage({ schedulingOnly = false }) {
         ...(requestData.message ? [{ title: 'Organizer message', text: requestData.message }] : []),
         ...(requestData.provider_message ? [{ title: 'Provider response', text: requestData.provider_message }] : []),
         ...(requestData.counter_message ? [{ title: 'Counter proposal notes', text: requestData.counter_message }] : []),
-        ...(requestData.counter_rate
+        ...(requestData.counter_rate != null && requestData.counter_rate !== ''
           ? [{ title: 'Counter rate', text: formatCurrency(requestData.counter_rate, 'ZAR') || String(requestData.counter_rate) }]
           : []),
         ...(eventDetails?.refund_policy ? [{ title: 'Refund policy', text: eventDetails.refund_policy }] : []),
@@ -935,7 +962,7 @@ export default function BookingRequestPage({ schedulingOnly = false }) {
         endAt,
         bookingTimeTitle: requestData.status === 'counter_proposed' ? 'Counter-proposed time' : 'Requested time',
         attendeeCount,
-        amount: formatCurrency(requestData.counter_rate, 'ZAR'),
+        amount: formatCurrency(firstTruthy(requestData.counter_rate, requestData.estimated_total_amount), 'ZAR'),
         locationName: firstTruthy(requestData.event_location_name, eventDetails?.location?.name, eventDetails?.venue),
         locationAddress: firstTruthy(requestData.event_location_address, eventDetails?.location?.address),
         locationLat: firstTruthy(requestData.event_location_latitude, eventDetails?.location?.latitude),
@@ -979,13 +1006,13 @@ export default function BookingRequestPage({ schedulingOnly = false }) {
       const thingsToKnow = [
         {
           title: 'Request status',
-          text: STATUS_LABEL[chatBooking.status] || 'Booking is in progress.',
+          text: STATUS_LABEL[chatBooking.status] || 'Status unknown.',
         },
         ...(chatBooking.notes ? [{ title: 'Booking notes', text: chatBooking.notes }] : []),
-        ...(chatBooking.bid_amount
+        ...(chatBooking.bid_amount != null && chatBooking.bid_amount !== ''
           ? [{ title: 'Bid amount', text: formatCurrency(chatBooking.bid_amount, chatBooking.currency) || `${chatBooking.currency} ${chatBooking.bid_amount}` }]
           : []),
-        ...(chatBooking.final_amount
+        ...(chatBooking.final_amount != null && chatBooking.final_amount !== ''
           ? [{ title: 'Final amount', text: formatCurrency(chatBooking.final_amount, chatBooking.currency) || `${chatBooking.currency} ${chatBooking.final_amount}` }]
           : []),
         ...(eventDetails?.refund_policy ? [{ title: 'Refund policy', text: eventDetails.refund_policy }] : []),
@@ -1004,7 +1031,7 @@ export default function BookingRequestPage({ schedulingOnly = false }) {
         endAt: proposedEnd,
         bookingTimeTitle: 'Proposed booking time',
         attendeeCount: firstTruthy(eventDetails?.guest_count, 'Not specified'),
-        amount: formatCurrency(chatBooking.final_amount || chatBooking.bid_amount, chatBooking.currency),
+        amount: formatCurrency(chatBooking.final_amount ?? chatBooking.bid_amount, chatBooking.currency),
         locationName: firstTruthy(eventDetails?.location?.name, eventDetails?.venue),
         locationAddress: eventDetails?.location?.address,
         locationLat: eventDetails?.location?.latitude,
@@ -1035,6 +1062,7 @@ export default function BookingRequestPage({ schedulingOnly = false }) {
     user?.id && requestData.resource_owner_id === user.id;
 
   const reload = () => {
+    setRevision(value => value + 1);
     setLoading(true);
     setRequestData(null);
     setEventDetails(null);
@@ -1050,7 +1078,12 @@ export default function BookingRequestPage({ schedulingOnly = false }) {
   }
 
   return (
-    <div className="max-w-screen-lg mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <BookingPage>
+      <Link className="booking-crumb" to="/my-events">← My Work</Link>
+      <p className="text-sm text-gray-600 mb-2">{sourceType === 'chat' ? 'Legacy chat booking' : 'Booking request'} #{pageData.id}</p>
+      {sourceType === 'chat' && <p className="booking-card mb-4">This booking is managed in the existing conversation. Scheduling checkout and reviews do not apply.</p>}
+      <TitleMetadata title={pageData.title} category={pageData.category} location={pageData.locationName}
+        resourceName={pageData.resourceName} status={pageData.status} />
       {sourceType === 'scheduling' && requestData?.status === 'approved' && requestData?.event_draft && (
         <CheckoutWorkflowBanner requestData={requestData} isProvider={isProvider} />
       )}
@@ -1059,16 +1092,10 @@ export default function BookingRequestPage({ schedulingOnly = false }) {
           You are viewing this request as the <strong>provider</strong>. Respond below.
         </div>
       )}
-      <ImageGallery images={pageData.images} />
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mt-8">
-        <div className="md:col-span-2">
-          <TitleMetadata
-            title={pageData.title}
-            category={pageData.category}
-            location={pageData.locationName}
-            resourceName={pageData.resourceName}
-            status={pageData.status}
-          />
+      {sourceType === 'scheduling' && <RequestProgress request={requestData} />}
+      <div className="booking-grid">
+        <div className="booking-card">
+          <details className="mb-4"><summary className="cursor-pointer py-3 font-medium">Event photos</summary><ImageGallery images={pageData.images} /></details>
           <Description text={pageData.description} />
           <BookingTimeSection
             title={pageData.bookingTimeTitle}
@@ -1087,7 +1114,7 @@ export default function BookingRequestPage({ schedulingOnly = false }) {
           />
         </div>
 
-        <div className="md:col-span-1">
+        <aside className="booking-aside" aria-label="Request actions">
           <BookingSummary
             status={pageData.status}
             createdAt={pageData.createdAt}
@@ -1133,8 +1160,8 @@ export default function BookingRequestPage({ schedulingOnly = false }) {
               {formatDateTimeRange(pageData.startAt, pageData.endAt)}
             </p>
           </div>
-        </div>
+        </aside>
       </div>
-    </div>
+    </BookingPage>
   );
 }

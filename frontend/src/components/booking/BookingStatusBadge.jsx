@@ -147,7 +147,7 @@ const statusConfig = {
   },
 };
 
-export default function BookingStatusBadge({ status, size = 'md' }) {
+export default function BookingStatusBadge({ status, size = 'md', label }) {
   const config = statusConfig[status] || statusConfig.draft;
 
   const sizeClasses = {
@@ -167,7 +167,7 @@ export default function BookingStatusBadge({ status, size = 'md' }) {
       className={`inline-flex items-center gap-1.5 rounded-full font-medium ${config.bgColor} ${config.textColor} ${sizeClasses[size]}`}
     >
       <span className={`${dotSizes[size]} rounded-full ${config.dotColor}`} />
-      {config.label}
+      {label || config.label}
     </span>
   );
 }
