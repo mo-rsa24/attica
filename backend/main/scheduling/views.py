@@ -940,6 +940,12 @@ class ReviewViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
     queryset = Review.objects.all().select_related("reviewer", "reviewee", "resource", "booking")
 
+    def check_object_permissions(self, request, obj):
+        super().check_object_permissions(request, obj)
+        if request.method in {"PATCH", "PUT", "DELETE"}:
+            if obj.reviewer_id != request.user.id and not is_admin(request.user):
+                raise PermissionDenied("Only the reviewer or an admin can change or delete a review.")
+
     def get_queryset(self):
         qs = self.queryset
         resource_id = self.request.query_params.get("resource")

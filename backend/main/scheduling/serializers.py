@@ -1126,6 +1126,11 @@ class ReviewSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
 
+    def validate_booking(self, value):
+        if self.instance is not None and value.pk != self.instance.booking_id:
+            raise serializers.ValidationError("A review's booking cannot be changed.")
+        return value
+
     def validate_rating(self, value):
         if not (1 <= value <= 5):
             raise serializers.ValidationError("Rating must be between 1 and 5.")
