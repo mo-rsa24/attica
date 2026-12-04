@@ -22,7 +22,7 @@ const PLAN = {
   visitor: ['/', '/login', '/register'],
   'e2e-organizer': ['/', '/events', `/events/${I.event}`, '/events/new', '/my-events', '/my-events?tab=requests', '/dashboard/organizer',
     '/dm', `/dm/${I.room}`, '/search?q=E2E', `/organizers/${I.organizerId}`, '/services', `/services/${I.service}`,
-    `/services/${I.service}/request`, '/artists', `/artists/${I.artist}`, `/artists/${I.artist}/book`, '/tours', `/tours/${I.tour}`,
+    `/services/${I.service}/request`, '/artists', `/artists/${I.artist}`, `/artists/${I.bookArtist || I.artist}/book`, '/tours', `/tours/${I.tour}`,
     `/locations/${I.location}`, `/vendor/${I.vendorUser}`, '/profile', '/profile/edit', '/me', '/scheduling', '/createEvent',
     'LISTING:step1', 'LISTING:step3', 'LISTING:step3/location', 'LISTING:step3/artists', 'LISTING:step3/vendors', 'LISTING:step4',
     'LISTING:step5', 'LISTING:step6', 'LISTING:step7', 'LISTING:step8', 'LISTING:review', `/bookings/${I.request}`,

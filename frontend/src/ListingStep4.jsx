@@ -130,7 +130,7 @@ export default function ListingStep4() {
 
     return (
         <div className="bg-white min-h-screen font-sans flex flex-col">
-            <header className="fixed top-0 left-0 right-0 bg-white z-20">
+            <header className="fixed top-[var(--strip-height)] left-[var(--rail-width)] right-0 bg-white z-20">
                  <div className="flex items-center justify-between p-6">
                     <a href="/"><img src={atticaTemple} alt="Attica" className="h-[25px] w-[45px] object-contain" /></a>
                     <div className="flex items-center space-x-4">
@@ -180,7 +180,7 @@ export default function ListingStep4() {
                 </div>
             </main>
 
-            <footer className="fixed bottom-0 left-0 right-0 bg-white z-20">
+            <footer className="fixed bottom-0 left-[var(--rail-width)] right-0 bg-white z-20">
                 <div className="w-full bg-gray-200 h-1.5"><div className="bg-black h-1.5" style={{ width: `${getStepProgress('step4')}%` }}></div></div>
                 <div className="flex items-center justify-between p-4">
                     <button onClick={() => navigate(`${listingBase}/step3`)} className="font-semibold text-gray-800 underline hover:text-black">Back</button>

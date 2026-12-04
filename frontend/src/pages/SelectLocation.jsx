@@ -418,8 +418,8 @@ export default function SelectLocation() {
                     <LocationDetailModal location={viewingLocation} onClose={() => setViewingLocation(null)}/>}
             </AnimatePresence>
 
-            <header className="bg-white/95 backdrop-blur-lg sticky top-0 z-30 shadow-sm border-b border-slate-200/80">
-                <div className="p-4 max-w-screen-2xl mx-auto flex flex-col gap-3">
+            <header className="bg-white/95 backdrop-blur-lg sticky top-[var(--strip-height)] z-20 shadow-sm border-b border-slate-200/80">
+                <div className="p-4 max-w-screen-2xl min-[861px]:max-w-none mx-auto flex flex-col gap-3">
                     <div className="flex items-center justify-between">
                         <AtticaMark tone="dark" />
                         <div className="flex items-center gap-3 text-sm text-slate-600">
@@ -453,7 +453,7 @@ export default function SelectLocation() {
                 </div>
             </header>
 
-            <main className="max-w-screen-2xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <main className="max-w-screen-2xl min-[861px]:max-w-none mx-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
                 <div className="lg:col-span-8 order-2 lg:order-1">
                     {loadError && (
                         <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

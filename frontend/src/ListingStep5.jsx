@@ -156,8 +156,8 @@ export default function ListingStep5() {
     return (
         <div className="bg-gray-50 min-h-screen font-sans">
             {/* Header */}
-            <header className="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-sm z-20">
-                <div className="max-w-screen-2xl mx-auto px-6">
+            <header className="fixed top-[var(--strip-height)] left-[var(--rail-width)] right-0 bg-white/95 backdrop-blur-sm z-20">
+                <div className="max-w-screen-2xl min-[861px]:max-w-none mx-auto px-6">
                     <div className="flex items-center justify-between h-20">
                         <a href="/">
                             <div className="text-2xl font-bold text-pink-600">A</div>
@@ -181,7 +181,7 @@ export default function ListingStep5() {
             </header>
 
             <main className="pt-24 pb-28">
-                <div className="max-w-screen-xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 px-6">
+                <div className="max-w-screen-xl min-[861px]:max-w-none mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 px-6">
 
                     {/* Left Column: Form Sections */}
                     <div className="lg:col-span-7 space-y-10">
@@ -315,7 +315,7 @@ export default function ListingStep5() {
                     </div>
 
                     {/* Right Column: Hero Image & Dynamic Revenue */}
-                    <div className="lg:col-span-5 lg:sticky top-24 h-fit">
+                    <div className="lg:col-span-5 lg:sticky top-40 h-fit">
                         <div className="bg-white p-4 rounded-2xl shadow-lg">
                             <img src="https://images.pexels.com/photos/1190297/pexels-photo-1190297.jpeg" alt="Concert"
                                  className="w-full h-64 object-cover rounded-xl"/>
@@ -331,8 +331,8 @@ export default function ListingStep5() {
             </main>
 
             {/* Footer */}
-            <footer className="fixed bottom-0 left-0 right-0 p-4 bg-white/80 backdrop-blur-sm border-t border-gray-200">
-                <div className="max-w-screen-2xl mx-auto flex justify-between items-center px-2">
+            <footer className="fixed bottom-0 left-[var(--rail-width)] right-0 p-4 bg-white/80 backdrop-blur-sm border-t border-gray-200">
+                <div className="max-w-screen-2xl min-[861px]:max-w-none mx-auto flex justify-between items-center px-2">
                     <button onClick={() => navigate(`${listingBase}/step4`)}
                             disabled={isUploadingSeatChart || isRemovingSeatChart}
                             className="font-bold text-gray-800 underline disabled:cursor-not-allowed disabled:opacity-60">Back

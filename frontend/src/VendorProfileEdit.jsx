@@ -32,7 +32,7 @@ export default function VendorProfileEdit() {
   }
 
   return (
-    <Container sx={{ mt: 4 }}>
+    <Container className="vendor-edit" sx={{ mt: 4 }}>
       <form onSubmit={handleSubmit}>
         <Stack spacing={2} maxWidth={400}>
           <TextField label="Name" name="name" value={form.name} onChange={handleChange} />

@@ -269,8 +269,8 @@ export default function OnboardingPage() {
     };
 
     return (
-        <main className="design-root flex min-h-screen items-center justify-center bg-surface-page px-page py-section">
-            <Card className="w-full max-w-lg">
+        <main className="design-root flex min-h-screen items-center justify-center bg-surface-page px-page py-section min-[861px]:items-start page-pad">
+            <Card className="w-full max-w-lg min-[861px]:max-w-none">
                 <div className="mb-field flex items-center justify-between">
                     <p className="text-caption text-content-muted">
                         Step {step + 1} of {steps.length}
@@ -284,7 +284,7 @@ export default function OnboardingPage() {
 
                 <ProgressBar current={step} total={steps.length} />
 
-                {renderStep()}
+                <div className="min-[861px]:max-w-2xl">{renderStep()}</div>
 
                 {error && <div className="mt-field"><FailureNotice message={error} /></div>}
 

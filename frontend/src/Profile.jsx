@@ -4,7 +4,7 @@ export default function Profile() {
   const { user } = useAuth()
   if (!user) return <p className="text-center mt-10">Loading...</p>
   return (
-      <div className="max-w-md mx-auto mt-10 space-y-4 text-center">
+      <div className="me-card max-w-md mx-auto mt-10 space-y-4 text-center">
           <img
               src={user.profile_picture || '/static/default_profile.jpg'}
               alt="profile"

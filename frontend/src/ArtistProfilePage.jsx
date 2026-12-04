@@ -358,7 +358,7 @@ const FeedList = ({ items, artist }) => {
 
     if (!items.length) {
         return (
-            <div className="max-w-2xl mx-auto py-8 text-center border rounded-xl bg-white">
+            <div className="max-w-2xl mx-auto min-[861px]:max-w-none py-8 text-center border rounded-xl bg-white">
                 <h3 className="text-lg font-semibold text-gray-900">No posts yet</h3>
                 <p className="text-sm text-gray-500 mt-1">This artist has not published feed posts yet.</p>
             </div>
@@ -366,7 +366,7 @@ const FeedList = ({ items, artist }) => {
     }
 
     return (
-        <div className="space-y-4 max-w-2xl mx-auto py-4">
+        <div className="space-y-4 max-w-2xl mx-auto min-[861px]:max-w-none py-4">
             {items.map((post) => (
                 <article key={post.id} className="bg-white border rounded-2xl shadow-sm overflow-hidden">
                     <div className="px-5 pt-5 pb-4">
@@ -401,7 +401,7 @@ const FeedList = ({ items, artist }) => {
 const ReviewsList = ({ items }) => {
     if (!items.length) {
         return (
-            <div className="max-w-2xl mx-auto py-8 text-center border rounded-xl bg-white">
+            <div className="max-w-2xl mx-auto min-[861px]:max-w-none py-8 text-center border rounded-xl bg-white">
                 <h3 className="text-lg font-semibold text-gray-900">No reviews yet</h3>
                 <p className="text-sm text-gray-500 mt-1">Be the first to book and review this artist.</p>
             </div>
@@ -409,7 +409,7 @@ const ReviewsList = ({ items }) => {
     }
 
     return (
-        <div className="space-y-6 max-w-2xl mx-auto py-8">
+        <div className="space-y-6 max-w-2xl mx-auto min-[861px]:max-w-none py-8">
             {items.map(review => {
                 const stars = Math.max(0, Math.min(5, review.rating || 0));
                 const initials = (review.reviewer_username || '?').charAt(0).toUpperCase();
@@ -444,7 +444,7 @@ const ReviewsList = ({ items }) => {
 const EventsList = ({ items }) => {
     if (!items.length) {
         return (
-            <div className="max-w-2xl mx-auto py-8 text-center border rounded-xl bg-white">
+            <div className="max-w-2xl mx-auto min-[861px]:max-w-none py-8 text-center border rounded-xl bg-white">
                 <h3 className="text-lg font-semibold text-gray-900">No events yet</h3>
                 <p className="text-sm text-gray-500 mt-1">This artist has no linked performance events yet.</p>
             </div>
@@ -452,7 +452,7 @@ const EventsList = ({ items }) => {
     }
 
     return (
-        <div className="space-y-4 max-w-2xl mx-auto py-8">
+        <div className="space-y-4 max-w-2xl mx-auto min-[861px]:max-w-none py-8">
             {items.map((event) => (
                 <div key={event.id} className="p-4 border rounded-lg flex justify-between items-center">
                     <div>
@@ -683,7 +683,7 @@ export default function ArtistProfilePage() {
         // </div>
 
     <div className="bg-gray-50 min-h-screen">
-        <div className="max-w-7xl mx-auto py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="page-pad max-w-7xl mx-auto py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* --- Main Profile Section (LHS) --- */}
             <div className="lg:col-span-2">
                 <ProfileHeader artist={artist} onFollow={handleFollow} isFollowing={artist.is_following} isMyProfile={isMyProfile}/>

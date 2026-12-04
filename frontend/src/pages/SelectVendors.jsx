@@ -44,7 +44,7 @@ const SelectedServicesSidebar = ({ selected, onUpdate, onRemove, totalCost, onRe
     }, [selected]);
 
     return (
-        <div className="sticky top-24">
+        <div className="sticky top-40">
             <div className="bg-white p-6 rounded-xl shadow-lg max-h-[calc(100vh-8rem)] overflow-y-auto">
                 <h3 className="text-2xl font-bold text-gray-900">Your Services</h3>
                 <div className="mt-6 space-y-6">
@@ -199,8 +199,8 @@ export default function SelectVendors() {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100">
-            <header className="bg-white/95 backdrop-blur-lg sticky top-0 z-30 shadow-sm border-b border-slate-200/80">
-                <div className="p-4 max-w-screen-2xl mx-auto flex flex-col gap-3">
+            <header className="bg-white/95 backdrop-blur-lg sticky top-[var(--strip-height)] z-20 shadow-sm border-b border-slate-200/80">
+                <div className="p-4 max-w-screen-2xl min-[861px]:max-w-none mx-auto flex flex-col gap-3">
                     <div className="flex items-center justify-between">
                         <AtticaMark tone="dark" />
                         <div className="flex items-center gap-3 text-sm text-slate-600">
@@ -222,7 +222,7 @@ export default function SelectVendors() {
                 </div>
             </header>
 
-            <main className="max-w-screen-2xl mx-auto p-6">
+            <main className="max-w-screen-2xl min-[861px]:max-w-none mx-auto p-6">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                     <div className="lg:col-span-8 xl:col-span-9">
                         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">

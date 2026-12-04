@@ -51,7 +51,7 @@ export default function TicketBuyerDashboard() {
   const total = rows.reduce((sum, row) => sum + row.quantity, 0);
 
   return (
-    <main className="design-root mx-auto w-full max-w-[900px] px-page py-8">
+    <main className="design-root mx-auto w-full max-w-[900px] px-page py-8 page-pad">
       <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold text-content-primary">My tickets</h1>
@@ -81,7 +81,7 @@ export default function TicketBuyerDashboard() {
 
       {state === 'ready' && rows.length > 0 && (
         <>
-          <section aria-label="Your tickets" className="overflow-hidden rounded-card border border-line-subtle bg-surface-card">
+          <section aria-label="Your tickets" className="ticket-list overflow-hidden rounded-card border border-line-subtle bg-surface-card">
             {rows.map((row) => {
               const date = new Date(`${row.event_date}T12:00:00`);
               return (

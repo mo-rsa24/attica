@@ -140,7 +140,7 @@ const resolveStepRoute = (currentStep, eventId) => {
 };
 
 const LoadingState = () => (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 min-[861px]:grid-cols-[repeat(auto-fill,minmax(440px,1fr))]">
         {Array.from({length: 4}).map((_, idx) => (
             <div key={idx} className="animate-pulse bg-white rounded-2xl border border-gray-100 p-6 shadow-sm space-y-4">
                 <div className="h-5 bg-gray-200 rounded w-1/2"/>
@@ -334,7 +334,7 @@ export default function MyEventsPage() {
     const {tokens, user, currentRole} = useAuth();
     if (tokens?.access && !user) {
         return (
-            <div className="design-root mx-auto max-w-screen-xl p-page" aria-busy="true">
+            <div className="design-root mx-auto max-w-screen-xl min-[861px]:max-w-none p-page" aria-busy="true">
                 <SkeletonLines lines={4} label="Loading your work"/>
             </div>
         );
@@ -508,7 +508,7 @@ function RoleMyEventsPage() {
     return (
         <div className="bg-gray-50 min-h-screen">
             <section className="bg-gradient-to-r from-pink-600 via-pink-500 to-rose-500 text-white">
-                <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div className="max-w-screen-xl min-[861px]:max-w-none mx-auto px-4 sm:px-6 lg:px-8 py-12">
                     <p className="uppercase text-xs tracking-[0.3em] font-semibold text-white/80 mb-2">{copy.eyebrow}</p>
                     <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                         <div>
@@ -527,7 +527,7 @@ function RoleMyEventsPage() {
                 </div>
             </section>
 
-            <section className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+            <section className="max-w-screen-xl min-[861px]:max-w-none mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
                 {error && (
                     <ErrorState message={error} onRetry={tokens?.access ? () => fetchWorkspace() : null}/>
                 )}
@@ -553,7 +553,7 @@ function RoleMyEventsPage() {
                                                     <h2 className="text-xl font-semibold text-gray-900">Drafts</h2>
                                                     <span className="text-sm text-gray-500">{sortedDrafts.length} in progress</span>
                                                 </div>
-                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 min-[861px]:grid-cols-[repeat(auto-fill,minmax(440px,1fr))]">
                                                     {sortedDrafts.map((event) => (
                                                         <EventRow key={`draft-${event.id}`} event={event} onResume={handleResume} onDelete={handleDelete}/>
                                                     ))}
@@ -567,7 +567,7 @@ function RoleMyEventsPage() {
                                                     <h2 className="text-xl font-semibold text-gray-900">Published</h2>
                                                     <span className="text-sm text-gray-500">{sortedPublished.length} live</span>
                                                 </div>
-                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 min-[861px]:grid-cols-[repeat(auto-fill,minmax(440px,1fr))]">
                                                     {sortedPublished.map((event) => (
                                                         <EventRow key={`event-${event.id}`} event={event} onResume={handleResume}/>
                                                     ))}
@@ -594,7 +594,7 @@ function RoleMyEventsPage() {
                                             <h2 className="text-xl font-semibold text-gray-900">Listed Venues</h2>
                                             <span className="text-sm text-gray-500">{sortedVenues.length} total</span>
                                         </div>
-                                        <div className="grid grid-cols-1 gap-4">
+                                        <div className="grid grid-cols-1 gap-4 min-[861px]:grid-cols-[repeat(auto-fill,minmax(440px,1fr))]">
                                             {sortedVenues.map((venue) => (
                                                 <VenueRow key={`venue-${venue.id}`} venue={venue}/>
                                             ))}
@@ -619,7 +619,7 @@ function RoleMyEventsPage() {
                                             <h2 className="text-xl font-semibold text-gray-900">Published Offerings</h2>
                                             <span className="text-sm text-gray-500">{sortedOfferings.length} total</span>
                                         </div>
-                                        <div className="grid grid-cols-1 gap-4">
+                                        <div className="grid grid-cols-1 gap-4 min-[861px]:grid-cols-[repeat(auto-fill,minmax(440px,1fr))]">
                                             {sortedOfferings.map((offering) => (
                                                 <OfferingRow key={`offering-${offering.id}`} offering={offering}/>
                                             ))}
@@ -644,7 +644,7 @@ function RoleMyEventsPage() {
                                             <h2 className="text-xl font-semibold text-gray-900">Booking Requests</h2>
                                             <span className="text-sm text-gray-500">{sortedArtistBookings.length} total</span>
                                         </div>
-                                        <div className="grid grid-cols-1 gap-4">
+                                        <div className="grid grid-cols-1 gap-4 min-[861px]:grid-cols-[repeat(auto-fill,minmax(440px,1fr))]">
                                             {sortedArtistBookings.map((booking) => (
                                                 <ArtistBookingRow key={`artist-booking-${booking.id}`} booking={booking}/>
                                             ))}

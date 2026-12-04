@@ -46,7 +46,7 @@ export default function SplashPage() {
         <div className="min-h-screen bg-white">
             {/* Navigation */}
             <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
-                <div className="max-w-7xl mx-auto px-6 flex items-center justify-between h-20">
+                <div className="max-w-7xl mx-auto px-6 min-[861px]:max-w-none flex items-center justify-between h-20">
                     <a href="/" className="flex items-center space-x-2">
                         <img src={atticaLogo} alt="Attica" className="h-10 w-auto" />
                     </a>
@@ -69,7 +69,7 @@ export default function SplashPage() {
 
             {/* Hero Section */}
             <section className="relative pt-20 overflow-hidden">
-                <div className="max-w-7xl mx-auto px-6">
+                <div className="max-w-7xl mx-auto px-6 min-[861px]:max-w-none">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center min-h-[calc(100vh-5rem)]">
                         {/* Left: Text Content */}
                         <div className="py-16 lg:py-24">
@@ -144,7 +144,7 @@ export default function SplashPage() {
 
             {/* Features Section */}
             <section className="py-24 bg-gray-50">
-                <div className="max-w-7xl mx-auto px-6">
+                <div className="max-w-7xl mx-auto px-6 min-[861px]:max-w-none">
                     <div className="text-center mb-16">
                         <h2 className="text-3xl sm:text-4xl font-bold text-gray-900" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                             Everything you need to make it happen
@@ -172,7 +172,7 @@ export default function SplashPage() {
 
             {/* CTA Section */}
             <section className="py-24">
-                <div className="max-w-7xl mx-auto px-6">
+                <div className="max-w-7xl mx-auto px-6 min-[861px]:max-w-none">
                     <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 px-8 py-20 sm:px-16 text-center">
                         {/* Decorative gradient overlay */}
                         <div className="absolute inset-0 opacity-30">
@@ -208,7 +208,7 @@ export default function SplashPage() {
 
             {/* Footer */}
             <footer className="border-t border-gray-100 py-12">
-                <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="max-w-7xl mx-auto px-6 min-[861px]:max-w-none flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div className="flex items-center space-x-2">
                         <img src={atticaLogo} alt="Attica" className="h-8 w-auto" />
                         <span className="text-sm text-gray-400">&copy; 2026 Attica. All rights reserved.</span>

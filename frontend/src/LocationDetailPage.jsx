@@ -182,7 +182,7 @@ const LocationDetailPage = () => {
     return (
         <>
             <ToastContainer position="bottom-right" autoClose={5000} hideProgressBar={false} />
-            <div className="max-w-screen-xl mx-auto p-4 sm:p-6 lg:p-8">
+            <div className="page-pad max-w-screen-xl mx-auto p-4 sm:p-6 lg:p-8">
                 {/* Breadcrumbs and Actions */}
                 <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
                     <nav className="min-w-0 [overflow-wrap:anywhere] text-sm text-gray-500">
@@ -228,7 +228,7 @@ const LocationDetailPage = () => {
 
                     {/* Right Column (Summary Panel) */}
                     <div className="min-w-0 lg:col-span-2 [overflow-wrap:anywhere]">
-                        <div className="sticky top-8 bg-white p-6 rounded-xl shadow-lg space-y-6">
+                        <div className="sticky top-8 min-[861px]:top-[88px] bg-white p-6 rounded-xl shadow-lg space-y-6">
                             <h1 className="text-3xl lg:text-4xl font-bold">{location.name}</h1>
                             <div className="flex items-center gap-2 text-gray-600">
                                 <MapPin className="w-5 h-5 text-gray-400" />
@@ -262,7 +262,7 @@ const LocationDetailPage = () => {
                         {/* Description */}
                         <div className="mb-12">
                             <h2 className="text-2xl font-bold mb-4">About this Venue</h2>
-                            <p className="text-gray-700 leading-relaxed">{location.description}</p>
+                            <p className="text-gray-700 leading-relaxed min-[861px]:max-w-[68ch]">{location.description}</p>
                         </div>
 
                         {/* Features */}
@@ -332,7 +332,7 @@ const LocationDetailPage = () => {
                     </div>
                     <div className="min-w-0 lg:col-span-2 [overflow-wrap:anywhere]">
                          {/* Agent Info */}
-                        <div className="sticky top-8 space-y-8">
+                        <div className="sticky top-8 min-[861px]:top-[88px] space-y-8">
                              {location.agent_name && (
                                  <div className="p-6 bg-white rounded-xl shadow-lg flex items-center gap-4">
                                     <img src={location.agent_avatar_url || 'https://placehold.co/80x80/e2e8f0/4a5568?text=Agent'} className="w-20 h-20 rounded-full shadow-md" alt={location.agent_name}/>

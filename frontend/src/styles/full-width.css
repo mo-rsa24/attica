@@ -1,0 +1,59 @@
+/*
+ * Full width for the screens that have no board of their own, only where the
+ * side rail is showing. Each rule starts at .app-shell--nav so that it outranks
+ * the page's own stylesheet whatever order the two load in.
+ */
+@media (min-width: 861px) {
+  /* Public profiles: the banner, header and sections use the whole page. */
+  .app-shell--nav .organizer-profile .op-column,
+  .app-shell--nav .vendor-profile .vp-column { max-width: none; padding-inline: 32px; }
+  .app-shell--nav .organizer-profile .op-feed { max-width: none; grid-template-columns: repeat(auto-fill, minmax(min(480px, 100%), 1fr)); align-items: start; }
+  .app-shell--nav .organizer-profile .op-empty { max-width: none; }
+  .app-shell--nav .organizer-profile .op-post-text,
+  .app-shell--nav .vendor-profile .vp-bio { max-width: 68ch; }
+  .app-shell--nav .vendor-profile .vp-reviews { grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr)); }
+  .app-shell--nav .vendor-profile .vp-services { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+  /* Write a post: the text beside the picture field. */
+  .app-shell--nav .post-create .post-create__wrap { max-width: none; padding: 28px 32px 32px; }
+  .app-shell--nav .post-create .post-create__card { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+  .app-shell--nav .post-create .post-create__card > :not(.post-create__field, .post-create__attachment) { grid-column: 1 / -1; }
+
+  /* Profile editor. */
+  .app-shell--nav .profile-edit { padding: 28px 32px 64px; }
+  .app-shell--nav .profile-edit .pe-shell { max-width: none; }
+  .app-shell--nav .profile-edit.pe-state { min-height: 0; margin: 28px 32px; padding: 48px 32px; border: 1px solid rgb(var(--color-line-subtle)); border-radius: var(--radius-card); background: rgb(var(--color-surface-card)); text-align: center; }
+
+  /* Tours. */
+  .app-shell--nav .attica-tours .tours-wrap { max-width: none; padding-inline: 32px; }
+  .app-shell--nav .attica-tours .tours-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .app-shell--nav .attica-tours .tours-bio { max-width: 68ch; }
+
+  /* Create a venue, service or artist: the form beside its summary. */
+  .app-shell--nav :is(.venue-create, .service-create, .artist-create) { padding: 28px 32px 64px; }
+  .app-shell--nav :is(.venue-create__container, .service-create__container, .artist-create__container) { max-width: none; }
+  .app-shell--nav :is(.venue-create__layout, .service-create__layout, .artist-create__layout) { grid-template-columns: minmax(0, 1fr) clamp(280px, 26%, 420px); }
+
+  /* Scheduling planner and operations. */
+  .app-shell--nav .scheduling-planner .planner-shell,
+  .app-shell--nav .scheduling-ops .ops-shell { max-width: none; padding: 28px 32px 32px; }
+
+  /* Explore: two posts side by side once there is room for them. */
+  .app-shell--nav .home-posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(480px, 100%), 1fr)); align-items: start; gap: 16px; }
+  .app-shell--nav .home-posts > * { margin: 0; min-width: 0; }
+
+  /* Reserved tickets: one card per event, several to a line. */
+  .app-shell--nav .ticket-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr)); gap: 16px; overflow: visible; border: 0; background: transparent; }
+  .app-shell--nav .ticket-list > a { min-width: 0; border: 1px solid rgb(var(--color-line-subtle)); border-radius: var(--radius-card); background: rgb(var(--color-surface-card)); }
+
+  /* Your own account page: the picture beside the details. */
+  .app-shell--nav .me-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 24px; max-width: none; margin: 28px 32px; padding: 32px; border: 1px solid rgb(var(--color-line-subtle)); border-radius: var(--radius-card); background: rgb(var(--color-surface-card)); text-align: left; }
+  .app-shell--nav .me-card > * { grid-column: 2; margin: 0; justify-content: flex-start; }
+  .app-shell--nav .me-card > img { grid-column: 1; grid-row: 1 / span 3; }
+
+  /* Vendor details form: the two fields side by side. */
+  .app-shell--nav .vendor-edit { max-width: none; margin-top: 0; padding: 28px 32px; }
+  .app-shell--nav .vendor-edit .MuiStack-root { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; max-width: none; gap: 16px; }
+  .app-shell--nav .vendor-edit .MuiStack-root > * { margin: 0; }
+  .app-shell--nav .vendor-edit button { grid-column: 2; justify-self: end; min-width: 160px; }
+}

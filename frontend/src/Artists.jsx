@@ -147,7 +147,7 @@ export default function Artists() {
     return (
         <div className="bg-gray-50 min-h-screen">
             <section className="bg-gradient-to-r from-indigo-600 via-indigo-500 to-blue-500 text-white">
-                <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div className="max-w-screen-xl min-[861px]:max-w-none mx-auto px-4 sm:px-6 lg:px-8 py-12">
                     <p className="uppercase text-xs tracking-[0.3em] font-semibold text-white/80 mb-2">Artists</p>
                     <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                         <div>
@@ -207,7 +207,7 @@ export default function Artists() {
                 </div>
             </section>
 
-            <section className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <section className="max-w-screen-xl min-[861px]:max-w-none mx-auto px-4 sm:px-6 lg:px-8 py-10">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
                     <div>
                         <p className="text-sm uppercase tracking-wide text-gray-500 font-semibold flex items-center gap-2">
@@ -227,7 +227,7 @@ export default function Artists() {
                 )}
 
                 {isLoading ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 min-[861px]:grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
                         {Array.from({ length: 6 }).map((_, idx) => (
                             <ArtistCardSkeleton key={idx} />
                         ))}
@@ -248,7 +248,7 @@ export default function Artists() {
                         </button>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 min-[861px]:grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
                         {filteredArtists.map(artist => (
                             <ArtistCard key={artist.id} artist={artist} />
                         ))}

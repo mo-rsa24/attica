@@ -177,7 +177,7 @@ export default function SchedulingOpsPage() {
 
   return (
     <div className="scheduling-ops design-root min-h-screen bg-gray-50">
-      <div className="ops-shell max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <div className="ops-shell max-w-7xl mx-auto min-[861px]:max-w-none px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         <div className="ops-header flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Scheduling Ops</h1>

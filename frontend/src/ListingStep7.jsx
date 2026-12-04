@@ -139,7 +139,7 @@ const ListingStep7 = () => {
     return (
         <div className="min-h-screen bg-white pb-24">
             {/* Header */}
-            <header className="max-w-4xl mx-auto pt-12 pb-8 px-6">
+            <header className="max-w-4xl mx-auto min-[861px]:max-w-none pt-12 pb-8 px-6">
                 <h1 className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-violet-600 to-pink-600 mb-3">
                     What does your event offer?
                 </h1>
@@ -148,7 +148,7 @@ const ListingStep7 = () => {
                 </p>
             </header>
 
-            <main className="max-w-4xl mx-auto px-6 space-y-12 mb-12">
+            <main className="max-w-4xl mx-auto min-[861px]:max-w-none px-6 space-y-12 mb-12">
 
                 {/* Common Features Section */}
                 <section>
@@ -179,7 +179,7 @@ const ListingStep7 = () => {
             </main>
 
             {/* Sticky Footer */}
-            <footer className="fixed bottom-0 left-0 right-0 bg-white/80 backdrop-blur-xl border-t border-gray-100 z-50">
+            <footer className="fixed bottom-0 left-[var(--rail-width)] right-0 bg-white/80 backdrop-blur-xl border-t border-gray-100 z-50">
                 {/* Progress Bar */}
                 <div className="w-full h-1.5 bg-gray-100">
                     <div
@@ -188,7 +188,7 @@ const ListingStep7 = () => {
                     />
                 </div>
 
-                <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
+                <div className="max-w-4xl mx-auto min-[861px]:max-w-none px-6 py-4 flex items-center justify-between">
                     <button
                         onClick={() => navigate(`${listingBase}/step6`)}
                         className="px-6 py-2.5 text-gray-600 font-bold hover:bg-gray-100 rounded-xl transition-colors"

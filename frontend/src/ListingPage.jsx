@@ -403,9 +403,9 @@ export default function ListingPage() {
     };
 
     return (
-        <div className="max-w-screen-lg mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="page-pad max-w-screen-lg mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <ImageGallery key={id} images={images} name={service.name} />
-            <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_24rem] lg:grid-cols-[minmax(0,1fr)_400px] gap-12 mt-8">
+            <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_24rem] lg:grid-cols-[minmax(0,1fr)_400px] min-[861px]:grid-cols-[minmax(0,1fr)_clamp(340px,28%,440px)] gap-12 mt-8">
                 {/* Main Content Column */}
                 <div className="min-w-0 [overflow-wrap:anywhere]">
                     <TitleMetadata

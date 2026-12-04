@@ -247,8 +247,8 @@ export default function ListingStep1() {
 
     return (
         <div className="min-h-screen bg-gray-50 font-sans">
-            <header className="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-sm z-20 shadow-sm">
-                <div className="max-w-screen-2xl mx-auto px-6">
+            <header className="fixed top-[var(--strip-height)] left-[var(--rail-width)] right-0 bg-white/95 backdrop-blur-sm z-20 shadow-sm">
+                <div className="max-w-screen-2xl min-[861px]:max-w-none mx-auto px-6">
                     <div className="flex items-center justify-between h-20">
                         <Link to="/">
                             <img src={atticaTemple} alt="Attica" className="h-[25px] w-[45px] object-contain" />
@@ -280,8 +280,8 @@ export default function ListingStep1() {
                 </div>
             </header>
 
-            <main className="pt-24 pb-24">
-                <div className="max-w-screen-xl mx-auto py-10 px-6">
+            <main className="pt-24 pb-24 overflow-x-clip">
+                <div className="max-w-screen-xl min-[861px]:max-w-none mx-auto py-10 px-6">
                     <div className="flex flex-col lg:flex-row items-center gap-16">
                         <motion.div className="w-full lg:w-2/5 space-y-6" initial={{opacity: 0, x: -50}}
                                     animate={{opacity: 1, x: 0}}
@@ -404,8 +404,8 @@ export default function ListingStep1() {
             </main>
 
             <footer
-                className="fixed bottom-0 left-0 right-0 p-4 bg-white/90 backdrop-blur-sm border-t border-gray-200 z-20">
-                <div className="max-w-screen-2xl mx-auto flex justify-between items-center px-2">
+                className="fixed bottom-0 left-[var(--rail-width)] right-0 p-4 bg-white/90 backdrop-blur-sm border-t border-gray-200 z-20">
+                <div className="max-w-screen-2xl min-[861px]:max-w-none mx-auto flex justify-between items-center px-2">
                     <button
                         onClick={() => {
                             const snapshot = savedSnapshotRef.current;

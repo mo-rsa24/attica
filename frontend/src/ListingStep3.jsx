@@ -60,8 +60,8 @@ const SummaryBar = ({ bookingRequests, onBack, onNext, nextDisabled }) => {
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-xl border-t border-slate-200/80 shadow-[0_-8px_30px_-20px_rgba(15,23,42,0.35)] z-30">
-      <div className="max-w-screen-2xl mx-auto px-6 py-3 flex items-center justify-between gap-4">
+    <div className="fixed bottom-0 left-[var(--rail-width)] right-0 bg-white/95 backdrop-blur-xl border-t border-slate-200/80 shadow-[0_-8px_30px_-20px_rgba(15,23,42,0.35)] z-30">
+      <div className="max-w-screen-2xl min-[861px]:max-w-none mx-auto px-6 py-3 flex items-center justify-between gap-4">
         <button onClick={onBack} className="font-bold text-slate-800 underline text-sm">
           Back
         </button>
@@ -307,8 +307,8 @@ export default function ListingStep3() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 font-sans">
       {/* Header */}
-      <header className="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-lg z-30 border-b border-slate-200/70 shadow-sm">
-        <div className="max-w-screen-2xl mx-auto px-6 lg:px-10">
+      <header className="fixed top-[var(--strip-height)] left-[var(--rail-width)] right-0 bg-white/95 backdrop-blur-lg z-30 border-b border-slate-200/70 shadow-sm">
+        <div className="max-w-screen-2xl min-[861px]:max-w-none mx-auto px-6 lg:px-10">
           <div className="flex items-center justify-between h-20">
             <a href="/"><AtticaMark tone="dark" /></a>
             <div className="flex items-center space-x-3">
@@ -334,7 +334,7 @@ export default function ListingStep3() {
       </header>
 
       {/* Main content */}
-      <main className="pt-24 pb-24 h-screen flex flex-col">
+      <main className="pt-24 pb-24 h-[calc(100vh-var(--strip-height))] flex flex-col">
         <AnimatePresence mode="wait">
           {stage === 'calendar' ? (
             /* ===== Stage A: Full-page calendar ===== */
@@ -344,7 +344,7 @@ export default function ListingStep3() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -16 }}
               transition={{ duration: 0.4 }}
-              className="flex flex-col flex-1 px-6 lg:px-10 max-w-screen-2xl mx-auto w-full"
+              className="flex flex-col flex-1 px-6 lg:px-10 max-w-screen-2xl min-[861px]:max-w-none mx-auto w-full"
             >
               <div className="text-center mb-6 mt-2">
                 <p className="font-semibold text-pink-600">Step 2 of 8</p>
@@ -427,7 +427,7 @@ export default function ListingStep3() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.4 }}
-              className="flex flex-1 gap-4 px-4 lg:px-6 max-w-screen-2xl mx-auto w-full"
+              className="flex flex-1 gap-4 px-4 lg:px-6 max-w-screen-2xl min-[861px]:max-w-none mx-auto w-full"
             >
               {/* Left: compact calendar */}
               <Motion.div

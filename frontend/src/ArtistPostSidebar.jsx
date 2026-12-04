@@ -161,7 +161,7 @@ const ArtistPostsSidebar = ({ artist, posts = [], isMyProfile }) => {
     }, [artist]);
 
     return (
-        <div className="bg-white p-4 rounded-lg shadow-md sticky top-8">
+        <div className="bg-white p-4 rounded-lg shadow-md sticky top-8 min-[861px]:top-[88px]">
             <h2 className="text-xl font-bold mb-4 text-gray-800">Offerings</h2>
 
             {isMyProfile && <NewPostButton />}

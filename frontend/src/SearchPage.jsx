@@ -69,7 +69,7 @@ const Section = ({ title, children, count }) => (
                 <span className="text-xs bg-slate-100 text-slate-500 rounded-full px-2 py-0.5">{count}</span>
             )}
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{children}</div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-[861px]:grid-cols-[repeat(auto-fill,minmax(340px,1fr))]">{children}</div>
     </div>
 );
 
@@ -138,9 +138,9 @@ export default function SearchPage() {
 
     return (
         <div className="min-h-screen bg-gray-50">
-            <div className="max-w-3xl mx-auto px-4 py-10">
+            <div className="page-pad max-w-3xl mx-auto px-4 py-10">
                 {/* Search input */}
-                <form onSubmit={handleSubmit} className="flex gap-3 mb-8">
+                <form onSubmit={handleSubmit} className="flex gap-3 mb-8 min-[861px]:max-w-3xl">
                     <input
                         type="search"
                         value={inputValue}
@@ -192,7 +192,7 @@ export default function SearchPage() {
                 )}
 
                 {error && (
-                    <div role="alert" className="text-center py-8 text-rose-600">
+                    <div role="alert" className="text-center py-8 text-rose-600 min-[861px]:rounded-xl min-[861px]:border min-[861px]:border-slate-200 min-[861px]:bg-white">
                         <p>Search failed. Please try again.</p>
                         <button type="button" onClick={() => setAttempt(value => value + 1)}
                             className="mt-3 px-6 py-3 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800 transition-colors">
@@ -202,7 +202,7 @@ export default function SearchPage() {
                 )}
 
                 {succeeded && totalResults === 0 && (
-                    <div className="text-center py-16">
+                    <div className="text-center py-16 min-[861px]:rounded-xl min-[861px]:border min-[861px]:border-slate-200 min-[861px]:bg-white">
                         <p className="text-3xl mb-3">🔍</p>
                         <h2 className="text-lg font-semibold text-slate-900">No results for "{query}"</h2>
                         <p className="text-slate-500 text-sm mt-2">Try different keywords or browse by category.</p>
@@ -230,7 +230,7 @@ export default function SearchPage() {
                 )}
 
                 {!hasQuery && (
-                    <div className="text-center py-16">
+                    <div className="text-center py-16 min-[861px]:rounded-xl min-[861px]:border min-[861px]:border-slate-200 min-[861px]:bg-white">
                         <p className="text-3xl mb-3">✨</p>
                         <h2 className="text-lg font-semibold text-slate-900">Search Attica</h2>
                         <p className="text-slate-500 text-sm mt-2">Find artists, events, venues, and services all in one place.</p>

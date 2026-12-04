@@ -101,8 +101,8 @@ export default function CreateEventPage() {
     return (
         <div className="bg-slate-50 min-h-screen font-sans">
             {/* Header */}
-            <header className="fixed top-0 left-0 right-0 bg-white/90 backdrop-blur-xl z-30 border-b border-slate-200/80">
-                <div className="flex items-center justify-between px-6 lg:px-10 py-4 max-w-screen-2xl mx-auto">
+            <header className="fixed top-[var(--strip-height)] left-[var(--rail-width)] right-0 bg-white/90 backdrop-blur-xl z-30 border-b border-slate-200/80">
+                <div className="flex items-center justify-between px-6 lg:px-10 py-4 max-w-screen-2xl min-[861px]:max-w-none mx-auto">
                     <AtticaMark tone="dark" />
                     <div className="flex items-center gap-3">
                         <button
@@ -119,7 +119,7 @@ export default function CreateEventPage() {
             <main className="pt-20">
                 <div className="grid grid-cols-1 lg:grid-cols-2 min-h-[calc(100vh-80px)]">
                     {/* Left Side: Hero Image and Title */}
-                    <div className="relative flex items-center justify-center bg-gray-900 text-white p-8 lg:p-12 overflow-hidden">
+                    <div className="relative flex items-center justify-center bg-gray-900 text-white p-8 lg:p-12 overflow-hidden min-[861px]:flex-col min-[861px]:items-start">
                         <Motion.div
                             initial={{opacity: 0}}
                             animate={{opacity: 0.5}}
@@ -181,7 +181,7 @@ export default function CreateEventPage() {
             </main>
 
             {/* Footer */}
-            <footer className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-xl z-20 border-t border-slate-200/80">
+            <footer className="fixed bottom-0 left-[var(--rail-width)] right-0 bg-white/90 backdrop-blur-xl z-20 border-t border-slate-200/80">
                 <div className="w-full h-1 bg-slate-100">
                     <Motion.div
                         className="bg-gradient-to-r from-pink-500 via-fuchsia-500 to-purple-600 h-1"
@@ -191,7 +191,7 @@ export default function CreateEventPage() {
                     >
                     </Motion.div>
                 </div>
-                <div className="flex items-center justify-between px-6 lg:px-10 py-5 max-w-screen-2xl mx-auto">
+                <div className="flex items-center justify-between px-6 lg:px-10 py-5 max-w-screen-2xl min-[861px]:max-w-none mx-auto">
                     <div className="text-sm text-slate-500">You can exit anytime — your progress is saved.</div>
                     <Motion.button
                         whileHover={{ scale: 1.04, translateY: -2 }}

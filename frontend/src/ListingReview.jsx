@@ -348,8 +348,8 @@ export default function ListingReview() {
                         isPublishing={isPublishing}
                     />
                 )}
-                <header className="sticky top-0 z-20 bg-white/90 backdrop-blur-sm border-b border-gray-200">
-                    <div className="max-w-6xl mx-auto px-4 py-5 flex items-center justify-between">
+                <header className="sticky top-[var(--strip-height)] z-20 bg-white/90 backdrop-blur-sm border-b border-gray-200">
+                    <div className="max-w-6xl mx-auto min-[861px]:max-w-none px-4 py-5 flex items-center justify-between">
                         <div className="flex items-center gap-3">
                             <div
                                 className="h-10 w-10 rounded-xl bg-pink-600 text-white flex items-center justify-center text-lg font-bold">A
@@ -386,7 +386,7 @@ export default function ListingReview() {
                     onRequestsUpdated={refreshBookingRequests}
                 />
 
-                <main className="max-w-6xl mx-auto px-4 py-10 space-y-8">
+                <main className="max-w-6xl mx-auto min-[861px]:max-w-none px-4 py-10 space-y-8">
                     <NotBookedPanel requests={notBookedRequests} onHold={openHold}/>
 
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">

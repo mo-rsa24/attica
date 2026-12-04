@@ -307,7 +307,7 @@ function HomePage() {
             <div className="home-orb home-orb--two" aria-hidden="true" />
             <div className="home-orb home-orb--three" aria-hidden="true" />
 
-            <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-28">
+            <div className="relative max-w-7xl min-[861px]:max-w-none mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-28">
                 <div className="mb-8 home-fade-up">
                     <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-2">Explore</p>
                     <h1 className="text-3xl sm:text-4xl font-bold text-slate-900" style={{fontFamily: "'Space Grotesk', sans-serif"}}>
@@ -318,7 +318,7 @@ function HomePage() {
                     </p>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2.1fr)_minmax(260px,1fr)] gap-8 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2.1fr)_minmax(260px,1fr)] min-[1161px]:grid-cols-[minmax(0,1fr)_clamp(300px,26%,420px)] gap-8 items-start">
                     <section className="space-y-5">
                         {/* Feed tabs */}
                         <div className="flex border-b border-slate-200">
@@ -410,7 +410,7 @@ function HomePage() {
                                 )}
                             </div>
                         ) : (
-                            <div className="space-y-4">
+                            <div className="home-posts space-y-4">
                                 {posts.map(post => {
                                     const profileImage = normalizeMediaUrl(post?.user?.profile_picture);
                                     const postImage = normalizeMediaUrl(post?.image);

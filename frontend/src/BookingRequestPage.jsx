@@ -1074,7 +1074,7 @@ export default function BookingRequestPage({ schedulingOnly = false, legacyOnly 
   }
 
   if (error || !pageData) {
-    return <div className="text-center py-40 text-2xl font-semibold">{error || 'Booking request not found.'}</div>;
+    return <div className="text-center py-40 text-2xl font-semibold min-[861px]:mx-8 min-[861px]:my-7 min-[861px]:rounded-xl min-[861px]:border min-[861px]:border-slate-200 min-[861px]:bg-white">{error || 'Booking request not found.'}</div>;
   }
 
   return (

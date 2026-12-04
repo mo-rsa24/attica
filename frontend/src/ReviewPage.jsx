@@ -220,7 +220,7 @@ export default function ReviewPage() {
 
   return (
     <BookingPage narrow>
-      <div className="max-w-xl mx-auto space-y-6">
+      <div className="max-w-xl mx-auto space-y-6 min-[861px]:max-w-none min-[861px]:grid min-[861px]:grid-cols-2 min-[861px]:items-start min-[861px]:gap-6 min-[861px]:space-y-0 min-[861px]:[&>button]:col-span-2 min-[861px]:[&>button]:justify-self-start min-[861px]:[&>form]:col-start-2 min-[861px]:[&>form]:row-start-2 min-[861px]:[&>form]:row-span-2">
 
         {/* Back */}
         <button

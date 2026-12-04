@@ -238,7 +238,7 @@ export default function Services() {
     return (
         <div className="bg-gray-50 min-h-screen">
             <section className="bg-gradient-to-r from-pink-600 via-pink-500 to-rose-400 text-white">
-                <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div className="max-w-screen-xl min-[861px]:max-w-none mx-auto px-4 sm:px-6 lg:px-8 py-12">
                     <p className="uppercase text-xs tracking-[0.3em] font-semibold text-white/80 mb-2">
                         Services & Vendors
                     </p>
@@ -302,7 +302,7 @@ export default function Services() {
 
             {eventId && (
                 <div className="bg-pink-50 border-b border-pink-200">
-                    <div className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+                    <div className="max-w-screen-xl min-[861px]:max-w-none mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
                         <p className="text-sm font-semibold text-pink-700">
                             Browsing providers for your event — any service you request will be linked to it.
                         </p>
@@ -311,7 +311,7 @@ export default function Services() {
                 </div>
             )}
 
-            <section className="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <section className="max-w-screen-xl min-[861px]:max-w-none mx-auto px-4 sm:px-6 lg:px-8 py-10">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
                     <div>
                         <p className="text-sm uppercase tracking-wide text-gray-500 font-semibold">
@@ -336,7 +336,7 @@ export default function Services() {
                 )}
 
                 {isLoading ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 min-[861px]:grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
                         {Array.from({ length: 6 }).map((_, idx) => (
                             <ServiceCardSkeleton key={idx} />
                         ))}
@@ -359,7 +359,7 @@ export default function Services() {
                         </button>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 min-[861px]:grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
                         {filteredServices.map(service => (
                             <ServiceCard key={service.id} service={service} eventId={eventId} />
                         ))}
