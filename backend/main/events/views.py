@@ -19,6 +19,11 @@ from django.db.models import F, Q, Sum
 from rest_framework.generics import get_object_or_404
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
+def _public_events(queryset):
+    """Fail closed unless both publication flags agree; timestamps are metadata."""
+    return queryset.filter(status="published", is_draft=False)
+
+
 def _enforce_published_guard(instance, validated_data):
     """Ensure published events stay published and keep their publish timestamp."""
     if instance.status == 'published':
@@ -88,12 +93,10 @@ class EventViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get_queryset(self):
-        """
-        This view should return a list of all the events
-        for the currently authenticated user.
-        """
+        # Public reads use the same visibility policy even for authenticated owners.
+        # Management actions retain owner access to unpublished events.
         if self.action in ['list', 'retrieve', 'upcoming', 'popular']:
-            return self.queryset
+            return _public_events(self.queryset)
         return self.queryset.filter(user=self.request.user)
 
     def get_serializer_class(self):
@@ -184,13 +187,13 @@ class EventViewSet(viewsets.ModelViewSet):
         This endpoint is public and does not require authentication.
         """
         now = timezone.now()
-        upcoming_events = Event.objects.filter(date__gte=now).order_by('date')[:8]
+        upcoming_events = self.get_queryset().filter(date__gte=now).order_by('date')[:8]
         serializer = self.get_serializer(upcoming_events, many=True)
         return Response(serializer.data)
 
     @action(detail=False, methods=['get'], url_path='popular', permission_classes=[permissions.AllowAny])
     def popular(self, request):
-        events = Event.objects.order_by('-guest_count')[:10]
+        events = self.get_queryset().order_by('-guest_count')[:10]
         serializer = self.get_serializer(events, many=True)
         return Response(serializer.data)
 
@@ -294,13 +297,14 @@ class SimilarEventsAPIView(generics.ListAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        user_events = Event.objects.filter(organizer=user)
+        public_events = _public_events(Event.objects.all())
+        user_events = Event.objects.filter(organizer=user) if user.is_authenticated else Event.objects.none()
         if user_events.exists():
             latest_event = user_events.latest('start_date')
-            return Event.objects.filter(
+            return public_events.filter(
                 location=latest_event.location
             ).exclude(id=latest_event.id)[:10]
-        return Event.objects.order_by('-start_date')[:10]
+        return public_events.order_by('-start_date')[:10]
 
 class EventDraftViewSet(viewsets.ModelViewSet):
     """
