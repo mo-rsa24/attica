@@ -10,12 +10,13 @@ import { useEventRequests, useReservedCount } from './useProviders';
 import { isLiveStatus, proposalWords, requestByResource, requestErrorMessage, statusOfRequest } from './providerStatus';
 import { clockOf, dateKey, toUtcMoment } from './weekDates';
 import {
-  EVENT_TYPES, FEATURES, PROVINCES, endsAfterStart, formFromDraft, hasGuests, joinWords, missingBySection,
-  missingFrom, provinceOfVenue, stepsFromForm, venueAddress,
+  EVENT_TYPES, FEATURES, PROVINCES, endsAfterStart, formFromDraft, hasGuests, hasPlace, joinWords, missingBySection,
+  missingFrom, placesInAddress, provinceAgreedBy, provinceNamedIn, provinceOfVenue, stepsFromForm, venueAddress,
 } from './draftForm';
 
 const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 const SAVE_LABELS = { saved: 'Draft saved', saving: 'Saving', error: 'Not saved' };
+const REGION_HINTS = { venue: 'Filled in from the venue.', address: 'Filled in from the address.' };
 const REFUND_SHORT = { full: 'full refund', partial: 'partial refund', none: 'no refunds', custom: 'custom refund' };
 const SHORT_DATE = { weekday: 'short', day: 'numeric', month: 'short' };
 const ROW_NOTES = {
@@ -123,7 +124,11 @@ export default function EventPanel({
   const [moreOpen, setMoreOpen] = useState(false);
   const [uploadNotes, setUploadNotes] = useState({});
   const [venues, setVenues] = useState([]);
-  const [regionFilled, setRegionFilled] = useState(false);
+  const [regionFrom, setRegionFrom] = useState('');
+  // Only a province Attica filled in may be replaced. One the organizer chose stays.
+  const regionIsFilled = useRef(false);
+  const regionNow = useRef(form.region);
+  regionNow.current = form.region;
   const searchTurn = useRef(0);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -260,14 +265,38 @@ export default function EventPanel({
     }
   };
 
+  const markRegion = (source) => {
+    regionIsFilled.current = Boolean(source);
+    setRegionFrom(source);
+  };
+
+  const fillRegionFromAddress = (province) => {
+    if (regionNow.current && !regionIsFilled.current) return;
+    markRegion(province ? 'address' : '');
+    setForm((current) => (current.region === province ? current : { ...current, region: province }));
+  };
+
+  // A place only counts when Attica's approved venues there all sit in one province.
+  const provinceFromVenues = async (address) => {
+    for (const place of placesInAddress(address)) {
+      const { data } = await api.get('/api/locations/search/', { params: { q: place } });
+      const here = (Array.isArray(data) ? data : [])
+        .filter((venue) => venue.is_approved && hasPlace(venue.address, place));
+      if (here.length) return provinceAgreedBy(here);
+    }
+    return '';
+  };
+
   const onAddress = (event) => {
     const { value } = event.target;
     setForm((current) => ({ ...current, address: value, venueId: null }));
-    setRegionFilled(false);
     const turn = searchTurn.current + 1;
     searchTurn.current = turn;
+    const named = provinceNamedIn(value);
+    if (named) fillRegionFromAddress(named);
     if (value.trim().length < 2) {
       setVenues([]);
+      if (!named) fillRegionFromAddress('');
       return;
     }
     setTimeout(async () => {
@@ -284,6 +313,13 @@ export default function EventPanel({
       } catch {
         if (searchTurn.current === turn) setVenues([]);
       }
+      if (named || searchTurn.current !== turn) return;
+      try {
+        const province = await provinceFromVenues(value);
+        if (searchTurn.current === turn) fillRegionFromAddress(province);
+      } catch {
+        // The organizer can still choose a province, so a failed lookup changes nothing.
+      }
     }, 250);
   };
 
@@ -291,7 +327,7 @@ export default function EventPanel({
     searchTurn.current += 1;
     const province = provinceOfVenue(venue);
     setForm((current) => ({ ...current, address: venueAddress(venue), venueId: null, region: province || current.region }));
-    setRegionFilled(Boolean(province));
+    markRegion(province ? 'venue' : '');
     setVenues([]);
   };
 
@@ -315,7 +351,7 @@ export default function EventPanel({
       venueId: place.id,
       region: place.province || current.region,
     }));
-    setRegionFilled(Boolean(place.province));
+    markRegion(place.province ? 'venue' : '');
     setVenues([]);
   };
 
@@ -669,7 +705,7 @@ export default function EventPanel({
           <fieldset disabled={published} className="min-w-0">
           <div className="grid grid-cols-2 gap-field max-[420px]:grid-cols-1">
             <Field label="Address" autoFocus placeholder="Type a venue or address" autoComplete="off" value={form.address} onChange={onAddress} />
-            <Field as="select" label="Province" hint={regionFilled ? 'Filled in from the venue.' : undefined} value={form.region} onChange={(event) => { setRegionFilled(false); set('region')(event); }}>
+            <Field as="select" label="Province" hint={REGION_HINTS[regionFrom]} value={form.region} onChange={(event) => { markRegion(''); set('region')(event); }}>
               <option value="">Select a province</option>
               {PROVINCES.map((name) => <option key={name} value={name}>{name}</option>)}
             </Field>
@@ -696,7 +732,7 @@ export default function EventPanel({
             {shownVenues.map((resource) => (
               <ProviderRow key={resource.id} {...providerRow(resource, requestsByResource.get(resource.id))} />
             ))}
-            {shownVenues.length === 0 && <p className="text-caption text-content-muted">No listed venue matches. Your own address works, so pick its province.</p>}
+            {shownVenues.length === 0 && <p className="text-caption text-content-muted">{form.region ? 'No listed venue matches. Your own address works.' : 'No listed venue matches. Your own address works, so pick its province.'}</p>}
           </div>
           {!published && <div className="flex justify-end"><Button variant="secondary" onClick={() => setSection('people')}>Next: Artists and services</Button></div>}
         </Section>

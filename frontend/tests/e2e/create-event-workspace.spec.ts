@@ -307,6 +307,50 @@ test('a listed venue fills the address and its real province', async ({ page }) 
   expect((await readSteps()).step4.location.address).toContain('Durban July');
 });
 
+test('a typed address fills its province when the venues agree on the place', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  const { panel, readSteps } = await newDraftInPanel(page, 0, 'Monday', 19);
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  await panel.getByLabel('Address', { exact: true }).fill('12 Main Road, Sandton');
+  await expect(panel.getByLabel('Province')).toHaveValue('Gauteng');
+  await expect(panel.getByText('Filled in from the address.')).toBeVisible();
+  await expect(panel.getByText('so pick its province')).toHaveCount(0);
+  await expect.poll(async () => (await readSteps()).step1.region).toBe('Gauteng');
+
+  await panel.getByLabel('Address', { exact: true }).fill('7 Hill Road, Sample Town');
+  await expect(panel.getByLabel('Province')).toHaveValue('');
+  await expect(panel.getByText('Filled in from the address.')).toHaveCount(0);
+  await expect(panel.getByText('so pick its province')).toBeVisible();
+});
+
+test('a named city fills the province, and a street named after a city does not', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  const { panel } = await newDraftInPanel(page, 3, 'Thursday', 15);
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  await panel.getByLabel('Address', { exact: true }).fill('8 Bree Street, Cape Town');
+  await expect(panel.getByLabel('Province')).toHaveValue('Western Cape');
+
+  const lookedUp = page.waitForResponse((r) => r.url().includes('/api/locations/search/') && r.url().includes('Sample'));
+  await panel.getByLabel('Address', { exact: true }).fill('12 Durban Road, Sample Town');
+  await lookedUp;
+  await expect(panel.getByLabel('Province')).toHaveValue('');
+});
+
+test('a province the organizer chose is never replaced by a later address', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  const { panel } = await newDraftInPanel(page, 5, 'Saturday', 19);
+  await panel.getByRole('button', { name: /^Where/ }).click();
+  await panel.getByLabel('Address', { exact: true }).fill('7 Hill Road, Sample Town');
+  await panel.getByLabel('Province').selectOption('Limpopo');
+
+  const lookedUp = page.waitForResponse((r) => r.url().includes('/api/locations/search/?q=Sandton'));
+  await panel.getByLabel('Address', { exact: true }).fill('12 Main Road, Sandton');
+  await lookedUp;
+  await page.waitForTimeout(200);
+  await expect(panel.getByLabel('Province')).toHaveValue('Limpopo');
+  await expect(panel.getByText('Filled in from the address.')).toHaveCount(0);
+});
+
 test('tickets start at R 150 and save their changes', async ({ page }) => {
   await openWorkspace(page, 1280, 800);
   const { draft, panel, readSteps } = await newDraftInPanel(page, 2, 'Wednesday', 11, '200');
@@ -643,7 +687,8 @@ test('a typed address stays, and the row offers to use the venue address', async
   await row.getByRole('button', { name: `Request, ${VENUE}` }).click();
   await expect(row).toContainText('Waiting for reply');
   await expect(panel.getByLabel('Address', { exact: true })).toHaveValue('Sandton');
-  await expect(panel.getByLabel('Province')).toHaveValue('');
+  await expect(panel.getByLabel('Province')).toHaveValue('Gauteng');
+  await expect(panel.getByText('Filled in from the address.')).toBeVisible();
 
   await row.getByRole('button', { name: `Use this address, ${VENUE}` }).click();
   await expect(panel.getByLabel('Address', { exact: true })).toHaveValue(`${VENUE}, 5 Test Avenue, Sandton, Gauteng`);

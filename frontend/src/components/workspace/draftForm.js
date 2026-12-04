@@ -21,6 +21,39 @@ export function provinceOfVenue(venue) {
   return PROVINCES.includes(region) ? region : CITY_PROVINCES[region] || '';
 }
 
+const STREET_WORDS = /\b(road|rd|street|str|st|avenue|ave|drive|dr|lane|ln|way|crescent|cres|boulevard|blvd|close|place|pl|circle|highway|hwy)\b/i;
+const NOT_A_PLACE = /^(south africa|rsa|za)$/i;
+
+/** True when the words of a place appear whole in the text, so "Durban" never matches "Durbanville". */
+export const hasPlace = (text, place) => new RegExp(
+  `(^|[^a-z])${place.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z])`,
+).test((text || '').toLowerCase());
+
+/** The parts of a typed address that can name a town, last first. A street can be named after a city. */
+export function placesInAddress(address) {
+  const parts = address.split(',').map((part) => part.replace(/\b\d{4}\b/g, '').trim()).filter(Boolean);
+  return (parts.length > 1 ? parts.slice(1) : parts)
+    .filter((part) => part.length >= 3 && !/\d/.test(part) && !STREET_WORDS.test(part) && !NOT_A_PLACE.test(part))
+    .reverse();
+}
+
+/** The province a typed address names outright, through a province or a major city. */
+export function provinceNamedIn(address) {
+  for (const place of placesInAddress(address)) {
+    const province = PROVINCES.find((name) => hasPlace(place, name));
+    if (province) return province;
+    const city = Object.keys(CITY_PROVINCES).find((name) => hasPlace(place, name));
+    if (city) return CITY_PROVINCES[city];
+  }
+  return '';
+}
+
+/** The one province these venues agree on, or nothing when they disagree. */
+export function provinceAgreedBy(venues) {
+  const found = new Set(venues.map(provinceOfVenue).filter(Boolean));
+  return found.size === 1 ? [...found][0] : '';
+}
+
 export const venueAddress = (venue) => (
   venue.address.toLowerCase().includes(venue.name.toLowerCase()) ? venue.address : `${venue.name}, ${venue.address}`
 );
