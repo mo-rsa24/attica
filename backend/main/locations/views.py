@@ -69,6 +69,12 @@ class VenueViewSet(viewsets.ModelViewSet):
             return [permissions.IsAuthenticated()]
         return [permissions.IsAuthenticated()]
 
+    def check_object_permissions(self, request, obj):
+        super().check_object_permissions(request, obj)
+        if self.action in ['update', 'partial_update', 'destroy']:
+            if not (request.user.is_staff or request.user.id in (obj.owner_id, obj.agent_id)):
+                self.permission_denied(request, message='Only the venue owner can change this venue.')
+
     def get_serializer_class(self):
         if self.action in ['create', 'update', 'partial_update']:
             from .serializers import LocationCreateSerializer
