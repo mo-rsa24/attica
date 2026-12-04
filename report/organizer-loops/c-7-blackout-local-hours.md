@@ -3,7 +3,7 @@
 Back to the [organizer loops board](board.md).
 
 The blackout step sent wall-clock times with no offset, so a Johannesburg 09:00 started at 11:00.
-Codex fixed it in `c985e90`: the page converts from the profile's timezone before sending, and shows
+Codex fixed it in `f74256e`: the page converts from the profile's timezone before sending, and shows
 each blackout's date and time in that timezone.
 
 ## Outcomes

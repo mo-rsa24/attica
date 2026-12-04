@@ -146,7 +146,7 @@ On 2026-08-22 the table held 23 `pending` and 8 `sent`. Running
 `processed=23 failed=0 dead_lettered=0`, leaving 31 `sent` and nothing pending. So when rows pile
 up, the dispatch path is fine and the worker was simply never run.
 
-**`python manage.py test` passes 221 of 221 on `main`.**
+**`python manage.py test` passes 249 of 249 on `fix-maintenance-worker-import`.**
 
 A red run means a change broke something.
 

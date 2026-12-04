@@ -3,7 +3,7 @@
 Back to the [organizer loops board](board.md).
 
 The availability page read `user.id` before the user had arrived, swallowed the error and never
-loaded again, so a provider with a profile was asked to create one. Codex fixed it in `59cc8b4`: the
+loaded again, so a provider with a profile was asked to create one. Codex fixed it in `b93ef17`: the
 load waits for the user and runs when the user arrives. A load that fails for another reason, such as
 a network error, still shows the empty step, because the page ignores fetch errors.
 

@@ -9,7 +9,7 @@ when the owner pastes it a prompt, and Gemini is parked until its API key has bi
 ## Outcomes
 
 - [x] ✅ check passed: Claude sends Codex a job and reads its reply without help · job `20261130-190209-c81bd5` in a scratch queue: queued 17:02:09, returned 17:02:22, its summary named the first board step `F-1` and it carried the exact token Claude sent `verified`
-- [x] ✅ check passed: two agents can never edit the same file at once · commit `6bcf576` puts the claim check and write under one lock; two claims fired at one file 30 times gave one winner every time `verified`
+- [x] ✅ check passed: two agents can never edit the same file at once · commit `6bcf576` in the `~/.claude` repository puts the claim check and write under one lock; two claims fired at one file 30 times gave one winner every time `verified`
 - [x] ✅ check passed: a row's file claims free themselves · commit `2be2e79`: on a copy of the board, `set T1 done` freed T1's 2 claims and kept another loop's claim, and `set T2 todo --hold` freed T2's claim `verified`
 - [x] ✅ check passed: Codex fixes a real bug and Claude reviews it · Codex changed `'BLACKOUT'` to `'blackout'` at `frontend/src/ProviderAvailabilityPage.jsx:429` in `/home/molef/Work/attica-codex`, commit `525a699` on `codex/blackout-value`; Claude checked it against `backend/main/scheduling/models.py:180` and `:188` `verified`
 

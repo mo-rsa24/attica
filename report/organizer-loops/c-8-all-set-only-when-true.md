@@ -3,8 +3,8 @@
 Back to the [organizer loops board](board.md).
 
 The finish screen said organizers could find the provider whatever they had entered. Codex fixed it
-in `0dd83a8`: it needs a display name and one active weekly window of the provider's own, and it says
-searchable dates open at the next scheduled update. `84d21c7` makes the page fill the window with no
+in `7bebff0`: it needs a display name and one active weekly window of the provider's own, and it says
+searchable dates open at the next scheduled update. `e0899c1` makes the page fill the window with no
 scroll and spaces the two buttons.
 
 ## Outcomes
