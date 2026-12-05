@@ -14,7 +14,7 @@ const ROLES = { ARTIST: 'Artist', SERVICE_PROVIDER: 'Service Provider', VENUE_MA
 const linkClass = 'inline-flex min-h-control items-center justify-center rounded-pill border border-line-control px-4 py-2 text-label hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line-focus';
 const formatDT = schedulingFormatters.formatDateTime;
 const hasValue = (value) => value !== null && value !== undefined && value !== '';
-const money = (value, currency = 'ZAR') => hasValue(value) ? `${currency} ${Number(value).toLocaleString('en-ZA')}` : 'Price not set';
+const money = (value, currency = 'ZAR') => hasValue(value) ? `${currency === 'ZAR' ? 'R' : currency} ${Number(value).toLocaleString('en-ZA')}` : 'Price not set';
 const expired = (value, now) => Boolean(value && new Date(value).getTime() <= now);
 const awaiting = (request, now) => request.status === 'pending' && !expired(request.expires_at, now);
 const activeBooking = (booking, now) => ['hold', 'confirmed', 'in_progress'].includes(booking.status)

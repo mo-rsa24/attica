@@ -76,6 +76,6 @@ test('the event shows its venue, artist and caterer, each accepted from their ow
   await caterer.goto('/provider-dashboard');
   await expect(caterer.getByText('Loading your dashboard')).toHaveCount(0);
   await caterer.getByRole('tab', { name: /^Bookings/ }).click();
-  await expect(caterer.getByRole('article').filter({ has: caterer.getByRole('heading', { name, exact: true }) })).toContainText(/Agreed ZAR\s4\s200/);
+  await expect(caterer.getByRole('article').filter({ has: caterer.getByRole('heading', { name, exact: true }) })).toContainText(/Agreed R\s4\s200(?![\d,.])/);
   await shot(caterer, 'cast-5-caterer-sees-the-booking');
 });

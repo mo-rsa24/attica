@@ -50,7 +50,7 @@ test('an artist proposes a price from their own login, and it is on the confirme
   await expect(artist.getByText('Loading your dashboard')).toHaveCount(0);
   await artist.getByRole('tab', { name: /^Bookings/ }).click();
   const booking = artist.getByRole('article').filter({ has: artist.getByRole('heading', { name, exact: true }) });
-  await expect(booking).toContainText(/Agreed ZAR\s6\s500/);
+  await expect(booking).toContainText(/Agreed R\s6\s500(?![\d,.])/);
   await booking.scrollIntoViewIfNeeded();
   await shot(artist, 'artist-4-artist-sees-the-agreed-price');
 });

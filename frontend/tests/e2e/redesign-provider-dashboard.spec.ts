@@ -71,7 +71,7 @@ for (const width of [1280, 390]) {
       expect(calls.find((c) => c.path.endsWith('/decline/'))?.body).toEqual({ provider_message: 'Fixture reason' });
       await main.getByRole('tab', { name: 'Bookings (1)', exact: true }).click();
       await expect(main.getByRole('heading', { name: 'Past and inactive bookings' })).toBeVisible();
-      await expect(main.getByText('Agreed ZAR 0', { exact: true })).toBeVisible();
+      await expect(main.getByText('Agreed R 0', { exact: true })).toBeVisible();
       await main.getByRole('tab', { name: 'Bookings (1)', exact: true }).press('ArrowRight');
       await expect(main.getByRole('tab', { name: 'Calendar', exact: true })).toBeFocused();
       await expect(main.getByRole('link', { name: 'Fixture calendar request' })).toBeVisible();
