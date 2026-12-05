@@ -18,6 +18,7 @@ from django.db.models.functions import Cos, Sin, Radians
 from django.db.models import F, Q, Sum
 from rest_framework.generics import get_object_or_404
 from rest_framework.exceptions import PermissionDenied, ValidationError
+from scheduling.models import BookingRequest
 
 def _public_events(queryset):
     """Fail closed unless both publication flags agree; timestamps are metadata."""
@@ -128,6 +129,24 @@ class EventViewSet(viewsets.ModelViewSet):
                         ),
                         "tickets": tickets,
                         "bookings": bookings,
+                    },
+                    status=status.HTTP_409_CONFLICT,
+                )
+            open_requests = event.scheduling_requests.filter(
+                status__in=[
+                    BookingRequest.Status.PENDING,
+                    BookingRequest.Status.APPROVED,
+                    BookingRequest.Status.COUNTER_PROPOSED,
+                ],
+            ).count()
+            if open_requests:
+                return Response(
+                    {
+                        "detail": (
+                            f"This event has {open_requests} open scheduling request(s), "
+                            "so it cannot be deleted."
+                        ),
+                        "open_requests": open_requests,
                     },
                     status=status.HTTP_409_CONFLICT,
                 )

@@ -6,7 +6,7 @@ from rest_framework.test import APIClient
 
 from events.models import Event
 from locations.models import VenueBooking
-from scheduling.models import Booking, MarketplaceResource
+from scheduling.models import Booking, BookingRequest, MarketplaceResource
 from tickets.models import Ticket
 from users.models import CustomUser
 
@@ -56,6 +56,41 @@ class DeleteKeepsRecordsTests(TestCase):
         self.assertTrue(Event.objects.filter(id=self.event.id).exists())
         for row in kept:
             self.assertTrue(type(row).objects.filter(pk=row.pk).exists())
+        return response
+
+    def _request(self, status):
+        start_at = timezone.now() + timedelta(days=30)
+        return BookingRequest.objects.create(
+            event=self.event,
+            organizer=self.organizer,
+            resource=self.resource,
+            requested_start_at=start_at,
+            requested_end_at=start_at + timedelta(hours=4),
+            status=status,
+        )
+
+    def _assert_request_refused(self, status):
+        request = self._request(status)
+        response = self._assert_refused(request)
+        self.assertEqual(response.data["open_requests"], 1)
+        self.assertIn("1 open scheduling request(s)", response.data["detail"])
+
+    def test_event_with_a_pending_request_is_kept(self):
+        self._assert_request_refused(BookingRequest.Status.PENDING)
+
+    def test_event_with_an_approved_request_is_kept(self):
+        self._assert_request_refused(BookingRequest.Status.APPROVED)
+
+    def test_event_with_a_counter_proposed_request_is_kept(self):
+        self._assert_request_refused(BookingRequest.Status.COUNTER_PROPOSED)
+
+    def test_event_with_a_declined_request_can_be_deleted(self):
+        self._request(BookingRequest.Status.DECLINED)
+
+        response = self.client.delete(self.url)
+
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(Event.objects.filter(id=self.event.id).exists())
 
     def test_event_with_a_paid_ticket_is_kept(self):
         ticket = Ticket.objects.create(event=self.event, buyer=self.other, quantity=2, payment_status="paid")
