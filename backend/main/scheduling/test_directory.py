@@ -257,6 +257,13 @@ class DirectoryTests(TestCase):
         adjacent = {"start_at": self.end.isoformat(), "end_at": (self.end + timedelta(hours=1)).isoformat()}
         self.assertEqual(self.directory(**adjacent)["results"][0]["availability"], "not_listed")
 
+    def test_request_list_serves_an_artist_photo_as_an_address(self):
+        artist = Artist.objects.create(name="A", owner=self.user, user=self.user, profile_image="artist_profiles/a.jpg")
+        self.accepted(self.resource(artist=artist))
+        response = self.client.get("/api/scheduling/requests/", {"role": "organizer"})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()[0]["resource_image_url"].endswith("/media/artist_profiles/a.jpg"))
+
     def test_query_count_is_constant_with_five_and_fifty_resources(self):
         counts = []
         for size in (5, 50):

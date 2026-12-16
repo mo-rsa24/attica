@@ -11,7 +11,7 @@ const ROWS = 'grid grid-rows-[repeat(14,minmax(0,1fr))]';
 /** One week of hours. The slots share one tab stop, and arrow keys move between them. */
 export default function WeekCalendar({
   weekStart, canGoBack, onChangeWeek, hint, blocks, selectedId, openSlot, cursor, onCursor,
-  phoneDay, onPhoneDay, isPhone, onPickSlot, onPickBlock, children,
+  phoneDay, onPhoneDay, isPhone, oneDay, onPickSlot, onPickBlock, children,
 }) {
   const moveCursor = (day, hour) => {
     const next = {
@@ -57,11 +57,11 @@ export default function WeekCalendar({
           <ChevronRight aria-hidden="true" size={18} />
         </button>
         <h1 className="truncate text-card-title text-content-primary">{weekTitle(weekStart)}</h1>
-        <span className="ml-auto truncate pr-2 text-caption text-content-muted max-[860px]:hidden min-[861px]:whitespace-normal min-[861px]:py-1 min-[861px]:text-right">{hint}</span>
+        <span className="ml-auto truncate pr-2 text-caption text-content-muted max-[860px]:hidden min-[861px]:whitespace-normal min-[861px]:py-1 min-[861px]:text-right" hidden={oneDay}>{hint}</span>
       </div>
 
-      <div className="grid flex-none grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-line-subtle max-[860px]:grid-cols-7">
-        <span className="max-[860px]:hidden" />
+      <div className={`grid flex-none border-b border-line-subtle ${oneDay ? 'grid-cols-7' : 'grid-cols-[56px_repeat(7,minmax(0,1fr))] max-[860px]:grid-cols-7'}`}>
+        {!oneDay && <span className="max-[860px]:hidden" />}
         {DAY_NAMES.map((name, day) => {
           const date = addDays(weekStart, day);
           const on = phoneDay === day;
@@ -72,10 +72,10 @@ export default function WeekCalendar({
               data-day={day}
               tabIndex={isPhone && on ? 0 : -1}
               aria-label={`${name} ${date.getDate()}`}
-              aria-pressed={isPhone ? on : undefined}
+              aria-pressed={isPhone || oneDay ? on : undefined}
               onClick={() => { onPhoneDay(day); onCursor({ day, hour: cursor.hour }); }}
               onKeyDown={onHeadKey(day)}
-              className={`flex min-h-9 items-baseline justify-center gap-1 border-l border-line-subtle px-0.5 py-1.5 text-caption text-content-muted max-[860px]:min-h-12 max-[860px]:flex-col max-[860px]:items-center max-[860px]:gap-0 max-[860px]:border-l-0 ${on ? 'max-[860px]:bg-action-primary-subtle max-[860px]:shadow-[inset_0_-2px_0_rgb(var(--color-action-primary))]' : ''} ${focusRing}`}
+              className={`flex min-h-9 items-baseline justify-center gap-1 border-l border-line-subtle px-0.5 py-1.5 text-caption text-content-muted max-[860px]:min-h-12 max-[860px]:flex-col max-[860px]:items-center max-[860px]:gap-0 max-[860px]:border-l-0 ${oneDay ? 'min-h-12 flex-col items-center gap-0 border-l-0' : ''} ${on ? (oneDay ? 'bg-action-primary-subtle shadow-[inset_0_-2px_0_rgb(var(--color-action-primary))]' : 'max-[860px]:bg-action-primary-subtle max-[860px]:shadow-[inset_0_-2px_0_rgb(var(--color-action-primary))]') : ''} ${focusRing}`}
             >
               <span>{name.slice(0, 3)}</span>
               <b className="text-body font-semibold text-content-primary">{date.getDate()}</b>
@@ -84,14 +84,14 @@ export default function WeekCalendar({
         })}
       </div>
 
-      <div className="relative grid min-h-0 flex-1 grid-cols-[56px_repeat(7,minmax(0,1fr))] max-[860px]:grid-cols-[48px_minmax(0,1fr)]">
+      <div className={`relative grid min-h-0 flex-1 ${oneDay ? 'grid-cols-[48px_minmax(0,1fr)]' : 'grid-cols-[56px_repeat(7,minmax(0,1fr))] max-[860px]:grid-cols-[48px_minmax(0,1fr)]'}`}>
         <div className={`${ROWS} min-h-0`}>
           {HOURS.map((hour) => (
             <div key={hour} className="pr-2 pt-0.5 text-right text-caption text-content-muted">{pad(hour)}:00</div>
           ))}
         </div>
         {DAY_NAMES.map((name, day) => (
-          <div key={name} className={`${ROWS} relative min-h-0 border-l border-line-subtle ${phoneDay === day ? '' : 'max-[860px]:hidden'}`}>
+          <div key={name} className={`${ROWS} relative min-h-0 border-l border-line-subtle ${phoneDay === day ? '' : (oneDay ? 'hidden' : 'max-[860px]:hidden')}`}>
             {HOURS.map((hour, row) => {
               const past = slotIsPast(weekStart, day, hour);
               const open = openSlot?.day === day && openSlot?.hour === hour;

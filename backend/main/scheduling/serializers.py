@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
+from django.db.models.fields.files import FieldFile
 from django.db.models import Avg, Count, Q
 from django.utils import timezone
 from rest_framework import serializers
@@ -729,7 +730,13 @@ class BookingRequestSerializer(serializers.ModelSerializer):
         )
 
     def get_resource_image_url(self, obj):
-        resource = obj.resource
+        value = self._resource_image(obj.resource)
+        # A stored file has to go out as its address. Sent as it is, its bytes are read into the reply.
+        if isinstance(value, FieldFile):
+            return _to_media_url(value, self.context.get("request"))
+        return value
+
+    def _resource_image(self, resource):
         if resource.artist_id and resource.artist:
             return self._first_truthy(
                 getattr(resource.artist, "profile_image", None),

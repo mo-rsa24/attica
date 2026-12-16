@@ -92,10 +92,13 @@ test('opening a profile widens details and the toggle restores the calendar and 
   await trigger.click();
   await expect(panel.getByRole('region', { name: 'Provider profile' })).toBeFocused();
   expect((await panel.boundingBox())!.width).toBeGreaterThan(before);
+  const calendar = page.getByRole('main', { name: 'Week calendar' });
+  await expect(calendar.locator('[data-slot$="-18"]:visible')).toHaveCount(1);
   await panel.getByRole('button', { name: 'Show the calendar' }).click();
   await expect(panel.getByRole('region', { name: 'Provider profile' })).toHaveCount(0);
   await expect(trigger).toBeFocused();
   expect((await panel.boundingBox())!.width).toBe(before);
+  await expect(calendar.locator('[data-slot$="-18"]:visible')).toHaveCount(7);
 });
 
 test('a booked provider can be requested and remains under Your requests through filtering', async ({ page }) => {

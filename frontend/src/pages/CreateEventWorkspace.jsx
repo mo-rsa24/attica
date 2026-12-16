@@ -296,7 +296,8 @@ export default function CreateEventWorkspace() {
           phoneDay={phoneDay}
           onPhoneDay={setPhoneDay}
           isPhone={isPhone}
-          onPickSlot={pickSlot}
+          oneDay={panelOpen && wide && !isPhone}
+          onPickSlot={(day, hour) => { setWide(false); pickSlot(day, hour); }}
           onPickBlock={pickBlock}
         >
           {openSlot && (
@@ -315,7 +316,12 @@ export default function CreateEventWorkspace() {
             key={selectedDraft.id}
             api={api}
             wide={wide}
-            onWideChange={setWide}
+            onWideChange={(next) => {
+              // The narrow calendar shows one day, so it has to be this event's.
+              const block = blocks.find((item) => item.id === selectedId);
+              if (next && block) setPhoneDay(block.day);
+              setWide(next);
+            }}
             draft={selectedDraft}
             venueResources={venueResources}
             artistResources={artistResources}
