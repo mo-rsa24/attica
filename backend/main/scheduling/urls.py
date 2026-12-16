@@ -1,6 +1,8 @@
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
+from .directory import DirectoryAPIView
+
 from .views import (
     AcceptCounterAPIView,
     ApproveRequestAPIView,
@@ -53,6 +55,8 @@ router.register(r"ops/conflict-incidents", BookingConflictIncidentViewSet, basen
 router.register(r"reviews", ReviewViewSet, basename="scheduling-review")
 
 urlpatterns = [
+    path("directory/", DirectoryAPIView.as_view(), name="scheduling-directory"),
+    path("directory/<int:resource_id>/", DirectoryAPIView.as_view(), name="scheduling-directory-detail"),
     path("availability/search/", AvailabilitySearchAPIView.as_view(), name="scheduling-availability-search"),
     path("checkout-sessions/", CheckoutSessionListAPIView.as_view(), name="scheduling-checkout-list"),
     path("checkout-sessions/<int:checkout_session_id>/", CheckoutSessionDetailAPIView.as_view(), name="scheduling-checkout-detail"),
