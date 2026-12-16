@@ -31,8 +31,7 @@ class RegisterAPIView(generics.CreateAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
-        # Created here, after the save signals, because the vendor profile signal
-        # skips any account that already has this row.
+        # Idempotent with the user profile save signal.
         UserProfile.objects.get_or_create(user=user)
 
         token = TokenObtainPairSerializer.get_token(user)
@@ -94,7 +93,7 @@ class UserProfileView(APIView):
 
     def get(self, request, *args, **kwargs):
         try:
-            profile = UserProfile.objects.get(user=request.user)
+            profile, _ = UserProfile.objects.get_or_create(user=request.user)
             serializer = UserProfileSerializer(profile)
             return Response(serializer.data, status=status.HTTP_200_OK)
         except UserProfile.DoesNotExist:
@@ -102,7 +101,7 @@ class UserProfileView(APIView):
 
     def put(self, request, *args, **kwargs):
         try:
-            profile = UserProfile.objects.get(user=request.user)
+            profile, _ = UserProfile.objects.get_or_create(user=request.user)
             serializer = UserProfileSerializer(instance=profile, data=request.data, partial=True)
 
             if serializer.is_valid():

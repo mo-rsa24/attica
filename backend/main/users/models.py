@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.contrib.auth.models import AbstractUser, User
+from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.db.models.signals import post_save
 from django.dispatch import receiver
@@ -84,19 +84,11 @@ class SocialPostComment(models.Model):
     def __str__(self):
         return f"Comment by {self.user.username} on post {self.post_id}"
 
-# These functions ensure that a UserProfile is automatically created
-# for every new User that is created. This is a common Django pattern.
-
-@receiver(post_save, sender=User)
-def create_user_profile(sender, instance, created, **kwargs):
-    """Signal handler to create a UserProfile when a new User is created."""
-    if created:
-        UserProfile.objects.create(user=instance)
-
-@receiver(post_save, sender=User)
-def save_user_profile(sender, instance, **kwargs):
-    """Signal handler to save the UserProfile whenever the User object is saved."""
-    instance.profile.save()
+@receiver(post_save, sender=settings.AUTH_USER_MODEL)
+def create_user_profile(sender, instance, raw=False, using=None, **kwargs):
+    """Ensure new and existing accounts have a profile after saving."""
+    if not raw:
+        UserProfile.objects.using(using).get_or_create(user=instance)
 
 @receiver(m2m_changed, sender=CustomUser.roles.through)
 def user_roles_changed_handler(sender, instance, action, **kwargs):

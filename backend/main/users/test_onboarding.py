@@ -77,4 +77,32 @@ class NewAccountOnboardingTests(TestCase):
 
         user.refresh_from_db()
         self.assertEqual(user.first_name, "Naledi")
-        self.assertFalse(UserProfile.objects.filter(user=user).exists())
+        self.assertEqual(UserProfile.objects.filter(user=user).count(), 1)
+
+
+    def test_direct_user_creation_gets_exactly_one_profile(self):
+        user = CustomUser.objects.create_user(username="direct")
+        user.save()
+        self.assertEqual(UserProfile.objects.filter(user=user).count(), 1)
+
+    def test_missing_profile_can_be_read_or_updated(self):
+        for method in ("get", "put"):
+            with self.subTest(method=method):
+                user = CustomUser.objects.bulk_create([CustomUser(username=method)])[0]
+                client = APIClient()
+                client.force_authenticate(user)
+                response = (client.get("/api/accounts/profile/") if method == "get"
+                            else client.put("/api/accounts/profile/", {"bio": "Hello"}, format="multipart"))
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(UserProfile.objects.filter(user=user).count(), 1)
+                if method == "put":
+                    self.assertEqual(user.profile.bio, "Hello")
+
+    def test_missing_profile_does_not_block_login(self):
+        from django.contrib.auth.hashers import make_password
+        user = CustomUser.objects.bulk_create([
+            CustomUser(username="legacy", password=make_password("LegacyPass!23"))
+        ])[0]
+        client = APIClient()
+        self.assertTrue(client.login(username=user.username, password="LegacyPass!23"))
+        self.assertEqual(UserProfile.objects.filter(user=user).count(), 1)

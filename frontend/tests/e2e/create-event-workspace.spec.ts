@@ -1165,3 +1165,26 @@ test('a past hour cannot be picked', async ({ page }) => {
   });
   await expect(page.getByRole('dialog', { name: /New event/ })).toHaveCount(0);
 });
+
+test('an address-only venue explains that no booking request will be sent', async ({ page }) => {
+  await openWorkspace(page, 1280, 800);
+  await goToFreeWeek(page, 2, 18);
+  await page.route('**/api/locations/search/**', (route) => route.fulfill({
+    json: [{ id: 987654, name: 'FNB Stadium', address: 'Soweto, Gauteng', is_approved: true }],
+  }));
+  await page.getByRole('button', { name: 'Add an event on Wednesday at 18:00' }).click();
+  const popover = page.getByRole('dialog', { name: /New event, Wed/ });
+  await popover.getByLabel('Event name').fill('Address-only venue');
+  await popover.getByLabel('Expected guests').fill('120');
+  await popover.getByRole('button', { name: 'Continue' }).click();
+  const panel = page.getByRole('complementary', { name: 'Event details' });
+  await panel.getByRole('button', { name: 'Next: Where' }).click();
+  await panel.getByLabel('Address', { exact: true }).fill('FNB');
+  const suggestion = panel.getByRole('button', { name: /FNB Stadium.*Cannot be booked on Attica/ });
+  await expect(suggestion).toContainText('Only fills in the address.');
+  await suggestion.click();
+  await expect(panel.getByLabel('Address', { exact: true })).toHaveValue(/FNB Stadium/);
+  await expect(panel.getByText('No request will be sent to FNB Stadium. Choose from the venues listed for booking below to send a request.')).toBeVisible();
+  await panel.getByLabel('Address', { exact: true }).fill('My own address');
+  await expect(panel.getByText(/No request will be sent to FNB Stadium/)).toHaveCount(0);
+});

@@ -125,6 +125,7 @@ export default function EventPanel({
   const [moreOpen, setMoreOpen] = useState(false);
   const [uploadNotes, setUploadNotes] = useState({});
   const [venues, setVenues] = useState([]);
+  const [addressOnlyVenue, setAddressOnlyVenue] = useState('');
   const [regionFrom, setRegionFrom] = useState('');
   // Only a province Attica filled in may be replaced. One the organizer chose stays.
   const regionIsFilled = useRef(false);
@@ -290,6 +291,7 @@ export default function EventPanel({
 
   const onAddress = (event) => {
     const { value } = event.target;
+    setAddressOnlyVenue('');
     setForm((current) => ({ ...current, address: value, venueId: null }));
     const turn = searchTurn.current + 1;
     searchTurn.current = turn;
@@ -325,6 +327,7 @@ export default function EventPanel({
   };
 
   const pickVenue = (venue) => {
+    setAddressOnlyVenue(venue.name);
     searchTurn.current += 1;
     const province = provinceOfVenue(venue);
     setForm((current) => ({ ...current, address: venueAddress(venue), venueId: null, region: province || current.region }));
@@ -343,6 +346,7 @@ export default function EventPanel({
   };
 
   const applyVenuePlace = (resource) => {
+    setAddressOnlyVenue('');
     const place = venuePlace(resource);
     if (!place) return;
     searchTurn.current += 1;
@@ -721,7 +725,7 @@ export default function EventPanel({
         <Section title="Where" summary={whereDone ? form.address : 'Needed to publish'} done={whereDone} needed={!whereDone} open={section === 'where'} onToggle={toggle('where')}>
           <fieldset disabled={published} className="min-w-0">
           <div className="grid grid-cols-2 gap-field max-[420px]:grid-cols-1">
-            <Field label="Address" autoFocus placeholder="Type a venue or address" autoComplete="off" value={form.address} onChange={onAddress} />
+            <Field label="Address" autoFocus placeholder="Type a venue or address" autoComplete="off" hint={addressOnlyVenue ? `No request will be sent to ${addressOnlyVenue}. Choose from the venues listed for booking below to send a request.` : undefined} value={form.address} onChange={onAddress} />
             <Field as="select" label="Province" hint={REGION_HINTS[regionFrom]} value={form.region} onChange={(event) => { markRegion(''); set('region')(event); }}>
               <option value="">Select a province</option>
               {PROVINCES.map((name) => <option key={name} value={name}>{name}</option>)}
@@ -734,6 +738,7 @@ export default function EventPanel({
                 <button key={venue.id} type="button" onClick={() => pickVenue(venue)} className={`rounded-control border border-line-subtle px-3 py-2 text-left hover:bg-surface-muted ${focusRing}`}>
                   <span className="block text-label text-content-primary">{venue.name}</span>
                   <span className="block text-caption text-content-muted">{venue.address}</span>
+                  <span className="block text-caption text-content-muted">Cannot be booked on Attica. Only fills in the address.</span>
                 </button>
               ))}
             </div>

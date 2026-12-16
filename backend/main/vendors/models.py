@@ -197,7 +197,7 @@ def create_vendor_profile(sender, instance, created, **kwargs):
     """
     if created:
         # This check ensures we don't try to create a profile if one already exists.
-        if not hasattr(instance, 'profile'):
+        if not hasattr(instance, 'vendor_profile'):
             VendorProfile.objects.create(user=instance)
 
 
@@ -207,8 +207,8 @@ def save_vendor_profile(sender, instance, **kwargs):
     Signal handler to save the VendorProfile whenever the User object is saved.
     """
     # Use hasattr to check if the profile exists to prevent errors during initial creation.
-    if hasattr(instance, 'profile'):
-        instance.profile.save()
+    if hasattr(instance, 'vendor_profile'):
+        instance.vendor_profile.save()
 
 class Policy(models.Model):
     POLICY_TYPES = [
