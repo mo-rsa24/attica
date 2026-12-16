@@ -747,6 +747,7 @@ async function managerApi(request: APIRequestContext, username = 'e2e-venue') {
 }
 
 async function requestVenue(page: Page, panel: ReturnType<Page['getByRole']>, name: string) {
+  await panel.getByLabel('Search by name, @handle or city').fill(name);
   const row = panel.locator(`[data-provider="${name}"]`);
   const created = page.waitForResponse((r) => r.url().endsWith('/api/scheduling/requests/create/'));
   await row.getByRole('button', { name: `Request, ${name}` }).click();
@@ -960,6 +961,7 @@ test('an artist row reads Listed at until the artist accepts, then Agreed', asyn
   const { panel } = await newDraftInPanel(page, 0, 'Monday', 17, '120');
   await panel.getByRole('button', { name: /^Artists and Services/ }).click();
   await expect(panel.getByText('Each request asks for 120 guests')).toBeVisible();
+  await panel.getByLabel('Search by name, @handle or city').fill(ARTIST);
   const row = panel.locator(`[data-provider="${ARTIST}"]`);
   await expect(row).toContainText(/Listed at R\s8\s500/);
 
@@ -1036,10 +1038,12 @@ for (const screen of WIDTHS) {
     const { panel } = await newDraftInPanel(page, 1, 'Tuesday', 20);
     await panel.getByRole('button', { name: /^Artists and Services/ }).click();
 
+    await panel.getByLabel('Search by name, @handle or city').fill(ARTIST);
     const noPhoto = panel.locator(`[data-provider="${ARTIST}"]`);
     await expect(noPhoto.locator('img')).toHaveCount(0);
     await expect(noPhoto.getByText('EA', { exact: true })).toBeVisible();
 
+    await panel.getByLabel('Search by name, @handle or city').fill('Blxckie');
     const withPhoto = panel.locator('[data-provider="Blxckie"]').filter({ has: page.locator('img') }).first();
     await withPhoto.scrollIntoViewIfNeeded();
     const image = withPhoto.locator('img');
@@ -1061,6 +1065,7 @@ test('a photo that fails to load falls back to initials', async ({ page }) => {
   await openWorkspace(page, 1280, 800);
   const { panel } = await newDraftInPanel(page, 3, 'Thursday', 20);
   await panel.getByRole('button', { name: /^Artists and Services/ }).click();
+  await panel.getByLabel('Search by name, @handle or city').fill('Blxckie');
   const rows = panel.locator('[data-provider="Blxckie"]');
   await rows.first().scrollIntoViewIfNeeded();
   await expect(rows.first().locator('img')).toHaveCount(0);
@@ -1093,12 +1098,14 @@ test('on a phone one button stays beside the name and several stack under it', a
   await openWorkspace(page, 390, 844);
   const { panel } = await newDraftInPanel(page, 4, 'Friday', 20);
   await panel.getByRole('button', { name: /^Artists and Services/ }).click();
+  await panel.getByRole('tab', { name: 'Services', exact: true }).click();
   const single = panel.locator('[data-provider="E2E Caterer"]');
   await single.scrollIntoViewIfNeeded();
   const name = (await single.getByText('E2E Caterer', { exact: true }).boundingBox())!;
   const button = (await single.getByRole('button', { name: 'Request, E2E Caterer' }).boundingBox())!;
   expect(button.x, 'one button sits to the right of the name').toBeGreaterThan(name.x + name.width - 1);
   expect(Math.abs((button.y + button.height / 2) - (name.y + name.height / 2))).toBeLessThan(16);
+  await panel.getByRole('tab', { name: 'Artists', exact: true }).click();
 
   const { row, id } = await requestVenue(page, panel, ARTIST);
   const start = new Date(Date.now() + 60 * 24 * 60 * 60 * 1000);

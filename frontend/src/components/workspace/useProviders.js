@@ -3,12 +3,23 @@ import { useCallback, useEffect, useState } from 'react';
 const REFRESH_MS = 10_000;
 const listOf = (data) => (Array.isArray(data) ? data : data?.results || []);
 
+async function allPages(api, url, params) {
+  const rows = [];
+  while (url) {
+    const { data } = await api.get(url, { params });
+    rows.push(...listOf(data));
+    url = data.next || null;
+    params = undefined;
+  }
+  return rows;
+}
+
 export function useResources(api, resourceType) {
   const [resources, setResources] = useState([]);
   useEffect(() => {
     let live = true;
-    api.get('/api/scheduling/resources/', { params: { resource_type: resourceType } })
-      .then(({ data }) => { if (live) setResources(listOf(data)); })
+    allPages(api, '/api/scheduling/resources/', { resource_type: resourceType })
+      .then((rows) => { if (live) setResources(rows); })
       .catch(() => { if (live) setResources([]); });
     return () => { live = false; };
   }, [api, resourceType]);
@@ -21,8 +32,7 @@ export function useOrganizerRequests(api) {
 
   const reload = useCallback(async () => {
     try {
-      const { data } = await api.get('/api/scheduling/requests/', { params: { role: 'organizer' } });
-      setRequests(listOf(data));
+      setRequests(await allPages(api, '/api/scheduling/requests/', { role: 'organizer' }));
     } catch {
       // The last answer stays on screen until the next read succeeds.
     }
@@ -80,9 +90,9 @@ export function useEventRequests(api, draftId, liveEventId) {
     const queries = [{ event_draft_id: draftId }];
     if (liveEventId) queries.push({ event: liveEventId });
     try {
-      const pages = await Promise.all(queries.map((params) => api.get('/api/scheduling/requests/', { params })));
+      const pages = await Promise.all(queries.map((params) => allPages(api, '/api/scheduling/requests/', params)));
       const byId = new Map();
-      pages.forEach(({ data }) => listOf(data).forEach((request) => byId.set(request.id, request)));
+      pages.forEach((rows) => rows.forEach((request) => byId.set(request.id, request)));
       setRequests([...byId.values()]);
     } catch {
       // The last answer stays on screen until the next read succeeds.

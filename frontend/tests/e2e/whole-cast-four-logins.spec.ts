@@ -22,6 +22,7 @@ test('the event shows its venue, artist and caterer, each accepted from their ow
   const artistRow = panel.locator(`[data-provider="${ARTIST}"]`);
   const catererRow = panel.locator(`[data-provider="${CATERER}"]`);
   const artistRequest = await requestProvider(organizer, artistRow, ARTIST);
+  await panel.getByRole('tab', { name: 'Services', exact: true }).click();
   await catererRow.scrollIntoViewIfNeeded();
   await shot(organizer, 'cast-1-organizer-requests-the-caterer');
   const catererRequest = await requestProvider(organizer, catererRow, CATERER);
@@ -45,6 +46,7 @@ test('the event shows its venue, artist and caterer, each accepted from their ow
   await expect(catererRow).toContainText('Accepted, hold needed');
   await panel.getByRole('button', { name: 'Hold all 3' }).first().click();
   await expect(catererRow).toContainText('Slot held');
+  await panel.getByRole('tab', { name: 'Artists', exact: true }).click();
   await expect(artistRow).toContainText('Slot held');
 
   await panel.getByRole('button', { name: 'Review and publish' }).click();
@@ -59,7 +61,9 @@ test('the event shows its venue, artist and caterer, each accepted from their ow
   expect(published.status()).toBe(200);
   const eventId = (await published.json()).published_event_id as number;
 
+  await panel.getByRole('tab', { name: 'Services', exact: true }).click();
   await expect(catererRow).toContainText('Booked');
+  await panel.getByRole('tab', { name: 'Artists', exact: true }).click();
   await expect(artistRow).toContainText('Booked');
   await expect(organizer.getByRole('button', {
     name: new RegExp(`${name}, published.*Venue: Booked\\. Artist: Booked\\. Services: Booked`),

@@ -67,6 +67,7 @@ export default function CreateEventWorkspace() {
   const [loadError, setLoadError] = useState('');
   const [openSlot, setOpenSlot] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
+  const [wide, setWide] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [panelSection, setPanelSection] = useState('about');
   // The draft whose run of show is open. Held by id so another draft's schedule never shows in it.
@@ -281,7 +282,7 @@ export default function CreateEventWorkspace() {
           </button>
         </div>
       )}
-      <div className={`relative grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] ${panelOpen ? 'min-[1393px]:grid-cols-[minmax(0,1fr)_clamp(540px,32%,640px)]' : ''}`}>
+      <div className={`relative grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] ${panelOpen ? (wide ? 'min-[1393px]:grid-cols-[240px_minmax(0,1fr)]' : 'min-[1393px]:grid-cols-[minmax(0,1fr)_clamp(540px,32%,640px)]') : ''}`}>
         <WeekCalendar
           weekStart={weekStart}
           canGoBack={weekStart > thisWeek}
@@ -313,6 +314,8 @@ export default function CreateEventWorkspace() {
           <EventPanel
             key={selectedDraft.id}
             api={api}
+            wide={wide}
+            onWideChange={setWide}
             draft={selectedDraft}
             venueResources={venueResources}
             artistResources={artistResources}

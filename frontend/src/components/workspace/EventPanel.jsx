@@ -4,7 +4,9 @@ import { Link } from 'react-router-dom';
 import { ChevronDown, X } from 'lucide-react';
 import { Button, Field } from '../ui';
 import { focusRing } from '../ui/classes';
-import ProviderRow, { StatusChip } from './ProviderRow';
+import { StatusChip } from './ProviderRow';
+import ProviderPicker from './ProviderPicker';
+import ProviderProfile from './ProviderProfile';
 import useAutosave from './useAutosave';
 import { useEventRequests, useReservedCount } from './useProviders';
 import { isLiveStatus, proposalWords, requestByResource, requestErrorMessage, statusOfRequest } from './providerStatus';
@@ -118,8 +120,20 @@ function CheckRow({ label, checked, onChange }) {
 /** One draft's details. Every change saves itself, and nothing here waits for a save button. */
 export default function EventPanel({
   api, draft, venueResources, artistResources, serviceResources, initialSection, onSaved, onRequestsChanged, onClose,
-  onOpenRunOfShow,
+  onOpenRunOfShow, wide, onWideChange,
 }) {
+  const [profile, setProfile] = useState(null);
+  const profileTrigger = useRef(null);
+  const closeProfile = () => {
+    flushSync(() => setProfile(null));
+    if (profileTrigger.current?.isConnected) profileTrigger.current.focus();
+    else [...panelRef.current.querySelectorAll('[data-provider]')].find((row) => row.dataset.provider === profile?.display_name)?.querySelector('button')?.focus();
+  };
+  const openProfile = (resource, trigger) => {
+    profileTrigger.current = trigger;
+    setProfile(resource);
+    onWideChange(true);
+  };
   const [form, setForm] = useState(() => formFromDraft(draft));
   const [section, setSection] = useState(initialSection);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -554,15 +568,11 @@ export default function EventPanel({
       return { id: request.id, name: request.resource_display_name, status, statusLabel: proposal?.status, outcome, warning };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
-  const addressQuery = form.venueId ? '' : form.address.trim().toLowerCase();
-  const isLive = (resource) => isLiveStatus(statusOfRequest(requestsByResource.get(resource.id)));
-  const liveFirst = (a, b) => Number(isLive(b)) - Number(isLive(a));
-  const shownVenues = venueResources.filter((resource) => {
-    const haystack = `${resource.display_name} ${resource.venue_details?.address || ''}`.toLowerCase();
-    return !addressQuery || haystack.includes(addressQuery) || isLive(resource);
-  }).sort(liveFirst);
-  const shownArtists = [...artistResources].sort(liveFirst);
-  const shownServices = [...serviceResources].sort(liveFirst);
+  // A listed venue carries its own province. Any other address needs one chosen by hand.
+  const typedAddress = form.address.trim().toLowerCase();
+  const listedVenueMatches = venueResources.some((resource) => (
+    `${resource.display_name} ${resource.venue_details?.address || ''}`.toLowerCase().includes(typedAddress)
+  ));
   const peopleStatuses = [...artistResources, ...serviceResources]
     .map((resource) => statusOfRequest(requestsByResource.get(resource.id)));
   const peopleLive = peopleStatuses.filter(isLiveStatus).length;
@@ -588,6 +598,7 @@ export default function EventPanel({
     >
       <div className="flex flex-none flex-col gap-1.5 border-b border-line-subtle py-2 pl-4 pr-3">
         <div className="flex items-center gap-2">
+          <Button variant="quiet" className="max-[1392px]:hidden" onClick={() => { if (wide && profile) closeProfile(); onWideChange(!wide); }}>{wide ? 'Show the calendar' : 'Widen details'}</Button>
           <input
             ref={nameRef}
             disabled={published}
@@ -629,7 +640,8 @@ export default function EventPanel({
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-3 pb-4 pt-2">
+      <div className="relative flex min-h-0 flex-1">
+      <div className={`flex min-h-0 min-w-0 flex-1 flex-col gap-1.5 overflow-y-auto px-3 pb-4 pt-2 ${profile ? 'max-[1392px]:invisible' : ''}`}>
         {status === 'error' && (
           <p role="alert" className="rounded-control bg-status-danger-surface px-3 py-2.5 text-status-danger-content">
             Your latest changes are still here but have not been saved. Check your connection, then use Try again above. Keep this panel open until the draft is saved.
@@ -748,34 +760,18 @@ export default function EventPanel({
               <span className="absolute left-1/2 top-1/2 max-w-[92%] -translate-x-1/2 -translate-y-1/2 truncate rounded-pill bg-surface-inverse px-3 py-1 text-caption font-semibold text-content-inverse shadow-floating">{form.address}</span>
             </div>
           )}
+          {typedAddress && !form.region && !form.venueId && !listedVenueMatches && (
+            <p className="text-caption text-content-muted">Your own address works, so pick its province.</p>
+          )}
           {requestAlert}
-          <div>
-            <p className="mb-1 text-caption font-semibold text-content-muted">Venue</p>
-            {shownVenues.map((resource) => (
-              <ProviderRow key={resource.id} {...providerRow(resource, requestsByResource.get(resource.id))} />
-            ))}
-            {shownVenues.length === 0 && <p className="text-caption text-content-muted">{form.region ? 'No listed venue matches. Your own address works.' : 'No listed venue matches. Your own address works, so pick its province.'}</p>}
-          </div>
+          <ProviderPicker api={api} initialTab="venue" form={form} resources={resourceById} requests={requestsByResource} rowProps={providerRow} onOpen={openProfile} onPickVenue={pickVenue} />
           {!published && <div className="flex justify-end"><Button variant="secondary" onClick={() => setSection('people')}>Next: Artists and services</Button></div>}
         </Section>
 
         <Section title="Artists and Services" summary={peopleSummary} done={peopleLive > 0} needed={false} open={section === 'people'} onToggle={toggle('people')}>
           {requestAlert}
           <p className="text-caption text-content-muted">{`Each request asks for ${hasGuests(form) ? `${form.guests} guests` : 'the guest count'} in this event's time window.`}</p>
-          <div>
-            <p className="mb-1 text-caption font-semibold text-content-muted">Artists</p>
-            {shownArtists.map((resource) => (
-              <ProviderRow key={resource.id} {...providerRow(resource, requestsByResource.get(resource.id))} />
-            ))}
-            {shownArtists.length === 0 && <p className="text-caption text-content-muted">No artists are listed yet.</p>}
-          </div>
-          <div>
-            <p className="mb-1 text-caption font-semibold text-content-muted">Services</p>
-            {shownServices.map((resource) => (
-              <ProviderRow key={resource.id} {...providerRow(resource, requestsByResource.get(resource.id))} />
-            ))}
-            {shownServices.length === 0 && <p className="text-caption text-content-muted">No services are listed yet.</p>}
-          </div>
+          <ProviderPicker api={api} initialTab="artist" form={form} resources={resourceById} requests={requestsByResource} rowProps={providerRow} onOpen={openProfile} onPickVenue={pickVenue} />
           {!published && <div className="flex justify-end"><Button variant="secondary" onClick={() => setSection('tickets')}>Next: Tickets</Button></div>}
         </Section>
 
@@ -811,6 +807,8 @@ export default function EventPanel({
         </Section>
       </div>
 
+      {profile && <ProviderProfile key={profile.id} api={api} resource={profile} rowProps={providerRow} request={requestsByResource.get(profile.id)} requestAlert={requestAlert} flush={flush} onClose={closeProfile} />}
+      </div>
       {!published && (
         <div className="flex-none border-t border-line-subtle bg-surface-card px-3 py-2 min-[861px]:hidden">
           <Button data-review-button className="w-full" onClick={() => setReviewOpen(true)}>Review and publish</Button>

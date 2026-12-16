@@ -63,6 +63,7 @@ test('one new organizer runs a whole event with all five parties', async ({ brow
   const venueRequest = await requestProvider(organizer, venueRow, VENUE);
   await panel.getByRole('button', { name: /^Artists and Services/ }).click();
   const artistRequest = await requestProvider(organizer, artistRow, ARTIST);
+  await panel.getByRole('tab', { name: 'Services', exact: true }).click();
   const catererRequest = await requestProvider(organizer, catererRow, CATERER);
   await shot(organizer, 'whole-1-organizer-asked-all-three');
 
@@ -82,6 +83,7 @@ test('one new organizer runs a whole event with all five parties', async ({ brow
   await expect(catererRow).toContainText('Accepted, hold needed');
   await panel.getByRole('button', { name: 'Hold all 3' }).first().click();
   await expect(catererRow).toContainText('Slot held');
+  await panel.getByRole('tab', { name: 'Artists', exact: true }).click();
   await expect(artistRow).toContainText('Slot held');
 
   await panel.getByRole('button', { name: 'Review and publish' }).click();
