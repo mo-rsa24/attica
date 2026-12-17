@@ -94,3 +94,21 @@
   .pd-dashboard .pd-cards { grid-template-columns: repeat(auto-fill, minmax(min(500px, 100%), 1fr)); }
   .pd-dashboard .pd-listings > a { justify-self: start; align-self: center; }
 }
+
+.pd-dashboard .pd-summary-strip { display: grid; gap: var(--space-grid); }
+.pd-dashboard .pd-summary-strip > * { min-width: 0; }
+.pd-dashboard .pd-initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--size-control);
+  height: var(--size-control);
+  border-radius: var(--radius-pill);
+  background: rgb(var(--color-surface-muted));
+  color: rgb(var(--color-content-primary));
+  font-weight: var(--type-label-weight);
+}
+@media (min-width: 900px) {
+  .pd-dashboard .pd-summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

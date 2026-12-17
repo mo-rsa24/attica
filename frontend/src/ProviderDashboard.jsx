@@ -164,14 +164,45 @@ function CalendarView({ resources, token }) {
   </Card>;
 }
 
-function Listings({ role, user, token }) {
+function IdentityCard({ role, user, source }) {
+  const venue = role === 'VENUE_MANAGER';
+  const artist = role === 'ARTIST';
+  const title = venue ? 'Your venues' : artist ? 'Your profile' : 'Your offering';
+  const workspace = getRoleWorkspace(role);
+  const accountName = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.username;
+  return <Card title={title} aria-label={title}>
+    <SourceState source={source} name={title.toLowerCase()}>
+      {venue ? <>
+        {!source.rows.length && <div className="space-y-4"><p>No venues yet</p><Link aria-label={`${workspace.createLabel} from your summary`} className={linkClass} to={workspace.createRoute}>{workspace.createLabel}</Link></div>}
+        <ul className="space-y-4">{source.rows.map((row) => <li key={row.id}>
+          <Link className="underline focus-visible:outline" to={`/locations/${row.id}`}>{row.name || `Venue #${row.id}`}</Link>
+          {(row.kind || row.is_indoor || row.is_outdoor) && <p>{row.kind || [row.is_indoor && 'Indoor', row.is_outdoor && 'Outdoor'].filter(Boolean).join(' / ')}</p>}
+          {hasValue(row.capacity) && <p>up to {row.capacity} people</p>}
+        </li>)}</ul>
+      </> : <div className="space-y-4">
+        {(source.rows.length ? source.rows.slice(0, 1) : artist ? [{}] : []).map((row, index) => {
+          const name = row.name || (artist ? accountName : '');
+          const initials = name?.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
+          return <div key={row.id || index} className="flex items-center gap-4">
+            {initials && <span aria-hidden="true" className="pd-initials">{initials}</span>}
+            <div>{name && <p className="text-card-title">{name}</p>}
+              {artist ? (row.headline || row.city) && <p>{row.headline || row.city}</p>
+                : <>{row.category_name && <p>{row.category_name}</p>}{row.city && <p>{row.city}</p>}</>}
+            </div>
+          </div>;
+        })}
+        {!artist && !source.rows.length && <p>No offerings yet. Add your first offering.</p>}
+      </div>}
+    </SourceState>
+    {artist ? <div className="mt-4 flex flex-wrap gap-2"><Link className={linkClass} to="/profile">View profile</Link><Link className={linkClass} to="/profile/edit">Edit profile</Link></div>
+      : !venue && <div className="mt-4 space-y-4"><p>Visitors see your public page, not this dashboard.</p>{user?.username && <Link className={linkClass} to={`/vendor/${encodeURIComponent(user.username)}`}>View your public page</Link>}</div>}
+  </Card>;
+}
+
+function Listings({ role, source, url }) {
   const workspace = getRoleWorkspace(role);
   const artist = role === 'ARTIST';
   const venue = role === 'VENUE_MANAGER';
-  const url = artist ? '/api/chat/bookings/?role=provider&provider_type=artist'
-    : venue ? `/api/locations/locations/?owner=${user.id}`
-      : user.username ? `/api/vendors/by-username/${encodeURIComponent(user.username)}/` : null;
-  const source = useList(url, token, { services: role === 'SERVICE_PROVIDER', missingIsEmpty: role === 'SERVICE_PROVIDER' });
   if (!url) return <FailureNotice message="Your account username is unavailable. Reload the page to try again." />;
   return <SourceState source={source} name={workspace.myLabel.toLowerCase()}>
     <div className="pd-listings pd-cards">
@@ -206,9 +237,20 @@ function ProviderWork({ token, user, role }) {
   const resources = useList(user?.id ? `/api/scheduling/resources/?owner_id=${user.id}` : null, token);
   const requests = useList(user?.id ? '/api/scheduling/requests/?role=provider' : null, token);
   const bookings = useList(user?.id ? '/api/scheduling/bookings/?role=provider' : null, token);
+  // Artist and service listings load only when their tab opens, as before. Venues load at once for the summary card.
+  const listingUrl = !user?.id ? null : role === 'VENUE_MANAGER' ? `/api/locations/locations/?owner=${user.id}`
+    : tab !== 'listings' ? null
+      : role === 'ARTIST' ? '/api/chat/bookings/?role=provider&provider_type=artist'
+        : user.username ? `/api/vendors/by-username/${encodeURIComponent(user.username)}/` : null;
+  const listings = useList(listingUrl, token, { services: role === 'SERVICE_PROVIDER', missingIsEmpty: role === 'SERVICE_PROVIDER' });
+  // The service card reads the marketplace resource the page already loads, so no extra request is made.
+  const serviceOffering = { ...resources, rows: resources.rows.map((row) => ({ id: row.id, name: row.display_name })) };
+  const artistProfile = useList(role === 'ARTIST' && user?.id ? `/api/artists/artists/?user=${user.id}` : null, token);
   const pending = requests.rows.filter((r) => awaiting(r, now));
   const previous = requests.rows.filter((r) => !awaiting(r, now));
   const active = bookings.rows.filter((b) => activeBooking(b, now));
+  const confirmed = active.filter((booking) => ['confirmed', 'in_progress'].includes(booking.status)
+    && new Date(booking.start_at).getTime() >= now && new Date(booking.start_at).getTime() < now + 28 * 86400000);
   const past = bookings.rows.filter((b) => !activeBooking(b, now));
   const tabs = [['requests', 'Requests'], ['bookings', 'Bookings'], ['calendar', 'Calendar'], ...(role ? [['listings', role === 'ARTIST' ? 'My bookings' : role === 'VENUE_MANAGER' ? 'My venues' : 'My offerings']] : [])];
   return <main className="design-root pd-dashboard min-h-[70vh] bg-surface-page text-content-body">
@@ -221,6 +263,17 @@ function ProviderWork({ token, user, role }) {
       <SourceState source={resources} name="your marketplace profile">
         {!resources.rows.length && <Card title="Your marketplace profile is not set up yet."><p>Set up your profile and weekly availability.</p><Link className={`${linkClass} mt-4`} to="/provider-availability">Set up now</Link></Card>}
       </SourceState>
+      <div className="pd-summary-strip" aria-label="Account summary">
+        {role && <IdentityCard role={role} user={user} source={role === 'ARTIST' ? artistProfile : role === 'VENUE_MANAGER' ? listings : serviceOffering} />}
+        <Card title="Availability: next 4 weeks" aria-label="Availability: next 4 weeks">
+          <dl className="space-y-4">
+            {[[requests, 'Waiting on a reply', pending.length], [bookings, 'Confirmed', confirmed.length]].map(([source, label, count]) => <div key={label} className="flex items-center justify-between gap-4">
+              <dt>{label}</dt><dd className="text-metric">{source.state === 'idle' ? count : source.state === 'error' ? 'Unavailable' : 'Loading…'}</dd>
+            </div>)}
+          </dl>
+          <Link className={`${linkClass} mt-4`} to="/provider-availability">Open availability</Link>
+        </Card>
+      </div>
       <div role="tablist" aria-label="Your work" className="pd-tabs flex flex-wrap gap-2">
         {tabs.map(([key, label], index) => <button key={key} id={`work-tab-${key}`} role="tab" aria-selected={tab === key} aria-controls="work-panel" tabIndex={tab === key ? 0 : -1}
           onClick={() => setTab(key)} onKeyDown={(event) => {
@@ -231,16 +284,21 @@ function ProviderWork({ token, user, role }) {
         </button>)}
       </div>
       <section id="work-panel" role="tabpanel" aria-labelledby={`work-tab-${tab}`} tabIndex={0} className="pd-panel space-y-4 focus-visible:outline">
-        {tab === 'requests' && <SourceState source={requests} name="your requests">
-          {!pending.length && <Card><p>No booking requests awaiting your reply.</p></Card>}
+        {tab === 'requests' && <>
+          <h2 className="text-section-title">Pending requests</h2>
+          <StateContent state={requests.state} loadingLabel="Loading your requests" onRetry={requests.retry}
+            errorMessage={<><span>We couldn't load your requests</span><br /><span>Could not load your requests. Please try again.</span><br /><span>Your confirmed bookings are still shown. Nothing was changed.</span></>}>
+          {!pending.length && <Card title={!requests.rows.length ? 'No requests yet' : undefined}><p>No booking requests awaiting your reply.</p>{!requests.rows.length && <><p>Requests from organizers will appear here. Your confirmed bookings stay listed below them.</p><Link className={`${linkClass} mt-4`} to="/provider-availability">Check your availability</Link></>}</Card>}
           <div className="pd-columns">{[[pending, 'Awaiting your reply'], [previous, 'Previous requests']].map(([rows, heading]) => rows.length > 0 && <section key={heading} className="space-y-4"><h2 className="text-section-title">{heading}</h2><div className="pd-cards">{rows.map((request) => <RequestCard key={request.id} request={request} token={token} now={now} onRefresh={() => { requests.retry(); bookings.retry(); }} />)}</div></section>)}</div>
-        </SourceState>}
+          </StateContent>
+        </>}
         {tab === 'bookings' && <SourceState source={bookings} name="your bookings">
           {!active.length && <Card><p>No active bookings.</p></Card>}
           {[[active, 'Active bookings'], [past, 'Past and inactive bookings']].map(([rows, heading]) => rows.length > 0 && <section key={heading} className="space-y-4"><h2 className="text-section-title">{heading}</h2><div className="pd-cards">{rows.map((booking) => <BookingRow key={booking.id} booking={booking} />)}</div></section>)}
+          <p className="text-content-muted">Confirmed times are the only ones in your schedule. Waiting times are provisional.</p>
         </SourceState>}
         {tab === 'calendar' && resources.state === 'idle' && <CalendarView resources={resources.rows} token={token} />}
-        {tab === 'listings' && role && user && <Listings role={role} user={user} token={token} />}
+        {tab === 'listings' && role && user && <Listings role={role} source={listings} url={listingUrl} />}
       </section>
     </div>
   </main>;
