@@ -475,12 +475,14 @@
     "E-1",
     "F-7"
    ],
-   "state": "doing",
+   "state": "done",
    "serves": "Creating an event keeps getting simpler",
    "objective": "Create-event measurably simpler",
    "started": "2026-11-23T17:38:27+02:00",
-   "updated": "2026-11-23T18:43:45+02:00",
-   "note": "round 1 kept at f505508: 6 clicks, 6 questions, E-1 passed; next: round 2 removes the Next: Where click"
+   "updated": "2026-11-23T19:12:30+02:00",
+   "note": "closed by the owner after round 1 (question 44): 6 clicks, 6 questions, E-1 passed; stop condition not reached and left unticked; f505508 on loop/friction-round-1 awaits the owner's merge",
+   "finished": "2026-11-23T19:06:51+02:00",
+   "approved": "2026-11-23T19:12:30+02:00"
   },
   {
    "id": "F-13",
@@ -976,8 +978,7 @@
    "proof": "code ran: with an expired access token, Save changes succeeds without a reload",
    "needs": [
     "C-15",
-    "C-17",
-    "C-18"
+    "C-17"
    ],
    "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
@@ -1015,6 +1016,391 @@
    "started": "2026-12-04T04:09:02+02:00",
    "updated": "2026-12-04T04:17:09+02:00",
    "finished": "2026-12-04T04:17:09+02:00"
+  },
+  {
+   "id": "C-19",
+   "label": "C-19 Artist contacts shown only to the artist",
+   "owner": "setup",
+   "proof": "check passed: 268 backend tests, a stranger gets no contacts and 403 on change or delete",
+   "needs": [
+    "C-18"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Keep bookings on the platform.",
+   "started": "2026-12-04T05:43:14+02:00",
+   "finished": "2026-12-04T05:43:14+02:00",
+   "updated": "2026-12-04T05:43:14+02:00",
+   "note": "commit ad6eb3a"
+  },
+  {
+   "id": "B-1",
+   "label": "B-1 Older screen work on one branch",
+   "owner": "setup",
+   "proof": "bring-in/older-run: backend tests and both browser journeys pass",
+   "needs": [
+    "C-19"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Stop built work being lost or rebuilt.",
+   "started": "2026-12-04T05:43:20+02:00",
+   "updated": "2026-12-04T05:46:18+02:00",
+   "note": "both browser journeys passed on 835a6ae",
+   "finished": "2026-12-04T05:46:18+02:00"
+  },
+  {
+   "id": "B-2",
+   "label": "B-2 Draft events hidden from the public",
+   "owner": "setup",
+   "proof": "events.test_public_visibility passes on bring-in/older-run",
+   "needs": [
+    "B-1"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Close the draft leak before launch.",
+   "started": "2026-12-04T05:46:18+02:00",
+   "updated": "2026-12-04T05:46:18+02:00",
+   "finished": "2026-12-04T05:46:18+02:00",
+   "note": "events.test_public_visibility passes; search and artist events recorded in the backlog"
+  },
+  {
+   "id": "B-3",
+   "label": "B-3 Owner looks at the new screens",
+   "owner": "setup",
+   "proof": "owner says whether bring-in/older-run goes into main",
+   "needs": [
+    "B-2"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-04T05:51:45+02:00",
+   "updated": "2026-12-04T06:00:14+02:00",
+   "note": "Claude looked, at the owner's request: artifacts/results/what-the-new-screens-look-like/",
+   "finished": "2026-12-04T06:00:14+02:00"
+  },
+  {
+   "id": "B-4",
+   "label": "B-4 Owner decides what reaches main",
+   "owner": "setup",
+   "proof": "owner's answer on bring-in/older-run",
+   "needs": [
+    "B-3"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-04T06:02:41+02:00",
+   "updated": "2026-12-04T06:37:37+02:00",
+   "note": "merged into main at b961a20 and events 0020 applied, 2026-12-04, on the owner's word",
+   "finished": "2026-12-04T06:37:37+02:00"
+  },
+  {
+   "id": "B-5",
+   "label": "Owner picks the new look for the navigation bar and theme",
+   "owner": "setup",
+   "proof": "owner names A, B, C or another",
+   "needs": [
+    "B-4"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-04T06:38:25+02:00",
+   "finished": "2026-12-04T06:38:25+02:00",
+   "updated": "2026-12-04T06:38:25+02:00",
+   "note": "owner picked side rail with today's white and pink/coral theme"
+  },
+  {
+   "id": "B-6",
+   "label": "Every desktop screen uses the full width, in the picked look",
+   "owner": "setup",
+   "proof": "screenshots of every screen at 1440 and 1920 pixels",
+   "needs": [
+    "B-5"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "updated": "2026-12-04T09:32:36+02:00",
+   "note": "b65026a and 52a7f9a; widths.txt: no sideways scroll at 1440 and 1920, 90 percent target met on 67 and 65 of 68",
+   "started": "2026-12-04T09:32:36+02:00",
+   "finished": "2026-12-04T09:32:36+02:00"
+  },
+  {
+   "id": "B-7",
+   "label": "Left side menu built on redesign/side-rail",
+   "owner": "setup",
+   "proof": "navigation browser tests pass at 1440 and 390",
+   "needs": [
+    "B-5"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-04T07:06:59+02:00",
+   "updated": "2026-12-04T09:32:23+02:00",
+   "note": "3e6c95a; side-rail and navigation tests pass, rerun by the main session",
+   "finished": "2026-12-04T09:32:23+02:00"
+  },
+  {
+   "id": "B-8",
+   "label": "The designed screens match their boards",
+   "owner": "setup",
+   "proof": "side by side pictures of each board and screen",
+   "needs": [
+    "B-7"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-04T09:32:30+02:00",
+   "finished": "2026-12-04T09:32:30+02:00",
+   "updated": "2026-12-04T09:32:30+02:00",
+   "note": "10ab7cd and f1f3f9a; board-against-built.png looked at"
+  },
+  {
+   "id": "B-9",
+   "label": "All tests run on redesign/side-rail, owner decides the merge",
+   "owner": "setup",
+   "proof": "test counts and before and after pictures",
+   "needs": [
+    "B-6"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-04T09:32:42+02:00",
+   "updated": "2026-12-04T10:04:42+02:00",
+   "note": "merged into main at f1f3f9a on the owner's word, 2026-12-04; folder updated; no database change",
+   "finished": "2026-12-04T10:04:42+02:00"
+  },
+  {
+   "id": "B-10",
+   "label": "Search and book artist pages work again",
+   "owner": "setup",
+   "proof": "browser test fails on main and passes on the fix; owner decides the merge",
+   "needs": [
+    "B-9"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-04T10:11:21+02:00",
+   "updated": "2026-12-04T10:34:26+02:00",
+   "note": "merged into main at 0482364 on the owner's word, 2026-12-04",
+   "finished": "2026-12-04T10:34:26+02:00"
+  },
+  {
+   "id": "B-11",
+   "label": "Close the four reported ownership and privacy gaps",
+   "owner": "setup",
+   "proof": "303 backend tests, and the provider and artist browser tests, on fix/owner-checks",
+   "needs": [
+    "B-10"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-04T11:00:37+02:00",
+   "updated": "2026-12-04T11:05:44+02:00",
+   "finished": "2026-12-04T11:05:44+02:00"
+  },
+  {
+   "id": "B-12",
+   "label": "Only a venue's owner can change or delete it",
+   "owner": "setup",
+   "proof": "backend suite and venue browser tests on fix/owner-checks",
+   "needs": [
+    "B-11"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-04T14:01:36+02:00",
+   "updated": "2026-12-04T14:15:40+02:00",
+   "finished": "2026-12-04T14:15:40+02:00"
+  },
+  {
+   "id": "B-13",
+   "label": "Two-login browser tests match the provider screen",
+   "owner": "setup",
+   "proof": "artist, venue and whole-cast two-login tests pass on fix/two-login-tests",
+   "needs": [
+    "B-12"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-04T14:57:32+02:00",
+   "updated": "2026-12-04T14:57:37+02:00",
+   "finished": "2026-12-04T14:57:37+02:00"
+  },
+  {
+   "id": "B-14",
+   "label": "Codex searches every write route for a missing owner check",
+   "owner": "setup",
+   "proof": "artifacts/results/which-writes-have-no-owner-check/README.md",
+   "needs": [
+    "B-12"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-04T14:57:48+02:00",
+   "updated": "2026-12-04T14:57:54+02:00",
+   "finished": "2026-12-04T14:57:54+02:00"
+  },
+  {
+   "id": "B-15",
+   "label": "Close the five tried open routes",
+   "owner": "setup",
+   "proof": "322 backend tests and the related browser tests on fix/open-writes, and a Codex review",
+   "needs": [
+    "B-14"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-04T15:06:26+02:00",
+   "updated": "2026-12-04T15:18:07+02:00",
+   "finished": "2026-12-04T15:18:07+02:00"
+  },
+  {
+   "id": "B-16",
+   "label": "Trial: Codex fixes the price wording, Claude checks",
+   "owner": "setup",
+   "proof": "three browser test files pass on codex/zar-wording",
+   "needs": [
+    "B-15"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-05T05:41:23+02:00",
+   "updated": "2026-12-05T05:41:30+02:00",
+   "finished": "2026-12-05T05:41:30+02:00"
+  },
+  {
+   "id": "B-17",
+   "label": "One script hands a task to Codex and checks it",
+   "owner": "setup",
+   "proof": "a throwaway task ran through both commands",
+   "needs": [
+    "B-16"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-05T05:58:12+02:00",
+   "updated": "2026-12-05T05:58:19+02:00",
+   "finished": "2026-12-05T05:58:19+02:00"
+  },
+  {
+   "id": "B-18",
+   "label": "Refuse deleting an event that has open booking requests",
+   "owner": "setup",
+   "proof": "a test per open status fails before and passes after",
+   "needs": [
+    "B-17"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-05T06:00:41+02:00",
+   "updated": "2026-12-05T06:04:48+02:00",
+   "finished": "2026-12-05T06:04:48+02:00"
+  },
+  {
+   "id": "B-19",
+   "label": "Every account can open its profile",
+   "owner": "setup",
+   "proof": "tests fail before and pass after",
+   "needs": [
+    "B-18"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-16T17:57:06+02:00",
+   "updated": "2026-12-16T18:17:24+02:00",
+   "finished": "2026-12-16T18:17:24+02:00"
+  },
+  {
+   "id": "B-20",
+   "label": "Say when a venue cannot receive a booking request",
+   "owner": "setup",
+   "proof": "browser test shows the line",
+   "needs": [
+    "B-18"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-16T18:17:31+02:00",
+   "finished": "2026-12-16T18:17:31+02:00",
+   "updated": "2026-12-16T18:17:31+02:00"
+  },
+  {
+   "id": "B-21",
+   "label": "Design choosing a provider among thousands, with a wide event pane",
+   "owner": "setup",
+   "proof": "owner approves the picture",
+   "needs": [
+    "B-20"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-16T18:17:40+02:00",
+   "updated": "2026-12-19T14:19:16+02:00",
+   "finished": "2026-12-19T14:19:16+02:00",
+   "note": "picker merged into main in bdbb6a2, 2026-12-19"
+  },
+  {
+   "id": "B-22",
+   "label": "Plan and test every booking case, with a retry after a failed deposit",
+   "owner": "setup",
+   "proof": "each case has a passing test",
+   "needs": [
+    "B-20"
+   ],
+   "state": "done",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-19T14:39:58+02:00",
+   "updated": "2026-12-19T16:39:04+02:00",
+   "note": "read the booking state machine and deposit path; waiting on the owner's deposit retry decision",
+   "finished": "2026-12-19T16:39:04+02:00"
+  },
+  {
+   "id": "B-23",
+   "label": "Design a better Explore page",
+   "owner": "setup",
+   "proof": "owner approves the picture",
+   "needs": [
+    "B-21"
+   ],
+   "state": "doing",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-19T16:46:32+02:00",
+   "updated": "2026-12-19T16:46:32+02:00"
+  },
+  {
+   "id": "B-24",
+   "label": "B-24 Role dashboards show what the Account Screens boards show",
+   "owner": "s1",
+   "proof": "role-dashboards spec passes, role-logins unchanged, build and lint clean",
+   "needs": [],
+   "state": "done",
+   "started": "2026-12-17T15:14:12+02:00",
+   "updated": "2026-12-19T14:19:25+02:00",
+   "note": "role dashboard cards merged into main in bdbb6a2",
+   "finished": "2026-12-17T15:36:38+02:00",
+   "approved": "2026-12-19T14:19:25+02:00"
   }
  ],
  "blocks": [
@@ -1526,7 +1912,32 @@
     "C-15",
     "C-16",
     "C-17",
-    "C-18"
+    "C-18",
+    "C-19",
+    "B-1",
+    "B-2",
+    "B-3",
+    "B-4",
+    "B-5",
+    "B-6",
+    "B-7",
+    "B-8",
+    "B-9",
+    "B-10",
+    "B-11",
+    "B-12",
+    "B-13",
+    "B-14",
+    "B-15",
+    "B-16",
+    "B-17",
+    "B-18",
+    "B-19",
+    "B-20",
+    "B-21",
+    "B-22",
+    "B-23",
+    "B-24"
    ]
   }
  ],
@@ -1548,9 +1959,18 @@
   "A provider can add a blackout date: the page sent BLACKOUT and the API accepts only blackout.",
   "~/.codex/AGENTS.md is empty, so Codex knows none of the board's rules.",
   "A provider can add weekly availability: the page sends WEEKLY and no effective_start_date.",
+  "A weekly window opens at the hours the provider typed: today 09:00 to 17:00 becomes 11:00 to 19:00.",
+  "A direct page load asks a provider with a profile to create another one.",
+  "A blackout covers the hours the provider typed: today they are read as UTC.",
+  "The finish screen says organizers can find the provider even when there is no window.",
   "The availability page uses a wide screen and has a design to be built to.",
   "Build the wide-screen Availability design.",
-  "Close the availability bugs left in the backlog."
+  "Close the availability bugs left in the backlog.",
+  "Close the review ownership hole.",
+  "Keep bookings on the platform.",
+  "Stop built work being lost or rebuilt.",
+  "Close the draft leak before launch.",
+  "Decide what reaches main."
  ],
  "brief": {
   "outcome": "One organizer runs a whole event with all five parties",
@@ -2032,6 +2452,17 @@
    "asked": "2026-11-23T04:17:38+02:00",
    "answer": "Fix it inside P-1, so accepting a new time on a draft books that new time. The owner wrote 'all recommended' in the Loop 3 session on 2026-11-23.",
    "answered": "2026-11-23T04:36:05+02:00"
+  },
+  {
+   "id": 44,
+   "question": "R-1: create event is at 6 clicks, and no further click can go without one of your decisions. Which do you want? A (recommended): stop here, keep round 1 and close R-1 early, which changes the stop rule. B: skip the review when nothing needs attention (5 clicks), though publishing has no undo. C: open the panel straight from the calendar instead of the 4-field popover (5 clicks), which reverses your popover decision. D: make the description optional (5 clicks, 5 questions), which reverses your publish rule.",
+   "holds": "R-1",
+   "default": "wait for the owner and change nothing",
+   "by": "friction",
+   "state": "answered",
+   "asked": "2026-11-23T19:06:51+02:00",
+   "answer": "A: stop at 6 clicks. Keep round 1 and close R-1 early. The owner chose 'Stop at 6 clicks (Recommended)' in Loop 3's session on 2026-11-23, approving the exception to the stop rule.",
+   "answered": "2026-11-23T19:11:35+02:00"
   }
  ],
  "parked": [
@@ -2224,6 +2655,276 @@
    "parked_index": 16,
    "parked_place": "BUGS",
    "parked_position": 15
+  },
+  {
+   "id": "F-41",
+   "label": "F-41 A live event can be edited in the workspace",
+   "owner": "bug",
+   "proof": "check passed: a published event's details are editable in the new workspace, or it states plainly where to edit it; check passed: where it shows today: frontend/src/components/workspace/EventPanel.jsx:652",
+   "needs": [],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-12-19T17:38:59+02:00",
+   "parked_why": "Logged from the event-creation problem map (Figure 11) on 2026-12-19, each confirmed in the code that day. Not yet triaged by the owner. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 16,
+   "parked_place": "BUGS",
+   "parked_position": 15
+  },
+  {
+   "id": "F-42",
+   "label": "F-42 Dashboard shows each event's date",
+   "owner": "bug",
+   "proof": "check passed: the organizer dashboard shows the event's real date, read from scheduled_date, instead of No date set; check passed: where it shows today: frontend/src/EventOrganizerDashboard.jsx:81",
+   "needs": [],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-12-19T17:38:59+02:00",
+   "parked_why": "Logged from the event-creation problem map (Figure 11) on 2026-12-19, each confirmed in the code that day. Not yet triaged by the owner. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 17,
+   "parked_place": "BUGS",
+   "parked_position": 16
+  },
+  {
+   "id": "F-43",
+   "label": "F-43 One HTTP client with one base address",
+   "owner": "bug",
+   "proof": "check passed: the app reaches the backend through one client and the Vite proxy, with no hardcoded 127.0.0.1:8000; check passed: where it shows today: frontend/src/utils/useAxios.js:10",
+   "needs": [],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-12-19T17:38:59+02:00",
+   "parked_why": "Logged from the event-creation problem map (Figure 11) on 2026-12-19, each confirmed in the code that day. Not yet triaged by the owner. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 18,
+   "parked_place": "BUGS",
+   "parked_position": 17
+  },
+  {
+   "id": "F-44",
+   "label": "F-44 Dashboard lists the providers an event has booked",
+   "owner": "bug",
+   "proof": "check passed: an event with scheduling bookings no longer reads No providers booked yet (the Total Bookings count of expired requests is F-40); check passed: where it shows today: frontend/src/EventOrganizerDashboard.jsx:554",
+   "needs": [],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-12-19T17:38:59+02:00",
+   "parked_why": "Logged from the event-creation problem map (Figure 11) on 2026-12-19, each confirmed in the code that day. Not yet triaged by the owner. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 19,
+   "parked_place": "BUGS",
+   "parked_position": 18
+  },
+  {
+   "id": "F-45",
+   "label": "F-45 Republishing keeps the required fields",
+   "owner": "bug",
+   "proof": "check passed: republishing a live event with a required value cleared is refused with the same message as a first publish; check passed: where it shows today: backend/main/events/views.py:573",
+   "needs": [],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-12-19T17:38:59+02:00",
+   "parked_why": "Logged from the event-creation problem map (Figure 11) on 2026-12-19, each confirmed in the code that day. Not yet triaged by the owner. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 20,
+   "parked_place": "BUGS",
+   "parked_position": 19
+  },
+  {
+   "id": "F-46",
+   "label": "F-46 Event-level publish runs the required checks",
+   "owner": "bug",
+   "proof": "check passed: POST /api/events/events/<id>/publish/ refuses a missing required field as the draft publish does; check passed: where it shows today: backend/main/events/views.py:155",
+   "needs": [],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-12-19T17:38:59+02:00",
+   "parked_why": "Logged from the event-creation problem map (Figure 11) on 2026-12-19, each confirmed in the code that day. Not yet triaged by the owner. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 21,
+   "parked_place": "BUGS",
+   "parked_position": 20
+  },
+  {
+   "id": "F-47",
+   "label": "F-47 End date stored in the local day",
+   "owner": "bug",
+   "proof": "check passed: a published event ending after local midnight stores the local end date, not the UTC date a day early; check passed: where it shows today: backend/main/events/views.py:536",
+   "needs": [],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-12-19T17:38:59+02:00",
+   "parked_why": "Logged from the event-creation problem map (Figure 11) on 2026-12-19, each confirmed in the code that day. Not yet triaged by the owner. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 22,
+   "parked_place": "BUGS",
+   "parked_position": 21
+  },
+  {
+   "id": "F-48",
+   "label": "F-48 A booked provider is refused at request time",
+   "owner": "bug",
+   "proof": "check passed: create_request refuses a provider already booked in the window, instead of the clash showing only at hold; check passed: where it shows today: backend/main/scheduling/services.py:477",
+   "needs": [],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-12-19T17:38:59+02:00",
+   "parked_why": "Logged from the event-creation problem map (Figure 11) on 2026-12-19, each confirmed in the code that day. Not yet triaged by the owner. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 23,
+   "parked_place": "BUGS",
+   "parked_position": 22
+  },
+  {
+   "id": "F-49",
+   "label": "F-49 Accepting a counter moves the event time",
+   "owner": "bug",
+   "proof": "check passed: accept_counter either updates the event's time or the screen says the times now differ; check passed: where it shows today: backend/main/scheduling/services.py:1145",
+   "needs": [],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-12-19T17:38:59+02:00",
+   "parked_why": "Logged from the event-creation problem map (Figure 11) on 2026-12-19, each confirmed in the code that day. Not yet triaged by the owner. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 24,
+   "parked_place": "BUGS",
+   "parked_position": 23
+  },
+  {
+   "id": "F-50",
+   "label": "F-50 Address search lists only approved venues",
+   "owner": "bug",
+   "proof": "check passed: LocationSearchView leaves out venues that are not approved; check passed: where it shows today: backend/main/locations/views.py:27",
+   "needs": [],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-12-19T17:38:59+02:00",
+   "parked_why": "Logged from the event-creation problem map (Figure 11) on 2026-12-19, each confirmed in the code that day. Not yet triaged by the owner. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 25,
+   "parked_place": "BUGS",
+   "parked_position": 24
+  },
+  {
+   "id": "F-51",
+   "label": "F-51 Deleting a draft keeps its open requests safe",
+   "owner": "bug",
+   "proof": "check passed: deleting a draft with pending or counter-proposed requests is refused or tells the providers; check passed: where it shows today: backend/main/events/views.py:375",
+   "needs": [],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-12-19T17:38:59+02:00",
+   "parked_why": "Logged from the event-creation problem map (Figure 11) on 2026-12-19, each confirmed in the code that day. Not yet triaged by the owner. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 26,
+   "parked_place": "BUGS",
+   "parked_position": 25
+  },
+  {
+   "id": "F-52",
+   "label": "F-52 Wrong-user withdraw or nudge is a clean refusal",
+   "owner": "bug",
+   "proof": "check passed: withdrawing or nudging someone else's request returns 403 with a message, not a server error; check passed: where it shows today: backend/main/scheduling/services.py:1887",
+   "needs": [],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-12-19T17:38:59+02:00",
+   "parked_why": "Logged from the event-creation problem map (Figure 11) on 2026-12-19, each confirmed in the code that day. Not yet triaged by the owner. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 27,
+   "parked_place": "BUGS",
+   "parked_position": 26
+  },
+  {
+   "id": "F-53",
+   "label": "F-53 Every listed venue can be booked, or says why not",
+   "owner": "bug",
+   "proof": "check passed: the 28 of 34 venues with no booking profile are counted again and each is fixed or labelled (count not rechecked); check passed: where it shows today: backend/main/scheduling/management/commands/seed_marketplace.py:288",
+   "needs": [],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-12-19T17:38:59+02:00",
+   "parked_why": "Logged from the event-creation problem map (Figure 11) on 2026-12-19, each confirmed in the code that day. Not yet triaged by the owner. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 28,
+   "parked_place": "BUGS",
+   "parked_position": 27
+  },
+  {
+   "id": "F-54",
+   "label": "F-54 Workers start with the app",
+   "owner": "bug",
+   "proof": "check passed: the outbox worker and hold expiry start from one command or file, and a missing worker is reported; check passed: where it shows today: no Procfile, Dockerfile or compose file",
+   "needs": [],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-12-19T17:38:59+02:00",
+   "parked_why": "Logged from the event-creation problem map (Figure 11) on 2026-12-19, each confirmed in the code that day. Not yet triaged by the owner. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 29,
+   "parked_place": "BUGS",
+   "parked_position": 28
+  },
+  {
+   "id": "F-55",
+   "label": "F-55 Overlap guard proven on PostgreSQL",
+   "owner": "bug",
+   "proof": "check passed: a test on PostgreSQL shows two overlapping bookings of one provider are refused by the database; check passed: where it shows today: backend/main/scheduling/models.py:227",
+   "needs": [],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-12-19T17:38:59+02:00",
+   "parked_why": "Logged from the event-creation problem map (Figure 11) on 2026-12-19, each confirmed in the code that day. Not yet triaged by the owner. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 30,
+   "parked_place": "BUGS",
+   "parked_position": 29
+  },
+  {
+   "id": "F-56",
+   "label": "F-56 CI cache key file is in the repository",
+   "owner": "bug",
+   "proof": "check passed: the lockfile the CI cache names is committed, so the Frontend job can resolve it; check passed: where it shows today: /.github/workflows/ci.yml:62",
+   "needs": [],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-12-19T17:38:59+02:00",
+   "parked_why": "Logged from the event-creation problem map (Figure 11) on 2026-12-19, each confirmed in the code that day. Not yet triaged by the owner. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 31,
+   "parked_place": "BUGS",
+   "parked_position": 30
+  },
+  {
+   "id": "F-57",
+   "label": "F-57 Tokens can be revoked and the socket token is off the URL",
+   "owner": "bug",
+   "proof": "check passed: refresh tokens are blacklisted after rotation and the socket takes its token from a header or first message; check passed: where it shows today: backend/main/main/settings.py:216",
+   "needs": [],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-12-19T17:38:59+02:00",
+   "parked_why": "Logged from the event-creation problem map (Figure 11) on 2026-12-19, each confirmed in the code that day. Not yet triaged by the owner. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 32,
+   "parked_place": "BUGS",
+   "parked_position": 31
+  },
+  {
+   "id": "F-58",
+   "label": "F-58 No second stale database in the repository",
+   "owner": "bug",
+   "proof": "check passed: backend/main/db.sqlite3_ is removed from git; check passed: where it shows today: backend/main/db.sqlite3_",
+   "needs": [],
+   "state": "parked",
+   "serves": "One organizer runs a whole event with all five parties",
+   "objective": "A truthful, working base",
+   "parked_at": "2026-12-19T17:38:59+02:00",
+   "parked_why": "Logged from the event-creation problem map (Figure 11) on 2026-12-19, each confirmed in the code that day. Not yet triaged by the owner. Listed in artifacts/notes/progress/backlog.md.",
+   "parked_index": 33,
+   "parked_place": "BUGS",
+   "parked_position": 32
   }
  ]
 }

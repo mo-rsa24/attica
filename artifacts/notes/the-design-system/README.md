@@ -54,6 +54,14 @@ the real canvas at desktop size.
 full-screen view was only tested in the previewer, because the canvas uses Escape to leave its play mode.
 Nothing here is built, and a stored banner or video needs a migration.
 
+## [Brief for Claude Design: event creation and the wide screens](claude-design-brief-event-creation-and-wide-screens.md)
+
+**What it holds.** The paste-ready brief for redesigning the create-event workspace, the published state, the venue, artist and provider screens and the dashboard event card at desktop width, with the facts and limits already settled.
+
+**How it was established.** Built from the decisions of 4 and 16 December, the design notes above and the code check of 19 December that found the live-event lock and the dashboard date fault.
+
+**What it cannot say.** How the redesign looks. Nothing in it is drawn or built yet.
+
 ## [The built workspace](built-workspace-review.png)
 
 **What it holds.** The real create event workspace at commit `4f58152`, filling in Where and live at

@@ -66,3 +66,21 @@ The next route picks these up after row E-1 passes.
 | 2026-12-03 | A provider can link their profile to a venue, artist or vendor record they do not own. Read in the code, not run | `MarketplaceResourceSerializer` (`venue`, `artist`, `vendor` writable), `backend/main/scheduling/serializers.py` | Codex's audit during C-17 |
 | 2026-12-03 | A slot can name another profile's window as its source. Read in the code, not run | `AvailabilitySlotSerializer` (`source_rule` writable), `backend/main/scheduling/serializers.py` | Codex's audit during C-17 |
 | 2026-12-04 | Codex reports that a provider cannot review a booking once the organizer has reviewed it. Not reproduced here | `ReviewViewSet` and `ReviewSerializer`, `backend/main/scheduling/` | Codex, during C-18 |
+| 2026-12-19 | F-41: A live event cannot be edited in the workspace | `frontend/src/components/workspace/EventPanel.jsx:652` | Event-creation problem map, checked in the code |
+| 2026-12-19 | F-42: The dashboard shows No date set on every event (it reads event.date, the API sends scheduled_date) | `frontend/src/EventOrganizerDashboard.jsx:81` | Event-creation problem map, checked in the code |
+| 2026-12-19 | F-43: Two HTTP clients, and one hardcodes http://127.0.0.1:8000 | `frontend/src/utils/useAxios.js:10` | Event-creation problem map, checked in the code |
+| 2026-12-19 | F-44: The dashboard says No providers booked yet on events that have scheduling bookings | `frontend/src/EventOrganizerDashboard.jsx:554` | Event-creation problem map, checked in the code |
+| 2026-12-19 | F-45: Republishing a live event can clear a required field | `backend/main/events/views.py:573` | Event-creation problem map, checked in the code |
+| 2026-12-19 | F-46: The event-level publish skips the required-field checks | `backend/main/events/views.py:155` | Event-creation problem map, checked in the code |
+| 2026-12-19 | F-47: An event ending after local midnight stores its end date a day early (UTC date) | `backend/main/events/views.py:536` | Event-creation problem map, checked in the code |
+| 2026-12-19 | F-48: A provider already booked can still be asked and can accept; the clash shows only at hold | `backend/main/scheduling/services.py:477` | Event-creation problem map, checked in the code |
+| 2026-12-19 | F-49: Accepting a counter-offer leaves the event time unchanged | `backend/main/scheduling/services.py:1145` | Event-creation problem map, checked in the code |
+| 2026-12-19 | F-50: Address search lists venues that are not approved | `backend/main/locations/views.py:27` | Event-creation problem map, checked in the code |
+| 2026-12-19 | F-51: Deleting a draft silently removes its pending and counter-proposed requests | `backend/main/events/views.py:375` | Event-creation problem map, checked in the code |
+| 2026-12-19 | F-52: A wrong-user withdraw or nudge raises a builtin PermissionError (server error) | `backend/main/scheduling/services.py:1887` | Event-creation problem map, checked in the code |
+| 2026-12-19 | F-53: 28 of 34 venues have no booking profile (an earlier count, not rechecked) | `backend/main/scheduling/management/commands/seed_marketplace.py:288` | Event-creation problem map, checked in the code |
+| 2026-12-19 | F-54: The outbox worker and hold expiry only run if started by hand; no Procfile, Dockerfile or compose file | `repository root` | Event-creation problem map, checked in the code |
+| 2026-12-19 | F-55: The overlap guard on bookings is unproven on PostgreSQL (SQLite ignores it) | `backend/main/scheduling/models.py:227` | Event-creation problem map, checked in the code |
+| 2026-12-19 | F-56: CI caches on frontend/package-lock.json, which is git-ignored | `.github/workflows/ci.yml:62` | Event-creation problem map, checked in the code |
+| 2026-12-19 | F-57: Tokens cannot be revoked, and the socket token travels in the URL | `backend/main/main/settings.py:216` | Event-creation problem map, checked in the code |
+| 2026-12-19 | F-58: A second stale database, db.sqlite3_, is committed | `backend/main/db.sqlite3_` | Event-creation problem map, checked in the code |

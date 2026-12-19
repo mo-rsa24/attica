@@ -1,0 +1,32 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart LR
+  subgraph HAVE["Drawn and current"]
+    direction TB
+    h1["High-level architecture<br/>(Figures 1 and 2, runtime scene)"]
+    h2["Numbered flows<br/>(Figures 3 to 6)"]
+    h3["Flowchart: booking request<br/>(drawn with SeeCode)"]
+    h4["Sequence: five parties<br/>(one file)"]
+    h5["Swimlane: whole event"]
+    h6["Screens beside system<br/>(Figure 7, tickets only)"]
+  end
+  subgraph STALE["Drawn, but older than the code"]
+    direction TB
+    s1["Five state machines<br/>(22 Nov)"]
+    s2["Interactive HLD scene<br/>(24 Oct, 27 Oct)"]
+    s3["Design boards<br/>(no picker, top nav)"]
+  end
+  subgraph GAP["Not drawn yet"]
+    direction TB
+    g1["Database tables and keys<br/>(ER diagram)"]
+    g2["What a change adds<br/>(deposit retry, before and after)"]
+    g3["Who may read or write what<br/>(trust boundaries)"]
+    g4["Where it runs<br/>(deployment: hosts, ports, by-hand processes)"]
+    g5["Back-of-envelope load<br/>(textbook step: how many users, how many writes)"]
+    g6["Screens beside system<br/>(event creation, deposit, chat)"]
+    g7["User journey with the bad moments"]
+  end
+  classDef plain fill:#ffffff,stroke:#222222,stroke-width:2px,color:#111111
+  class h1,h2,h3,h4,h5,h6,s1,s2,s3,g1,g2,g3,g4,g5,g6,g7 plain
+  style HAVE fill:#e3f1df,stroke:#4c8a3f,stroke-width:3px
+  style STALE fill:#fff3d6,stroke:#d98324,stroke-width:3px
+  style GAP fill:#fdecec,stroke:#c0392b,stroke-width:3px

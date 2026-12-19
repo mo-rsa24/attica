@@ -39,3 +39,8 @@ There is no `diagram-prompts.md` in this folder; the runtime topology is also dr
 shows one event from draft to reserved ticket, including the hold-expiry step no scheduled process
 runs. [Every state change with its result](../artifacts/results/how-the-whole-event-moves/transitions.md)
 gives each one its `file:line`.
+
+[The blueprint set](../artifacts/results/how-the-main-flows-work-as-blueprints/README.md) draws
+the whole system for one booking and one ticket, the inside of scheduling, a deposit and its
+failures, event creation and publishing, ticket reservation and a chat message, with four of them
+beside the real screens.
