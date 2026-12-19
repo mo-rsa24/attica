@@ -19,7 +19,11 @@ const parseResponse = async (response) => {
   const payload = contentType.includes('application/json') ? await response.json() : null;
   if (!response.ok) {
     const message = payload?.detail || payload?.message || `Request failed (${response.status})`;
-    throw new Error(message);
+    const error = new Error(message);
+    error.status = response.status;
+    error.code = payload?.code;
+    error.attempts = payload?.attempts;
+    throw error;
   }
   return payload;
 };

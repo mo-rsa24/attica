@@ -25,6 +25,7 @@ export default function MockCheckoutSheet({
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [holdConflict, setHoldConflict] = useState(false);
   const [session, setSession] = useState(null);
   const [remainingSeconds, setRemainingSeconds] = useState(0);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -35,13 +36,12 @@ export default function MockCheckoutSheet({
   );
 
   useEffect(() => {
-    if (!open || !session?.hold_remaining_seconds) return undefined;
-    setRemainingSeconds(session.hold_remaining_seconds);
-    const timer = window.setInterval(() => {
-      setRemainingSeconds((previous) => Math.max(0, previous - 1));
-    }, 1000);
+    if (!open || !session?.hold_expires_at) return undefined;
+    const tick = () => setRemainingSeconds(Math.max(0, Math.ceil((Date.parse(session.hold_expires_at) - Date.now()) / 1000)));
+    tick();
+    const timer = window.setInterval(tick, 1000);
     return () => window.clearInterval(timer);
-  }, [open, session?.hold_remaining_seconds]);
+  }, [open, session?.hold_expires_at]);
 
   useEffect(() => {
     if (!open || !authToken || !eventDraftId || requestIds.length === 0) return undefined;
@@ -49,6 +49,7 @@ export default function MockCheckoutSheet({
     setLoading(true);
     setError('');
     setSession(null);
+    setHoldConflict(false);
 
     schedulingApi
       .startCheckout(authToken, {
@@ -76,6 +77,32 @@ export default function MockCheckoutSheet({
   const totalDepositDue = Number(session?.total_deposit_due || 0);
   const totalRemaining = Number(session?.total_remaining_balance_estimate || 0);
   const requiresDepositNow = totalDepositDue > 0;
+
+  const expired = session && (remainingSeconds === 0 || error === 'This checkout session has already expired.');
+
+  const handleHoldAgain = async () => {
+    setSubmitting(true);
+    setError('');
+    try {
+      const payload = await schedulingApi.startCheckout(authToken, {
+        event_draft_id: Number(eventDraftId),
+        request_ids: requestIds,
+      });
+      setSession(payload);
+      setRemainingSeconds(payload?.hold_remaining_seconds || 0);
+      setHoldConflict(false);
+      onRequestsUpdated?.();
+    } catch (checkoutError) {
+      if (checkoutError.status === 409) {
+        setHoldConflict(true);
+        setError('Someone else took this time. Go back and pick another time.');
+      } else {
+        setError(checkoutError.message || 'Unable to start checkout right now.');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const handleRefresh = async () => {
     if (!session?.id || !authToken) return;
@@ -123,7 +150,15 @@ export default function MockCheckoutSheet({
       setSession(payload);
       onRequestsUpdated?.();
     } catch (paymentError) {
-      setError(paymentError.message || 'Unable to mark this mock deposit as paid.');
+      if (paymentError.status === 402) {
+        setError(paymentError.code === 'insufficient_funds'
+          ? 'That card has insufficient funds. Try another card.'
+          : 'Your card was declined. Try another card.');
+        setForm((previous) => ({ ...previous, card_last4: '' }));
+        setSession((previous) => ({ ...previous, deposit_attempts: paymentError.attempts, last_decline_code: paymentError.code }));
+      } else {
+        setError(paymentError.message || 'Unable to mark this mock deposit as paid.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -167,6 +202,19 @@ export default function MockCheckoutSheet({
             </div>
           )}
 
+          {!loading && holdConflict && (
+            <button onClick={onClose} className="mt-4 rounded-full bg-slate-950 px-5 py-3 text-sm font-bold text-white">
+              Go back and pick another time
+            </button>
+          )}
+          {!loading && expired && !holdConflict && (
+            <button onClick={handleHoldAgain} disabled={submitting || holdConflict} className="mt-4 rounded-full bg-rose-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-60">
+              Hold this time again
+            </button>
+          )}
+          {!loading && session?.deposit_attempts > 1 && (
+            <p className="my-3 text-sm text-slate-600">Payment tries so far: {session.deposit_attempts}</p>
+          )}
           {!loading && session && (
             <div className="space-y-6">
               <section className="rounded-3xl bg-[radial-gradient(circle_at_top,_rgba(251,113,133,0.18),_transparent_58%),linear-gradient(135deg,#fff1f2,#fff7ed)] p-5">
@@ -180,7 +228,7 @@ export default function MockCheckoutSheet({
                   <div className="rounded-2xl bg-white/80 px-4 py-3 text-sm text-slate-700 shadow-sm">
                     <div className="flex items-center gap-2 font-semibold text-slate-900">
                       <FaLock className="text-rose-500" />
-                      Checkout hold active
+                      {expired ? 'Checkout hold expired' : 'Checkout hold active'}
                     </div>
                     <p className="mt-1">Publish while this timer is active to finalize eligible bookings.</p>
                   </div>
@@ -309,7 +357,7 @@ export default function MockCheckoutSheet({
                   </div>
                   <button
                     type="submit"
-                    disabled={submitting}
+                    disabled={submitting || expired || holdConflict}
                     className="mt-4 inline-flex items-center gap-2 rounded-full bg-rose-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-rose-700 disabled:opacity-60"
                   >
                     <FaLock />
@@ -337,7 +385,7 @@ export default function MockCheckoutSheet({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               onClick={handleRelease}
-              disabled={submitting || loading || !session}
+              disabled={submitting || loading || !session || expired || holdConflict}
               className="rounded-full border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
             >
               Release hold
@@ -345,7 +393,7 @@ export default function MockCheckoutSheet({
             <div className="flex gap-3">
               <button
                 onClick={handleRefresh}
-                disabled={submitting || loading || !session}
+                disabled={submitting || loading || !session || expired || holdConflict}
                 className="rounded-full border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
               >
                 Refresh timer

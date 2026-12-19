@@ -14,7 +14,7 @@ from rest_framework.views import APIView
 
 from events.models import Event
 
-from .exceptions import ConflictError, IdempotencyConflictError, PolicyViolationError, TransitionError
+from .exceptions import DepositDeclinedError, ConflictError, IdempotencyConflictError, PolicyViolationError, TransitionError
 from .models import (
     AvailabilityException,
     AvailabilityRule,
@@ -92,6 +92,8 @@ class BaseSchedulingAPIView(APIView):
 
     @staticmethod
     def _error_response(exc: Exception):
+        if isinstance(exc, DepositDeclinedError):
+            return Response({"detail": str(exc), "code": exc.code, "attempts": exc.attempts}, status=402)
         if isinstance(exc, ConflictError):
             return Response({"detail": str(exc)}, status=status.HTTP_409_CONFLICT)
         if isinstance(exc, IdempotencyConflictError):

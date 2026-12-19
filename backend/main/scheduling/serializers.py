@@ -172,6 +172,15 @@ class ResourcePolicySerializer(serializers.ModelSerializer):
 
 
 class CheckoutSessionSerializer(serializers.ModelSerializer):
+    deposit_attempts = serializers.SerializerMethodField()
+    last_decline_code = serializers.SerializerMethodField()
+
+    def get_deposit_attempts(self, obj):
+        return obj.deposit_attempts.count()
+
+    def get_last_decline_code(self, obj):
+        return obj.deposit_attempts.filter(status="declined").order_by("-created_at", "-id").values_list("decline_code", flat=True).first() or ""
+
     requests = serializers.SerializerMethodField()
     total_deposit_due = serializers.SerializerMethodField()
     total_remaining_balance_estimate = serializers.SerializerMethodField()
@@ -183,6 +192,8 @@ class CheckoutSessionSerializer(serializers.ModelSerializer):
         model = CheckoutSession
         fields = [
             "id",
+            "deposit_attempts",
+            "last_decline_code",
             "organizer",
             "event_draft",
             "status",

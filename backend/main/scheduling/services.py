@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 from notifications.models import Notification
 
-from .exceptions import ConflictError, IdempotencyConflictError, PolicyViolationError, TransitionError
+from .exceptions import DepositDeclinedError, ConflictError, IdempotencyConflictError, PolicyViolationError, TransitionError
 from .models import (
     AuditLog,
     AvailabilityException,
@@ -29,6 +29,7 @@ from .models import (
     Booking,
     BookingConflictIncident,
     CheckoutSession,
+    DepositAttempt,
     BookingRequest,
     IdempotencyRecord,
     MarketplaceResource,
@@ -1618,73 +1619,101 @@ def complete_checkout_mock_deposit(
         if locked_session.hold_expires_at <= now:
             raise TransitionError("This checkout session has already expired.")
 
-        locked_session.paid_at = locked_session.paid_at or now
-        locked_session.card_brand = card_brand.strip()
-        locked_session.card_last4 = str(card_last4)
-        locked_session.card_expiry_month = card_expiry_month
-        locked_session.card_expiry_year = card_expiry_year
-        locked_session.mock_payment_reference = (
-            mock_payment_reference
-            or locked_session.mock_payment_reference
-            or f"mock-{locked_session.id}-{int(now.timestamp())}"
+        decline_code = {"0002": "card_declined", "9995": "insufficient_funds"}.get(str(card_last4), "")
+        DepositAttempt.objects.create(
+            checkout_session=locked_session,
+            status=DepositAttempt.Status.DECLINED if decline_code else DepositAttempt.Status.ACCEPTED,
+            decline_code=decline_code,
+            card_brand=card_brand.strip(),
+            card_last4=str(card_last4),
         )
-        locked_session.save(
-            update_fields=[
-                "paid_at",
-                "card_brand",
-                "card_last4",
-                "card_expiry_month",
-                "card_expiry_year",
-                "mock_payment_reference",
-                "updated_at",
-            ]
-        )
+        if decline_code:
+            attempts = locked_session.deposit_attempts.count()
+            _create_audit(
+                actor=organizer,
+                action="checkout.deposit_declined",
+                target_type="CheckoutSession",
+                target_id=locked_session.id,
+                after={"decline_code": decline_code, "attempts": attempts},
+            )
+            _emit_outbox(
+                event_type="checkout.deposit_declined",
+                aggregate_type="checkout_session",
+                aggregate_id=locked_session.id,
+                payload={"checkout_session_id": locked_session.id, "decline_code": decline_code, "attempts": attempts},
+            )
+        else:
+            locked_session.paid_at = locked_session.paid_at or now
+            locked_session.card_brand = card_brand.strip()
+            locked_session.card_last4 = str(card_last4)
+            locked_session.card_expiry_month = card_expiry_month
+            locked_session.card_expiry_year = card_expiry_year
+            locked_session.mock_payment_reference = (
+                mock_payment_reference
+                or locked_session.mock_payment_reference
+                or f"mock-{locked_session.id}-{int(now.timestamp())}"
+            )
+            locked_session.save(
+                update_fields=[
+                    "paid_at",
+                    "card_brand",
+                    "card_last4",
+                    "card_expiry_month",
+                    "card_expiry_year",
+                    "mock_payment_reference",
+                    "updated_at",
+                ]
+            )
 
-        held_requests = list(
-            BookingRequest.objects.select_related("resource", "resource__owner")
-            .filter(checkout_session=locked_session)
-        )
-        BookingRequest.objects.filter(id__in=[request.id for request in held_requests]).update(updated_at=timezone.now())
+            held_requests = list(
+                BookingRequest.objects.select_related("resource", "resource__owner")
+                .filter(checkout_session=locked_session)
+            )
+            BookingRequest.objects.filter(id__in=[request.id for request in held_requests]).update(updated_at=timezone.now())
 
-        for held_request in held_requests:
-            _create_in_app_notification(
-                recipient=held_request.resource.owner,
-                sender=organizer,
-                notification_type=Notification.NotificationType.BOOKING_CONFIRMED,
-                title=f"Mock deposit paid — {held_request.resource.display_name}",
-                message=(
-                    f"{organizer.username} completed the mock deposit step for {held_request.resource.display_name}. "
-                    "The request is now ready for publish if the hold remains active."
-                ),
-                link_type="booking_request",
-                link_id=held_request.id,
-                data={
-                    "request_id": held_request.id,
+            for held_request in held_requests:
+                _create_in_app_notification(
+                    recipient=held_request.resource.owner,
+                    sender=organizer,
+                    notification_type=Notification.NotificationType.BOOKING_CONFIRMED,
+                    title=f"Mock deposit paid — {held_request.resource.display_name}",
+                    message=(
+                        f"{organizer.username} completed the mock deposit step for {held_request.resource.display_name}. "
+                        "The request is now ready for publish if the hold remains active."
+                    ),
+                    link_type="booking_request",
+                    link_id=held_request.id,
+                    data={
+                        "request_id": held_request.id,
+                        "checkout_session_id": locked_session.id,
+                        "paid_at": locked_session.paid_at.isoformat() if locked_session.paid_at else None,
+                    },
+                )
+
+            _create_audit(
+                actor=organizer,
+                action="checkout.deposit_mock_paid",
+                target_type="CheckoutSession",
+                target_id=locked_session.id,
+                after={
+                    "paid_at": locked_session.paid_at.isoformat(),
+                    "mock_payment_reference": locked_session.mock_payment_reference,
+                },
+            )
+            _emit_outbox(
+                event_type="checkout.deposit_mock_paid",
+                aggregate_type="checkout_session",
+                aggregate_id=locked_session.id,
+                payload={
                     "checkout_session_id": locked_session.id,
-                    "paid_at": locked_session.paid_at.isoformat() if locked_session.paid_at else None,
+                    "paid_at": locked_session.paid_at.isoformat(),
+                    "mock_payment_reference": locked_session.mock_payment_reference,
                 },
             )
 
-        _create_audit(
-            actor=organizer,
-            action="checkout.deposit_mock_paid",
-            target_type="CheckoutSession",
-            target_id=locked_session.id,
-            after={
-                "paid_at": locked_session.paid_at.isoformat(),
-                "mock_payment_reference": locked_session.mock_payment_reference,
-            },
-        )
-        _emit_outbox(
-            event_type="checkout.deposit_mock_paid",
-            aggregate_type="checkout_session",
-            aggregate_id=locked_session.id,
-            payload={
-                "checkout_session_id": locked_session.id,
-                "paid_at": locked_session.paid_at.isoformat(),
-                "mock_payment_reference": locked_session.mock_payment_reference,
-            },
-        )
+    # Leave the transaction normally so the declined attempt and events persist.
+    if decline_code:
+        raise DepositDeclinedError(decline_code, attempts)
 
     _save_idempotency(
         owner=organizer,

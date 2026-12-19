@@ -297,6 +297,21 @@ class CheckoutSession(TimeStampedModel):
         return f"CheckoutSession {self.pk} [{self.status}]"
 
 
+class DepositAttempt(models.Model):
+    class Status(models.TextChoices):
+        ACCEPTED = "accepted", "Accepted"
+        DECLINED = "declined", "Declined"
+
+    checkout_session = models.ForeignKey(
+        CheckoutSession, on_delete=models.CASCADE, related_name="deposit_attempts",
+    )
+    status = models.CharField(max_length=8, choices=Status.choices)
+    decline_code = models.CharField(max_length=32, blank=True)
+    card_brand = models.CharField(max_length=32)
+    card_last4 = models.CharField(max_length=4)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
 class BookingRequest(TimeStampedModel):
     class Status(models.TextChoices):
         DRAFT = "draft", "Draft"
