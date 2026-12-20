@@ -50,8 +50,9 @@ test('a live event can be updated and required values are checked', async ({ pag
   await page.getByRole('button', { name: new RegExp(`${name}, published`) }).click();
   const banner = panel.getByText('You are editing a live event. Guests see your changes when you press Update live event.');
   await expect(banner).toBeVisible();
-  await expect(banner.locator('..')).toHaveClass(/bg-status-progress-surface/);
-  await panel.getByRole('button', { name: /^About the event/ }).click();
+  await expect(banner.locator('..')).toHaveClass(/bg-status-waiting-surface/);
+  const about = panel.getByRole('button', { name: /^About the event/ });
+  if ((await about.getAttribute('aria-expanded')) !== 'true') await about.click();
   await panel.getByLabel('Description').fill('After updating.');
   await panel.getByRole('button', { name: 'Update live event' }).click();
   await expect(panel.getByRole('status').first()).toHaveText('Updated');

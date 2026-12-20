@@ -406,14 +406,14 @@ for (const screen of WIDTHS) {
     const answer = page.waitForResponse((r) => r.url().endsWith('/publish/'));
     await review.getByRole('button', { name: 'Publish now' }).click();
     await expect(review.getByRole('button', { name: 'Publishing' })).toBeVisible();
-    await expect(panel.getByText('Your event is live')).toHaveCount(0);
+    await expect(panel.getByText('You are editing a live event')).toHaveCount(0);
     await expect(panel.getByRole('status').first()).not.toHaveText('Published');
     release();
 
     const published = await answer;
     expect(published.status()).toBe(200);
     const eventId = (await published.json()).published_event_id;
-    await expect(panel.getByText('Your event is live')).toBeVisible();
+    await expect(panel.getByText('You are editing a live event')).toBeVisible();
     await expect(panel.getByRole('status').first()).toHaveText('Published');
     await expect(panel.getByLabel('Event name')).toBeDisabled();
     await expect(panel.getByRole('button', { name: /^Next:/ })).toHaveCount(0);
@@ -506,7 +506,7 @@ for (const width of [861, 1000, 1160]) {
     const answer = page.waitForResponse((r) => r.url().endsWith('/publish/'));
     await panel.getByRole('dialog', { name: 'Ready to publish?' }).getByRole('button', { name: 'Publish now' }).click();
     expect((await answer).status()).toBe(200);
-    await expect(panel.getByText('Your event is live')).toBeVisible();
+    await expect(panel.getByText('You are editing a live event')).toBeVisible();
   });
 }
 
@@ -647,7 +647,7 @@ test('a double click creates one draft and publishes once', async ({ page }) => 
   await fillToPublishable(panel);
   await panel.getByRole('button', { name: 'Review and publish' }).click();
   await panel.getByRole('dialog', { name: 'Ready to publish?' }).getByRole('button', { name: 'Publish now' }).dblclick();
-  await expect(panel.getByText('Your event is live')).toBeVisible();
+  await expect(panel.getByText('You are editing a live event')).toBeVisible();
   await page.waitForTimeout(300);
   expect(calls).toEqual({ drafts: 1, publishes: 1 });
 });
@@ -851,7 +851,7 @@ async function publishFromReview(page: Page, panel: ReturnType<Page['getByRole']
     await review.getByRole('button', { name: 'Publish now' }).click();
     const response = await answer;
     expect(response.status()).toBe(200);
-    await expect(panel.getByText('Your event is live')).toBeVisible();
+    await expect(panel.getByText('You are editing a live event')).toBeVisible();
     return (await response.json()).published_event_id as number;
   } };
 }

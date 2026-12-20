@@ -671,7 +671,7 @@ export default function EventPanel({
           </p>
         )}
         {published && (
-          <div role="status" className="flex flex-none flex-wrap items-center justify-between gap-2 rounded-[10px] bg-status-progress-surface py-2 pl-3 pr-2 font-medium text-status-progress-content">
+          <div role="status" className="flex flex-none flex-wrap items-center justify-between gap-2 rounded-[10px] bg-status-waiting-surface py-2 pl-3 pr-2 font-medium text-status-waiting-content">
             <span>You are editing a live event. Guests see your changes when you press Update live event.</span>
             {liveEventId && (
               <Link data-guest-link to={`/events/${liveEventId}`} className={`inline-flex min-h-control items-center rounded-pill border border-line-control bg-surface-card px-control-x text-label text-content-primary hover:bg-surface-muted ${focusRing}`}>

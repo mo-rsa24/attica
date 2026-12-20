@@ -42,27 +42,7 @@ function SummaryCard({ icon: Icon, title, count, color, onClick }) {
   );
 }
 
-function matchesEvent(row, event) {
-  return event.isDraft
-    ? row.event_draft != null && String(row.event_draft) === String(event.id)
-    : row.event != null && String(row.event) === String(event.id);
-}
-
-function eventStartLabel(event) {
-  const start = event.scheduled_start_at || event.start_date || event.data?.steps?.step1?.start_date;
-  const value = start || event.scheduled_date || event.date;
-  if (!value) return 'Date not set';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Date not set';
-  const day = date.toLocaleDateString('en-GB', {
-    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
-  }).replace(',', '');
-  return start && start.includes('T')
-    ? `${day}, ${date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })}`
-    : day;
-}
-
-function EventSection({ event, bookings, schedulingBookings, schedulingRequests, onCancelBooking }) {
+function EventSection({ event, bookings, onCancelBooking }) {
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState(true);
 
@@ -73,19 +53,17 @@ function EventSection({ event, bookings, schedulingBookings, schedulingRequests,
     rejected: bookings.filter(b => b.status === 'rejected'),
   }), [bookings]);
 
-  const providers = schedulingBookings.filter(booking => {
-    const source = schedulingRequests.find(request => String(request.id) === String(booking.source_request));
-    return booking.status === 'confirmed' && (matchesEvent(booking, event) || (event.isDraft && source && matchesEvent(source, event)));
-  });
-  const waiting = schedulingRequests.filter(request =>
-    matchesEvent(request, event) && ['pending', 'counter_proposed'].includes(request.status)
-  ).length;
-  const providerNames = providers.slice(0, 3).map(booking =>
-    booking.resource_display_name || 'Unnamed provider'
-  ).join(', ');
+  const formatDate = (dateStr) => {
+    if (!dateStr) return 'No date set';
+    return new Date(dateStr).toLocaleDateString('en-ZA', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  };
 
   return (
-    <div data-testid={`event-card-${event.isDraft ? 'draft' : 'event'}-${event.id}`} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
       {/* Event Header */}
       <div className="px-6 py-4 flex items-center justify-between">
         <button
@@ -100,14 +78,9 @@ function EventSection({ event, bookings, schedulingBookings, schedulingRequests,
               {event.name || event.data?.name || 'Untitled Event'}
             </h3>
             <p className="text-sm text-gray-500">
-              <span data-testid="event-start">{eventStartLabel(event)}</span>
+              {formatDate(event.date || event.data?.date)} • {bookings.length} provider{bookings.length !== 1 ? 's' : ''}
               {event.isDraft && <span className="ml-2 px-1.5 py-0.5 text-xs bg-yellow-100 text-yellow-700 rounded">Draft</span>}
             </p>
-            <p className="text-sm text-gray-500" data-testid="event-providers">
-              {providers.length ? `${providers.length} provider${providers.length === 1 ? '' : 's'} booked: ${providerNames}${providers.length > 3 ? ` and ${providers.length - 3} more` : ''}` : 'No providers booked yet'}
-            </p>
-            {waiting > 0 && <p className="text-sm text-gray-500" data-testid="event-waiting">{waiting} request{waiting === 1 ? '' : 's'} waiting</p>}
-            {event.reserved_ticket_count != null && <p className="text-sm text-gray-500">{event.reserved_ticket_count} tickets sold</p>}
           </div>
         </button>
         <div className="flex items-center gap-3 flex-shrink-0">
@@ -584,11 +557,9 @@ export default function EventOrganizerDashboard() {
 
               return (
                 <EventSection
-                  key={`${event.isDraft ? 'draft' : 'event'}-${event.id}`}
+                  key={event.id}
                   event={event}
                   bookings={eventBookings}
-                  schedulingBookings={schedulingBookings}
-                  schedulingRequests={schedulingRequests}
                   onCancelBooking={handleCancelBooking}
                 />
               );
