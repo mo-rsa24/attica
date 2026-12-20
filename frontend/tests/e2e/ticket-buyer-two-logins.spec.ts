@@ -17,7 +17,7 @@ async function publishEvent(organizer: Page, day: number, dayName: string, hour:
   await panel.getByRole('dialog', { name: 'Ready to publish?' }).getByRole('button', { name: 'Publish now' }).click();
   const published = await answer;
   expect(published.status()).toBe(200);
-  await expect(panel.getByText('Your event is live')).toBeVisible();
+  await expect(panel.getByText('You are editing a live event')).toBeVisible();
   return { name, panel, eventId: (await published.json()).published_event_id as number };
 }
 
