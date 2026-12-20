@@ -59,6 +59,10 @@ class DraftFlagFollowsPublishTests(TestCase):
 
     def test_publishing_still_clears_the_flag(self):
         event = self._event("draft", True)
+        from datetime import time, timedelta
+        event.guest_count, event.notes, event.venue = 50, "A complete event.", "1 Test Road"
+        event.end_date, event.end_time = event.date + timedelta(days=1), time(23)
+        event.save()
 
         response = self.client.post(f"/api/events/events/{event.id}/publish/", {}, format="json")
 

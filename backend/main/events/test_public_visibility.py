@@ -80,6 +80,10 @@ class PublicEventVisibilityTests(TestCase):
 
     def test_owner_can_edit_and_publish_but_other_user_cannot(self):
         event = self.hidden[0]
+        from datetime import time, timedelta
+        event.guest_count, event.notes, event.venue = 50, "A complete event.", "1 Test Road"
+        event.end_date, event.end_time = event.date + timedelta(days=1), time(23)
+        event.save()
         path = f"/api/events/events/{event.pk}/"
         self.client.force_authenticate(self.other)
         self.assertEqual(self.client.patch(path, {"name": "Changed"}).status_code, 404)

@@ -1,4 +1,5 @@
 from datetime import datetime
+import zoneinfo
 from decimal import Decimal, InvalidOperation
 
 from rest_framework import viewsets, permissions, generics, status
@@ -43,6 +44,28 @@ REQUIRED_TO_PUBLISH = {
     "region": "Choose a province.",
     "address": "Add an address.",
 }
+
+
+def _missing_event_values(event):
+    # Event has no region; description and address are stored as notes and venue/location.
+    start = _aware(event.start_date)
+    if not start and event.date:
+        start = timezone.make_aware(datetime.combine(event.date, datetime.min.time()))
+    end = None
+    if event.end_date and event.end_time:
+        end = timezone.make_aware(datetime.combine(event.end_date, event.end_time.replace(tzinfo=None)))
+    try:
+        has_guests = int(event.guest_count) > 0
+    except (TypeError, ValueError):
+        has_guests = False
+    present = {
+        "name": bool(str(event.name).strip()) if event.name is not None else False,
+        "guest_count": has_guests,
+        "end_date": bool(start and end and end > start),
+        "description": bool(str(event.notes).strip()) if event.notes is not None else False,
+        "address": bool(event.location) or bool(str(event.venue).strip()) if event.venue is not None else bool(event.location),
+    }
+    return [field for field in REQUIRED_TO_PUBLISH if field != "region" and not present[field]]
 
 
 BOOKING_RECORD_MODELS = {
@@ -159,6 +182,9 @@ class EventViewSet(viewsets.ModelViewSet):
         if event.status != 'published' and _start_is_past(event.start_date, event.date):
             raise ValidationError({"start_date": [PAST_START_MESSAGE]})
         _reject_negative_price(event.base_price)
+        missing = _missing_event_values(event)
+        if missing:
+            raise ValidationError({field: [REQUIRED_TO_PUBLISH[field]] for field in missing})
         event.status = 'published'
         event.is_draft = False
         event.published_at = timezone.now()
@@ -361,7 +387,7 @@ class EventDraftViewSet(viewsets.ModelViewSet):
 
     def destroy(self, request, *args, **kwargs):
         from scheduling.models import BookingRequest, CheckoutSession
-        from scheduling.services import release_checkout_session
+        from scheduling.services import release_checkout_session, withdraw_request
 
         draft = self.get_object()
         with transaction.atomic():
@@ -384,6 +410,11 @@ class EventDraftViewSet(viewsets.ModelViewSet):
                     },
                     status=status.HTTP_409_CONFLICT,
                 )
+            # Persist provider notifications before requests are cascade-deleted.
+            for booking_request in draft.scheduling_requests.filter(
+                status__in=[BookingRequest.Status.PENDING, BookingRequest.Status.COUNTER_PROPOSED],
+            ):
+                withdraw_request(organizer=request.user, booking_request=booking_request)
             # The delete cascades to the hold, so its slot capacity is given back first.
             for session in CheckoutSession.objects.filter(event_draft=draft, status=CheckoutSession.Status.ACTIVE):
                 release_checkout_session(actor=session.organizer, checkout_session=session, notify=False)
@@ -496,7 +527,7 @@ class EventDraftViewSet(viewsets.ModelViewSet):
         end_dt = parse_datetime(str(self._first_truthy(step1.get("end_date"), payload.get("end_date")) or ""))
         date_value = self._first_truthy(step1.get("date"), payload.get("date"))
         parsed_date = parse_date(str(date_value)) if date_value else None
-        event_date = parsed_date or (start_dt.date() if start_dt else timezone.localdate())
+        event_date = parsed_date or (timezone.localtime(_aware(start_dt), zoneinfo.ZoneInfo(settings.EVENT_TIME_ZONE)).date() if start_dt else timezone.localdate())
 
         end_time_value = self._first_truthy(step1.get("end_time"), payload.get("end_time"))
         parsed_end_time = None
@@ -533,7 +564,7 @@ class EventDraftViewSet(viewsets.ModelViewSet):
             "name": self._first_truthy(step1.get("name"), step1.get("eventName"), payload.get("name"), payload.get("eventName"), "Untitled event"),
             "date": event_date,
             "start_date": start_dt,
-            "end_date": end_dt.date() if end_dt else None,
+            "end_date": timezone.localtime(_aware(end_dt), zoneinfo.ZoneInfo(settings.EVENT_TIME_ZONE)).date() if end_dt else None,
             "start_time": start_dt or timezone.now(),
             "end_time": parsed_end_time,
             "venue": venue[:255] if isinstance(venue, str) else venue,
@@ -569,11 +600,13 @@ class EventDraftViewSet(viewsets.ModelViewSet):
         if not start_unchanged and _start_is_past(start_at, payload["date"]):
             raise ValidationError({"start_date": [PAST_START_MESSAGE]})
         _reject_negative_price(payload["base_price"])
-        # An event already live may predate these checks and must stay editable.
-        if event is None:
-            missing = self._missing_to_publish(draft, payload)
-            if missing:
-                raise ValidationError({field: [REQUIRED_TO_PUBLISH[field]] for field in missing})
+        missing = self._missing_to_publish(draft, payload)
+        if event is not None:
+            # Preserve legacy omissions, but refuse to clear existing required values.
+            existing_missing = _missing_event_values(event)
+            missing = [field for field in missing if field != "region" and field not in existing_missing]
+        if missing:
+            raise ValidationError({field: [REQUIRED_TO_PUBLISH[field]] for field in missing})
 
     def _missing_to_publish(self, draft, payload):
         step1 = self._draft_step(draft, "step1")
@@ -590,7 +623,7 @@ class EventDraftViewSet(viewsets.ModelViewSet):
         present = {
             "name": filled(step1.get("name"), step1.get("eventName"), data.get("name"), data.get("eventName")),
             "guest_count": has_guests,
-            "end_date": self._ends_after_start(step1, data, payload),
+            "end_date": bool(payload["end_date"]) and self._ends_after_start(step1, data, payload),
             "description": filled(step1.get("description"), data.get("description")),
             "region": filled(step1.get("region"), data.get("region")),
             "address": bool(payload["location"]) or filled(payload["venue"]),
