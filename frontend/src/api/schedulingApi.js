@@ -282,11 +282,11 @@ export const schedulingApi = {
     return parseResponse(response);
   },
 
-  acceptCounter: async (token, requestId) => {
+  acceptCounter: async (token, requestId, { moveEventTime } = {}) => {
     const response = await fetch(`${API_ROOT}/requests/${requestId}/accept-counter/`, {
       method: 'POST',
       headers: authHeaders(token, { 'Content-Type': 'application/json' }),
-      body: JSON.stringify({}),
+      body: JSON.stringify(moveEventTime === undefined ? {} : { move_event_time: moveEventTime }),
     });
     return parseResponse(response);
   },

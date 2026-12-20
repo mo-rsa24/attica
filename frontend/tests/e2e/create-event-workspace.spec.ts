@@ -780,6 +780,7 @@ test('a new time is shown first, then accepted, held, let go and held again', as
   await expect(row).toContainText(/Proposes 16:00 to 18:00 for R\s6\s500\./);
 
   await row.getByRole('button', { name: `Accept both, ${VENUE}` }).click();
+  await panel.getByRole('button', { name: "Keep the event's time" }).click();
   await expect(row).toContainText('Accepted, hold needed');
   await expect(row).toContainText(/Agreed R\s6\s500, 16:00 to 18:00/);
   await expect(panel.getByText('1 accepted. Hold the slot so it becomes a booking.')).toBeVisible();
@@ -1142,6 +1143,7 @@ test('the review warns when an agreed time falls outside the event, and names th
   })).status()).toBe(200);
   await wake(page);
   await row.getByRole('button', { name: `Accept new time, ${ARTIST}` }).click();
+  await panel.getByRole('button', { name: "Keep the event's time" }).click();
   await row.getByRole('button', { name: `Hold slot, ${ARTIST}` }).click();
   await expect(row).toContainText('Slot held');
 

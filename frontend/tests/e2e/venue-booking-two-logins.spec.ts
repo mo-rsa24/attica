@@ -72,6 +72,7 @@ test('a new time the manager proposes is the time that gets booked', async ({ br
   await row.scrollIntoViewIfNeeded();
   await shot(organizer, 'thursday-4-new-time-shown');
   await row.getByRole('button', { name: `Accept both, ${VENUE}` }).click();
+  await panel.getByRole('button', { name: "Keep the event's time" }).click();
   await expect(row).toContainText(/Agreed R\s6\s500, 07:00 to 09:00/);
   const eventId = await holdAndPublish(organizer, panel, row, 'thursday');
 

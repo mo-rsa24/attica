@@ -45,7 +45,7 @@ test('My work shows the summary API\'s own guest count, end and reserved tickets
   const buyer = await login(request, 'e2e-buyer');
   const stamp = Date.now();
 
-  // An unpublished draft with 64 guests, and a published one with 90 guests and 3 tickets reserved.
+  // An unpublished draft with 64 guests, and a published one with 90 guests and 3 tickets sold.
   const draftWhen = evening(40);
   const draft = await send(request, 'post', '/api/events/event-drafts/', organizer.headers, {});
   await send(request, 'patch', `/api/events/event-drafts/${draft.id}/`, organizer.headers, {
@@ -84,7 +84,7 @@ test('My work shows the summary API\'s own guest count, end and reserved tickets
 
   await page.goto(`/my-events?event=event-${eventId}`);
   await expect(details).toContainText(`Summary Live ${stamp}`);
-  await expect(details).toContainText(/18:00 to 22:00, 90 guests, 3 tickets reserved/);
+  await expect(details).toContainText(/18:00 to 22:00, 90 guests, 3 tickets sold/);
   await expect(details.getByRole('link', { name: 'Open event page' })).toHaveAttribute('href', `/events/${eventId}`);
 
   await page.goto(`/my-events?event=draft-${draft.id}`);

@@ -49,13 +49,13 @@ function Face({ name, photo }) {
  * One provider: its name, what it can do next, and where its request stands.
  * `photo` is a URL or null for a provider that shows a face, and left out for one that does not.
  */
-export default function ProviderRow({ name, photo, status, statusLabel, detail, note, actions, onOpen }) {
+export default function ProviderRow({ name, photo, status, statusLabel, detail, note, actions, onOpen, disabled = false }) {
   // Below 521 px, two or more buttons take their own line so the name keeps the full width.
   const stacked = actions.length > 1;
   const Identity = onOpen ? 'button' : 'span';
   return (
-    <div data-provider={name} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 border-t border-line-subtle py-[7px] ${stacked ? 'max-[520px]:grid-cols-1' : ''}`}>
-      <Identity type={onOpen ? "button" : undefined} onClick={onOpen} className={`flex min-w-0 items-center gap-2.5 text-left ${focusRing}`}>
+    <div data-provider={name} title={disabled ? 'Booked for this time.' : undefined} className={`${disabled ? 'bg-status-neutral-surface text-status-neutral-content grayscale' : ''} grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 border-t border-line-subtle py-[7px] ${stacked ? 'max-[520px]:grid-cols-1' : ''}`}>
+      <Identity type={onOpen ? "button" : undefined} disabled={onOpen ? disabled : undefined} onClick={disabled ? undefined : onOpen} className={`flex min-w-0 items-center gap-2.5 text-left ${focusRing}`}>
         {photo !== undefined && <Face key={photo || 'none'} name={name} photo={photo} />}
         <span className="min-w-0 font-medium text-content-primary [overflow-wrap:anywhere]">{name}</span>
       </Identity>
@@ -66,9 +66,9 @@ export default function ProviderRow({ name, photo, status, statusLabel, detail, 
             variant={action.variant || 'secondary'}
             state={action.busy ? 'loading' : 'idle'}
             loadingLabel="Sending"
-            disabled={action.disabled}
+            disabled={disabled || action.disabled}
             aria-label={`${action.label}, ${name}`}
-            onClick={action.onClick}
+            onClick={disabled ? undefined : action.onClick}
           >
             {action.label}
           </Button>

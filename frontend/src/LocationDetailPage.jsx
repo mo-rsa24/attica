@@ -2,7 +2,7 @@ import React, { useState, useEffect, Fragment } from 'react';
 import { useParams } from 'react-router-dom';
 import useAuthFetch from './utils/useAuthFetch';
 import { Dialog, DialogPanel, DialogTitle, Tab } from '@headlessui/react';
-import { motion } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import { w3cwebsocket as W3CWebSocket } from "websocket";
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -129,7 +129,7 @@ const LocationDetailPage = () => {
                 setIsWished(res.isWished);
                 toast.success(res.isWished ? "Added to your wishlist!" : "Removed from your wishlist.");
             }
-        } catch (error) {
+        } catch {
             toast.error("Could not update wishlist.");
         }
     };
@@ -139,7 +139,7 @@ const LocationDetailPage = () => {
             await api.joinWaitlist(id, new Date().toISOString().split('T')[0]); // Using today as an example
             setIsOnWaitlist(true);
             toast.info("You've been added to the waitlist!");
-        } catch (error) {
+        } catch {
             toast.error("Could not join the waitlist.");
         }
     };
@@ -154,7 +154,7 @@ const LocationDetailPage = () => {
             await api.postQuestion(id, question);
             setQuestion('');
             toast.success("Your question has been submitted!");
-        } catch (error) {
+        } catch {
             toast.error("Failed to submit your question.");
         }
     };
@@ -241,7 +241,8 @@ const LocationDetailPage = () => {
                                 <div className="flex items-center gap-2"><Users className="w-5 h-5 text-rose-500"/><span>Capacity: {location.capacity}</span></div>
                                 <div className="flex items-center gap-2"><Star className="w-5 h-5 text-rose-500"/><span>{location.rating} ({location.reviews?.length || 0} reviews)</span></div>
                             </div>
-                            <button className="w-full bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-lg shadow-md transition transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500">
+                            {location.bookable === false && <p className="text-content-muted">{location.bookable_reason || 'Not on Attica yet'}</p>}
+                            <button disabled={location.bookable === false} className="disabled:bg-status-neutral-surface disabled:text-status-neutral-content disabled:transform-none disabled:cursor-not-allowed w-full bg-rose-600 hover:bg-rose-700 text-white py-3 rounded-lg shadow-md transition transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500">
                                 Request to Book
                             </button>
                             <button
@@ -296,7 +297,7 @@ const LocationDetailPage = () => {
                                     <Tab.Panel className="rounded-xl bg-white p-3 ring-white/60 ring-offset-2 ring-offset-blue-400 focus:outline-none focus:ring-2">
                                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                                             {galleryImages.map(img => (
-                                                <motion.img whileHover={{ scale: 1.05 }} key={img.id} src={img.image_url} alt="Gallery" className="rounded-lg shadow-md aspect-square object-cover"/>
+                                                <Motion.img whileHover={{ scale: 1.05 }} key={img.id} src={img.image_url} alt="Gallery" className="rounded-lg shadow-md aspect-square object-cover"/>
                                             ))}
                                         </div>
                                     </Tab.Panel>
