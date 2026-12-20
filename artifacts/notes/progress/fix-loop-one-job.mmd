@@ -1,6 +1,6 @@
 %%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222', 'fontSize': '20px'}}}%%
 flowchart LR
-  A["1<br/>Claude<br/>writes the brief"]:::claude --> B["2<br/>Codex<br/>builds it,<br/>test first"]:::codex --> C["3<br/>Claude<br/>checks it"]:::claude --> D["4<br/>You<br/>say yes"]:::you --> E["5<br/>Claude<br/>merges it"]:::claude
+  A["1<br/>Claude<br/>writes the brief"]:::claude --> B["2<br/>Codex<br/>builds it,<br/>test first"]:::codex --> C["3<br/>Claude<br/>checks it"]:::claude --> D["4<br/>Stand-in agent<br/>answers any question<br/>for you"]:::you --> E["5<br/>Claude merges it<br/>when checks pass<br/>(your standing yes)"]:::claude
   C -. "not passing: back to Codex" .-> B
   classDef claude fill:#eaf1ff,stroke:#222222,stroke-width:2px,color:#111111
   classDef codex fill:#efe6ff,stroke:#222222,stroke-width:2px,color:#111111

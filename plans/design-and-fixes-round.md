@@ -145,6 +145,7 @@ Each picture answers one question. A new one is added only when a question has n
 - [x] One job in five steps: "who does what, and what happens when a check fails?"
 - [x] How the run keeps going without you: "what happens when you are away?"
 - [x] Burndown of the twelve fixes: "how many are left?" (redrawn after each merge)
+- [x] Earlier rounds: [the provider picker sketch](../artifacts/notes/progress/picker-sketch.png) and [every way a booking request can go](../artifacts/notes/progress/booking-cases.png). Both have a card in [the progress pictures card](../artifacts/notes/progress/README.md).
 
 ## Not in this plan
 

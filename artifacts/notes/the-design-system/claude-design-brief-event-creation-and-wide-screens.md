@@ -149,3 +149,5 @@ Along the way: after each of the four groups you show the canvas and ask for a y
 - 2026-12-20: group 2 approved (full-screen More options for venue, artist and provider), with a request to check the Details boards at three widths and Find a time at 1440 and 390.
 - 2026-12-20: group 3 approved (request tracking and notifications). Email, SMS and push are marked not in the data. The route to Publish stays at 6 clicks.
 - 2026-12-20: group 4 approved (dashboard event card). Total Bookings counts waiting plus approved and booked requests once each and leaves out declined, withdrawn and expired ones (the app's own rule).
+
+How the four groups connect is drawn in [how the new screens connect](shell-references/how-the-new-screens-connect.png), with a card in [the shell references card](shell-references/README.md).
