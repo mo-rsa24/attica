@@ -61,7 +61,7 @@ export default function ProviderPicker({ api, initialTab, form, resources, reque
       props.detail, resource.capacity === 0 && '0 guests', resource.price == null && 'Price not set',
       resource.rating != null && `${resource.rating} (${resource.review_count} reviews)`].filter(Boolean).join(' · ') : props.detail;
     const badge = { free: 'Free that night', booked: 'Booked that night', not_listed: 'No open times that night' }[resource.availability];
-    return <ProviderRow key={resource.id} {...props} photo={resource.photo_url || null} detail={facts}
+    return <ProviderRow key={resource.id} {...props} photo={resource.photo_url || null} detail={facts} disabled={resource.availability === 'booked'}
       note={<>{badge && <span className="mr-2 inline-block rounded-pill bg-status-neutral-surface px-2 py-1 text-status-neutral-content">{badge}</span>}{props.note}</>}
       onOpen={(event) => onOpen(resource, event.currentTarget)} />;
   };

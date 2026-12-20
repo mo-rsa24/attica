@@ -101,18 +101,13 @@ test('opening a profile widens details and the toggle restores the calendar and 
   await expect(calendar.locator('[data-slot$="-18"]:visible')).toHaveCount(7);
 });
 
-test('a booked provider can be requested and remains under Your requests through filtering', async ({ page }) => {
+test('a provider booked for that time is greyed and cannot be requested', async ({ page }) => {
   const { panel } = await openPicker(page);
   const row = panel.locator('[data-provider="Hall 02"]');
   await expect(row).toContainText('Booked that night');
-  await row.getByRole('button', { name: 'Request, Hall 02' }).click();
-  const own = panel.getByRole('region', { name: 'Your requests' });
-  await expect(own.getByRole('button', { name: 'Withdraw, Hall 02' })).toBeVisible();
-  await panel.getByLabel('Search by name, @handle or city').fill('Zebra');
-  await panel.getByRole('checkbox', { name: /^Free on/ }).check();
-  await expect(panel.getByText('Showing 1 of 1')).toBeVisible();
-  await expect(own.locator('[data-provider="Hall 02"]')).toContainText('Waiting for reply');
-  await expect(panel.getByLabel('Address', { exact: true })).toHaveValue(/Hall 02.*1 Main Road/);
+  await expect(row).toHaveAttribute('title', 'Booked for this time.');
+  await expect(row.getByRole('button', { name: 'Request, Hall 02' })).toBeDisabled();
+  await expect(panel.getByRole('region', { name: 'Your requests' }).locator('[data-provider="Hall 02"]')).toHaveCount(0);
 });
 
 test('the narrow profile overlays details and returns focus with Back', async ({ page }) => {

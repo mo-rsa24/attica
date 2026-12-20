@@ -134,6 +134,7 @@ export default function EventPanel({
     setProfile(resource);
     onWideChange(true);
   };
+  const [counterChoice, setCounterChoice] = useState(null);
   const [form, setForm] = useState(() => formFromDraft(draft));
   const [section, setSection] = useState(initialSection);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -428,11 +429,16 @@ export default function EventPanel({
     }
   };
 
-  const answerRequest = async (request, path) => {
+  const answerRequest = async (request, path, body = {}) => {
     setRequestError('');
     setBusyProvider(request.resource);
     try {
-      await api.post(path, {});
+      await api.post(path, body);
+      if (body.move_event_time) {
+        const { data } = await api.get(`/api/events/event-drafts/${draft.id}/`);
+        setForm(formFromDraft(data));
+        onSaved(data);
+      }
       await refresh();
     } catch (error) {
       setRequestError(requestErrorMessage(error));
@@ -443,7 +449,17 @@ export default function EventPanel({
   };
 
   const withdrawRequest = (request) => answerRequest(request, `/api/scheduling/requests/${request.id}/withdraw/`);
-  const acceptNewTime = (request) => answerRequest(request, `/api/scheduling/requests/${request.id}/accept-counter/`);
+  const acceptNewTime = (request) => {
+    const differs = new Date(request.counter_start_at).getTime() !== new Date(toUtcMoment(form.startDate, form.startTime)).getTime()
+      || new Date(request.counter_end_at).getTime() !== new Date(toUtcMoment(form.endDate, form.endTime)).getTime();
+    if (differs) setCounterChoice(request);
+    else answerRequest(request, `/api/scheduling/requests/${request.id}/accept-counter/`);
+  };
+  const confirmCounter = (moveEventTime) => {
+    const request = counterChoice;
+    setCounterChoice(null);
+    answerRequest(request, `/api/scheduling/requests/${request.id}/accept-counter/`, { move_event_time: moveEventTime });
+  };
   const rejectNewTime = (request) => answerRequest(request, `/api/scheduling/requests/${request.id}/reject-counter/`);
   const letGo = (request) => answerRequest(request, `/api/scheduling/checkout-sessions/${request.checkout_session}/release/`);
 
@@ -619,6 +635,12 @@ export default function EventPanel({
       onKeyDown={onKeyDown}
       className="relative z-[6] flex min-h-0 min-w-0 flex-col border-l border-line-subtle bg-surface-card shadow-floating max-[1392px]:absolute max-[1392px]:inset-y-0 max-[1392px]:right-0 max-[1392px]:z-30 max-[1392px]:w-[min(540px,100%)] max-[860px]:fixed max-[860px]:inset-0 max-[860px]:z-[55] max-[860px]:w-full max-[860px]:border-l-0"
     >
+      {counterChoice && <div role="dialog" aria-label="Counter-offer time" className="p-4 bg-surface-card text-content-primary">
+        <p>The provider offered a different time. Move your event to it?</p>
+        <Button onClick={() => confirmCounter(true)}>Move the event</Button>
+        <Button variant="secondary" onClick={() => confirmCounter(false)}>Keep the event's time</Button>
+        <Button variant="quiet" onClick={() => setCounterChoice(null)}>Cancel</Button>
+      </div>}
       <div className="flex flex-none flex-col gap-1.5 border-b border-line-subtle py-2 pl-4 pr-3">
         <div className="flex items-center gap-2">
           <Button variant="quiet" className="max-[1392px]:hidden" onClick={() => { if (wide && profile) closeProfile(); onWideChange(!wide); }}>{wide ? 'Show the calendar' : 'Widen details'}</Button>
