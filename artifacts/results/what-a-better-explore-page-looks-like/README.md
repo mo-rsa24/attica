@@ -10,4 +10,4 @@
 
 **How it was made.** Drawn from the page's own structure (its feed tabs, post cards and right rail, read from the component) by `draw_explore_sketch.py` in this folder. The posts and the names are placeholders. The search box and chips are not built and not in the data today; they would filter the existing feed.
 
-**Status.** Waiting on the owner's yes on the picture (board row B-23).
+**Status.** Approved by the owner on 2026-12-20 (board row B-23).

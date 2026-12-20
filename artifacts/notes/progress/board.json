@@ -1383,11 +1383,13 @@
    "needs": [
     "B-21"
    ],
-   "state": "doing",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
    "objective": "Decide what reaches main.",
    "started": "2026-12-19T16:46:32+02:00",
-   "updated": "2026-12-19T16:46:32+02:00"
+   "updated": "2026-12-20T12:15:18+02:00",
+   "finished": "2026-12-20T12:15:18+02:00",
+   "note": "Owner approved the picture 2026-12-20"
   },
   {
    "id": "B-24",
