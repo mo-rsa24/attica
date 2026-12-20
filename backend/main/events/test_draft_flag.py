@@ -20,6 +20,7 @@ class DraftFlagFollowsPublishTests(TestCase):
             user=self.organizer,
             organizer=self.organizer,
             name="Flag Event",
+            region="Gauteng",
             date=self.day,
             status=status,
             is_draft=is_draft,

@@ -47,7 +47,7 @@ REQUIRED_TO_PUBLISH = {
 
 
 def _missing_event_values(event):
-    # Event has no region; description and address are stored as notes and venue/location.
+    # Description is stored as notes, and the address as venue or location.
     start = _aware(event.start_date)
     if not start and event.date:
         start = timezone.make_aware(datetime.combine(event.date, datetime.min.time()))
@@ -63,9 +63,10 @@ def _missing_event_values(event):
         "guest_count": has_guests,
         "end_date": bool(start and end and end > start),
         "description": bool(str(event.notes).strip()) if event.notes is not None else False,
+        "region": bool(str(event.region).strip()),
         "address": bool(event.location) or bool(str(event.venue).strip()) if event.venue is not None else bool(event.location),
     }
-    return [field for field in REQUIRED_TO_PUBLISH if field != "region" and not present[field]]
+    return [field for field in REQUIRED_TO_PUBLISH if not present[field]]
 
 
 BOOKING_RECORD_MODELS = {
@@ -568,6 +569,7 @@ class EventDraftViewSet(viewsets.ModelViewSet):
             "start_time": start_dt or timezone.now(),
             "end_time": parsed_end_time,
             "venue": venue[:255] if isinstance(venue, str) else venue,
+            "region": str(self._first_truthy(step1.get("region"), payload.get("region")) or "")[:100],
             "budget": self._first_truthy(step5.get("budget"), payload.get("budget")),
             "guest_count": self._first_truthy(step1.get("guest_count"), step1.get("capacity"), payload.get("guest_count")),
             "theme": self._first_truthy(step1.get("theme"), payload.get("theme")),
@@ -604,7 +606,7 @@ class EventDraftViewSet(viewsets.ModelViewSet):
         if event is not None:
             # Preserve legacy omissions, but refuse to clear existing required values.
             existing_missing = _missing_event_values(event)
-            missing = [field for field in missing if field != "region" and field not in existing_missing]
+            missing = [field for field in missing if field not in existing_missing]
         if missing:
             raise ValidationError({field: [REQUIRED_TO_PUBLISH[field]] for field in missing})
 

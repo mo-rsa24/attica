@@ -114,6 +114,7 @@ class PublishValidationTests(TestCase):
             user=self.organizer,
             organizer=self.organizer,
             name="Direct Event",
+            region="Gauteng",
             date=day,
             status=status,
             is_draft=status == "draft",

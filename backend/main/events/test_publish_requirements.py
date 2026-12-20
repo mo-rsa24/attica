@@ -122,16 +122,23 @@ class PublishRequirementsTests(TestCase):
             ["name", "guest_count", "end_date", "description", "region", "address"],
         )
 
-    def test_republishing_without_region(self):
+    def test_republishing_cannot_clear_the_region(self):
         draft = self._draft(self.steps)
         self.assertEqual(self._publish(draft).status_code, 200)
         draft.refresh_from_db()
         draft.data["steps"]["step1"].pop("region")
         draft.save(update_fields=["data"])
 
-        self.assertEqual(self._publish(draft).status_code, 200)
+        response = self._publish(draft)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(str(response.data["region"][0]), "Choose a province.")
 
-    def test_region_required_only_on_first_publish(self):
+    def test_the_province_is_kept_on_the_event(self):
+        draft = self._draft(self.steps)
+        response = self._publish(draft)
+        self.assertEqual(Event.objects.get(pk=response.data["published_event_id"]).region, self.steps["step1"]["region"])
+
+    def test_region_is_required_on_every_publish(self):
         draft = self._draft(self._without("region"))
         response = self._publish(draft)
         self.assertEqual(response.status_code, 400)
@@ -139,14 +146,10 @@ class PublishRequirementsTests(TestCase):
         draft.data["steps"]["step1"]["region"] = "Gauteng"
         draft.save(update_fields=["data"])
         self.assertEqual(self._publish(draft).status_code, 200)
-        draft.refresh_from_db()
-        draft.data["steps"]["step1"].pop("region")
-        draft.save(update_fields=["data"])
-        self.assertEqual(self._publish(draft).status_code, 200)
 
     def test_republish_cannot_clear_required_values(self):
         from events.views import REQUIRED_TO_PUBLISH
-        for field in ('name', 'guest_count', 'end_date', 'description', 'address'):
+        for field in ('name', 'guest_count', 'end_date', 'description', 'region', 'address'):
             with self.subTest(field=field):
                 draft = self._draft(deepcopy(self.steps))
                 response = self._publish(draft)

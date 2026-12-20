@@ -29,6 +29,7 @@ class Event(models.Model):
     start_time = models.DateTimeField(default=timezone.now) # Add default=timezone.now
     end_time = models.TimeField(null=True, blank=True)
     venue = models.CharField(max_length=255, blank=True, null=True)
+    region = models.CharField(max_length=100, blank=True, default='')
     budget = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     guest_count = models.IntegerField(null=True, blank=True)
     theme = models.CharField(max_length=255, blank=True, null=True)

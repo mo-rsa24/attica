@@ -23,7 +23,7 @@ class PublicEventVisibilityTests(TestCase):
         self.foreign_draft = EventDraft.objects.create(organizer=self.other, current_step="step1", data={})
 
     def event(self, status, is_draft, **kwargs):
-        return Event.objects.create(user=self.owner, organizer=self.owner, name="Synthetic event",
+        return Event.objects.create(user=self.owner, organizer=self.owner, name="Synthetic event", region="Gauteng",
                                     date=self.day, start_date=timezone.now() + timedelta(days=10),
                                     status=status, is_draft=is_draft, guest_count=10, **kwargs)
 
