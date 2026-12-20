@@ -7,11 +7,11 @@ rewritten at every check; the lines under "What happened" are added at the top a
 
 ## Read this first
 
-**Last updated:** 2026-12-20, after Job 4 was checked and merged.
+**Last updated:** 2026-12-20, after your "yes to all" was carried out.
 
 | Done since you last looked | Waiting on you | Calls made for you | Next |
 |---|---|---|---|
-| All four jobs (12 of 12 fixes) built, checked and merged into the working branch under your standing yes. Backend: 402 tests pass. Browser: the new specs pass | your check and yes on the calendar shell (D-5); the designs D-6 to D-8 (the screens are built on today's look and get restyled after D-8); the Explore page sketch (B-23); a yes to push; a yes to add a region column | 4 (see below) | nothing left that Claude can do without you |
+| All 12 fixes merged and pushed. The region column is added and checked on every publish (migration applied to the dev database, 403 tests pass). All four Claude Design groups approved on the canvas and recorded. Explore page sketch drawn | your yes on the Explore page picture (B-23); a yes to push the two new commits | 5 (see below) | write the plan that builds the approved designs into the app |
 
 Fixes not yet built and checked: 0 of 12.
 
@@ -19,6 +19,7 @@ Fixes not yet built and checked: 0 of 12.
 
 | What | The call | Undo |
 |---|---|---|
+| Total Bookings on the dashboard card | counts waiting plus approved and booked requests once each; declined, withdrawn and expired are left out | tell Claude Design to redraw the card |
 | F-47 time zone | a new `EVENT_TIME_ZONE = 'Africa/Johannesburg'` setting used only for an event's date and end date | delete the setting and the conversion in `events/views.py` |
 | F-45 and F-46 region | five of the six required values are checked; region is not, because a region column needs a migration only you can approve | after you approve a column, add region to both checks |
 
