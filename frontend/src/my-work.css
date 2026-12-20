@@ -98,3 +98,5 @@
   .mw-party { grid-template-columns: minmax(0, 1fr); }
   .mw-party-tools { justify-content: flex-start; }
 }
+
+.mw-card-summary { display: block; overflow-wrap: anywhere; }
