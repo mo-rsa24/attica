@@ -117,7 +117,7 @@ function CheckRow({ label, checked, onChange }) {
   );
 }
 
-/** One draft's details. Every change saves itself, and nothing here waits for a save button. */
+/** Drafts autosave; live event details wait for an explicit update. */
 export default function EventPanel({
   api, draft, venueResources, artistResources, serviceResources, initialSection, onSaved, onRequestsChanged, onClose,
   onOpenRunOfShow, wide, onWideChange,
@@ -137,6 +137,7 @@ export default function EventPanel({
   const [form, setForm] = useState(() => formFromDraft(draft));
   const [section, setSection] = useState(initialSection);
   const [moreOpen, setMoreOpen] = useState(false);
+  const pendingUploads = useRef([]);
   const [uploadNotes, setUploadNotes] = useState({});
   const [venues, setVenues] = useState([]);
   const [addressOnlyVenue, setAddressOnlyVenue] = useState('');
@@ -148,6 +149,7 @@ export default function EventPanel({
   const searchTurn = useRef(0);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [updatedForm, setUpdatedForm] = useState(null);
   const [publishError, setPublishError] = useState('');
   const nameRef = useRef(null);
   const panelRef = useRef(null);
@@ -176,7 +178,7 @@ export default function EventPanel({
   }, [api, draft.id, onSaved]);
 
   // A draft from before this screen has no ticket section, so its shown defaults are saved now.
-  const { status, flush } = useAutosave(form, persist, draft.status !== 'published' && !draft?.data?.steps?.step5);
+  const { status, flush } = useAutosave(form, persist, draft.status !== 'published' && !draft?.data?.steps?.step5, !published);
   const missing = useMemo(() => missingFrom(form), [form]);
 
   const set = (key) => (event) => {
@@ -240,17 +242,32 @@ export default function EventPanel({
   const publish = async () => {
     setPublishing(true);
     setPublishError('');
-    const stored = await flush();
+    const stored = published
+      ? await persist(form).then(() => true, () => false)
+      : await flush();
+    setUpdatedForm(null);
     if (!stored) {
       setPublishError('Your latest changes could not be saved, so nothing was published. Try again.');
       setPublishing(false);
       return;
     }
     try {
+      while (pendingUploads.current.length) {
+        const { file, assetType } = pendingUploads.current[0];
+        const body = new FormData();
+        body.append('file', file);
+        body.append('asset_type', assetType);
+        await api.post(`/api/events/event-drafts/${draft.id}/assets/`, body);
+        pendingUploads.current.shift();
+      }
       const { data } = await api.post(`/api/events/event-drafts/${draft.id}/publish/`);
       flushSync(() => {
         onSaved(data);
         setReviewOpen(false);
+        if (published) {
+          setUpdatedForm(form);
+          setUploadNotes({});
+        }
       });
       panelRef.current?.querySelector('[data-guest-link]')?.focus();
     } catch (error) {
@@ -507,6 +524,12 @@ export default function EventPanel({
       setUploadNote(`${tooLarge[0].name} is over the 50 MB limit.`);
       return;
     }
+    if (published) {
+      pendingUploads.current.push(...files.map((file) => ({ file, assetType })));
+      setUpdatedForm(null);
+      setUploadNote('Ready to upload when you press Update live event.');
+      return;
+    }
     setUploadNote('Uploading');
     try {
       let latest = null;
@@ -620,7 +643,7 @@ export default function EventPanel({
           </button>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span role="status" className={`rounded-pill px-2.5 py-0.5 text-caption font-medium ${published ? 'bg-status-success-surface text-status-success-content' : SAVE_LOOKS[status]}`}>{published ? 'Published' : SAVE_LABELS[status]}</span>
+          <span role="status" className={`rounded-pill px-2.5 py-0.5 text-caption font-medium ${published ? 'bg-status-success-surface text-status-success-content' : SAVE_LOOKS[status]}`}>{published ? (updatedForm === form ? 'Updated' : 'Published') : SAVE_LABELS[status]}</span>
           {status === 'error' && <Button variant="quiet" onClick={flush}>Try again</Button>}
           {!published && (
             <button
@@ -634,8 +657,8 @@ export default function EventPanel({
           {onOpenRunOfShow && (
             <Button data-ros-button variant="secondary" className="ml-auto" onClick={onOpenRunOfShow}>Run of show</Button>
           )}
-          {!published && (
-            <Button data-review-button className={`max-[860px]:hidden ${onOpenRunOfShow ? '' : 'ml-auto'}`} onClick={() => setReviewOpen(true)}>Review and publish</Button>
+          {(
+            <Button data-review-button className={`max-[860px]:hidden ${onOpenRunOfShow ? '' : 'ml-auto'}`} state={publishing ? 'loading' : 'idle'} loadingLabel="Updating" onClick={published ? publish : () => setReviewOpen(true)}>{published ? 'Update live event' : 'Review and publish'}</Button>
           )}
         </div>
       </div>
@@ -648,8 +671,8 @@ export default function EventPanel({
           </p>
         )}
         {published && (
-          <div role="status" className="flex flex-none flex-wrap items-center justify-between gap-2 rounded-[10px] bg-status-success-surface py-2 pl-3 pr-2 font-medium text-status-success-content">
-            <span>Your event is live. Its details are locked here.</span>
+          <div role="status" className="flex flex-none flex-wrap items-center justify-between gap-2 rounded-[10px] bg-status-progress-surface py-2 pl-3 pr-2 font-medium text-status-progress-content">
+            <span>You are editing a live event. Guests see your changes when you press Update live event.</span>
             {liveEventId && (
               <Link data-guest-link to={`/events/${liveEventId}`} className={`inline-flex min-h-control items-center rounded-pill border border-line-control bg-surface-card px-control-x text-label text-content-primary hover:bg-surface-muted ${focusRing}`}>
                 Open guest page
@@ -657,6 +680,7 @@ export default function EventPanel({
             )}
           </div>
         )}
+        {published && publishError && <p role="alert" className="rounded-control bg-status-danger-surface px-3 py-2.5 text-status-danger-content">{publishError}</p>}
         {heldToBook.length > 0 && (
           <div className="flex flex-none items-center justify-between gap-2.5 rounded-[10px] bg-status-progress-surface py-[7px] pl-3 pr-2 font-medium text-status-progress-content">
             <span>{`${heldToBook.length} held. Book ${heldToBook.length === 1 ? 'it' : 'them'} on your live event.`}</span>
@@ -673,19 +697,20 @@ export default function EventPanel({
             </Button>
           </div>
         )}
-        <Section title="When and guests" summary={whenSummary(form)} done={whenDone} needed={!whenDone} open={section === 'when'} locked={published} onToggle={toggle('when')}>
+        <Section title="When and guests" summary={whenSummary(form)} done={whenDone} needed={!whenDone} open={section === 'when'} onToggle={toggle('when')}>
           <div className="grid grid-cols-2 gap-2">
             <Field label="Start date" type="date" value={form.startDate} onChange={set('startDate')} style={{ padding: '8px 6px' }} />
             <Field label="Start time" type="time" value={form.startTime} onChange={set('startTime')} style={{ padding: '8px 6px' }} />
             <Field label="End date" type="date" value={form.endDate} onChange={set('endDate')} style={{ padding: '8px 6px' }} />
             <Field label="End time" type="time" value={form.endTime} onChange={set('endTime')} style={{ padding: '8px 6px' }} />
           </div>
+          {published && requests.some((request) => statusOfRequest(request) === 'booked') && <p className="text-caption text-content-muted">Providers already booked keep their agreed times.</p>}
           {scheduleWrong && <p role="alert" className="text-caption text-status-danger-content">The event must end after it starts.</p>}
           <Field label="Expected guests" type="number" min="1" placeholder="e.g., 200" hint="Sent with every booking request." autoFocus={!hasGuests(form)} value={form.guests} onChange={set('guests')} />
           {!published && <div className="flex justify-end"><Button variant="secondary" onClick={() => setSection('about')}>Next: About</Button></div>}
         </Section>
 
-        <Section title="About the event" summary={aboutDone ? form.type || form.description : 'Needed to publish'} done={aboutDone} needed={!aboutDone} open={section === 'about'} locked={published} onToggle={toggle('about')}>
+        <Section title="About the event" summary={aboutDone ? form.type || form.description : 'Needed to publish'} done={aboutDone} needed={!aboutDone} open={section === 'about'} onToggle={toggle('about')}>
           <Field as="textarea" label="Description" rows={3} autoFocus placeholder="What makes your event special?" value={form.description} onChange={set('description')} />
           <div>
             <span className="mb-label block text-label text-content-primary">Event type</span>
@@ -735,7 +760,7 @@ export default function EventPanel({
         </Section>
 
         <Section title="Where" summary={whereDone ? form.address : 'Needed to publish'} done={whereDone} needed={!whereDone} open={section === 'where'} onToggle={toggle('where')}>
-          <fieldset disabled={published} className="min-w-0">
+          <fieldset className="min-w-0">
           <div className="grid grid-cols-2 gap-field max-[420px]:grid-cols-1">
             <Field label="Address" autoFocus placeholder="Type a venue or address" autoComplete="off" hint={addressOnlyVenue ? `No request will be sent to ${addressOnlyVenue}. Choose from the venues listed for booking below to send a request.` : undefined} value={form.address} onChange={onAddress} />
             <Field as="select" label="Province" hint={REGION_HINTS[regionFrom]} value={form.region} onChange={(event) => { markRegion(''); set('region')(event); }}>
@@ -809,9 +834,9 @@ export default function EventPanel({
 
       {profile && <ProviderProfile key={profile.id} api={api} resource={profile} rowProps={providerRow} request={requestsByResource.get(profile.id)} requestAlert={requestAlert} flush={flush} onClose={closeProfile} />}
       </div>
-      {!published && (
+      {(
         <div className="flex-none border-t border-line-subtle bg-surface-card px-3 py-2 min-[861px]:hidden">
-          <Button data-review-button className="w-full" onClick={() => setReviewOpen(true)}>Review and publish</Button>
+          <Button data-review-button className="w-full" state={publishing ? 'loading' : 'idle'} loadingLabel="Updating" onClick={published ? publish : () => setReviewOpen(true)}>{published ? 'Update live event' : 'Review and publish'}</Button>
         </div>
       )}
 
