@@ -1,0 +1,7 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222', 'fontSize': '20px'}}}%%
+flowchart LR
+  A["1<br/>Look at the board<br/>for the next<br/>ready step"]:::claude --> B["2<br/>Do it<br/>(brief, check,<br/>or hand to Codex)"]:::claude --> C["3<br/>Write one line<br/>in the run log"]:::claude --> D["4<br/>Sleep 20 minutes,<br/>then start again"]:::claude
+  D -.-> A
+  B -. "needs your yes" .-> Y["Add it to your waiting list<br/>and go on to the next ready step.<br/>Never stop to wait."]:::you
+  classDef claude fill:#eaf1ff,stroke:#222222,stroke-width:2px,color:#111111
+  classDef you fill:#fff3b0,stroke:#222222,stroke-width:2px,color:#111111

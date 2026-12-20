@@ -1,0 +1,42 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart TB
+  subgraph DONE["Finished this round"]
+    direction LR
+    F1["Plain pictures<br/>and 3 examples"]:::done --> F2["Brief written<br/>and extended"]:::done --> F3["Brief sent to<br/>Claude Design"]:::done
+  end
+  subgraph L1["Lane 1: Design. Claude Design draws, you say yes after each"]
+    direction LR
+    D5["D-5<br/>New calendar shell<br/>and quick create<br/>(being drawn now)"]:::doing --> D6["D-6<br/>Full-screen<br/>More options"]:::todo --> D7["D-7<br/>Request tracking<br/>and bell list"]:::todo --> D8["D-8<br/>Dashboard<br/>event card"]:::todo
+  end
+  subgraph L2["Lane 2: Your answers"]
+    direction LR
+    Q1["Q-1<br/>You answered<br/>6 product questions"]:::done
+  end
+  subgraph L3["Lane 3: Fixes. Codex builds, you say yes to each merge"]
+    direction LR
+    K1["K-1<br/>Check 5 old<br/>Codex jobs"]:::todo --> J1["J-1<br/>Event rules<br/>4 fixes"]:::todo --> J2["J-2<br/>Requests<br/>3 fixes"]:::todo --> J3["J-3<br/>Venues<br/>2 fixes"]:::todo --> J4["J-4<br/>Screens<br/>3 fixes<br/>(after D-8)"]:::todo
+  end
+  subgraph L4["Lane 4: Finish"]
+    direction LR
+    S1["S-1<br/>File the<br/>pictures"]:::todo --> G1["G-1<br/>Commit and push<br/>(needs your yes)"]:::todo
+  end
+  DONE ~~~ L1
+  L1 ~~~ L2
+  L2 ~~~ L3
+  L3 ~~~ L4
+  subgraph KEY["Key"]
+    direction LR
+    K_a["Done"]:::done
+    K_b["Being worked on"]:::doing
+    K_c["Not started"]:::todo
+  end
+  L4 ~~~ KEY
+  classDef done fill:#d9f2d9,stroke:#222222,stroke-width:2px,color:#111111
+  classDef doing fill:#ffe0b3,stroke:#222222,stroke-width:3px,color:#111111
+  classDef todo fill:#eeeeee,stroke:#222222,stroke-width:2px,color:#111111
+  style DONE fill:#ffffff,stroke:#999999
+  style L1 fill:#ffffff,stroke:#999999
+  style L2 fill:#ffffff,stroke:#999999
+  style L3 fill:#ffffff,stroke:#999999
+  style L4 fill:#ffffff,stroke:#999999
+  style KEY fill:#ffffff,stroke:#999999

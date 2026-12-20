@@ -1,0 +1,9 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontFamily': 'monospace', 'primaryColor': '#ffffff', 'primaryBorderColor': '#222222', 'primaryTextColor': '#111111', 'lineColor': '#222222'}}}%%
+flowchart TB
+  N1["1. Look at group 1 on the canvas<br/>Say yes or say what to change<br/>(D-5, ready when Claude Design finishes)"]:::you
+  N3["2. Say yes to each fix you want merged<br/>(Jobs 1 to 4, J-1 to J-4)"]:::you
+  N4["3. Say yes to the push<br/>(G-1, last)"]:::you
+  N5["Also waiting, any time:<br/>look at the Explore page sketch<br/>(B-23, still waiting)"]:::you
+  N1 --> N3 --> N4
+  N4 ~~~ N5
+  classDef you fill:#fff3b0,stroke:#222222,stroke-width:2px,color:#111111
