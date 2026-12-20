@@ -105,6 +105,8 @@ class PublishRequirementsTests(TestCase):
 
     def test_a_province_is_required(self):
         self._assert_refused(self._without("region"), "region")
+        response = self._publish(self._draft(self._without("region")))
+        self.assertEqual(str(response.data["region"][0]), "Choose a province.")
 
     def test_an_address_is_required(self):
         steps = deepcopy(self.steps)
@@ -116,11 +118,11 @@ class PublishRequirementsTests(TestCase):
         response = self._publish(draft)
         self.assertEqual(response.status_code, 400)
         self.assertEqual(
-            set(response.data),
-            {"name", "guest_count", "end_date", "description", "region", "address"},
+            list(response.data),
+            ["name", "guest_count", "end_date", "description", "region", "address"],
         )
 
-    def test_republishing_a_live_event_skips_the_six_checks(self):
+    def test_republishing_without_region(self):
         draft = self._draft(self.steps)
         self.assertEqual(self._publish(draft).status_code, 200)
         draft.refresh_from_db()
@@ -128,3 +130,60 @@ class PublishRequirementsTests(TestCase):
         draft.save(update_fields=["data"])
 
         self.assertEqual(self._publish(draft).status_code, 200)
+
+    def test_region_required_only_on_first_publish(self):
+        draft = self._draft(self._without("region"))
+        response = self._publish(draft)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(str(response.data["region"][0]), "Choose a province.")
+        draft.data["steps"]["step1"]["region"] = "Gauteng"
+        draft.save(update_fields=["data"])
+        self.assertEqual(self._publish(draft).status_code, 200)
+        draft.refresh_from_db()
+        draft.data["steps"]["step1"].pop("region")
+        draft.save(update_fields=["data"])
+        self.assertEqual(self._publish(draft).status_code, 200)
+
+    def test_republish_cannot_clear_required_values(self):
+        from events.views import REQUIRED_TO_PUBLISH
+        for field in ('name', 'guest_count', 'end_date', 'description', 'address'):
+            with self.subTest(field=field):
+                draft = self._draft(deepcopy(self.steps))
+                response = self._publish(draft)
+                event = Event.objects.get(pk=response.data['published_event_id'])
+                draft.refresh_from_db()
+                before = Event.objects.filter(pk=event.pk).values().get()
+                if field == 'address':
+                    draft.data['steps'].pop('step4')
+                else:
+                    draft.data['steps']['step1'][field] = ''
+                draft.save()
+                response = self._publish(draft)
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(str(response.data[field][0]), REQUIRED_TO_PUBLISH[field])
+                self.assertEqual(Event.objects.filter(pk=event.pk).values().get(), before)
+
+    def test_legacy_missing_description_can_republish(self):
+        draft = self._draft(deepcopy(self.steps))
+        response = self._publish(draft)
+        draft.refresh_from_db()
+        Event.objects.filter(pk=response.data['published_event_id']).update(notes='')
+        draft.data['steps']['step1']['description'] = ''
+        draft.data['steps']['step1']['notes'] = ''
+        draft.save()
+        self.assertEqual(self._publish(draft).status_code, 200)
+
+    def test_event_endpoint_requires_five_values(self):
+        from events.views import REQUIRED_TO_PUBLISH
+        for field, changes in [('name', {'name': ''}), ('guest_count', {'guest_count': None}),
+                               ('end_date', {'end_date': None}),
+                               ('description', {'notes': ''}), ('address', {'venue': '', 'location': None}),
+                               (None, {})]:
+            with self.subTest(field=field):
+                response = self._publish(self._draft(deepcopy(self.steps)))
+                pk = response.data['published_event_id']
+                Event.objects.filter(pk=pk).update(status='draft', is_draft=True, **changes)
+                response = self.client.post(f'/api/events/events/{pk}/publish/')
+                self.assertEqual(response.status_code, 400 if field else 200)
+                if field:
+                    self.assertEqual(str(response.data[field][0]), REQUIRED_TO_PUBLISH[field])

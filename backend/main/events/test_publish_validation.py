@@ -130,7 +130,11 @@ class PublishValidationTests(TestCase):
         self.assertEqual(event.status, "draft")
 
     def test_direct_publish_allows_a_future_event(self):
+        from datetime import time, timedelta
         event = self._direct_event(day=timezone.localdate() + timedelta(days=7))
+        event.guest_count, event.notes, event.venue = 50, "A complete event.", "1 Test Road"
+        event.end_date, event.end_time = event.date + timedelta(days=1), time(23)
+        event.save()
 
         response = self.client.post(f"/api/events/events/{event.id}/publish/", format="json")
 
