@@ -63,6 +63,7 @@ from .serializers import (
 )
 from .services import (
     accept_counter,
+    counter_event_windows,
     approve_request,
     build_calendar_view,
     cancel_booking,
@@ -831,16 +832,22 @@ class AcceptCounterAPIView(BaseSchedulingAPIView):
         if booking_request.organizer_id != request.user.id:
             raise PermissionDenied("Only the organizer who made this request can accept a counter.")
 
+        move_event_time = request.data.get("move_event_time", False)
+        if type(move_event_time) is not bool:
+            raise ValidationError({"move_event_time": "Must be a boolean."})
+
         try:
             updated_request, booking = accept_counter(
                 organizer=request.user,
                 booking_request=booking_request,
+                move_event_time=move_event_time,
             )
         except Exception as exc:
             return self._error_response(exc)
 
         return Response(
             {
+                **counter_event_windows(updated_request),
                 "request": BookingRequestSerializer(updated_request).data,
                 "booking": BookingSerializer(booking).data if booking else None,
             }

@@ -518,6 +518,20 @@ def create_request(
         )
 
     with transaction.atomic():
+        MarketplaceResource.objects.select_for_update().get(id=resource.id)
+        slots = list(_lock_overlapping_slots(resource, start_at, end_at))
+        confirmed = Booking.objects.filter(
+            resource=resource, status=Booking.Status.CONFIRMED,
+        ).filter(_overlap_q(start_at, end_at))
+        if slots:
+            full = any(
+                confirmed.filter(_overlap_q(slot.start_at, slot.end_at)).count()
+                >= slot.capacity_total for slot in slots
+            )
+        else:
+            full = confirmed.exists()
+        if full:
+            raise ConflictError("This provider is already booked for that time.")
         booking_request = BookingRequest.objects.create(
             event=event,
             event_draft=event_draft,
@@ -1142,7 +1156,66 @@ def counter_propose(
     return locked_request
 
 
-def accept_counter(*, organizer, booking_request: BookingRequest):
+def counter_event_windows(booking_request):
+    """Compare instants, returning UTC ISO windows (null for unset event times)."""
+    from django.utils.dateparse import parse_datetime, parse_date, parse_time
+
+    zone = ZoneInfo(settings.EVENT_TIME_ZONE)
+
+    def aware(value):
+        return timezone.make_aware(value, zone) if value and timezone.is_naive(value) else value
+
+    event = booking_request.event
+    if event:
+        start = event.start_date or event.start_time
+        end = datetime.combine(event.end_date, event.end_time) if event.end_date and event.end_time else None
+    else:
+        data = booking_request.event_draft.data or {}
+        step = (data.get("steps") or {}).get("step1") or data.get("step1") or {}
+        start = parse_datetime(str(step.get("start_date") or ""))
+        end_value = str(step.get("end_date") or "")
+        end = parse_datetime(end_value) if "T" in end_value or " " in end_value else None
+        day = parse_date(end_value) if not end else None
+        clock = parse_time(str(step.get("end_time") or ""))
+        if day and clock:
+            end = datetime.combine(day, clock)
+    start, end = aware(start), aware(end)
+    agreed = (booking_request.counter_start_at, booking_request.counter_end_at)
+
+    def window(values):
+        return dict(zip(("start", "end"), [v.astimezone(datetime_timezone.utc).isoformat() if v else None for v in values]))
+
+    return {"event_time_differs": (start, end) != agreed,
+            "event_window": window((start, end)), "agreed_window": window(agreed)}
+
+
+def _move_counter_event_time(booking_request):
+    zone = ZoneInfo(settings.EVENT_TIME_ZONE)
+    start = booking_request.counter_start_at.astimezone(zone)
+    end = booking_request.counter_end_at.astimezone(zone)
+    event = booking_request.event
+    if event:
+        event.date = start.date()
+        event.start_date = start
+        event.start_time = start
+        event.end_date = end.date()
+        event.end_time = end.time()
+        event.save(update_fields=["date", "start_date", "start_time", "end_date", "end_time"])
+    else:
+        draft = booking_request.event_draft
+        # Lock the draft before reading its JSON so other steps are preserved.
+        draft = type(draft).objects.select_for_update().get(pk=draft.pk)
+        data = draft.data or {}
+        steps = data.setdefault("steps", {})
+        step = steps.setdefault("step1", data.get("step1", {}).copy())
+        step.update(date=start.date().isoformat(), start_date=start.isoformat(),
+                    end_date=end.date().isoformat(), end_time=end.time().isoformat())
+        draft.data = data
+        draft.save(update_fields=["data"])
+        booking_request.event_draft = draft
+
+
+def accept_counter(*, organizer, booking_request: BookingRequest, move_event_time: bool = False):
     """Organizer accepts a counter-proposal; creates a confirmed Booking using counter times."""
     with transaction.atomic():
         locked_request = (
@@ -1155,6 +1228,9 @@ def accept_counter(*, organizer, booking_request: BookingRequest):
             raise TransitionError("Only counter-proposed requests can be accepted.")
         if locked_request.organizer_id != organizer.id:
             raise TransitionError("Only the organizer who made the request can accept a counter.")
+
+        if move_event_time:
+            _move_counter_event_time(locked_request)
 
         # Resolve the event reference (may be linked to draft or published event)
         event = locked_request.event
