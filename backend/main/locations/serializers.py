@@ -36,16 +36,53 @@ class RegionSerializer(serializers.ModelSerializer):
         model = Region
         fields = ['id', 'name']
 
-class LocationMapSerializer(serializers.ModelSerializer):
+class BookableVenueListSerializer(serializers.ListSerializer):
+    def to_representation(self, data):
+        from django.db.models import prefetch_related_objects
+        from scheduling.models import MarketplaceResource
+
+        venues = list(data.all() if hasattr(data, 'all') else data)
+        relations = [name for name in ('images', 'features', 'floor_plans', 'reviews', 'region', 'amenities')
+                     if name in self.child.fields]
+        if relations:
+            prefetch_related_objects(venues, *relations)
+        self.child.bookable_ids = set(MarketplaceResource.objects.filter(
+            venue_id__in=[venue.pk for venue in venues],
+            resource_type=MarketplaceResource.ResourceType.VENUE, is_active=True,
+        ).values_list('venue_id', flat=True))
+        return super().to_representation(venues)
+
+
+class BookableVenueSerializer(serializers.ModelSerializer):
+    bookable = serializers.SerializerMethodField()
+    bookable_reason = serializers.SerializerMethodField()
+
+    class Meta:
+        list_serializer_class = BookableVenueListSerializer
+
+    def get_bookable(self, obj):
+        if not hasattr(self, 'bookable_ids'):
+            from scheduling.models import MarketplaceResource
+            self.bookable_ids = set(MarketplaceResource.objects.filter(
+                venue_id=obj.pk, resource_type=MarketplaceResource.ResourceType.VENUE,
+                is_active=True,
+            ).values_list('venue_id', flat=True))
+        return obj.pk in self.bookable_ids
+
+    def get_bookable_reason(self, obj):
+        return '' if self.get_bookable(obj) else 'Not on Attica yet'
+
+
+class LocationMapSerializer(BookableVenueSerializer):
     """
     Serializer for providing lightweight location data for the interactive map.
     """
-    class Meta:
+    class Meta(BookableVenueSerializer.Meta):
         model = Location
-        fields = ['id', 'name', 'latitude', 'longitude']
+        fields = ['bookable', 'bookable_reason', 'id', 'name', 'latitude', 'longitude']
 
 
-class VenueSerializer(serializers.ModelSerializer):
+class VenueSerializer(BookableVenueSerializer):
     owner = serializers.PrimaryKeyRelatedField(read_only=True)
     images = LocationImageSerializer(many=True, read_only=True)
     features = FeatureSerializer(many=True, read_only=True)
@@ -54,9 +91,9 @@ class VenueSerializer(serializers.ModelSerializer):
     region = RegionSerializer(read_only=True)
     amenities = AmenitySerializer(many=True, read_only=True)
 
-    class Meta:
+    class Meta(BookableVenueSerializer.Meta):
         model = Location
-        fields = [
+        fields = ['bookable', 'bookable_reason',
             'id', 'owner', 'name', 'address', 'capacity', 'is_approved',
             'venue_count', 'image', 'image_url', 'created_at',
             'updated_at', 'rating', 'listed_date', 'price',
@@ -92,21 +129,21 @@ class LocationCreateSerializer(serializers.ModelSerializer):
         return attrs
 
 
-class PopularVenueSerializer(serializers.ModelSerializer):
-    class Meta:
+class PopularVenueSerializer(BookableVenueSerializer):
+    class Meta(BookableVenueSerializer.Meta):
         model = Location
-        fields = ('id', 'name', 'image', 'venue_count')
+        fields = ('bookable', 'bookable_reason', 'id', 'name', 'image', 'venue_count')
 
 
-class LocationSerializer(serializers.ModelSerializer):
+class LocationSerializer(BookableVenueSerializer):
     images = LocationImageSerializer(many=True, read_only=True)
     features = FeatureSerializer(many=True, read_only=True)
     floor_plans = FloorPlanSerializer(many=True, read_only=True)
     reviews = LocationReviewSerializer(many=True, read_only=True)
 
-    class Meta:
+    class Meta(BookableVenueSerializer.Meta):
         model = Location
-        fields = ['id', 'name', 'address', 'capacity', 'image_url', 'rating', 'listed_date', 'price', 'images', 'features', 'floor_plans', 'reviews', 'latitude', 'longitude']
+        fields = ['bookable', 'bookable_reason', 'id', 'name', 'address', 'capacity', 'image_url', 'rating', 'listed_date', 'price', 'images', 'features', 'floor_plans', 'reviews', 'latitude', 'longitude']
 
 class VenueBookingSerializer(serializers.ModelSerializer):
     venue = VenueSerializer(read_only=True)

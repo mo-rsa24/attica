@@ -25,7 +25,7 @@ class LocationSearchView(APIView):
         region_name = request.GET.get('region')
 
         locations = Location.objects.filter(
-            Q(name__icontains=query) | Q(address__icontains=query)
+            Q(name__icontains=query) | Q(address__icontains=query), is_approved=True
         )
 
         if region_name:
@@ -144,7 +144,7 @@ class VenueViewSet(viewsets.ModelViewSet):
                     Cos(Radians(F('longitude')) - Radians(lng)) +
                     Sin(Radians(lat)) * Sin(Radians(F('latitude')))
             )
-        ).filter(distance__lte=radius)
+        ).filter(distance__lte=radius, is_approved=True)
 
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
@@ -160,7 +160,7 @@ class VenueViewSet(viewsets.ModelViewSet):
 
         queryset = (
             Location.objects.annotate(rank=rank)
-            .filter(search_vector=query)
+            .filter(search_vector=query, is_approved=True)
             .order_by('-rank')
         )
 
