@@ -151,5 +151,4 @@ Each picture answers one question. A new one is added only when a question has n
 
 The other six logged problems (F-43, F-54, F-55, F-56, F-57, F-58), the PostgreSQL proof of the
 double-booking guard and the CI frontend job stay parked on the board. Building the new screens in
-the app is a later plan, written once the four groups are approved. The Explore page sketch (B-23)
-keeps its own board row and still waits on you.
+the app is a later plan, written once the four groups are approved. The Explore page sketch (B-23) is [drawn and approved](../artifacts/results/what-a-better-explore-page-looks-like/explore-now-and-proposed.png), and its build belongs to that later plan.

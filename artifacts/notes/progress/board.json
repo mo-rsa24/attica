@@ -1502,9 +1502,13 @@
    "owner": "setup",
    "proof": "check passed: each picture has a card entry and one reference line in the document it serves",
    "needs": [],
-   "state": "todo",
+   "state": "done",
    "serves": "One organizer runs a whole event with all five parties",
-   "objective": "Decide what reaches main."
+   "objective": "Decide what reaches main.",
+   "started": "2026-12-20T12:18:23+02:00",
+   "finished": "2026-12-20T12:18:23+02:00",
+   "updated": "2026-12-20T12:18:23+02:00",
+   "note": "Filed every picture that still exists, each with a card and a reference line. The scratch-folder pictures from the planning rounds no longer exist on disk and could not be filed"
   },
   {
    "id": "G-1",
