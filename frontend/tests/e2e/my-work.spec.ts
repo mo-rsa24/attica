@@ -177,8 +177,8 @@ test.describe('organizer My work', () => {
 
     // Event 7 is selected first: its booking, never draft 7's request.
     await expect(detail(page)).toContainText('Jazz on the Terrace');
-    await expect(detail(page)).toContainText(/Fri 11 Dec( \d{4})?, 19:00 to 22:00, 120 guests, 35 tickets reserved/);
-    await expect(rowFor(page, 'event-7')).toContainText('120 guests, 35 reserved');
+    await expect(detail(page)).toContainText(/Fri 11 Dec( \d{4})?, 19:00 to 22:00, 120 guests, 35 tickets sold/);
+    await expect(rowFor(page, 'event-7')).toContainText('120 guests, 35 tickets sold');
     const band = detail(page).locator('[data-person="booking-201"]');
     await expect(band).toContainText('Sample Live Band');
     await expect(band).toContainText('Booked');
@@ -205,7 +205,7 @@ test.describe('organizer My work', () => {
     await rowFor(page, 'event-12').click();
     await expect(detail(page)).toContainText('Live');
     // A real zero from the API is shown as zero, not hidden and not replaced.
-    await expect(detail(page)).toContainText(/Sun 13 Dec( \d{4})?, 09:00 to 14:00, 300 guests, 0 tickets reserved/);
+    await expect(detail(page)).toContainText(/Sun 13 Dec( \d{4})?, 09:00 to 14:00, 300 guests, 0 tickets sold/);
     await expect(detail(page).getByRole('link', { name: 'Continue editing' })).toHaveCount(0);
     await expect(detail(page).locator('[data-person="request-103"]')).toContainText('New time proposed');
     await expect(detail(page).getByRole('link', { name: 'Open event page' })).toHaveAttribute('href', '/events/12');

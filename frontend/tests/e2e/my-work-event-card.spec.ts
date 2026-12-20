@@ -66,7 +66,7 @@ async function newRequest(
   return { draftId: draft.id, requestId: created.id ?? created.request?.id };
 }
 
-test('event rows show confirmed providers and waiting requests', async ({ page, request }) => {
+test('event rows say no providers are booked while one is only held, and count waiting requests', async ({ page, request }) => {
   const organizer = await login(request, E2E_ORGANIZER.username);
   const artist = await login(request, 'e2e-artist');
   const stamp = Date.now();
@@ -93,7 +93,8 @@ test('event rows show confirmed providers and waiting requests', async ({ page, 
     b.source_request === booked.requestId && b.status === 'confirmed');
   const pending = requests.filter((r: { event_draft: number; status: string }) =>
     r.event_draft === waiting.draftId && ['pending', 'counter_proposed'].includes(r.status));
-  expect(confirmed).toHaveLength(1);
+  // A provider held on a draft is not a confirmed booking until the event is published.
+  expect(confirmed).toHaveLength(0);
   expect(pending).toHaveLength(1);
   await page.addInitScript((tokens) => {
     localStorage.setItem('tokens', JSON.stringify(tokens));
@@ -102,7 +103,7 @@ test('event rows show confirmed providers and waiting requests', async ({ page, 
   await page.goto('/my-events');
   const bookedRow = page.locator(`[data-row="draft-${booked.draftId}"]`);
   const waitingRow = page.locator(`[data-row="draft-${waiting.draftId}"]`);
-  await expect(bookedRow).toContainText(`${confirmed.length} provider booked: ${name}`);
+  await expect(bookedRow).toContainText('No providers booked yet');
   await expect(bookedRow).not.toContainText('request waiting');
   await expect(waitingRow).toContainText(`${pending.length} request waiting`);
   await expect(waitingRow).toContainText('No providers booked yet');

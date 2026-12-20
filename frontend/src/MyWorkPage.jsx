@@ -137,7 +137,7 @@ function formatWhen(start, end) {
 /** A count the API sent as a whole number, or null. Anything else is unknown, never zero. */
 const countOf = (value) => (Number.isSafeInteger(value) && value >= 0 ? value : null);
 const guestsText = (guests) => (guests === null ? 'guest count not set' : `${guests} ${guests === 1 ? 'guest' : 'guests'}`);
-const reservedText = (reserved) => `${reserved} ${reserved === 1 ? 'ticket' : 'tickets'} reserved`;
+const reservedText = (reserved) => `${reserved} ${reserved === 1 ? 'ticket' : 'tickets'} sold`;
 
 const formatMoney = (amount, currency = 'ZAR') => {
     if (amount === null || amount === undefined || amount === '') return '';
@@ -790,7 +790,7 @@ export default function MyWorkPage() {
                                             <span>
                                                 <span className="mw-item-name">{row.name}</span><br/>
                                                 <span className="mw-hint">
-                                                    {row.needs[0] || `${formatWhen(row.start, row.end)}, ${guestsText(row.guests)}${row.reserved !== null ? `, ${row.reserved} tickets sold` : ''}`}
+                                                    {row.needs[0] || `${formatWhen(row.start, row.end)}, ${guestsText(row.guests)}${row.reserved !== null ? `, ${reservedText(row.reserved)}` : ''}`}
                                                 </span>
                                                 {feeds.bookings.state === 'ok' && feeds.requests.state === 'ok' && (
                                                     <span className="mw-hint mw-card-summary">{bookedWords(work.cardSummaries.get(row.key).names)}</span>
