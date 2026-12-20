@@ -250,12 +250,20 @@ function matchWork(rows, requests, bookings, chat) {
     const converted = new Set(bookings.map((booking) => toId(booking.source_request)).filter((id) => id !== null));
 
     const people = new Map(rows.map((row) => [row.key, []]));
+    const cardSummaries = new Map(rows.map((row) => [row.key, {names: [], waiting: 0}]));
+    requests.forEach((request) => {
+        const row = rowOfRequest(request);
+        if (row && ['pending', 'counter_proposed'].includes(request.status)) cardSummaries.get(row.key).waiting++;
+    });
     const requestRows = [];
     const bookingRows = [];
     const add = (row, person) => { if (row) people.get(row.key).push(person); };
 
     bookings.forEach((booking) => {
         const row = rowOfBooking(booking);
+        if (row && booking.status === 'confirmed') {
+            cardSummaries.get(row.key).names.push(booking.resource_display_name || `Booking ${booking.id}`);
+        }
         const person = {
             key: `booking-${booking.id}`,
             kind: KIND_OF_TYPE[booking.resource_type] || 'Provider',
@@ -334,7 +342,12 @@ function matchWork(rows, requests, bookings, chat) {
     });
 
     const newest = (a, b) => String(b.sortAt).localeCompare(String(a.sortAt));
-    return {people, requestRows: requestRows.sort(newest), bookingRows: bookingRows.sort(newest)};
+    return {people, cardSummaries, requestRows: requestRows.sort(newest), bookingRows: bookingRows.sort(newest)};
+}
+
+function bookedWords(names) {
+    if (!names.length) return 'No providers booked yet';
+    return `${names.length} ${names.length === 1 ? 'provider' : 'providers'} booked: ${names.slice(0, 3).join(', ')}${names.length > 3 ? ` and ${names.length - 3} more` : ''}`;
 }
 
 const needsOf = (people) => people
@@ -777,8 +790,16 @@ export default function MyWorkPage() {
                                             <span>
                                                 <span className="mw-item-name">{row.name}</span><br/>
                                                 <span className="mw-hint">
-                                                    {row.needs[0] || `${formatWhen(row.start, row.end)}, ${guestsText(row.guests)}${row.reserved !== null ? `, ${row.reserved} reserved` : ''}`}
+                                                    {row.needs[0] || `${formatWhen(row.start, row.end)}, ${guestsText(row.guests)}${row.reserved !== null ? `, ${row.reserved} tickets sold` : ''}`}
                                                 </span>
+                                                {feeds.bookings.state === 'ok' && feeds.requests.state === 'ok' && (
+                                                    <span className="mw-hint mw-card-summary">{bookedWords(work.cardSummaries.get(row.key).names)}</span>
+                                                )}
+                                                {feeds.requests.state === 'ok' && work.cardSummaries.get(row.key).waiting > 0 && (
+                                                    <span className="mw-hint mw-card-summary">
+                                                        {work.cardSummaries.get(row.key).waiting} {work.cardSummaries.get(row.key).waiting === 1 ? 'request' : 'requests'} waiting
+                                                    </span>
+                                                )}
                                             </span>
                                             <span className="mw-item-side">
                                                 <Chip status={row.live ? 'live' : 'draft'}/>
